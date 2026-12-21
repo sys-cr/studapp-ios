@@ -17,7 +17,7 @@ GPL-3.0-or-later.
 ----------------------------------
 
 AppAuth for iOS (AppAuth-iOS)
-  Version:  2.0.x (Swift Package Manager, ".upToNextMinor(from: 2.0.0)",
+  Version:  3.1.x (Swift Package Manager, ".upToNextMinor(from: 3.1.0)",
             declared in Packages/StudIpPlatform/Package.swift)
   Source:   https://github.com/openid/AppAuth-iOS
   License:  Apache License 2.0 (Apache-2.0)

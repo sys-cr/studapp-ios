@@ -38,7 +38,7 @@ let package = Package(
         // up automatically (supply-chain hygiene).
         .package(
             url: "https://github.com/openid/AppAuth-iOS.git",
-            .upToNextMinor(from: "2.0.0")
+            .upToNextMinor(from: "3.1.0")
         )
     ],
     targets: [

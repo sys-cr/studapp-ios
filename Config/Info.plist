@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>de.studapp2.open.refresh</string>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>$(APP_DISPLAY_NAME)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>de.studapp2.open.oauth2</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>de.studapp2.open</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+#if STUDAPP_ALLOW_LOCAL_NETWORKING
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+#endif
+	</dict>
+	<!-- Development-language fallback; translations live in App/InfoPlist.xcstrings. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Die App nutzt die Kamera, um den QR-Code aus deinem Stud.IP-Profil zu lesen und um Dokumente zu scannen und ihren Text auf deinem Gerät zu erkennen.</string>
+	<!-- Keychain group shared with the File Provider extension (OAuth tokens). -->
+	<key>StudAppKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)de.studapp2.open</string>
+	<!-- Keychain group only the app holds: the iCal key, which the File Provider extension never needs. -->
+	<key>StudAppPrivateKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)de.studapp2.open.private</string>
+	<key>StudAppReleaseStage</key>
+	<string>$(STUDAPP_RELEASE_STAGE)</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Lato-Regular.ttf</string>
+		<string>Lato-Bold.ttf</string>
+		<string>Lato-Italic.ttf</string>
+		<string>Lato-BoldItalic.ttf</string>
+	</array>
+	<!-- One window: every scene would build its own session model, and two of them would sync, sign out and tear down independently. -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<true/>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Automatic</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>de.studapp2.open.activity.course</string>
+		<string>de.studapp2.open.activity.announcement</string>
+		<string>de.studapp2.open.activity.event</string>
+		<string>de.studapp2.open.activity.file</string>
+	</array>
+</dict>
+</plist>

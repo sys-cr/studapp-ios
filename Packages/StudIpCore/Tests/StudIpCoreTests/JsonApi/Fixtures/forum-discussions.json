@@ -1,0 +1,179 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "chdate": "2026-12-19T11:26:13+01:00",
+        "closed-at": null,
+        "mkdate": "2026-12-19T10:26:13+01:00",
+        "sticky": false,
+        "title": "Frage zu [Blatt 3](https://example.org)",
+        "view-count": 5
+      },
+      "id": "discussion-1",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-discussions/discussion-1"
+      },
+      "meta": {
+        "postings-count": 2,
+        "recent-activity": "2026-12-19T11:26:13+01:00",
+        "recent-postings-count": 0,
+        "unread-postings-count": 1,
+        "user-read-index": 0
+      },
+      "relationships": {
+        "category": {
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-1/category"
+          }
+        },
+        "discussion-type": {
+          "data": {
+            "id": "1",
+            "type": "forum-discussion-types"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussion-types/1"
+          }
+        },
+        "members": {
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-1/members"
+          }
+        },
+        "postings": {
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-1/postings"
+          }
+        },
+        "tags": {
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-1/tags"
+          }
+        },
+        "topic": {
+          "data": {
+            "id": "topic-1",
+            "type": "forum-topics"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-topics/topic-1"
+          }
+        },
+        "user": {
+          "data": {
+            "id": "user-other",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/user-other"
+          }
+        }
+      },
+      "type": "forum-discussions"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-12-19T11:26:13+01:00",
+        "closed-at": "2026-12-18T09:00:00+01:00",
+        "mkdate": "2026-12-19T10:26:13+01:00",
+        "sticky": true,
+        "title": "Organisatorisches",
+        "view-count": 5
+      },
+      "id": "discussion-2",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-discussions/discussion-2"
+      },
+      "meta": {
+        "postings-count": 0,
+        "recent-activity": "",
+        "recent-postings-count": 0,
+        "unread-postings-count": 0,
+        "user-read-index": 0
+      },
+      "relationships": {
+        "category": {
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-2/category"
+          }
+        },
+        "discussion-type": {
+          "data": {
+            "id": "1",
+            "type": "forum-discussion-types"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussion-types/1"
+          }
+        },
+        "members": {
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-2/members"
+          }
+        },
+        "postings": {
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-2/postings"
+          }
+        },
+        "tags": {
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-2/tags"
+          }
+        },
+        "topic": {
+          "data": {
+            "id": "topic-1",
+            "type": "forum-topics"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-topics/topic-1"
+          }
+        },
+        "user": {
+          "data": {
+            "id": "user-other",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/user-other"
+          }
+        }
+      },
+      "type": "forum-discussions"
+    }
+  ],
+  "included": [
+    {
+      "attributes": {
+        "chdate": "2025-08-04T15:39:29+02:00",
+        "icon": "question",
+        "mkdate": "2025-08-04T15:39:29+02:00",
+        "name": "Fragen"
+      },
+      "id": "1",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-discussion-types/1"
+      },
+      "relationships": {
+        "discussions": {
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussion-types/1/discussions"
+          }
+        }
+      },
+      "type": "forum-discussion-types"
+    }
+  ],
+  "links": {
+    "first": "/jsonapi.php/v1/courses/course-1/forum-discussions?page%5Boffset%5D=0&page%5Blimit%5D=30",
+    "last": "/jsonapi.php/v1/courses/course-1/forum-discussions?page%5Boffset%5D=0&page%5Blimit%5D=30"
+  },
+  "meta": {
+    "page": {
+      "limit": 30,
+      "offset": 0,
+      "total": 2
+    }
+  }
+}

@@ -1,0 +1,40 @@
+Additional Terms under Section 7 of the GNU General Public License, version 3
+
+The copyright holder of this Program, Bodo Steffen, adds the following terms
+under Section 7 of the GNU General Public License, version 3 ("GPL"). They
+apply to the material of this Program and to modified versions of it.
+
+1. Author attribution (Section 7(b)). The Appropriate Legal Notices displayed
+   by the Program, and by any work containing it or a modified version of it,
+   must preserve the author attribution "Stud.App by Bodo Steffen" (for a
+   modified version: "based on Stud.App by Bodo Steffen") and the notice
+   that the work is licensed under the GPL, version 3 or later, together with
+   these additional terms. You may change the wording, language, layout and
+   placement of these notices and add further authors, provided that the
+   attribution stays accurate and remains part of the Appropriate Legal
+   Notices. No particular screen, position or design is required.
+
+2. Origin and modified versions (Section 7(c)). You may not misrepresent the
+   origin of this material. Modified versions must be marked in reasonable
+   ways as different from the original version, for example by a changed
+   name or by a statement in their Appropriate Legal Notices, and must not be
+   presented as the original version by its author.
+
+3. Names and marks (Sections 7(d) and 7(e)). The author's name may not be
+   used for publicity purposes for a modified version without prior written
+   permission. No rights are granted under trademark law for the names and
+   logos "Stud.App" and "app-connect", except for reasonable and customary
+   use in describing the origin of the Program and in the notices required
+   by these terms.
+
+4. Scope. These terms apply only to this Program and to the parts of works to
+   which they lawfully apply. They do not extend to separate and independent
+   works or platforms with which the Program interacts, on which it runs or
+   in which it is embedded, solely by reason of that interaction or
+   embedding.
+
+5. Severability. If any of these terms goes beyond what Section 7 of the GPL
+   permits, only that term is void and may be removed as provided in
+   Section 7; the GPL and the remaining terms stay in effect.
+
+All other rights and obligations are governed by the GPL.

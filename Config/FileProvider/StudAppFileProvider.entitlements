@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  StudAppFileProvider.entitlements – File Provider extension
+  Bundle ID: de.studapp2.open.fileprovider
+
+  Shares the app group (session context published by the app) and the
+  app's Keychain access group (the OAuth tokens it stores) with the main
+  app. The extension only reads the tokens; it never refreshes them.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>group.de.studapp2.open</string>
+    </array>
+    <key>keychain-access-groups</key>
+    <array>
+        <string>$(AppIdentifierPrefix)de.studapp2.open</string>
+    </array>
+</dict>
+</plist>

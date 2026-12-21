@@ -1,0 +1,108 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "activity-type": "documents",
+        "content": "Die Datei skript.pdf wurde von Testaccount Dozent in der Veranstaltung &quot;Test Lehrveranstaltung&quot; hochgeladen.",
+        "mkdate": "2026-10-22T00:03:14+02:00",
+        "title": "Testaccount Dozent erstellte eine Datei im Kurs \"Vorlesung: 12345 Test Lehrveranstaltung\"",
+        "verb": "created"
+      },
+      "id": "114",
+      "links": {
+        "self": "/jsonapi.php/v1/activities/114"
+      },
+      "relationships": {
+        "actor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "context": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "object": {
+          "data": {
+            "id": "99690e62ae1330ff96cf7b220b07939f",
+            "type": "file-refs"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/file-refs/99690e62ae1330ff96cf7b220b07939f"
+          }
+        }
+      },
+      "type": "activities"
+    },
+    {
+      "attributes": {
+        "activity-type": "courseware",
+        "content": "<div class=\"formatted-content ck-content\">Ein Block vom Typ &quot;Dokument&quot; wurde auf der Seite &quot;Medien und Dateien&quot; verändert.</div>",
+        "mkdate": "2026-10-22T00:03:14+02:00",
+        "title": "Testaccount Dozent bearbeitete einen Courseware-Inhalt im Kurs \"Vorlesung: 12345 Test Lehrveranstaltung\"",
+        "verb": "edited"
+      },
+      "id": "115",
+      "links": {
+        "self": "/jsonapi.php/v1/activities/115"
+      },
+      "relationships": {
+        "actor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "context": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "object": {
+          "meta": {
+            "object-id": "3",
+            "object-type": "courseware"
+          }
+        }
+      },
+      "type": "activities"
+    }
+  ],
+  "links": {
+    "first": "/jsonapi.php/v1/users/e7a0a84b161f3e8c09b4a0a2e8a58147/activitystream?filter%5Bstart%5D=1758094541&filter%5Bend%5D=1792654541&page%5Blimit%5D=2&page%5Boffset%5D=0",
+    "last": "/jsonapi.php/v1/users/e7a0a84b161f3e8c09b4a0a2e8a58147/activitystream?filter%5Bstart%5D=1758094541&filter%5Bend%5D=1792654541&page%5Blimit%5D=2&page%5Boffset%5D=98",
+    "next": "/jsonapi.php/v1/users/e7a0a84b161f3e8c09b4a0a2e8a58147/activitystream?filter%5Bstart%5D=1758094541&filter%5Bend%5D=1792654541&page%5Blimit%5D=2&page%5Boffset%5D=2"
+  },
+  "meta": {
+    "filter": {
+      "activity-type": null,
+      "context-id": null,
+      "context-type": null,
+      "end": 1792654541,
+      "object-id": null,
+      "object-type": null,
+      "start": 1758094541
+    },
+    "page": {
+      "limit": 2,
+      "offset": 0,
+      "total": 100
+    }
+  }
+}

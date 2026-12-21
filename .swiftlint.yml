@@ -1,0 +1,123 @@
+# SwiftLint configuration for the iOS app
+# Repo layout:
+#   App/                – main app target source (StudAppApp, RootView, …)
+#                         plus App/Features/<Name>/ feature modules
+#   Packages/           – 3 SPM packages (StudIpCore, StudIpPlatform, StudIpUI)
+#   Extensions/         – FileProvider, Share, Widgets, …
+#   StudAppUITests/     – UI tests (not linted)
+#
+# Complexity thresholds follow the project's simplicity rule.
+
+included:
+  - App
+  - Packages
+  - Extensions
+
+excluded:
+  - .build
+  - DerivedData
+  - Packages/*/.build
+  - Packages/*/build
+  - Packages/*/.swiftpm
+  - "**/Fixtures"
+  - "**/__Snapshots__"
+  # Test sources follow test conventions: force-unwrapped fixtures, long
+  # literal tables and short binding names are clearer there than the
+  # production style would be. The rules below are written for shipping
+  # code; the complexity gates that matter are enforced on that code.
+  - Packages/StudIpCore/Tests
+  - Packages/StudIpUI/Tests
+  - Packages/StudIpPlatform/Tests
+  - StudAppUITests
+
+disabled_rules:
+  - trailing_whitespace
+  # `let _ = sideEffect()` is the SwiftUI idiom for running a side effect
+  # inside a ViewBuilder: it is a declaration, so the builder ignores it.
+  # Rewriting it to `_ = ...` turns it into an expression the builder then
+  # tries to render, which does not compile. The rule's autocorrect broke
+  # the app target; it is wrong for this codebase.
+  - redundant_discardable_let
+
+opt_in_rules:
+  - empty_count
+  - empty_string
+  - explicit_init
+  - first_where
+  - last_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - literal_expression_end_indentation
+  - multiline_arguments
+  - multiline_function_chains
+  - multiline_parameters
+  - operator_usage_whitespace
+  - overridden_super_call
+  - prohibited_super_call
+  - redundant_nil_coalescing
+  - sorted_imports
+  - toggle_bool
+  - vertical_parameter_alignment_on_call
+  - yoda_condition
+
+# Force-unwrap is conventional and acceptable in test fixtures and
+# SwiftUI preview blocks; the global rule still applies elsewhere.
+# (Per-file exclusions for the built-in `force_unwrapping` rule are
+# handled via the top-level `excluded:` list above.)
+
+identifier_name:
+  min_length: 2
+  excluded:
+    - id
+    - x
+    - y
+    - i
+    - j
+
+# Complexity is the hard gate (error), no exception. Length is coupled to it:
+# the warning marks the guideline; a unit may exceed it only when it stays flat
+# (low complexity) – but an absolute ceiling (error) still blocks runaway size.
+cyclomatic_complexity:
+  warning: 7
+  error: 10
+
+# Length: warning = guideline (may be exceeded for flat, declarative code,
+# e.g. SwiftUI view bodies); error = absolute ceiling that always blocks.
+function_body_length:
+  warning: 60
+  error: 200
+
+file_length:
+  warning: 500
+  error: 1000
+
+type_body_length:
+  warning: 350
+  error: 800
+
+line_length:
+  warning: 120
+  error: 160
+
+function_parameter_count:
+  warning: 5
+  error: 7
+
+nesting:
+  type_level: 3
+
+type_name:
+  min_length: 3
+  max_length:
+    warning: 45
+    error: 60
+
+large_tuple:
+  warning: 3
+  error: 4
+
+# Note: SwiftLint's built-in `force_unwrapping` rule (opt-in, enabled
+# above) distinguishes the prefix `!` (logical NOT) from the postfix `!`.
+# A regex-based custom rule for force unwraps would over-match logical NOT.
+
+reporter: "xcode"

@@ -1,0 +1,275 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "activity-type": "documents",
+        "content": "Die Datei blatt-3.pdf wurde hochgeladen.",
+        "mkdate": "2026-10-20T09:15:00+02:00",
+        "title": "Lehrende Person erstellte eine Datei im Kurs \"Analysis I\"",
+        "verb": "created"
+      },
+      "id": "201",
+      "links": {
+        "self": "/jsonapi.php/v1/activities/201"
+      },
+      "relationships": {
+        "actor": {
+          "data": {
+            "id": "u-lecturer",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/u-lecturer"
+          }
+        },
+        "context": {
+          "data": {
+            "id": "c-analysis",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/c-analysis"
+          }
+        },
+        "object": {
+          "data": {
+            "id": "f-1",
+            "type": "file-refs"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/file-refs/f-1"
+          }
+        }
+      },
+      "type": "activities"
+    },
+    {
+      "attributes": {
+        "activity-type": "news",
+        "content": "<p>Die Übung entfällt.</p>",
+        "mkdate": "2026-10-20T08:00:00+02:00",
+        "title": "Lehrende Person erstellte eine Ankündigung im Kurs \"Logik\"",
+        "verb": "created"
+      },
+      "id": "202",
+      "links": {
+        "self": "/jsonapi.php/v1/activities/202"
+      },
+      "relationships": {
+        "actor": {
+          "data": {
+            "id": "u-lecturer",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/u-lecturer"
+          }
+        },
+        "context": {
+          "data": {
+            "id": "c-logic",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/c-logic"
+          }
+        },
+        "object": {
+          "data": {
+            "id": "n-1",
+            "type": "news"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/news/n-1"
+          }
+        }
+      },
+      "type": "activities"
+    },
+    {
+      "attributes": {
+        "activity-type": "forum",
+        "content": "Meine Antwort",
+        "mkdate": "2026-10-20T07:30:00+02:00",
+        "title": "Eigene Person antwortete im Forum im Kurs \"Analysis I\"",
+        "verb": "answered"
+      },
+      "id": "203",
+      "links": {
+        "self": "/jsonapi.php/v1/activities/203"
+      },
+      "relationships": {
+        "actor": {
+          "data": {
+            "id": "u-self",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/u-self"
+          }
+        },
+        "context": {
+          "data": {
+            "id": "c-analysis",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/c-analysis"
+          }
+        },
+        "object": {
+          "meta": {
+            "object-id": "p-1",
+            "object-type": "forum"
+          }
+        }
+      },
+      "type": "activities"
+    },
+    {
+      "attributes": {
+        "activity-type": "message",
+        "content": "Treffen wir uns?",
+        "mkdate": "2026-10-19T21:05:00+02:00",
+        "title": "Kommilitonin sendete Eigene Person eine Nachricht",
+        "verb": "sent"
+      },
+      "id": "204",
+      "links": {
+        "self": "/jsonapi.php/v1/activities/204"
+      },
+      "relationships": {
+        "actor": {
+          "data": {
+            "id": "u-peer",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/u-peer"
+          }
+        },
+        "context": {
+          "data": {
+            "id": "u-self",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/u-self"
+          }
+        },
+        "object": {
+          "data": {
+            "id": "m-1",
+            "type": "messages"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/messages/m-1"
+          }
+        }
+      },
+      "type": "activities"
+    },
+    {
+      "attributes": {
+        "activity-type": "news",
+        "content": "",
+        "mkdate": "2026-10-19T12:00:00+02:00",
+        "title": "Stud.IP erstellte eine Ankündigung in der Einrichtung \"Mathematik\"",
+        "verb": "created"
+      },
+      "id": "205",
+      "links": {
+        "self": "/jsonapi.php/v1/activities/205"
+      },
+      "relationships": {
+        "actor": {
+          "data": {
+            "id": "u-admin",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/u-admin"
+          }
+        },
+        "context": {
+          "data": {
+            "id": "i-math",
+            "type": "institutes"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/institutes/i-math"
+          }
+        },
+        "object": {
+          "data": {
+            "id": "n-2",
+            "type": "news"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/news/n-2"
+          }
+        }
+      },
+      "type": "activities"
+    },
+    {
+      "attributes": {
+        "activity-type": "wiki",
+        "content": "",
+        "title": "Ohne Zeitpunkt",
+        "verb": "created"
+      },
+      "id": "206",
+      "links": {
+        "self": "/jsonapi.php/v1/activities/206"
+      },
+      "relationships": {
+        "actor": {
+          "data": {
+            "id": "u-lecturer",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/u-lecturer"
+          }
+        },
+        "context": {
+          "data": {
+            "id": "c-logic",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/c-logic"
+          }
+        },
+        "object": {
+          "meta": {
+            "object-id": "w-1",
+            "object-type": "wiki"
+          }
+        }
+      },
+      "type": "activities"
+    }
+  ],
+  "links": {
+    "first": "/jsonapi.php/v1/users/u-self/activitystream?filter%5Bstart%5D=1760900000&filter%5Bend%5D=1761000000&page%5Blimit%5D=6&page%5Boffset%5D=0",
+    "last": "/jsonapi.php/v1/users/u-self/activitystream?filter%5Bstart%5D=1760900000&filter%5Bend%5D=1761000000&page%5Blimit%5D=6&page%5Boffset%5D=0"
+  },
+  "meta": {
+    "filter": {
+      "activity-type": null,
+      "context-id": null,
+      "context-type": null,
+      "end": 1761000000,
+      "object-id": null,
+      "object-type": null,
+      "start": 1760900000
+    },
+    "page": {
+      "limit": 6,
+      "offset": 0,
+      "total": 6
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "data": {
+    "attributes": {
+      "anonymous": false,
+      "chdate": "2026-12-19T12:00:00+01:00",
+      "content": "Danke dir",
+      "content-html": "<div class=\"formatted-content ck-content\"><p>Danke dir</p></div>",
+      "mkdate": "2026-12-19T12:00:00+01:00"
+    },
+    "id": "posting-new",
+    "links": {
+      "self": "/jsonapi.php/v1/forum-postings/posting-new"
+    },
+    "meta": {
+      "opengraph-urls": []
+    },
+    "relationships": {
+      "author": {
+        "links": {
+          "related": "/jsonapi.php/v1/forum-postings/posting-new/author"
+        }
+      },
+      "discussion": {
+        "data": {
+          "id": "discussion-1",
+          "type": "forum-discussions"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/forum-discussions/discussion-1"
+        }
+      },
+      "posting": {
+        "data": null
+      },
+      "reactions": {
+        "links": {
+          "related": "/jsonapi.php/v1/forum-postings/posting-new/reactions"
+        }
+      }
+    },
+    "type": "forum-postings"
+  }
+}

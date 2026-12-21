@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PrivacyInfo.xcprivacy – widget extension
+
+  Apple-mandated manifest.
+
+  The widget reads only the app-group UserDefaults bucket (event
+  snapshots from the main-app sync). No direct Stud.IP access, no
+  trackers, no data collected into our own systems.
+
+  Required-reason API codes:
+    UserDefaults  `CA92.1` – track user-default settings of the app
+                              itself (event snapshots from the main-
+                              app sync via app-group defaults).
+-->
+<plist version="1.0">
+<dict>
+    <key>NSPrivacyTracking</key>
+    <false/>
+    <key>NSPrivacyTrackingDomains</key>
+    <array/>
+    <key>NSPrivacyCollectedDataTypes</key>
+    <array/>
+    <key>NSPrivacyAccessedAPITypes</key>
+    <array>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>CA92.1</string>
+                <!-- Reads what the app shares through the app group. -->
+                <string>1C8F.1</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

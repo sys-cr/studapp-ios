@@ -1,0 +1,75 @@
+{
+  "data": {
+    "attributes": {
+      "chdate": "2026-10-22T00:01:06+02:00",
+      "description": "",
+      "downloads": 0,
+      "filesize": 103470,
+      "is-downloadable": true,
+      "is-editable": false,
+      "is-readable": true,
+      "is-writable": false,
+      "mime-type": "image/png",
+      "mkdate": "2026-10-22T00:01:06+02:00",
+      "name": "diagramm.png"
+    },
+    "id": "c86a2f0fcf5e9418296413f3d37aa5e5",
+    "links": {
+      "self": "/jsonapi.php/v1/file-refs/c86a2f0fcf5e9418296413f3d37aa5e5"
+    },
+    "meta": {
+      "download-url": "/sendfile.php?type=0&file_id=c86a2f0fcf5e9418296413f3d37aa5e5&file_name=diagramm.png"
+    },
+    "relationships": {
+      "file": {
+        "data": {
+          "id": "e2125bf7ca229e19d6d4cbbfc68c4d0f",
+          "type": "files"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/files/e2125bf7ca229e19d6d4cbbfc68c4d0f"
+        }
+      },
+      "owner": {
+        "data": {
+          "id": "205f3efb7997a0fc9755da2b535038da",
+          "type": "users"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+        },
+        "meta": {
+          "name": "Dozent, Testaccount"
+        }
+      },
+      "parent": {
+        "data": {
+          "id": "f7fc5ae64d2c453daa9619a820a6467e",
+          "type": "folders"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/folders/f7fc5ae64d2c453daa9619a820a6467e"
+        }
+      },
+      "range": {
+        "data": {
+          "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+          "type": "courses"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+        }
+      },
+      "terms-of-use": {
+        "data": {
+          "id": "UNDEF_LICENSE",
+          "type": "terms-of-use"
+        },
+        "links": {
+          "self": "/jsonapi.php/v1/file-refs/c86a2f0fcf5e9418296413f3d37aa5e5/relationships/terms-of-use"
+        }
+      }
+    },
+    "type": "file-refs"
+  }
+}

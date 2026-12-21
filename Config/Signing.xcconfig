@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Bodo Steffen
+// Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
+//
+// Signing team for every target. The project ships without one; a device or
+// App Store build reads it from Signing.local.xcconfig next to this file,
+// which Git ignores:
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+
+DEVELOPMENT_TEAM =
+
+#include? "Signing.local.xcconfig"

@@ -1,0 +1,35 @@
+{
+  "data": [
+    {
+      "type": "news",
+      "id": "11111111-1111-1111-1111-111111111111",
+      "attributes": {
+        "topic": "Klausurplan veröffentlicht",
+        "body": "<p>Der Klausurplan ist nun online.</p>",
+        "mkdate": 1714563600,
+        "chdate": 1714563600,
+        "expire": null
+      }
+    },
+    {
+      "type": "news",
+      "id": "22222222-2222-2222-2222-222222222222",
+      "attributes": {
+        "topic": "Vorlesung am Freitag entfällt",
+        "body": "<p>Krankheitsbedingt entfällt die Vorlesung am 10.05.</p>",
+        "mkdate": 1714650000,
+        "chdate": 1714680000,
+        "expire": 1715000000
+      }
+    }
+  ],
+  "links": {
+    "self": "/jsonapi.php/v1/news",
+    "next": null,
+    "first": "/jsonapi.php/v1/news",
+    "last": "/jsonapi.php/v1/news"
+  },
+  "meta": {
+    "total": 2
+  }
+}

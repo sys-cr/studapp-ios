@@ -1,0 +1,13 @@
+{
+  "errors": [
+    {
+      "status": "422",
+      "code": "validation_failed",
+      "title": "Unprocessable Entity",
+      "detail": "filter[seminar-id] muss eine gültige UUID sein",
+      "source": {
+        "parameter": "filter[seminar-id]"
+      }
+    }
+  ]
+}

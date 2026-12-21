@@ -1,0 +1,35 @@
+# SwiftFormat-Konfiguration
+
+--swiftversion 5.9
+--indent 4
+--maxwidth 120
+--allman false
+--self insert
+--importgrouping alphabetized
+--trimwhitespace always
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--ranges spaced
+--commas inline
+--stripunusedargs closure-only
+--decimalgrouping 3,4
+--binarygrouping 4,8
+--hexgrouping 4,8
+
+--exclude Packages/*/.build
+--exclude .build
+--exclude DerivedData
+--exclude **/Fixtures
+--exclude **/__Snapshots__
+
+# Vendored code and build output are not ours to format.
+--exclude vendor
+--exclude build
+--exclude Packages/*/build
+
+# wrapMultilineStatementBraces is not convergent under this config: running
+# swiftformat in write mode leaves the same 49 sites untouched, so keeping it
+# enabled makes the lint gate permanently red without any edit that could
+# satisfy it.
+--disable wrapMultilineStatementBraces

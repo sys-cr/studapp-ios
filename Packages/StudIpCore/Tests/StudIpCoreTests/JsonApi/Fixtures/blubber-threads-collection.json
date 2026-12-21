@@ -1,0 +1,299 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "chdate": "2026-09-15T19:01:07+02:00",
+        "content-html": "<div class=\"formatted-content ck-content\">Übungsblatt 3, Aufgabe 2: Bin ich der Einzige, der bei (b) hängt?</div>",
+        "context-type": "course",
+        "is-commentable": true,
+        "is-followed": true,
+        "is-writable": false,
+        "latest-activity": "2026-09-18T16:01:07+02:00",
+        "mkdate": "2026-09-15T19:01:07+02:00",
+        "name": "Mediävistik II: Übungsblatt 3, Aufgabe 2: Bin ich  ...",
+        "visited-at": "2026-06-21T00:00:00+02:00"
+      },
+      "id": "568344f541a946665eb5981c8c408040",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040"
+      },
+      "meta": {
+        "avatar": "https://studip.example.org/assets/images/avatars/course/nobody_medium.webp"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "592dd5d9b0b7840e3d227273f2696cda",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/592dd5d9b0b7840e3d227273f2696cda"
+          }
+        },
+        "comments": {
+          "links": {
+            "related": {
+              "href": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040/comments",
+              "meta": {
+                "unseen-comments": 6
+              }
+            }
+          }
+        },
+        "context": {
+          "data": {
+            "id": "6c6174c31417e00b220686d458f3001c",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/6c6174c31417e00b220686d458f3001c",
+            "self": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040/relationships/context"
+          }
+        },
+        "mentions": {
+          "data": [],
+          "links": {
+            "self": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040/relationships/mentions"
+          }
+        }
+      },
+      "type": "blubber-threads"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-09-05T19:01:07+02:00",
+        "content-html": "<div class=\"formatted-content ck-content\">Treffen wir uns vor der Vorlesung kurz vorm Hörsaal? Hätte noch eine Frage zur letzten Sitzung.</div>",
+        "context-type": "course",
+        "is-commentable": true,
+        "is-followed": true,
+        "is-writable": false,
+        "latest-activity": "2026-09-18T11:01:07+02:00",
+        "mkdate": "2026-09-05T19:01:07+02:00",
+        "name": "Translation I: Treffen wir uns vor der Vorlesung k ...",
+        "visited-at": "2026-06-21T00:00:00+02:00"
+      },
+      "id": "8955fad1d49cbbe3a91b77cf71678e2d",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-threads/8955fad1d49cbbe3a91b77cf71678e2d"
+      },
+      "meta": {
+        "avatar": "https://studip.example.org/assets/images/avatars/course/nobody_medium.webp"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "0be7a069287ed0fd717a913a58315935",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/0be7a069287ed0fd717a913a58315935"
+          }
+        },
+        "comments": {
+          "links": {
+            "related": {
+              "href": "/jsonapi.php/v1/blubber-threads/8955fad1d49cbbe3a91b77cf71678e2d/comments",
+              "meta": {
+                "unseen-comments": 5
+              }
+            }
+          }
+        },
+        "context": {
+          "data": {
+            "id": "798ef83be29ef12e2bd65cb91e98d57a",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/798ef83be29ef12e2bd65cb91e98d57a",
+            "self": "/jsonapi.php/v1/blubber-threads/8955fad1d49cbbe3a91b77cf71678e2d/relationships/context"
+          }
+        },
+        "mentions": {
+          "data": [],
+          "links": {
+            "self": "/jsonapi.php/v1/blubber-threads/8955fad1d49cbbe3a91b77cf71678e2d/relationships/mentions"
+          }
+        }
+      },
+      "type": "blubber-threads"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-09-05T19:01:07+02:00",
+        "content-html": "<div class=\"formatted-content ck-content\">Café Vorderhof macht ab Mai wieder donnerstags Open-Mic-Abende. Studi-Eintritt frei.</div>",
+        "context-type": "public",
+        "is-commentable": true,
+        "is-followed": true,
+        "is-writable": false,
+        "latest-activity": "2026-09-18T09:01:07+02:00",
+        "mkdate": "2026-09-05T19:01:07+02:00",
+        "name": "Blubber von Kira Striebitz",
+        "visited-at": "2026-06-21T00:00:00+02:00"
+      },
+      "id": "e12fe0d7b5334ab6154b55dad4368bee",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-threads/e12fe0d7b5334ab6154b55dad4368bee"
+      },
+      "meta": {
+        "avatar": "https://studip.example.org/assets/images/icons/blue/globe.svg"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "6879782beefee59093cd5def12cc8b94",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/6879782beefee59093cd5def12cc8b94"
+          }
+        },
+        "comments": {
+          "links": {
+            "related": {
+              "href": "/jsonapi.php/v1/blubber-threads/e12fe0d7b5334ab6154b55dad4368bee/comments",
+              "meta": {
+                "unseen-comments": 1
+              }
+            }
+          }
+        },
+        "mentions": {
+          "data": [],
+          "links": {
+            "self": "/jsonapi.php/v1/blubber-threads/e12fe0d7b5334ab6154b55dad4368bee/relationships/mentions"
+          }
+        }
+      },
+      "type": "blubber-threads"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-09-14T19:01:07+02:00",
+        "content-html": "<div class=\"formatted-content ck-content\">Hat jemand die Folien von letzter Woche schon hochgeladen?</div>",
+        "context-type": "course",
+        "is-commentable": true,
+        "is-followed": true,
+        "is-writable": false,
+        "latest-activity": "2026-09-18T08:01:07+02:00",
+        "mkdate": "2026-09-14T19:01:07+02:00",
+        "name": "Quantenmechanik I: Hat jemand die Folien von letzt ...",
+        "visited-at": "2026-06-21T00:00:00+02:00"
+      },
+      "id": "6e7aff0697a48ed2452d763549fc6b76",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-threads/6e7aff0697a48ed2452d763549fc6b76"
+      },
+      "meta": {
+        "avatar": "https://studip.example.org/assets/images/avatars/course/nobody_medium.webp"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "465493859a39ae9dc4125161c2f0b069",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/465493859a39ae9dc4125161c2f0b069"
+          }
+        },
+        "comments": {
+          "links": {
+            "related": {
+              "href": "/jsonapi.php/v1/blubber-threads/6e7aff0697a48ed2452d763549fc6b76/comments",
+              "meta": {
+                "unseen-comments": 6
+              }
+            }
+          }
+        },
+        "context": {
+          "data": {
+            "id": "f82ae16a7cc5a8d56377dd3610a18517",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/f82ae16a7cc5a8d56377dd3610a18517",
+            "self": "/jsonapi.php/v1/blubber-threads/6e7aff0697a48ed2452d763549fc6b76/relationships/context"
+          }
+        },
+        "mentions": {
+          "data": [],
+          "links": {
+            "self": "/jsonapi.php/v1/blubber-threads/6e7aff0697a48ed2452d763549fc6b76/relationships/mentions"
+          }
+        }
+      },
+      "type": "blubber-threads"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-09-10T19:01:07+02:00",
+        "content-html": "<div class=\"formatted-content ck-content\">Folien zum Kapitel 4 (Polymorphie) sind online. Bitte vor Donnerstag durchlesen.</div>",
+        "context-type": "course",
+        "is-commentable": true,
+        "is-followed": true,
+        "is-writable": false,
+        "latest-activity": "2026-09-18T07:01:07+02:00",
+        "mkdate": "2026-09-10T19:01:07+02:00",
+        "name": "Thermodynamik – Grundlagen: Folien zum Kapitel 4 ( ...",
+        "visited-at": "2026-06-21T00:00:00+02:00"
+      },
+      "id": "e5154af8f2553e57161e3d72793ce2e2",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-threads/e5154af8f2553e57161e3d72793ce2e2"
+      },
+      "meta": {
+        "avatar": "https://studip.example.org/assets/images/avatars/course/nobody_medium.webp"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "186649983415dea675ff543b639dd21d",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/186649983415dea675ff543b639dd21d"
+          }
+        },
+        "comments": {
+          "links": {
+            "related": {
+              "href": "/jsonapi.php/v1/blubber-threads/e5154af8f2553e57161e3d72793ce2e2/comments",
+              "meta": {
+                "unseen-comments": 3
+              }
+            }
+          }
+        },
+        "context": {
+          "data": {
+            "id": "d82ceec69f7fd89b2c590bc0347d39af",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/d82ceec69f7fd89b2c590bc0347d39af",
+            "self": "/jsonapi.php/v1/blubber-threads/e5154af8f2553e57161e3d72793ce2e2/relationships/context"
+          }
+        },
+        "mentions": {
+          "data": [],
+          "links": {
+            "self": "/jsonapi.php/v1/blubber-threads/e5154af8f2553e57161e3d72793ce2e2/relationships/mentions"
+          }
+        }
+      },
+      "type": "blubber-threads"
+    }
+  ],
+  "links": {
+    "first": "/jsonapi.php/v1/blubber-threads?page%5Blimit%5D=5&page%5Boffset%5D=0&fields%5Bblubber-threads%5D=name%2Ccontext-type%2Ccontent-html%2Cis-commentable%2Cis-writable%2Cis-followed%2Clatest-activity%2Cvisited-at%2Cmkdate%2Cchdate%2Cauthor%2Ccontext%2Ccomments%2Cmentions",
+    "next": "/jsonapi.php/v1/blubber-threads?page%5Blimit%5D=5&page%5Boffset%5D=5&fields%5Bblubber-threads%5D=name%2Ccontext-type%2Ccontent-html%2Cis-commentable%2Cis-writable%2Cis-followed%2Clatest-activity%2Cvisited-at%2Cmkdate%2Cchdate%2Cauthor%2Ccontext%2Ccomments%2Cmentions"
+  },
+  "meta": {
+    "page": {
+      "limit": 5,
+      "offset": 0
+    }
+  }
+}

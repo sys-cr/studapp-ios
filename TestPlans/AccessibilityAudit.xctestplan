@@ -1,0 +1,39 @@
+{
+  "configurations" : [
+    {
+      "id" : "71B1A1B8-5596-4D1A-B743-0266D7889BB9",
+      "name" : "AccessibilityAudit",
+      "options" : {
+        "commandLineArgumentEntries" : [
+          {
+            "argument" : "--a11y-audit"
+          }
+        ],
+        "environmentVariableEntries" : [
+          {
+            "key" : "UI_TEST_MODE",
+            "value" : "accessibility_audit"
+          }
+        ]
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Stud.App.xcodeproj",
+      "identifier" : "StudApp",
+      "name" : "StudApp"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Stud.App.xcodeproj",
+        "identifier" : "46FEBD65D7C8A207A5F8D74C",
+        "name" : "StudAppAccessibilityUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

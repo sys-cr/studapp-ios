@@ -1,0 +1,33 @@
+{
+  "data": {
+    "type": "course-events",
+    "id": "02887d03d802a5016d26abeab7cea005",
+    "attributes": {
+      "title": "Vorlesung: ANSS26.510 English Linguistics II",
+      "description": "",
+      "start": "2026-05-04T12:00:00+02:00",
+      "end": "2026-05-04T13:30:00+02:00",
+      "categories": "",
+      "location": "Hauptgebäude H1",
+      "is-cancelled": false,
+      "color": 5,
+      "mkdate": "2026-05-02T18:43:36+02:00",
+      "chdate": "2026-05-02T18:43:36+02:00",
+      "recurrence": "Mo. 10:00 - 11:30"
+    },
+    "relationships": {
+      "owner": {
+        "links": {
+          "related": "/courses/524d319443940922d7847b5957b573ee"
+        },
+        "data": {
+          "type": "courses",
+          "id": "524d319443940922d7847b5957b573ee"
+        }
+      }
+    },
+    "links": {
+      "self": "/course-events/02887d03d802a5016d26abeab7cea005"
+    }
+  }
+}

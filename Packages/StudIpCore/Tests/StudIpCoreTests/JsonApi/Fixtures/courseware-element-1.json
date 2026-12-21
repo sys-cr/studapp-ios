@@ -1,0 +1,382 @@
+{
+  "data": {
+    "attributes": {
+      "can-edit": false,
+      "can-visit": true,
+      "chdate": "2026-10-22T00:01:06+02:00",
+      "commentable": false,
+      "content-approval": {},
+      "copy-approval": {},
+      "external-relations": {},
+      "is-link": 0,
+      "mkdate": "2026-10-22T00:01:06+02:00",
+      "payload": {
+        "color": "studip-blue",
+        "description": "Einführung in Algorithmen, Datenstrukturen und Rechnerarchitektur – mit Beispielen für alle Inhaltsarten.",
+        "difficulty_end": "",
+        "difficulty_start": "",
+        "license_type": "",
+        "required_time": ""
+      },
+      "permission-type": "all",
+      "position": 0,
+      "public": 0,
+      "purpose": "content",
+      "target-id": 0,
+      "title": "Grundlagen der Informatik",
+      "visible": "always",
+      "visible-all": false,
+      "visible-approval": [],
+      "visible-end-date": null,
+      "visible-start-date": null,
+      "writable": "never",
+      "writable-all": false,
+      "writable-approval": [],
+      "writable-end-date": null,
+      "writable-start-date": null
+    },
+    "id": "1",
+    "links": {
+      "self": "/jsonapi.php/v1/courseware-structural-elements/1"
+    },
+    "relationships": {
+      "ancestors": {
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/1/ancestors"
+        }
+      },
+      "children": {
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/1/children"
+        }
+      },
+      "containers": {
+        "data": [
+          {
+            "id": "1",
+            "type": "courseware-containers"
+          }
+        ],
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/1/containers"
+        }
+      },
+      "course": {
+        "data": {
+          "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+          "type": "courses"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+        }
+      },
+      "descendants": {
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/1/descendants"
+        }
+      },
+      "edit-blocker": {
+        "data": null,
+        "links": {
+          "self": "/jsonapi.php/v1/courseware-structural-elements/1/relationships/edit-blocker"
+        }
+      },
+      "editor": {
+        "data": {
+          "id": "205f3efb7997a0fc9755da2b535038da",
+          "type": "users"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+        }
+      },
+      "feedback-element": {
+        "data": null,
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/1/feedback-element"
+        }
+      },
+      "image": {
+        "data": null
+      },
+      "owner": {
+        "data": {
+          "id": "205f3efb7997a0fc9755da2b535038da",
+          "type": "users"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+        }
+      },
+      "parent": {
+        "data": null
+      },
+      "task": {
+        "data": null
+      },
+      "unit": {
+        "data": {
+          "id": "1",
+          "type": "courseware-units"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/1/unit"
+        }
+      }
+    },
+    "type": "courseware-structural-elements"
+  },
+  "included": [
+    {
+      "attributes": {
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "container-type": "list",
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "colspan": "full",
+          "sections": [
+            {
+              "blocks": [
+                "1",
+                "2"
+              ],
+              "icon": "",
+              "name": ""
+            }
+          ]
+        },
+        "position": 0,
+        "site": 0,
+        "title": "Liste",
+        "visible": false,
+        "width": "Volle Breite"
+      },
+      "id": "1",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-containers/1"
+      },
+      "relationships": {
+        "blocks": {
+          "data": [
+            {
+              "id": "1",
+              "type": "courseware-blocks"
+            },
+            {
+              "id": "2",
+              "type": "courseware-blocks"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/1/blocks",
+            "self": "/jsonapi.php/v1/courseware-containers/1/relationships/blocks"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-containers/1/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "structural-element": {
+          "data": {
+            "id": "1",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/1"
+          }
+        }
+      },
+      "type": "courseware-containers"
+    },
+    {
+      "attributes": {
+        "block-type": "text",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "text": "<!--HTML--><p>Willkommen! Diese Lerneinheit begleitet die Vorlesung. Arbeite die Kapitel der Reihe nach durch.</p><ul><li>Kapitel 1: Einführung</li><li>Kapitel 2: Vertiefung</li></ul>"
+        },
+        "position": 0,
+        "title": "Text",
+        "visible": true
+      },
+      "id": "1",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/1"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/1/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "1",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/1"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/1/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/1/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_1",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/1/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_1",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/1/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    },
+    {
+      "attributes": {
+        "block-type": "table-of-contents",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "style": "list",
+          "title": "Inhalt"
+        },
+        "position": 1,
+        "title": "Inhaltsverzeichnis",
+        "visible": true
+      },
+      "id": "2",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/2"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/2/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "1",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/1"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/2/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/2/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_2",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/2/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_2",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/2/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    }
+  ],
+  "meta": {
+    "can-visit": true
+  }
+}

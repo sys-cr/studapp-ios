@@ -1,0 +1,453 @@
+# Änderungen
+
+**Deutsch** · [English](#english)
+
+Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), die Versionierung
+[Semantic Versioning](https://semver.org/).
+
+## [Unveröffentlicht]
+
+### Hinzugefügt
+
+- Die App läuft auf dem iPad in voller Größe: Eine Seitenleiste mit den fünf
+  Bereichen ersetzt dort die Tableiste, lange Texte und Formulare bleiben auf
+  eine lesbare Breite begrenzt, und die Einstellungen öffnen sich als Fenster in
+  der Mitte. Die Seitenleiste lässt sich einklappen und über den Knopf oben links
+  wieder öffnen. In einem schmalen Fenster erscheint die Tableiste. Was du gerade
+  schreibst oder geöffnet hast, bleibt beim Wechsel erhalten.
+- Ein Stud.IP, das unter einem Pfad seines Hosts liegt (etwa
+  `https://example.org/studip/`), lässt sich verbinden: Die App liest den
+  Basispfad aus QR-Code, Connect-Link (`path`) und eingegebener Adresse
+  (`example.org/studip`, auch aus einer kopierten Browser-Adresse wie
+  `https://example.org/studip/dispatch.php/start`), fragt die Discovery unter
+  diesem Pfad ab und erkennt die Instanz an Host und Basispfad. Bestehende Verbindungen an der
+  Wurzel eines Hosts behalten ihre Kennung (sys-cr/app-connect#6).
+- Ist dein Konto für die App gesperrt oder lässt die Hochschule Konten mit
+  Admin- oder Root-Rolle nicht zu, sagt die App das nach dem Abmelden und
+  schon beim Verbinden und nennt Stud.IP im Browser als Weg, der offen bleibt.
+  Bisher erschien nur ein Verbindungsfehler (sys-cr/app-connect#61).
+- Hat die Hochschule einen Hinweis hinterlegt, etwa dass die App kein Angebot
+  der Hochschule ist, zeigt die App ihn nach dem Verbinden einmal an und lässt
+  ihn bestätigen. Hast du ihn schon in Stud.IP beim Erzeugen des QR-Codes
+  bestätigt, fragt die App nicht noch einmal. Er erscheint erst wieder, wenn
+  die Hochschule den Text ändert oder du alle lokalen Daten löschst
+  (sys-cr/app-connect#66).
+- Schlägt eine Anfrage wegen eines Fehlers im Stud.IP oder in der App
+  endgültig fehl, zeigt die App HTTP-Status, Fehlercode und Referenz. Du kannst
+  die Angaben kopieren oder, wenn deine Hochschule eine Support-Adresse
+  hinterlegt hat, gleich eine Mail an den Support öffnen. Derselbe Fehler
+  meldet sich höchstens alle 15 Minuten, Wartungspausen gar nicht. Damit der
+  Support den Fehler zuordnen kann, sendet die App bei ihren Anfragen an die
+  Schnittstelle deines Stud.IP (Daten, Verbindung, Anmeldung und Downloads,
+  auch aus der Dateien-App) ihre Versionsnummer mit, keine Angaben zu dir oder
+  deinem Gerät (sys-cr/app-connect#65).
+- Das Forum einer Veranstaltung öffnet in der App, ab Stud.IP 6.1 und soweit
+  das Stud.IP es für die App freigibt: Diskussionen durchsuchen, sortieren und
+  auf ungelesene eingrenzen, Beiträge lesen, antworten, zitieren und mit Emojis
+  reagieren. Geschlossene und angeheftete Diskussionen sind gekennzeichnet.
+  Gibt das Stud.IP das Forum nicht frei oder ist es älter, führt die App zum
+  Forum im Web.
+- Wer anonym geschrieben hat, bleibt auch in Zitaten anonym. Personen lassen
+  sich im Forum ausblenden wie in Blubber und bei Nachrichten, Beiträge melden.
+- Die Datenauskunft und der Datenschutztext der App nennen die Forumsbeiträge,
+  die auf dem Gerät gespeichert sind.
+
+### Geändert
+
+- Der Abgleich der Ankündigungen prüft mit einer einzigen Anfrage, ob das
+  Stud.IP nur Änderungen liefern kann, statt mit einer je Veranstaltung. Das
+  spart dem Server viele abgelehnte Anfragen.
+- Der Link zur Website unter „Über“ teilt der Seite mit, dass der Aufruf aus
+  der App kommt, und bei englischer App-Sprache auch die Sprache. Die Website
+  zeigt dann einen freiwilligen Spendenaufruf. Angaben zu dir oder deinem
+  Gerät enthält der Link nicht.
+- Der Name eines Blubber-Kanals steht im Kopf genau so, wie er geschrieben ist.
+  Bisher konnten Zeichen darin als Formatierung oder Link gedeutet werden.
+
+### Behoben
+
+- Das Abmelden bleibt nicht mehr stehen, wenn die Mitteilungszentrale des
+  iPhones nicht antwortet.
+
+## [1.0.2] – 2026-11-08
+
+### Hinzugefügt
+
+- Der Blubber-Block in Aktuelles trägt eine Überschrift mit Pfeil wie die
+  anderen Blöcke.
+
+### Geändert
+
+- Ausgeblendete Personen bleiben überall außen vor, nicht nur im Postfach und
+  im geöffneten Chat: Die Nachrichtenkachel in Aktuelles zeigt weder Betreff
+  noch Text von ihnen und zählt sie nicht mit, die Blubber-Liste zeigt ihre
+  Kommentare nicht in der Vorschau, die Zähler ungelesener Kommentare in
+  Liste, Kurskachel und Aktuelles lassen sie aus, und die Mitteilungen über
+  Neues melden nicht, was sie getan haben.
+- Das Widget mit den nächsten Sitzungen wechselt genau zu Beginn und Ende
+  jeder Sitzung statt erst zur nächsten vollen Stunde und zeigt nach jeder
+  Synchronisierung den neuen Stand. Der Hinweis zum Aktualisieren erscheint,
+  wenn die letzte erfolgreiche Synchronisierung mehr als 24 Stunden
+  zurückliegt. Veranstaltung und Raum werden in allen Widget-Größen
+  geschwärzt, solange das Gerät gesperrt ist, auch im Standby-Modus.
+- Melden geht auch, wenn die Hochschule keine Support-Adresse hinterlegt hat:
+  Die vorbereitete Mail geht dann an support@studapp2.de. Sie nennt weiter
+  nur Art und Kennungen des Inhalts, und du schickst sie selbst ab. Der
+  Datenschutztext nennt jetzt die E-Mails, die du selbst an
+  support@studapp2.de schickst.
+
+### Behoben
+
+- Nach einer Neuinstallation entfernt die App beim ersten Start Anmeldedaten,
+  Kalenderschlüssel und Gerätekennungen, die eine frühere Installation in der
+  Keychain hinterlassen hat.
+- Erinnerungen vor Terminen werden nacheinander neu geplant, sodass keine
+  Erinnerung an einen überholten Termin übrig bleibt.
+- Ein Download, der erst nach dem Abmelden fertig wird, landet nicht mehr im
+  Zwischenspeicher.
+- Bilder in Courseware-Texten werden wieder angezeigt, auch wenn Stud.IP der
+  Bilddatei eigene Warnmeldungen voranstellt. Statt „Bild nicht geladen“ führt
+  ein Bild, das die App nicht laden kann, zur Seite im Web. Als Bildtext
+  erscheint keine Dateiadresse mehr.
+- Verlinkte Dateien in Courseware-Texten tragen das Dateisymbol aus dem
+  Dateibereich und öffnen sich in der App statt im Browser.
+- Steht in einem Courseware-Text ein Bild in einer Tabelle neben dem Text,
+  erscheint es an seiner Stelle, und der Text darunter nutzt die volle Breite
+  statt einer schmalen Spalte.
+- Das eigene Profilbild aus Stud.IP erscheint in der Übersicht. Bisher standen
+  dort immer die Initialen.
+
+## [1.0.1] – 2026-11-07
+
+### Hinzugefügt
+
+- Antwortet eine Adresse, hat aber keine nutzbare Stud.App-Verbindung, sagt
+  der Verbindungsbildschirm, dass diese Hochschule noch nicht dabei ist, und
+  bietet „Anbindung wünschen“ an. Der Knopf öffnet eine vorbereitete Mail an
+  support@studapp2.de mit der Adresse; gesendet wird erst, wenn du sie
+  abschickst.
+
+## [1.0.0] – 2026-11-02
+
+### Hinzugefügt
+
+- Erste Version von Stud.App für das iPhone: Veranstaltungen, Termine,
+  Dateien, Ankündigungen, Nachrichten und Blubber aus dem Stud.IP deiner
+  Hochschule. Welche Funktionen erscheinen, legt die Hochschule über ihr
+  `app-connect`-Plugin fest.
+- Verbinden: den QR-Code aus *Profil → Einstellungen → Stud.App Verbindung*
+  scannen – der Code gilt fünf Minuten und nur einmal –, die Adresse des
+  Stud.IP eintippen oder im Browser anmelden. Die App zeigt Name und Adresse
+  der Hochschule zum Prüfen; danach steht das Gerät in deren Geräteliste.
+- Die Anmeldung läuft im Browser bei der Hochschule (OAuth 2.0 mit PKCE): Die
+  App sieht das Passwort nie, der Token liegt in der iOS-Keychain.
+- Wird das Gerät in Stud.IP entfernt, löscht die App die Daten dieser
+  Hochschule und bittet, sie neu zu verbinden.
+- Fünf Tabs in der Tableiste des Systems (ab iOS 26 schwebend): Aktuelles,
+  Termine, Dateien, Nachrichten und Veranstaltungen. Das Profilbild in
+  Aktuelles und das Kopfmenü öffnen die Einstellungen im Vollbild.
+- Der Startbildschirm „Aktuelles“: die nächsten Sitzungen mit der kommenden
+  hervorgehoben, darunter die Blöcke deiner Wahl – Ankündigungen, Nachrichten,
+  Dateien, Mensa und angepinnte Veranstaltungen als Kacheln in ihrer
+  Kursfarbe.
+- Veranstaltungen je Semester mit Kursfarben, Teilnehmenden und Suche; das
+  Verzeichnis durchsucht das Vorlesungsverzeichnis der Hochschule.
+- Die Kursseite beginnt mit einem Kopf in der Kursfarbe, darunter die nächste
+  Sitzung und der Ablaufplan, dann Kacheln für Lehrende, Teilnehmende, Dateien
+  und Ankündigungen, jede auf einer eigenen Seite. Sie zeigt die Zahl der
+  Teilnehmenden.
+- Anmelden geht über Stud.IP, und die App verfolgt die Anmeldung: Warteliste
+  und Losverfahren können Tage dauern – sie meldet sich, wenn der Platz da
+  ist.
+- Die Courseware einer Veranstaltung lesen, wenn die Hochschule sie
+  bereitstellt.
+- Ankündigungen der Veranstaltungen gebündelt lesen und als gelesen markieren,
+  auch alle auf einmal. Lehrende und Tutorinnen bearbeiten und löschen die
+  Ankündigungen ihrer Veranstaltungen; über jede Anfrage entscheidet Stud.IP,
+  eine Ablehnung wird angezeigt.
+- Farbschemata unter Einstellungen → Erscheinungsbild: das eigene der
+  Hochschule (aus ihrem app-connect-Erscheinungsbild), Aurora und acht
+  weitere, jedes mit Kurstönen nach Stud.IP-Farbgruppe und kontraststärkeren
+  Varianten für den barrierearmen Modus. Die Wahl bleibt nach dem Abmelden.
+- Die Farbe einer Veranstaltung lässt sich in der App ändern – aus der Liste,
+  von der Kursseite oder aus dem Stundenplan. Die Wahl bleibt auf dem Gerät,
+  übergeht die Stud.IP-Farbe und verschwindet beim Abmelden.
+- Stundenplan und Termine mit Wochenansicht und Ablaufplan; das Aktionsmenü
+  sichert oder druckt den Plan als PDF, mit dem Semester im Titel.
+- Kalender-Abonnement: Die App übergibt den Stundenplan als iCal-Feed an die
+  Kalender-App – den persönlichen Schlüssel holt sie bei der Hochschule ab,
+  wenn ihr app-connect das anbietet, sonst trägst du die Adresse der
+  Veröffentlichungsseite ein. Das Abo läuft nach dem Abmelden weiter, und der
+  Schlüssel lässt sich zurücksetzen.
+- In Stud.IP abgesagte Sitzungen sind als ausgefallen gekennzeichnet und
+  werden als nächste Sitzung übersprungen – in Aktuelles, auf der Kursseite
+  und im Widget.
+- Der Raum einer Sitzung öffnet Apple Karten oder den Raumfinder der
+  Hochschule, wenn ihr app-connect die Orte der Termine meldet; sonst bleibt
+  der Raum einfacher Text.
+- Erinnerungen vor Terminen (Einstellungen → Mitteilungen & Aktualisierung):
+  eine lokale Mitteilung 10, 30 oder 60 Minuten vor jeder Sitzung der nächsten
+  zwei Wochen, mit Veranstaltung, Beginn und Raum; ausgefallene Sitzungen
+  bekommen keine. Voreingestellt aus; das Abmelden nimmt jede geplante
+  Erinnerung zurück.
+- Die Dateien der Veranstaltungen als Ordner, mit Details und Vorschau,
+  Download, Teilen und Upload; zuletzt geöffnete Dateien stehen in Aktuelles.
+- Dokumentenscanner: fotografieren, weitere Seiten sammeln, als PDF
+  hochladen. Die Texterkennung läuft auf dem Gerät.
+- Einbindung in die Dateien-App: Die Ordner der Veranstaltungen erscheinen
+  dort als eigener Anbieter.
+- Die Nachrichten des Stud.IP-Postfachs lesen, nach ungelesenen filtern, als
+  gelesen markieren, schreiben und versenden.
+- Der Blubber-Chat, freiwillig über die Kachel „Blubber-Chats“ eingeblendet:
+  Stream, Direktchats und die Chats der Veranstaltungen, schreiben, eigene
+  Nachrichten bearbeiten und suchen.
+- Der Mensa-Speiseplan über OpenMensa und die Links der Hochschule, wenn ihr
+  app-connect sie meldet.
+- Ein Widget für den Startbildschirm mit den nächsten Sitzungen, deren
+  Terminpunkte dieselbe Stud.IP-Palette nutzen wie die App.
+- Aktualisierung im Hintergrund mit lokalen Mitteilungen über Neues.
+- Die Einstellungen sind in Seiten gegliedert: Profil, Schnellzugriff
+  (Hilfethemen, Support und Links der Hochschule), Erscheinungsbild,
+  Mitteilungen und Aktualisierung, Datenschutz, App-Sprache, dann Rechtliches
+  und Daten, Konto und Über. Die Datenschutzseite trägt einen Schalter für die
+  iPhone-Suche, der den Spotlight-Index der App leert oder neu aufbaut, und
+  zeigt den Stand der Berechtigungen für Mitteilungen und Kamera.
+- Die Sprache der App: wie das Gerät, Deutsch, Englisch oder wie im
+  Stud.IP-Profil.
+- Datenexport als JSON und als PDF mit Deckblatt – Erstellungsdatum,
+  Hochschule, die Zahl der Einträge je Abschnitt und das, was nicht im Export
+  steht und warum – sowie „Alle lokalen Daten löschen“.
+- Keine Käufe, keine Werbung, keine Tracking- oder Analysebibliotheken; die
+  App erhebt keine Nutzungsdaten. Die Datenschutzseite verweist auf die
+  Datenschutzerklärung der App und, wo die Hochschule eine nennt, auf ihre.
+- Barrierefreiheit nach WCAG 2.2 AA: VoiceOver, Dynamic Type bis zu den
+  größten Stufen, Reduce Motion, Reduce Transparency und ein zusätzlicher
+  barrierearmer Modus.
+- Einstellungen → Über nennt den Autor und zeigt die Lizenz
+  (GPL-3.0-or-later mit Zusatzbedingungen nach Abschnitt 7) samt der
+  vollständigen Lizenztexte, darunter einen kurzen Hinweis zu Urheber,
+  Lizenz, Weitergabe und Gewährleistung.
+- Lizenz: GPL-3.0-or-later mit Zusatzbedingungen nach Abschnitt 7
+  (`SUPPLEMENTAL-TERMS.txt`): Die rechtlichen Hinweise behalten die Nennung
+  „Stud.App von Bodo Steffen“ und den Lizenzhinweis, Ort und Gestaltung sind
+  frei. Geänderte Fassungen sind als solche zu kennzeichnen.
+
+## English
+
+All notable changes to this project are documented in this file. The format is
+based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
+project follows [Semantic Versioning](https://semver.org/).
+
+### [Unreleased]
+
+#### Added
+
+- The app runs on the iPad at full size: a sidebar with the five sections
+  replaces the tab bar there, long texts and forms keep a readable width, and the
+  settings open as a window in the centre. The sidebar can be collapsed and
+  opened again with the button at the top left. In a narrow window the tab bar
+  appears. What you are writing or have open stays when the layout changes.
+- A Stud.IP installed below a path of its host (such as
+  `https://example.org/studip/`) can be connected: the app reads the base path
+  from the QR code, the connect link (`path`) and a typed address
+  (`example.org/studip`, also from an address copied from the browser such as
+  `https://example.org/studip/dispatch.php/start`), asks the discovery below
+  that path and identifies the instance by host and base path. Existing connections at the root of a
+  host keep their id (sys-cr/app-connect#6).
+- If your account is blocked for the app, or the institution keeps admin and
+  root accounts out, the app says so after signing you out and already while
+  connecting, and names Stud.IP in the browser as the way that stays open.
+  Until now only a connection error appeared (sys-cr/app-connect#61).
+- If the institution has set a notice, such as that the app is not an offer of
+  the institution, the app shows it once after connecting and asks you to
+  confirm it. If you already confirmed it in Stud.IP when creating the QR code,
+  the app does not ask again. It returns only when the institution changes the
+  text or you delete all local data (sys-cr/app-connect#66).
+- When a request fails for good because of an error in Stud.IP or in the app,
+  the app shows the HTTP status, the error code and a reference. You can copy
+  the details or, if your institution names a support address, open a mail to
+  support right away. The same error shows up at most every 15 minutes, and
+  maintenance breaks never do. So that support can trace the error, the app
+  sends its version number with its requests to the interface of your Stud.IP
+  (data, connection, sign-in and downloads, also from the Files app), nothing
+  about you or your device (sys-cr/app-connect#65).
+- A course's forum opens in the app, from Stud.IP 6.1 on and as far as the
+  Stud.IP offers it to the app: search and sort discussions, narrow them down
+  to unread ones, read posts, reply, quote and react with emojis. Closed and
+  pinned discussions are marked. Where the Stud.IP does not offer the forum or
+  is older, the app leads to the forum on the web.
+- Whoever posted anonymously stays anonymous in quotes too. People can be
+  hidden in the forum as in Blubber and in messages, and posts reported.
+- The data export and the app's privacy text name the forum posts stored on
+  the device.
+
+#### Changed
+
+- The announcement sync checks with a single request whether the Stud.IP can
+  deliver changes only, instead of one per course. This saves the server many
+  refused requests.
+- The link to the website under About tells the site that the visit comes from
+  the app and, when the app runs in English, the language. The site then shows
+  a voluntary donation prompt. The link carries nothing about you or your
+  device.
+- The name of a Blubber channel appears in the header exactly as it was
+  written. Until now characters in it could be read as formatting or a link.
+
+#### Fixed
+
+- Signing out no longer hangs when the notification centre of the iPhone does
+  not answer.
+
+### [1.0.2] – 2026-11-08
+
+#### Added
+
+- The Blubber block on Latest carries a heading with a chevron like the other
+  blocks.
+
+#### Changed
+
+- Hidden people are left out everywhere, not only in the inbox and the open
+  chat: the messages tile on Latest shows neither subject nor text from them
+  and does not count them, the Blubber list does not preview their comments,
+  the unread comment counters of the list, the course tile and Latest leave
+  them out, and the notifications about what is new do not announce what they
+  did.
+- The widget with the upcoming sessions switches exactly at the start and end
+  of every session instead of at the next full hour and shows the new state
+  after every sync. The refresh hint appears when the last successful sync is
+  more than 24 hours old. Course and room are redacted in every widget size
+  while the device is locked, StandBy included.
+- Reporting works even when the university has set up no support address:
+  the prepared email then goes to support@studapp2.de. It still names only
+  the type and identifiers of the content, and you send it yourself. The
+  privacy text now names the emails you send to support@studapp2.de
+  yourself.
+
+#### Fixed
+
+- After a reinstall, the app removes on first launch the sign-in data,
+  calendar keys and device identifiers a previous installation left in the
+  keychain.
+- Reminders before events are rescheduled one after another, so no reminder
+  for an outdated date is left behind.
+- A download that finishes only after sign-out no longer lands in the cache.
+- Pictures in Courseware text show again, even when Stud.IP puts its own
+  warnings in front of the picture file. Instead of "Bild nicht geladen", a
+  picture the app cannot load leads to the page on the web. A file address
+  no longer appears as the caption.
+- Linked files in Courseware text carry the file icon of the files area and
+  open in the app instead of the browser.
+- A picture placed next to its text in a table of Courseware text appears in
+  its place, and the text below uses the full width instead of a narrow
+  column.
+- Your own Stud.IP profile picture shows in the overview. Until now it always
+  showed the initials.
+
+### [1.0.1] – 2026-11-07
+
+#### Added
+
+- When an address answers but has no usable Stud.App connection, the connect
+  screen says that this university is not on board yet and offers "Request
+  the connection". The button opens a prepared email to support@studapp2.de
+  with the address; nothing is sent until you send it.
+
+### [1.0.0] – 2026-11-02
+
+#### Added
+
+- First release of Stud.App for iPhone: courses, events, files, announcements,
+  messages and Blubber from your university's Stud.IP. Which features appear
+  is up to the university and its `app-connect` plugin.
+- Connecting: scan the QR code from *Profile → Settings → Stud.App connection*
+  – the code is valid for five minutes and once only –, enter the address of
+  your Stud.IP, or sign in in the browser. The app shows the university's name
+  and address to check; the device then appears in its device list.
+- The sign-in happens in the browser at the university (OAuth 2.0 with PKCE):
+  the app never sees the password, and the token is kept in the iOS keychain.
+- When the device is removed in Stud.IP, the app deletes that university's
+  data and asks to connect again.
+- Five tabs in the system tab bar (floating from iOS 26 on): Latest,
+  Schedule, Files, Messages and Courses. The profile picture on Latest and
+  the header menu open the settings full-screen.
+- The home screen "Latest": upcoming sessions with the next one highlighted,
+  then the blocks you choose – announcements, messages, files, mensa and
+  pinned courses as tiles in their course colour.
+- Courses per semester with course colours, participants and a search; the
+  directory searches the university's whole course catalogue.
+- The course page opens with a head in the course colour, the next session
+  right below it and the schedule plan, then tiles for lecturers,
+  participants, files and announcements, each on its own page. It shows the
+  number of participants.
+- Enrolling goes through Stud.IP, and the app follows the enrolment: a waiting
+  list or a draw can take days – it tells you when the place comes through.
+- Read the Courseware of a course where the university provides it.
+- Read the announcements of your courses in one place and mark them as read,
+  all at once as well. Lecturers and tutors edit and delete the announcements
+  of their courses; Stud.IP decides each request, a refusal is shown.
+- Colour schemes under Settings → Appearance: the university's own (from its
+  app-connect branding), Aurora and eight more, each with course tones by
+  Stud.IP colour group and increased-contrast variants for the low-barrier
+  mode. The choice stays after sign-out.
+- A course's colour can be changed in the app – from the course list, the
+  course page or the timetable. The choice stays on the device, overrides the
+  Stud.IP colour and is removed at sign-out.
+- Timetable and course dates with a week view and the schedule plan; the
+  action menu saves or prints the plan as a PDF, with the semester in the
+  title.
+- Calendar subscription: the app hands the timetable to the Calendar app as an
+  iCal feed – it fetches the personal key from the university where its
+  app-connect offers that, otherwise you enter the address of the publication
+  page. The subscription continues after sign-out, and the key can be reset.
+- Sessions cancelled in Stud.IP are marked as cancelled and skipped as the
+  next session – on Latest, the course page and the widget.
+- The room of a session opens Apple Maps or the university's room finder when
+  the university's app-connect announces the places of course dates;
+  otherwise the room stays plain text.
+- Reminders before sessions (Settings → Notifications & refresh): a local
+  notification 10, 30 or 60 minutes before each session of the next two weeks,
+  naming the course, the start and the room; cancelled sessions get none. Off
+  by default; sign-out withdraws every planned reminder.
+- The files of your courses as folders, with details and a preview, download,
+  sharing and upload; recently opened files appear on Latest.
+- A document scanner: photograph, collect further pages, upload as a PDF. The
+  text recognition runs on the device.
+- Integration with the Files app: the folders of your courses appear there as
+  a provider of their own.
+- Read the messages of the Stud.IP inbox, filter for unread ones, mark them as
+  read, and write and send messages.
+- The Blubber chat, shown by choice through the "Blubber chats" tile: the
+  stream, direct chats and the chats of your courses, writing, editing your
+  own messages and searching.
+- The canteen menu through OpenMensa and the university's links, where its
+  app-connect announces them.
+- A home screen widget with the upcoming sessions, whose event dots use the
+  same Stud.IP palette as the app.
+- Background refresh with local notifications about what is new.
+- The settings are organised into pages: profile, quick access (help topics,
+  the university's support and links), appearance, notifications and refresh,
+  privacy, app language, then legal and data, account and about. The privacy
+  page carries a switch for the iPhone search, which empties or rebuilds the
+  app's Spotlight index, and shows the state of the notification and camera
+  permissions.
+- The app's language: like the device, German, English or as in your Stud.IP
+  profile.
+- A data export as JSON and as a PDF with a cover page – creation date,
+  university, the number of entries per section and what is not in the export
+  and why – and "Delete all local data".
+- No purchases, no advertising, no tracking or analytics libraries; the app
+  collects no usage data. The privacy page links the app's privacy policy and,
+  where the university names one, theirs.
+- Accessibility to WCAG 2.2 AA: VoiceOver, Dynamic Type up to the largest
+  sizes, Reduce Motion, Reduce Transparency and an additional low-barrier
+  mode.
+- Settings → About names the author and shows the license
+  (GPL-3.0-or-later with additional terms under section 7) with the full
+  license texts, followed by a short notice on authorship, license,
+  redistribution and warranty.
+- License: GPL-3.0-or-later with additional terms under section 7
+  (`SUPPLEMENTAL-TERMS.txt`): the legal notices keep the attribution
+  "Stud.App by Bodo Steffen" and the license notice, place and design are
+  free. Modified versions are to be marked as such.

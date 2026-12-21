@@ -1,0 +1,21 @@
+{
+  "data": [
+    {
+      "type": "news",
+      "id": "page2-news-1",
+      "attributes": {
+        "topic": "Page 2 News A",
+        "body": "<p>p2a</p>",
+        "mkdate": 1700001000,
+        "chdate": 1700001000,
+        "expire": null
+      }
+    }
+  ],
+  "links": {
+    "self": "/jsonapi.php/v1/news?page%5Bnumber%5D=2&page%5Bsize%5D=1",
+    "next": null,
+    "first": "/jsonapi.php/v1/news?page%5Bnumber%5D=1&page%5Bsize%5D=1",
+    "last": "/jsonapi.php/v1/news?page%5Bnumber%5D=2&page%5Bsize%5D=1"
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "anonymous": false,
+        "chdate": "2026-12-19T10:26:13+01:00",
+        "content": "<!--HTML-->Hat jemand Aufgabe 2b verstanden?",
+        "content-html": "<div class=\"formatted-content ck-content\">Hat jemand Aufgabe 2b verstanden?</div>",
+        "mkdate": "2026-12-19T10:26:13+01:00"
+      },
+      "id": "posting-1",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-postings/posting-1"
+      },
+      "meta": {
+        "opengraph-urls": []
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "user-other",
+            "type": "forum-members"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-members/user-other"
+          }
+        },
+        "discussion": {
+          "data": {
+            "id": "discussion-1",
+            "type": "forum-discussions"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-1"
+          }
+        },
+        "posting": {
+          "data": null
+        },
+        "reactions": {
+          "data": [
+            {
+              "id": "1",
+              "type": "forum-posting-reactions"
+            },
+            {
+              "id": "2",
+              "type": "forum-posting-reactions"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/forum-postings/posting-1/reactions"
+          }
+        }
+      },
+      "type": "forum-postings"
+    },
+    {
+      "attributes": {
+        "anonymous": false,
+        "chdate": "2026-12-19T11:26:13+01:00",
+        "content": "<!--HTML-->Nutze das Majorantenkriterium.",
+        "content-html": "<div class=\"formatted-content ck-content\">Nutze das Majorantenkriterium.</div>",
+        "mkdate": "2026-12-19T11:26:13+01:00"
+      },
+      "id": "posting-2",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-postings/posting-2"
+      },
+      "meta": {
+        "opengraph-urls": []
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "user-other",
+            "type": "forum-members"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-members/user-other"
+          }
+        },
+        "discussion": {
+          "data": {
+            "id": "discussion-1",
+            "type": "forum-discussions"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-1"
+          }
+        },
+        "posting": {
+          "data": {
+            "id": "posting-1",
+            "type": "forum-postings"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-postings/posting-1"
+          }
+        },
+        "reactions": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/forum-postings/posting-2/reactions"
+          }
+        }
+      },
+      "type": "forum-postings"
+    },
+    {
+      "attributes": {
+        "anonymous": true,
+        "chdate": "2026-12-19T11:40:00+01:00",
+        "content": "Mir geht es genauso.",
+        "content-html": "<div class=\"formatted-content ck-content\">Mir geht es genauso.</div>",
+        "mkdate": "2026-12-19T11:40:00+01:00"
+      },
+      "id": "posting-3",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-postings/posting-3"
+      },
+      "meta": {
+        "opengraph-urls": []
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "user-me",
+            "type": "forum-members"
+          }
+        },
+        "discussion": {
+          "data": {
+            "id": "discussion-1",
+            "type": "forum-discussions"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-1"
+          }
+        },
+        "posting": {
+          "data": null
+        },
+        "reactions": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/forum-postings/posting-3/reactions"
+          }
+        }
+      },
+      "type": "forum-postings"
+    },
+    {
+      "attributes": {
+        "anonymous": true,
+        "chdate": "2026-12-19T11:50:00+01:00",
+        "content": "Mir auch.",
+        "content-html": "<div class=\"formatted-content ck-content\">Mir auch.</div>",
+        "mkdate": "2026-12-19T11:50:00+01:00"
+      },
+      "id": "posting-4",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-postings/posting-4"
+      },
+      "meta": {
+        "opengraph-urls": []
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "",
+            "type": "forum-members"
+          }
+        },
+        "discussion": {
+          "data": {
+            "id": "discussion-1",
+            "type": "forum-discussions"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-discussions/discussion-1"
+          }
+        },
+        "posting": {
+          "data": null
+        },
+        "reactions": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/forum-postings/posting-4/reactions"
+          }
+        }
+      },
+      "type": "forum-postings"
+    }
+  ],
+  "included": [
+    {
+      "attributes": {
+        "avatar_url": "https://hs.example/assets/images/avatars/user/nobody_normal.webp",
+        "name": "Maxi Muster",
+        "role": "author",
+        "username": "mmuster"
+      },
+      "id": "user-other",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-members/user-other"
+      },
+      "type": "forum-members"
+    },
+    {
+      "attributes": {
+        "avatar_url": "https://hs.example/assets/images/avatars/user/nobody_normal.webp",
+        "name": "Eigener Name",
+        "role": "author",
+        "username": "eigenes"
+      },
+      "id": "user-me",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-members/user-me"
+      },
+      "type": "forum-members"
+    },
+    {
+      "attributes": {
+        "avatar_url": "",
+        "name": "",
+        "role": "",
+        "username": ""
+      },
+      "id": "",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-members/"
+      },
+      "type": "forum-members"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-12-19T12:26:13+01:00",
+        "emoji": "👍",
+        "mkdate": "2026-12-19T12:26:13+01:00"
+      },
+      "id": "1",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-posting-reactions/1"
+      },
+      "relationships": {
+        "posting": {
+          "data": {
+            "id": "posting-1",
+            "type": "forum-postings"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-postings/posting-1"
+          }
+        },
+        "user": {
+          "data": {
+            "id": "user-other",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/user-other"
+          }
+        }
+      },
+      "type": "forum-posting-reactions"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-12-19T12:26:13+01:00",
+        "emoji": "👍",
+        "mkdate": "2026-12-19T12:26:13+01:00"
+      },
+      "id": "2",
+      "links": {
+        "self": "/jsonapi.php/v1/forum-posting-reactions/2"
+      },
+      "relationships": {
+        "posting": {
+          "data": {
+            "id": "posting-1",
+            "type": "forum-postings"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/forum-postings/posting-1"
+          }
+        },
+        "user": {
+          "data": {
+            "id": "user-me",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/user-me"
+          }
+        }
+      },
+      "type": "forum-posting-reactions"
+    }
+  ],
+  "links": {
+    "first": "/jsonapi.php/v1/forum-discussions/discussion-1/postings?include=author%2Creactions&page%5Boffset%5D=0&page%5Blimit%5D=30",
+    "last": "/jsonapi.php/v1/forum-discussions/discussion-1/postings?include=author%2Creactions&page%5Boffset%5D=0&page%5Blimit%5D=30"
+  },
+  "meta": {
+    "page": {
+      "limit": 30,
+      "offset": 0,
+      "total": 4
+    }
+  }
+}

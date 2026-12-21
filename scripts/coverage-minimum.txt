@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Bodo Steffen
+# Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
+#
+# Line-coverage ratchet for scripts/coverage.sh check: "<key> <percent>".
+# spm.* = swift test on macOS, xcode.* = UnitAndSnapshot on a simulator.
+# Raise a number when a run beats it by a point or more; never lower it
+# to make a change pass.
+#
+# Measured 2026-09-26 (Xcode 27, iPhone simulator). The UnitAndSnapshot
+# plan currently runs only StudAppTests on the simulator – the package test
+# targets it lists are not built – so only xcode.StudApp is ratcheted; the
+# packages come from swift test. Whether a package shows up as a target of
+# its own in the xcresult depends on how Xcode links it for the run (StudIpUI
+# was there in one run and folded into the app in the next), so a
+# xcode.<Package> key would make the gate flaky.
+spm.StudIpCore 82.9
+spm.StudIpPlatform 15.1
+spm.StudIpUI 3.4
+xcode.StudApp 21.5

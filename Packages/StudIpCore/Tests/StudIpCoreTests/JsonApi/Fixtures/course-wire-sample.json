@@ -1,0 +1,38 @@
+{
+  "data": {
+    "type": "courses",
+    "id": "524d319443940922d7847b5957b573ee",
+    "attributes": {
+      "course-number": "ANSS26.510",
+      "title": "English Linguistics II",
+      "subtitle": null,
+      "course-type": 1,
+      "description": "Sehen legen fest mehr wichtig sprechen.",
+      "location": null,
+      "miscellaneous": "studapp-demo:current:ss26"
+    },
+    "relationships": {
+      "institute": {
+        "links": { "related": "/institutes/357fc77fcf1387a131fda52add2fba8c" },
+        "data": { "type": "institutes", "id": "357fc77fcf1387a131fda52add2fba8c" }
+      },
+      "start-semester": {
+        "links": { "related": "/semesters/19df00acb680e66acd562ce28601f19e" },
+        "data": { "type": "semesters", "id": "19df00acb680e66acd562ce28601f19e" }
+      },
+      "end-semester": {
+        "links": { "related": "/semesters/19df00acb680e66acd562ce28601f19e" },
+        "data": { "type": "semesters", "id": "19df00acb680e66acd562ce28601f19e" }
+      },
+      "participating-institutes": {
+        "data": []
+      },
+      "file-refs": {
+        "links": { "related": "/courses/.../file-refs" }
+      }
+    },
+    "links": {
+      "self": "/courses/524d319443940922d7847b5957b573ee"
+    }
+  }
+}

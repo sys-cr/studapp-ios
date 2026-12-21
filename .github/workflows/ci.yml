@@ -1,0 +1,313 @@
+# .github/workflows/ci.yml
+#
+# PR gate for the iOS app. Runs on every push and PR against `main`
+# and release branches.
+#
+# Jobs:
+#   1. spdx            every Swift file carries the GPL-3.0-or-later
+#                      SPDX identifier, every SPDX header points to
+#                      the section-7 terms (SUPPLEMENTAL-TERMS.txt)
+#      dco             every commit of a pull request is signed off
+#                      (Developer Certificate of Origin 1.1)
+#   2. lint-spm        SwiftFormat + SwiftLint on SPM code (no Xcode needed)
+#   3. test-linux      `swift test` for the Linux-capable base package
+#   4. test-macos      `swift test` for all 3 SPM packages, the iOS-only
+#                      package tests and the app tests via `xcodebuild test`,
+#                      then the accessibility audit
+#                      for the app target
+#
+# The layout is three SPM packages under Packages/ – StudIpCore
+# (platform-neutral, Linux-capable), StudIpPlatform and StudIpUI (iOS,
+# built/tested on the macOS runner) – plus the app + UI tests via the
+# Stud.App.xcodeproj `StudApp-Dev` scheme.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main, "release/**"]
+  push:
+    branches: [main, "release/**"]
+
+# Cancel previous runs for the same ref so force pushes don't drain the
+# runner pool.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only token for every job; no job here writes to the repository.
+permissions:
+  contents: read
+
+jobs:
+
+  # ----------------------------------------------------------------------
+  # SPDX – every Swift source declares GPL-3.0-or-later and points to the
+  # section-7 additional terms.
+  # ----------------------------------------------------------------------
+  spdx:
+    name: SPDX license identifiers
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Every .swift file has SPDX-License-Identifier GPL-3.0-or-later
+        run: |
+          MISSING=$(git ls-files '*.swift' | while read -r f; do
+            grep -q 'SPDX-License-Identifier: GPL-3.0-or-later' "$f" || echo "$f"
+          done)
+          if [ -n "$MISSING" ]; then
+            echo "Missing SPDX identifier:" >&2
+            echo "$MISSING" >&2
+            exit 1
+          fi
+
+      # GPL-3.0 section 7: every file with the SPDX identifier points to the
+      # additional terms on the line right after its copyright line. Same
+      # check as guard_license_headers in scripts/check.sh.
+      - name: Every SPDX header points to SUPPLEMENTAL-TERMS.txt
+        run: |
+          POINTER='Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt'
+          MISSING=$(git ls-files -- App Packages Extensions StudAppTests StudAppUITests scripts |
+            grep -v '\.md$' | while read -r f; do
+              grep -q 'SPDX-License-Identifier: GPL-3.0-or-later' "$f" || continue
+              awk -v p="$POINTER" 'prev ~ /SPDX-FileCopyrightText: / && index($0, p) { found = 1 } { prev = $0 } END { exit !found }' "$f" ||
+                echo "$f"
+            done)
+          if [ -n "$MISSING" ]; then
+            echo "Missing \"$POINTER\" after the copyright line:" >&2
+            echo "$MISSING" >&2
+            exit 1
+          fi
+
+  # ----------------------------------------------------------------------
+  # DCO – every commit of a pull request carries a Signed-off-by line.
+  # ----------------------------------------------------------------------
+  dco:
+    name: DCO sign-off
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check Signed-off-by on every commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          FAIL=0
+          for c in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
+            if ! git log -1 --format=%B "$c" | grep -qE '^Signed-off-by: .+ <.+>$'; then
+              echo "Commit $c has no Signed-off-by line (use git commit -s)." >&2
+              FAIL=1
+            fi
+          done
+          exit $FAIL
+
+  # ----------------------------------------------------------------------
+  # 2) Lint – SwiftFormat (read-only) + SwiftLint
+  # ----------------------------------------------------------------------
+  lint-spm:
+    name: Lint (SwiftFormat + SwiftLint)
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # Pinned to the versions the code is formatted and linted with.
+      # Homebrew installs whatever is newest, and a rule added
+      # upstream would turn CI red without a code change. The checksums are
+      # the ones GitHub lists for the release assets.
+      - name: Install SwiftLint + SwiftFormat (pinned)
+        env:
+          SWIFTFORMAT_VERSION: "0.61.0"
+          SWIFTFORMAT_SHA256: "0356130b976e0cc1022dd6712da7a23319203125ba208fad9f37b06e9feca994"
+          SWIFTLINT_VERSION: "0.63.2"
+          SWIFTLINT_SHA256: "c59a405c85f95b92ced677a500804e081596a4cae4a6a485af76065557d6ed29"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLo swiftformat.zip \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/$SWIFTFORMAT_VERSION/swiftformat.zip"
+          echo "$SWIFTFORMAT_SHA256  swiftformat.zip" | shasum -a 256 -c -
+          curl -fsSLo swiftlint.zip \
+            "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/portable_swiftlint.zip"
+          echo "$SWIFTLINT_SHA256  swiftlint.zip" | shasum -a 256 -c -
+          mkdir -p tools
+          unzip -oq swiftformat.zip -d tools
+          unzip -oq swiftlint.zip -d tools
+          chmod +x tools/swiftformat tools/swiftlint
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          tools/swiftformat --version
+          tools/swiftlint version
+
+      - name: SwiftFormat (read-only check)
+        run: swiftformat --lint .
+
+      # Not --strict: the rule set is deliberately two-tier. A warning marks
+      # the guideline (function 60 lines, file 500, complexity 7), an error
+      # marks the ceiling that always blocks (200 / 1000 / 10). --strict
+      # collapses both into "blocking" and defeats that design.
+      - name: SwiftLint (errors block, guidelines do not)
+        run: swiftlint
+
+  # ----------------------------------------------------------------------
+  # 3) SPM tests on Linux – the platform-neutral base package only.
+  #
+  # StudIpPlatform + StudIpUI depend on Apple-only frameworks and are
+  # covered by the macOS job below.
+  # ----------------------------------------------------------------------
+  test-linux:
+    name: SPM tests (Linux, StudIpCore)
+    runs-on: ubuntu-22.04
+    # Current Swift release, like the current Xcode on macOS.
+    container: swift:latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # Tests must inherit StudIpTestCase, which works around an XCTest
+      # run-loop hang on Linux; a plain XCTestCase can stall the job.
+      - name: Test classes use StudIpTestCase
+        working-directory: Packages/StudIpCore
+        run: |
+          if grep -rnE 'class \w+:\s*XCTestCase\b' Tests --exclude=StudIpTestCase.swift; then
+            echo "Inherit StudIpTestCase instead of XCTestCase." >&2
+            exit 1
+          fi
+
+      - name: swift test (StudIpCore)
+        working-directory: Packages/StudIpCore
+        run: swift test --parallel
+
+  # ----------------------------------------------------------------------
+  # 4) macOS – all 3 SPM packages via `swift test`, then the app + UI
+  #    tests via `xcodebuild test`.
+  #
+  # Xcode is the newest stable one on the runner, selected by
+  # scripts/select-latest-xcode.sh.
+  # ----------------------------------------------------------------------
+  test-macos:
+    name: SPM tests + app build (macOS)
+    # Xcode 27 image: the snapshot references are recorded on iOS 27, and the
+    # Xcode 26 command-line SwiftPM copies the Core Data model instead of
+    # compiling it.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          # Reference images for the snapshot tests live in Git LFS.
+          lfs: true
+
+      # Always the newest stable Xcode on the runner.
+      - name: Select Xcode
+        run: ./scripts/select-latest-xcode.sh
+
+      # The snapshot references are recorded on an iPhone 16 Pro. An image
+      # may ship only newer models; the device type is still part of Xcode,
+      # so the simulator is created when it is missing.
+      - name: Ensure an iPhone 16 Pro simulator
+        run: |
+          set -euo pipefail
+          if ! xcrun simctl list devices available | grep -q "iPhone 16 Pro ("; then
+            # Newest runtime that supports the model; an image may also carry
+            # device-specific runtimes that refuse it.
+            runtime="$(xcrun simctl list runtimes -j | jq -r '
+              [.runtimes[] | select(.isAvailable and any(.supportedDeviceTypes[]?;
+                .identifier == "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro"))]
+              | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')"
+            xcrun simctl create "iPhone 16 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$runtime"
+          fi
+          xcrun simctl list devices available | grep "iPhone 16 Pro ("
+
+      - name: Show Xcode + Swift Version
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: swift test – SPM packages (3)
+        run: |
+          set -e
+          for pkg in StudIpCore StudIpPlatform StudIpUI; do
+            echo "=== ${pkg} ==="
+            (cd "Packages/${pkg}" && swift test)
+          done
+
+      # `swift test` builds the packages for macOS, where every test
+      # behind `#if os(iOS)` / `#if canImport(UIKit)` compiles away: the
+      # Core Data repositories and the rendered components are exactly
+      # the parts that only exist on the device. Running the same two
+      # packages against a simulator is what puts them in front of CI.
+      - name: xcodebuild test – iOS-only package tests (simulator)
+        run: |
+          set -e
+          for pkg in StudIpPlatform StudIpUI; do
+            echo "=== ${pkg} (simulator) ==="
+            (cd "Packages/${pkg}" && xcodebuild test \
+              -scheme "${pkg}" \
+              -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest')
+          done
+
+      # Every step above builds Debug. Code referring to a Debug-only type
+      # compiles there and breaks only the archive, so the shipping
+      # configuration is compiled on its own, unsigned.
+      - name: xcodebuild build – Release configuration
+        run: |
+          xcodebuild build \
+            -project Stud.App.xcodeproj \
+            -scheme StudApp-Dev \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: xcodebuild docbuild – DocC, warnings are errors
+        run: |
+          xcodebuild docbuild \
+            -project Stud.App.xcodeproj \
+            -scheme StudApp-Dev \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            OTHER_DOCC_FLAGS='--warnings-as-errors'
+
+      # A failing snapshot writes the image it took to SNAPSHOT_ARTIFACTS
+      # (TEST_RUNNER_ passes it into the simulator); the step below uploads
+      # them, so a difference can be looked at instead of guessed.
+      - name: xcodebuild test – app target
+        env:
+          TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ runner.temp }}/snapshot-failures
+        run: |
+          xcodebuild test \
+            -project Stud.App.xcodeproj \
+            -scheme StudApp-Dev \
+            -testPlan UnitAndSnapshot \
+            -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'
+
+      - name: Upload failed snapshots
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: snapshot-failures
+          path: ${{ runner.temp }}/snapshot-failures
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: xcodebuild test – accessibility audit
+        run: |
+          xcodebuild test \
+            -project Stud.App.xcodeproj \
+            -scheme StudApp-Dev \
+            -testPlan AccessibilityAudit \
+            -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'

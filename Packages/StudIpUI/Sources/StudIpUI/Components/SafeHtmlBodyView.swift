@@ -1,0 +1,347 @@
+//
+//  SafeHtmlBodyView.swift
+//  StudIpUI / Components
+//
+//  SPDX-License-Identifier: GPL-3.0-or-later
+//  SPDX-FileCopyrightText: 2026 Bodo Steffen
+//  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
+//
+//  Restricted WKWebView wrapper for rendering XSS-sanitized Stud.IP
+//  HTML bodies (news, events).
+//
+//  Defense in depth (two lines):
+//    1. HtmlBodySanitizer (StudIpCore) has removed scripts / on*
+//       attributes / dangerous URL schemes before persistence –
+//       the input is already "safe".
+//    2. This view also sets:
+//       - `WKWebpagePreferences.allowsContentJavaScript = false` (no JS)
+//       - `WKPreferences.javaScriptCanOpenWindowsAutomatically = false`
+//       - `WKPreferences.isFraudulentWebsiteWarningEnabled = true`
+//       - CSP meta `default-src 'none'; img-src data:;
+//         style-src 'unsafe-inline'; font-src 'self'` – only inline
+//         `data:` images render; remote images (tracking pixels) are
+//         blocked
+//       - `scrollView.isScrollEnabled = false` – the outer SwiftUI
+//         `ScrollView` scrolls; the WebView reports its height via KVO
+//       - Link taps are intercepted: a caller's link handler may claim
+//         one (Courseware opens files of the instance in the app); any
+//         other web link goes through the SwiftUI `openURL` environment
+//         to the system browser (system ATS applies)
+//
+//  Belongs to the very short list of UIKit islands (alongside
+//  QLPreviewController and FileProviderUIExtension). SwiftUI has no
+//  native WebView wrapper, and a custom render engine would be
+//  significantly more code and risk.
+//
+
+#if canImport(UIKit)
+
+    import SwiftUI
+    import UIKit
+    import WebKit
+
+    /// Restricted WKWebView that renders XSS-sanitized HTML and adapts to
+    /// the SwiftUI `ScrollView` height.
+    ///
+    /// **Expectation for `html`:** it should already have gone through
+    /// HtmlBodySanitizer/sanitize(_:). This view layers a second line of
+    /// defense on top (no JS, CSP, link hijack), but unsanitized input is
+    /// still not permitted.
+    public struct SafeHtmlBodyView: View {
+        private let html: String
+        private let linkHandler: (@MainActor (URL) -> Bool)?
+
+        /// Initializes the view with an already-sanitized HTML body.
+        ///
+        /// - Parameters:
+        ///   - html: HTML string that has gone through
+        ///     HtmlBodySanitizer/sanitize(_:) in `StudIpCore`. Typically
+        ///     `Announcement.bodyHtml` or `Event.descriptionHtml`.
+        ///   - linkHandler: Asked first for every tapped link; returns
+        ///     `true` when it handled the link itself. Links it leaves
+        ///     alone follow the default: web links open in the browser,
+        ///     everything else is dropped.
+        public init(html: String, linkHandler: (@MainActor (URL) -> Bool)? = nil) {
+            self.html = html
+            self.linkHandler = linkHandler
+        }
+
+        /// The restricted web view rendering the HTML.
+        public var body: some View {
+            SafeHtmlBodyRepresentable(html: self.html, linkHandler: self.linkHandler)
+        }
+    }
+
+    // MARK: - UIViewRepresentable
+
+    private struct SafeHtmlBodyRepresentable: UIViewRepresentable {
+        let html: String
+        let linkHandler: (@MainActor (URL) -> Bool)?
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.openURL) private var openURL
+
+        func makeCoordinator() -> Coordinator {
+            Coordinator(openURL: self.openURL)
+        }
+
+        func makeUIView(context: Context) -> ContentSizingWebView {
+            let configuration = WKWebViewConfiguration()
+            configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+            configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+            configuration.preferences.isFraudulentWebsiteWarningEnabled = true
+
+            let webView = ContentSizingWebView(frame: .zero, configuration: configuration)
+            webView.scrollView.isScrollEnabled = false
+            webView.scrollView.bounces = false
+            webView.isOpaque = false
+            webView.backgroundColor = .clear
+            webView.scrollView.backgroundColor = .clear
+            webView.navigationDelegate = context.coordinator
+            webView.setContentHuggingPriority(.required, for: .vertical)
+            webView.setContentCompressionResistancePriority(.required, for: .vertical)
+
+            // KVO on contentSize.height – reports height to SwiftUI via
+            // intrinsicContentSize invalidation; the outer ScrollView adapts
+            // automatically.
+            context.coordinator.observeHeight(of: webView)
+
+            return webView
+        }
+
+        func updateUIView(_ webView: ContentSizingWebView, context: Context) {
+            context.coordinator.linkHandler = self.linkHandler
+            let wrapped = Self.wrappedHtml(self.html, scheme: self.colorScheme)
+            // SwiftUI calls this on every parent update; reloading unchanged
+            // content would reset the measured height and flicker.
+            guard wrapped != context.coordinator.loadedHtml else { return }
+            context.coordinator.loadedHtml = wrapped
+            webView.loadHTMLString(wrapped, baseURL: nil)
+        }
+
+        static func dismantleUIView(_ webView: ContentSizingWebView, coordinator: Coordinator) {
+            coordinator.stopObserving()
+        }
+
+        // MARK: - HTML wrapper
+
+        /// Wraps the body in the `<html>...<body>{...}</body></html>` skeleton.
+        /// Sets CSP, viewport, light/dark CSS, and Stud.IP-typical typography.
+        private static func wrappedHtml(_ body: String, scheme: ColorScheme) -> String {
+            let textColor = scheme == .dark ? "#FFFFFF" : "#000000"
+            let linkColor = scheme == .dark ? "#5AC8FA" : "#007AFF"
+            let mutedColor = scheme == .dark ? "#A0A0A0" : "#6B6B6B"
+
+            return """
+            <!DOCTYPE html>
+            <html>
+            <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <!-- Privacy by design: `img-src data:` only. Remote (http/https)
+                 images are intentionally blocked so embedded tracking pixels
+                 cannot phone home (read-receipt + IP leak) when an
+                 announcement or message is rendered. A future tap-to-load
+                 affordance could re-enable remote images per item on explicit
+                 user intent. -->
+            <meta http-equiv="Content-Security-Policy"
+                  content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src 'self'">
+            <style>
+              body {
+                font-family: -apple-system, system-ui, sans-serif;
+                font-size: 17px;
+                line-height: 1.5;
+                margin: 0;
+                padding: 0;
+                color: \(textColor);
+                background: transparent;
+                -webkit-text-size-adjust: 100%;
+                word-wrap: break-word;
+                overflow-wrap: anywhere;
+              }
+              p { margin: 0 0 1em 0; }
+              p:last-child { margin-bottom: 0; }
+              a { color: \(linkColor); }
+              strong, b { font-weight: 600; }
+              em, i { font-style: italic; }
+              ul, ol { margin: 0 0 1em 1.25em; padding: 0; }
+              li { margin: 0 0 0.25em 0; }
+              h1, h2, h3, h4, h5, h6 { font-weight: 600; margin: 0 0 0.5em 0; line-height: 1.3; }
+              h1 { font-size: 22px; }
+              h2 { font-size: 20px; }
+              h3 { font-size: 18px; }
+              h4, h5, h6 { font-size: 17px; }
+              blockquote {
+                margin: 0 0 1em 0;
+                padding: 0.25em 0 0.25em 0.75em;
+                border-left: 3px solid \(mutedColor);
+                color: \(mutedColor);
+              }
+              code, pre {
+                font-family: ui-monospace, SFMono-Regular, monospace;
+                font-size: 15px;
+              }
+              pre { white-space: pre-wrap; }
+              img { max-width: 100%; height: auto; }
+              /* Icon in front of a link to a file of the instance. */
+              img.studapp-file-icon { width: 1.4em; height: 1.4em; vertical-align: -0.4em; margin-right: 0.3em; }
+              hr { border: none; border-top: 1px solid \(mutedColor); margin: 1em 0; }
+            </style>
+            </head>
+            <body>
+            \(body)
+            </body>
+            </html>
+            """
+        }
+
+        // MARK: - Coordinator (Navigation + KVO)
+
+        @MainActor
+        final class Coordinator: NSObject, WKNavigationDelegate {
+            private let openURL: OpenURLAction
+            /// Claims links before the default handling.
+            var linkHandler: (@MainActor (URL) -> Bool)?
+            private var heightObservation: NSKeyValueObservation?
+            /// The document last handed to the web view.
+            var loadedHtml: String?
+
+            init(openURL: OpenURLAction) {
+                self.openURL = openURL
+            }
+
+            func observeHeight(of webView: ContentSizingWebView) {
+                self.heightObservation = webView.scrollView.observe(
+                    \.contentSize,
+                    options: [.new]
+                ) { [weak webView] _, _ in
+                    Task { @MainActor in
+                        guard let webView else { return }
+                        let newHeight = webView.scrollView.contentSize.height
+                        if abs(webView.intrinsicSize.height - newHeight) > 0.5 {
+                            webView.intrinsicSize = CGSize(
+                                width: UIView.noIntrinsicMetric,
+                                height: newHeight
+                            )
+                            webView.invalidateIntrinsicContentSize()
+                        }
+                    }
+                }
+            }
+
+            func stopObserving() {
+                self.heightObservation?.invalidate()
+                self.heightObservation = nil
+            }
+
+            /// Initial load is allowed; all further clicks are intercepted
+            /// and routed to the link handler or the system browser.
+            func webView(
+                _ webView: WKWebView,
+                decidePolicyFor navigationAction: WKNavigationAction,
+                decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+            ) {
+                switch navigationAction.navigationType {
+                case .linkActivated:
+                    if let url = navigationAction.request.url, self.linkHandler?(url) == true {
+                        decisionHandler(.cancel)
+                        return
+                    }
+                    // Only hand web links to the system browser. Dropping
+                    // non-web schemes (custom app schemes, `tel:`, `sms:` …)
+                    // closes a deep-link-hijack vector should a scheme ever
+                    // survive the body sanitizer (defense in depth).
+                    if let url = navigationAction.request.url,
+                       let scheme = url.scheme?.lowercased(),
+                       scheme == "http" || scheme == "https" {
+                        self.openURL(url)
+                    }
+                    decisionHandler(.cancel)
+                case .other:
+                    // `loadHTMLString(_:baseURL: nil)` arrives as `.other` on
+                    // `about:blank` – the only navigation this view needs.
+                    // A `<meta http-equiv="refresh">` that slipped through
+                    // the sanitizer is `.other` too, but targets a real URL:
+                    // it would load a foreign page, without our CSP, inside
+                    // the app. Anything but `about:` is refused.
+                    let scheme = navigationAction.request.url?.scheme?.lowercased()
+                    decisionHandler(scheme == "about" ? .allow : .cancel)
+                default:
+                    // Block form submit, reload, back-forward, form resubmit, etc.
+                    decisionHandler(.cancel)
+                }
+            }
+        }
+    }
+
+    // MARK: - ContentSizingWebView
+
+    /// `WKWebView` that derives its `intrinsicContentSize` from the
+    /// coordinator's KVO on `scrollView.contentSize` – this way SwiftUI
+    /// knows the height and the outer `ScrollView` adapts.
+    final class ContentSizingWebView: WKWebView {
+        var intrinsicSize: CGSize = .zero
+
+        override var intrinsicContentSize: CGSize {
+            self.intrinsicSize == .zero
+                ? CGSize(width: UIView.noIntrinsicMetric, height: 0)
+                : self.intrinsicSize
+        }
+    }
+
+#else
+
+    // Non-iOS platform (e.g. macOS host for `swift test`): stub so the
+    // package still builds. Never rendered on macOS – the app targets
+    // run only on iOS.
+
+    import SwiftUI
+
+    /// Non-UIKit stub that shows the HTML source as plain text.
+    public struct SafeHtmlBodyView: View {
+        private let html: String
+        /// Creates the stub view with the HTML string; links are not shown.
+        public init(html: String, linkHandler: (@MainActor (URL) -> Bool)? = nil) {
+            self.html = html
+        }
+
+        /// The HTML rendered as verbatim text.
+        public var body: some View {
+            Text(verbatim: self.html)
+                .font(StudAppFont.body)
+                .foregroundStyle(.primary)
+        }
+    }
+
+#endif
+
+// MARK: - Previews (iOS-only)
+
+#if DEBUG && canImport(UIKit)
+
+    #Preview("Standard Body") {
+        ScrollView {
+            SafeHtmlBodyView(html: """
+            <p>Liebe Studierende,</p>
+            <p>der <strong>Klausurtermin</strong> wurde verschoben.</p>
+            <ul>
+              <li>Neuer Termin: <em>15.05.</em></li>
+              <li>Raum bleibt unverändert</li>
+            </ul>
+            <p>Bei Fragen: <a href=\"https://studip.example.org/\">Stud.IP-Hilfe</a></p>
+            """)
+            .padding()
+        }
+    }
+
+    #Preview("Dark") {
+        ScrollView {
+            SafeHtmlBodyView(html: """
+            <p>Anmeldung läuft bis zum <strong>30.06.</strong></p>
+            <blockquote>Wer später kommt, zahlt mehr.</blockquote>
+            """)
+            .padding()
+        }
+        .preferredColorScheme(.dark)
+    }
+
+#endif

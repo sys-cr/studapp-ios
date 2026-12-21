@@ -1,0 +1,238 @@
+//
+//  SettingsView+QuickAccess.swift
+//  App / Features / Settings
+//
+//  SPDX-License-Identifier: GPL-3.0-or-later
+//  SPDX-FileCopyrightText: 2026 Bodo Steffen
+//  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
+//
+//  The top of the settings: quick access to help and support – the app's
+//  help topics, the institution's service and its links – then the four
+//  settings pages with a one-line summary each.
+//
+//  The institution's support address is remote input and is validated by
+//  `SupportEmailSanitizer` before it reaches the composer; its links are
+//  https-validated and domain-allowlisted by `ExternalLinkSanitizer`.
+//
+
+import StudIpCore
+import StudIpUI
+import SwiftUI
+
+extension SettingsView {
+    // MARK: - Quick access
+
+    var quickAccessSection: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            StudAppSectionHeading("feat.settings.quick.header")
+                .padding(.horizontal, Spacing.xs)
+            StudAppTileGrid {
+                self.supportTiles
+                self.linkTiles
+            }
+            Text("feat.settings.support.footer")
+                .font(StudAppFont.caption)
+                .foregroundStyle(StudAppColor.textSecondary)
+                .padding(.horizontal, Spacing.xs)
+        }
+    }
+
+    @ViewBuilder private var supportTiles: some View {
+        self.quickTile("feat.settings.quick.help", symbol: .systemImage("questionmark.circle"), id: "help") {
+            self.showsHelpOverview = true
+        }
+        if let orgSupportEmail {
+            self.quickTile(
+                "feat.settings.quick.org_support",
+                symbol: .systemImage("building.columns"),
+                id: "org_support"
+            ) {
+                self.writeMail(
+                    to: orgSupportEmail,
+                    subject: String(localized: "feat.settings.support.hochschule.mail.subject")
+                )
+            }
+        }
+        // Questions about the app itself go to its maintainers, on every site.
+        self.quickTile(
+            "feat.settings.quick.app_support",
+            symbol: .systemImage("iphone.gen3"),
+            id: "app_support"
+        ) {
+            self.writeMail(
+                to: ProjectAttribution.current.supportEmail,
+                subject: String(localized: "feat.settings.support.app.mail.subject")
+            )
+        }
+    }
+
+    /// The institution's own links (campus management, library …).
+    private var linkTiles: some View {
+        ForEach(self.hochschulLinks) { (link: ExternalLink) in
+            self.quickTile(
+                link.displayLabelKey,
+                symbol: StudAppIconTileSource.systemImage(link.icon ?? link.type.defaultSymbolName),
+                id: "link.\(link.id)"
+            ) {
+                self.openExternalURL(link.url)
+            }
+        }
+    }
+
+    private func quickTile(
+        _ title: LocalizedStringKey,
+        symbol: StudAppIconTileSource,
+        id: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            StudAppTargetTile(title: title, symbol: symbol)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("settings.quick.\(id)")
+    }
+
+    /// Opens a new mail; without a mail app the system refuses `mailto:`
+    /// silently, so the address is shown instead.
+    private func writeMail(to address: String, subject: String) {
+        guard let url = Self.mailtoURL(address: address, subject: subject) else { return }
+        self.openExternalURL(url) { accepted in
+            if !accepted { self.unreachableSupportAddress = address }
+        }
+    }
+
+    /// Builds the composer URL. Subject goes through `URLQueryItem`, so a
+    /// localized subject cannot break the URL structure.
+    static func mailtoURL(address: String, subject: String) -> URL? {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = address
+        components.queryItems = [URLQueryItem(name: "subject", value: subject)]
+        return components.url
+    }
+
+    // MARK: - Settings pages
+
+    /// "Notifications on · Reminder 30 min before".
+    private var notificationsSummary: Text {
+        let files = Text(self.notificationsEnabled
+            ? "feat.settings.notifications.summary.on"
+            : "feat.settings.notifications.summary.off")
+        guard self.sessionRemindersEnabled else { return files }
+        let lead = SessionReminderLeadTime(storedMinutes: self.sessionReminderLeadMinutes)
+        return files + Text(verbatim: " · ") + Text(NotificationSettingsView.leadKey(lead))
+    }
+
+    var settingsLinksSection: some View {
+        StudAppSettingsGroup("tab.settings.title") {
+            NavigationLink { AppearanceSettingsView() } label: {
+                StudAppSettingsLinkLabel(
+                    "feat.settings.appearance.header",
+                    summary: Text(self.appearanceOverride.displayKey) + Text(verbatim: " · ")
+                        + Text(LocalizedStringKey(AppearanceSettingsView.stringKey(self.schemes.active.id, "name"))),
+                    symbol: .systemImage("circle.lefthalf.filled")
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.page.appearance")
+            StudAppSettingsDivider()
+            NavigationLink {
+                NotificationSettingsView(
+                    onRequestNotificationPermission: self.onRequestNotificationPermission,
+                    onSessionRemindersChange: self.onSessionRemindersChange
+                )
+            } label: {
+                StudAppSettingsLinkLabel(
+                    "feat.settings.notifications.title",
+                    summary: self.notificationsSummary,
+                    symbol: .systemImage("bell")
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.page.notifications")
+            StudAppSettingsDivider()
+            NavigationLink {
+                PrivacySettingsView(
+                    onAnalyticsToggleChange: self.onAnalyticsToggleChange,
+                    onSpotlightToggleChange: self.onSpotlightToggleChange,
+                    institutionPrivacyURL: self.institutionPrivacyURL
+                )
+            } label: {
+                StudAppSettingsLinkLabel(
+                    "feat.settings.privacy.header",
+                    summary: self.privacySummary,
+                    symbol: .systemImage("hand.raised")
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.page.privacy")
+            StudAppSettingsDivider()
+            NavigationLink { LanguageSettingsView() } label: {
+                StudAppSettingsLinkLabel(
+                    "feat.settings.language.header",
+                    summary: Text(self.followStudIpLanguage
+                        ? "feat.settings.language.summary.studip"
+                        : "feat.settings.language.summary.system"),
+                    symbol: .systemImage("globe")
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.page.language")
+        }
+    }
+
+    /// Usage statistics while the switch is offered, else the iPhone search.
+    private var privacySummary: Text {
+        if Self.showsUsageStatistics {
+            return Text(self.matomoOptIn
+                ? "feat.settings.privacy.summary.statistics_on"
+                : "feat.settings.privacy.summary.statistics_off")
+        }
+        return Text(self.spotlightEnabled
+            ? "feat.settings.privacy.summary.search_on"
+            : "feat.settings.privacy.summary.search_off")
+    }
+
+    private var appearanceOverride: AppColorSchemeOverride {
+        AppColorSchemeOverride(rawValue: self.appearanceOverrideRaw) ?? .system
+    }
+}
+
+extension ExternalLink {
+    /// The label to render: the curated override if present, else a localized
+    /// default for the link type.
+    var displayLabelKey: LocalizedStringKey {
+        if let label, !label.isEmpty {
+            return LocalizedStringKey(label)
+        }
+        return self.type.defaultLabelKey
+    }
+}
+
+extension ExternalLinkType {
+    /// Localized default label, used when the org record omits one.
+    var defaultLabelKey: LocalizedStringKey {
+        switch self {
+        case .campusManagement: "feat.settings.hochschule.link.campus_management"
+        case .homepage: "feat.settings.hochschule.link.homepage"
+        case .mensa: "feat.settings.hochschule.link.mensa"
+        case .library: "feat.settings.hochschule.link.library"
+        case .itHelp: "feat.settings.hochschule.link.it_help"
+        case .privacyPolicy: "feat.settings.privacy.policy.institution_link"
+        case .other: "feat.settings.hochschule.link.other"
+        }
+    }
+
+    /// Default SF Symbol, used when the org record omits an icon.
+    var defaultSymbolName: String {
+        switch self {
+        case .campusManagement: "graduationcap"
+        case .homepage: "globe"
+        case .mensa: "fork.knife"
+        case .library: "books.vertical"
+        case .itHelp: "lifepreserver"
+        case .privacyPolicy: "lock.shield"
+        case .other: "link"
+        }
+    }
+}

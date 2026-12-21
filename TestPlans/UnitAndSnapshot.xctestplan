@@ -1,0 +1,75 @@
+{
+  "configurations": [
+    {
+      "id": "8C1E6A0B-2F4D-4B7A-9E51-3D2C7B6A1F01",
+      "name": "Default",
+      "options": {
+        "codeCoverage": {
+          "targets": [
+            {
+              "containerPath": "container:Packages/StudIpCore",
+              "identifier": "StudIpCore",
+              "name": "StudIpCore"
+            },
+            {
+              "containerPath": "container:Packages/StudIpPlatform",
+              "identifier": "StudIpPlatform",
+              "name": "StudIpPlatform"
+            },
+            {
+              "containerPath": "container:Packages/StudIpUI",
+              "identifier": "StudIpUI",
+              "name": "StudIpUI"
+            },
+            {
+              "containerPath": "container:Stud.App.xcodeproj",
+              "identifier": "A14374282FA1D21C00230BDB",
+              "name": "StudApp"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "defaultOptions": {
+    "language": "de",
+    "region": "DE",
+    "commandLineArgumentEntries": [
+      {
+        "argument": "--test-plan=UnitAndSnapshot"
+      }
+    ],
+    "environmentVariableEntries": []
+  },
+  "testTargets": [
+    {
+      "target": {
+        "containerPath": "container:Packages/StudIpCore",
+        "identifier": "StudIpCoreTests",
+        "name": "StudIpCoreTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:Packages/StudIpPlatform",
+        "identifier": "StudIpPlatformTests",
+        "name": "StudIpPlatformTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:Packages/StudIpUI",
+        "identifier": "StudIpUITests",
+        "name": "StudIpUITests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:Stud.App.xcodeproj",
+        "identifier": "A34A5D431F68E3B6D6A5E469",
+        "name": "StudAppTests"
+      }
+    }
+  ],
+  "version": 1
+}

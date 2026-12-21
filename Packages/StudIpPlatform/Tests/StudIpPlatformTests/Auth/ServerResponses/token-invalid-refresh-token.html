@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html class="no-js" lang="de-DE">
+<head>
+    <meta charset="utf-8">
+    <title data-original="Stud.IP Testinstanz">
+        Stud.IP Testinstanz - Stud.IP Testinstanz    </title>
+    <script>
+        CKEDITOR_BASEPATH = "https://studip.example/assets/javascripts/ckeditor/";
+        String.locale = "de-DE";
+
+        document.querySelector('html').classList.replace('no-js', 'js');
+
+        window.STUDIP = {
+            ABSOLUTE_URI_STUDIP: "https://studip.example/",
+            ASSETS_URL: "https://studip.example/assets/",
+            CSRF_TOKEN: {
+                name: 'security_token',
+                value: 'BQ4/0MHhnKzDobTpgBkJOtoR8LrqTrNoCNgWBbPhprM='
+            },
+            INSTALLED_LANGUAGES: {"de_DE":{"path":"de","picture":"lang_de.gif","name":"Deutsch","selected":true},"en_GB":{"path":"en","picture":"lang_en.gif","name":"English","selected":false}},
+            CONTENT_LANGUAGES: ["de_DE","en_GB"],
+            STUDIP_SHORT_NAME: "Stud.IP",
+            URLHelper: {
+                base_url: "https://studip.example/",
+                parameters: {}            },
+            USER_ID: "nobody",
+            jsupdate_enable: false,
+            server_timestamp: 1790387538,
+            config: {"ACTIONMENU_THRESHOLD":1,"ENTRIES_PER_PAGE":20,"OPENGRAPH_ENABLE":true,"COURSEWARE_CERTIFICATES_ENABLE":true,"ENABLE_COURSESET_FCFS":true},
+            jsonapi_schemas: ["slim-routes","schedule-entries","avatar","admission-rules","blubber-comments","blubber-threads","calendar-events","clipboards","clipboard-items","consultation-blocks","consultation-bookings","consultation-slots","config-values","course-sets","terms-of-use","courses","course-memberships","course-events","datafields","degrees","feedback-elements","feedback-entries","forum-categories","forum-topics","forum-discussions","forum-discussion-types","forum-postings","forum-posting-reactions","forum-subscriptions","forum-members","forum-tags","institutes","institute-memberships","profile-categories","lti-tools","mass-mail-messages","mass-mail-permissions","messages","sem-classes","semesters","sem-types","seminar-cycle-dates","status-groups","status-group-memberships","stock-images","studip-pages","global","studip-properties","comments","news","tree-node","wiki-pages","activities","users","files","file-refs","folders","user-filters","user-filter-fields","courses-of-study","courses-of-study-components","component-versions","subjects","modules","module-components","component-sections","studip-themes","short-urls","profile-tiles","profile-tile-types","profile-images","tags","courseware-blocks","courseware-block-comments","courseware-block-feedback","courseware-clipboards","courseware-containers","courseware-instances","courseware-peer-reviews","courseware-peer-review-processes","courseware-public-links","courseware-structural-elements","courseware-structural-element-comments","courseware-structural-element-feedback","courseware-tasks","courseware-task-feedback","courseware-task-groups","courseware-templates","courseware-units","courseware-user-data-fields","courseware-user-progresses"],
+        }
+    </script>
+
+    <link rel="apple-touch-icon" sizes="180x180" href="https://studip.example/assets/images/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="https://studip.example/assets/images/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="https://studip.example/assets/images/favicon-64x64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://studip.example/assets/images/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://studip.example/assets/images/favicon-16x16.png">
+<link rel="manifest" href="https://studip.example/assets/images/manifest.json">
+<link rel="mask-icon" href="https://studip.example/assets/images/safari-pinned-tab.svg">
+<link rel="preload" href="https://studip.example/assets/fonts/LatoLatin/LatoLatin-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="https://studip.example/assets/fonts/LatoLatin/LatoLatin-Bold.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<meta name="TileColor" content="#2b5797">
+<meta name="TileImage" content="https://studip.example/assets/images/mstile-144x144.png">
+<meta name="msapplication-config" content="https://studip.example/assets/images/browserconfig.xml">
+<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="help" href="https://hilfe.studip.de/help/6/de/Basis.VerschiedenesFormat" class="text-format" title="Hilfe zur Textformatierung">
+<script src="https://studip.example/assets/javascripts/vue.global.prod.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/vuex.global.prod.js?v=6.3.alpha">
+</script>
+<script>
+window.Vue.use = () => {};</script>
+<link media="screen" rel="stylesheet" href="https://studip.example/assets/stylesheets/studip-base.css?v=6.3.alpha">
+<link rel="stylesheet" href="https://studip.example/assets.php/css/studip-theme?v=1788994996#theme.css">
+<script src="https://studip.example/assets/javascripts/jquery.min.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/jquery-ui.min.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/select2.full.min.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/jquery.tablesorter.combined.min.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/jquery-ui-timepicker-addon.min.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/jquery.scrollTo.min.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/jquery.qrcode.min.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/jquery.ui.touch-punch.min.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/lodash.min.js?v=6.3.alpha">
+</script>
+<link rel="stylesheet" href="https://studip.example/assets/stylesheets/jquery-ui-timepicker-addon.min.css?v=6.3.alpha">
+<script src="https://studip.example/assets/javascripts/studip-base.js?v=6.3.alpha">
+</script>
+<script src="https://studip.example/assets/javascripts/studip-wysiwyg.js?v=6.3.alpha">
+</script>
+<link media="print" rel="stylesheet" href="https://studip.example/assets/stylesheets/print.css?v=6.3.alpha">
+
+    <script>
+        setTimeout(() => {
+            // This needs to be put in a timeout since otherwise it will not match
+            if (STUDIP.Responsive.isResponsive()) {
+                document.querySelector('html').classList.add('responsive-display');
+            }
+        }, 0);
+    </script>
+</head>
+
+<body id="api-oauth2-token-index" >
+    <nav id="skip_link_navigation" aria-label="Sprunglinks" aria-busy="true"></nav>
+    
+    <!-- Begin main site header -->
+<header id="main-header">
+
+    <!-- Top bar with site title, quick search and avatar menu -->
+    <div id="top-bar" role="banner">
+        <div id="responsive-menu">
+                        <div data-vue-app>
+     <script type="application/json">{"appPath":"responsive\/ResponsiveNavigation","plugins":[],"props":{"context":"","me":{"username":"nobody"},"navigation":{"activated":[],"navigation":{"start":{"icon":"home","title":"Start","url":"index.php?again=yes","parent":"\/","path":"start","visible":true,"active":null,"button":false},"links":{"icon":false,"title":"Links","url":"?","parent":"\/","path":"links","visible":false,"active":false,"button":false},"footer":{"icon":"info","title":"Impressum & Information","url":"dispatch.php\/siteinfo\/show?cancel_login=1","parent":"\/","path":"footer","visible":true,"active":false,"button":false,"children":{"footer\/siteinfo":{"title":"Impressum","url":"dispatch.php\/siteinfo\/show?cancel_login=1","parent":"footer","path":"footer\/siteinfo","visible":true,"active":false,"button":false},"footer\/studip":{"title":"Stud.IP","url":"http:\/\/www.studip.de\/","parent":"footer","path":"footer\/studip","visible":true,"active":false,"button":false},"footer\/privacy":{"title":"Datenschutzerkl\u00e4rung","url":"dispatch.php\/siteinfo\/show\/1\/7?cancel_login=1","parent":"footer","path":"footer\/privacy","visible":true,"active":false,"button":false},"footer\/report_barrier":{"title":"Barriere melden","url":"dispatch.php\/accessibility\/forms\/report_barrier?page=https%3A%2F%2Fstudip.example%2Fdispatch.php%2Fapi%2Foauth2%2Ftoken&cancel_login=1","parent":"footer","path":"footer\/report_barrier","visible":true,"active":false,"button":false}}},"login":{"icon":false,"title":"Login","url":"?#toggle-login","parent":"\/","path":"login","visible":false,"active":false,"button":false,"children":{"login\/standard_login":{"title":"Login","url":"?#toggle-login","parent":"login","path":"login\/standard_login","visible":true,"active":false,"button":false}}}},"hash":"b9bee0caff650fb71965374957839326"}},"slots":[],"stores":[],"storeData":[],"vuexStores":[],"vuexStoreData":[]}</script>
+</div>
+        </div>
+        <div id="site-title">
+            Stud.IP Testinstanz        </div>
+
+        <!-- Dynamische Links ohne Icons -->
+        <div id="header-links">
+            <ul>
+                                        
+            
+                        <li><form method="post" action="https://studip.example/dispatch.php/nobody_settings/store_settings">
+    <input type="hidden" name="security_token" value="BQ4/0MHhnKzDobTpgBkJOtoR8LrqTrNoCNgWBbPhprM=">    <input type="hidden" name="user_config_submitted" value="1">
+    <input type="hidden" name="page" value="https://studip.example/dispatch.php/api/oauth2/token">
+    <div id="contrast">
+                    <svg style="width:24px;height:24px" alt="" class="studip-icon icon-role-info_alt icon-shape-accessibility"><use href="https://studip.example/assets/images/icons/icons.svg#icon-accessibility"></svg>            <button class="as-link" name="set_contrast">Hohen Kontrast aktivieren</button>
+            <span 
+    class="as-link tooltip tooltip-icon
+         
+        tooltip-info-alt"
+    tabindex="0"
+    data-tooltip
+    aria-label="Aktiviert einen hohen Kontrast gemäß WCAG 2.1. Diese Einstellung wird nach dem Login übernommen.
+                                Sie können sie in Ihren persönlichen Einstellungen ändern."
+>
+    <span class="tooltip-content">Aktiviert einen hohen Kontrast gemäß WCAG 2.1. Diese Einstellung wird nach dem Login übernommen.
+                                Sie können sie in Ihren persönlichen Einstellungen ändern.</span>
+</span>            </div>
+
+</form>
+</li>
+                <li><form id="language-selector" method="POST" action="https://studip.example/dispatch.php/nobody_settings/store_settings">
+    <input type="hidden" name="security_token" value="BQ4/0MHhnKzDobTpgBkJOtoR8LrqTrNoCNgWBbPhprM=">    <input type="hidden" name="user_config_submitted" value="1">
+    <input type="hidden" name="page" value="https://studip.example/dispatch.php/api/oauth2/token">
+    <select id="languages" name="set_language" class="select2" onchange="this.form.submit()">
+                    <option value="de_DE" selected                data-flag="https://studip.example/assets/images/languages/lang_de.gif">
+                Deutsch            </option>
+                    <option value="en_GB"                 data-flag="https://studip.example/assets/images/languages/lang_en.gif">
+                English            </option>
+            </select>
+    </div>
+</form>
+
+<script>
+    jQuery(function ($) {
+        let format = function (state) {
+            if (!state.id) { // optgroup
+                return state.text;
+            }
+            let flagUrl = $(state.element).data('flag');
+            let flag = $(`<img src="${flagUrl}" style="vertical-align: middle; max-height: 20px; max-width: 20px;">`);
+            let span = $('<span>');
+            span.text(state.text);
+            $(flag).prependTo(span);
+            return span;
+        };
+        $('#languages').select2({
+            minimumResultsForSearch: -1,
+            width: '120px',
+            templateResult: format,
+            templateSelection: format
+        });
+    });
+</script>
+</li>
+        
+                <li id="responsive-toggle-fullscreen">
+                    <button class="styleless" id="fullscreen-off"
+                            title="Kompakte Navigation ausschalten">
+                        <svg style="width:24px;height:24px" alt="" class="studip-icon icon-role-info_alt icon-shape-screen-standard"><use href="https://studip.example/assets/images/icons/icons.svg#icon-screen-standard"></svg>                    </button>
+                </li>
+                <li id="responsive-toggle-focusmode">
+                    <button class="styleless consuming_mode_trigger" id="focusmode-on"
+                            title="Vollbild aktivieren">
+                        <svg style="width:24px;height:24px" alt="" class="studip-icon icon-role-info_alt icon-shape-screen-full"><use href="https://studip.example/assets/images/icons/icons.svg#icon-screen-full"></svg>                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- End top bar -->
+    <!-- Main navigation and right-hand logo -->
+    <nav id="navigation-level-1" aria-label="Hauptnavigation">
+                                    <ul id="navigation-level-1-items" >
+                    
+<li id="nav_start">
+    <a href="https://studip.example/index.php?again=yes" title="Zur Startseite">
+        <svg class="headericon original studip-icon icon-role-navigation icon-shape-home" style="width:32px;height:32px"><title>Zur Startseite</title><use href="https://studip.example/assets/images/icons/icons.svg#icon-home"></svg>        <div class="navtitle">Start</div>
+    </a>
+</li>
+                    <li class="overflow">
+                <input type="checkbox" id="header-sink">
+                <button class="as-link"
+                        aria-controls="header-sink-list"
+                        aria-expanded="false"
+                        data-toggles="#header-sink"
+                >
+                    <svg class="headericon original studip-icon icon-role-navigation icon-shape-action" alt="" style="width:32px;height:32px"><title></title><use href="https://studip.example/assets/images/icons/icons.svg#icon-action"></svg>                    <div class="navtitle">
+                        Mehr&hellip;
+                    </div>
+                </button>
+
+                <ul id="header-sink-list">
+                                </ul>
+            </li>
+        </ul>
+
+        <!-- Stud.IP Logo -->
+        <a class="studip-logo" id="top-logo" href="http://www.studip.de/" title="Stud.IP Homepage" target="_blank" rel="noopener noreferrer">
+            Stud.IP Homepage
+        </a>
+    </nav>
+    <!-- End main navigation -->
+
+    
+    <div id="current-page-structure" class="contextless">
+
+                    
+            
+            <nav id="navigation-level-2" aria-label="Zweite Navigationsebene">
+
+                                                        <div class="tabs_wrapper">
+    <ul id="tabs">
+            </ul>
+        </div>
+                            </nav>
+        
+        
+        <div id="page-title-container" class="hidden-medium-up">
+            <div id="page-title">
+                                    Stud.IP Testinstanz                                            </div>
+        </div>
+    </div>
+
+    <div id="responsive-contentbar-container"></div>
+
+<!-- End main site header -->
+</header>
+
+            <!-- Start sidebar -->
+<aside id="sidebar" aria-label="Seitenleiste">
+    <div class="sidebar-title" style="display:none">
+        Stud.IP Testinstanz    </div>
+    </aside>
+<!-- End sidebar -->
+    
+    <!-- Start main page content -->
+    <main id="content-wrapper">
+                <div id="content">
+            <h1 class="sr-only">Stud.IP Testinstanz</h1>
+                                        <div role="region" aria-label="Systemfehler" aria-describedby="messagebox-0" class="messagebox messagebox_exception ">
+    <div class="messagebox_buttons">
+        </div>
+    <div role="status" id="messagebox-0">
+    Houston, we've got a problem.            <div class="messagebox_details">
+            <ul>
+                            <li>Typ: League\OAuth2\Server\Exception\OAuthServerException<br>
+Nachricht: The refresh token is invalid.<br>
+Code: 8<br>
+Stack trace:<br>
+#$ composer/league/oauth2-server/src/Exception/OAuthServerException.php(229)<br>
+#0 composer/league/oauth2-server/src/Grant/RefreshTokenGrant.php(109): League\OAuth2\Server\Exception\OAuthServerException::invalidRefreshToken(&#039;Cannot decrypt ...&#039;, Object(LogicException))<br>
+#1 composer/league/oauth2-server/src/Grant/RefreshTokenGrant.php(49): League\OAuth2\Server\Grant\RefreshTokenGrant-&gt;validateOldRefreshToken(Object(Nyholm\Psr7\ServerRequest), &#039;1&#039;)<br>
+#2 composer/league/oauth2-server/src/AuthorizationServer.php(204): League\OAuth2\Server\Grant\RefreshTokenGrant-&gt;respondToAccessTokenRequest(Object(Nyholm\Psr7\ServerRequest), Object(League\OAuth2\Server\ResponseTypes\BearerTokenResponse), Object(DateInterval))<br>
+#3 app/controllers/api/oauth2/token.php(25): League\OAuth2\Server\AuthorizationServer-&gt;respondToAccessTokenRequest(Object(Nyholm\Psr7\ServerRequest), Object(Nyholm\Psr7\Response))<br>
+#4 lib/trails/Controller.php(93): Api_Oauth2_TokenController-&gt;issue_token_action()<br>
+#5 lib/classes/StudipController.php(123): Trails\Controller-&gt;perform(&#039;&#039;)<br>
+#6 lib/classes/StudipDispatcher.php(105): StudipController-&gt;perform(&#039;&#039;)<br>
+#7 composer/slim/slim/Slim/Handlers/Strategies/RequestResponse.php(38): StudipDispatcher-&gt;{closure}(Object(Nyholm\Psr7\ServerRequest), Object(Nyholm\Psr7\Response), Array)<br>
+#8 composer/slim/slim/Slim/Routing/Route.php(363): Slim\Handlers\Strategies\RequestResponse-&gt;__invoke(Object(Closure), Object(Nyholm\Psr7\ServerRequest), Object(Nyholm\Psr7\Response), Array)<br>
+#9 composer/slim/slim/Slim/MiddlewareDispatcher.php(73): Slim\Routing\Route-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#10 composer/slim/slim/Slim/MiddlewareDispatcher.php(73): Slim\MiddlewareDispatcher-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#11 composer/slim/slim/Slim/Routing/Route.php(321): Slim\MiddlewareDispatcher-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#12 composer/slim/slim/Slim/Routing/RouteRunner.php(74): Slim\Routing\Route-&gt;run(Object(Nyholm\Psr7\ServerRequest))<br>
+#13 lib/middleware/SeminarOpenMiddleware.php(308): Slim\Routing\RouteRunner-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#14 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\SeminarOpenMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Slim\Routing\RouteRunner))<br>
+#15 lib/middleware/AuthenticationMiddleware.php(35): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#16 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\AuthenticationMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Psr\Http\Server\RequestHandlerInterface@anonymous))<br>
+#17 lib/middleware/SessionMiddleware.php(33): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#18 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\SessionMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Psr\Http\Server\RequestHandlerInterface@anonymous))<br>
+#19 lib/middleware/LegacyRedirectorMiddleware.php(51): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#20 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\LegacyRedirectorMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Psr\Http\Server\RequestHandlerInterface@anonymous))<br>
+#21 composer/slim/slim/Slim/MiddlewareDispatcher.php(73): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#22 composer/slim/slim/Slim/App.php(209): Slim\MiddlewareDispatcher-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#23 composer/slim/slim/Slim/App.php(193): Slim\App-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#24 public/dispatch.php(45): Slim\App-&gt;run()<br>
+#25 {main}<br>
+<br>
+Vorherige Exception:<br>
+Typ: LogicException<br>
+Nachricht: Ciphertext has invalid hex encoding.<br>
+Code: 0<br>
+Stack trace:<br>
+#$ composer/league/oauth2-server/src/CryptTrait.php(74)<br>
+#0 composer/league/oauth2-server/src/Grant/RefreshTokenGrant.php(107): League\OAuth2\Server\Grant\AbstractGrant-&gt;decrypt(&#039;invalid&#039;)<br>
+#1 composer/league/oauth2-server/src/Grant/RefreshTokenGrant.php(49): League\OAuth2\Server\Grant\RefreshTokenGrant-&gt;validateOldRefreshToken(Object(Nyholm\Psr7\ServerRequest), &#039;1&#039;)<br>
+#2 composer/league/oauth2-server/src/AuthorizationServer.php(204): League\OAuth2\Server\Grant\RefreshTokenGrant-&gt;respondToAccessTokenRequest(Object(Nyholm\Psr7\ServerRequest), Object(League\OAuth2\Server\ResponseTypes\BearerTokenResponse), Object(DateInterval))<br>
+#3 app/controllers/api/oauth2/token.php(25): League\OAuth2\Server\AuthorizationServer-&gt;respondToAccessTokenRequest(Object(Nyholm\Psr7\ServerRequest), Object(Nyholm\Psr7\Response))<br>
+#4 lib/trails/Controller.php(93): Api_Oauth2_TokenController-&gt;issue_token_action()<br>
+#5 lib/classes/StudipController.php(123): Trails\Controller-&gt;perform(&#039;&#039;)<br>
+#6 lib/classes/StudipDispatcher.php(105): StudipController-&gt;perform(&#039;&#039;)<br>
+#7 composer/slim/slim/Slim/Handlers/Strategies/RequestResponse.php(38): StudipDispatcher-&gt;{closure}(Object(Nyholm\Psr7\ServerRequest), Object(Nyholm\Psr7\Response), Array)<br>
+#8 composer/slim/slim/Slim/Routing/Route.php(363): Slim\Handlers\Strategies\RequestResponse-&gt;__invoke(Object(Closure), Object(Nyholm\Psr7\ServerRequest), Object(Nyholm\Psr7\Response), Array)<br>
+#9 composer/slim/slim/Slim/MiddlewareDispatcher.php(73): Slim\Routing\Route-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#10 composer/slim/slim/Slim/MiddlewareDispatcher.php(73): Slim\MiddlewareDispatcher-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#11 composer/slim/slim/Slim/Routing/Route.php(321): Slim\MiddlewareDispatcher-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#12 composer/slim/slim/Slim/Routing/RouteRunner.php(74): Slim\Routing\Route-&gt;run(Object(Nyholm\Psr7\ServerRequest))<br>
+#13 lib/middleware/SeminarOpenMiddleware.php(308): Slim\Routing\RouteRunner-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#14 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\SeminarOpenMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Slim\Routing\RouteRunner))<br>
+#15 lib/middleware/AuthenticationMiddleware.php(35): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#16 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\AuthenticationMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Psr\Http\Server\RequestHandlerInterface@anonymous))<br>
+#17 lib/middleware/SessionMiddleware.php(33): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#18 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\SessionMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Psr\Http\Server\RequestHandlerInterface@anonymous))<br>
+#19 lib/middleware/LegacyRedirectorMiddleware.php(51): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#20 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\LegacyRedirectorMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Psr\Http\Server\RequestHandlerInterface@anonymous))<br>
+#21 composer/slim/slim/Slim/MiddlewareDispatcher.php(73): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#22 composer/slim/slim/Slim/App.php(209): Slim\MiddlewareDispatcher-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#23 composer/slim/slim/Slim/App.php(193): Slim\App-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#24 public/dispatch.php(45): Slim\App-&gt;run()<br>
+#25 {main}<br>
+<br>
+Vorherige Exception:<br>
+Typ: Defuse\Crypto\Exception\WrongKeyOrModifiedCiphertextException<br>
+Nachricht: Ciphertext has invalid hex encoding.<br>
+Code: 0<br>
+Stack trace:<br>
+#$ composer/defuse/php-encryption/src/Crypto.php(311)<br>
+#0 composer/defuse/php-encryption/src/Crypto.php(161): Defuse\Crypto\Crypto::decryptInternal(&#039;invalid&#039;, Object(Defuse\Crypto\KeyOrPassword), false)<br>
+#1 composer/league/oauth2-server/src/CryptTrait.php(69): Defuse\Crypto\Crypto::decryptWithPassword(&#039;invalid&#039;, &#039;kZchgu1yTXBSqtG...&#039;)<br>
+#2 composer/league/oauth2-server/src/Grant/RefreshTokenGrant.php(107): League\OAuth2\Server\Grant\AbstractGrant-&gt;decrypt(&#039;invalid&#039;)<br>
+#3 composer/league/oauth2-server/src/Grant/RefreshTokenGrant.php(49): League\OAuth2\Server\Grant\RefreshTokenGrant-&gt;validateOldRefreshToken(Object(Nyholm\Psr7\ServerRequest), &#039;1&#039;)<br>
+#4 composer/league/oauth2-server/src/AuthorizationServer.php(204): League\OAuth2\Server\Grant\RefreshTokenGrant-&gt;respondToAccessTokenRequest(Object(Nyholm\Psr7\ServerRequest), Object(League\OAuth2\Server\ResponseTypes\BearerTokenResponse), Object(DateInterval))<br>
+#5 app/controllers/api/oauth2/token.php(25): League\OAuth2\Server\AuthorizationServer-&gt;respondToAccessTokenRequest(Object(Nyholm\Psr7\ServerRequest), Object(Nyholm\Psr7\Response))<br>
+#6 lib/trails/Controller.php(93): Api_Oauth2_TokenController-&gt;issue_token_action()<br>
+#7 lib/classes/StudipController.php(123): Trails\Controller-&gt;perform(&#039;&#039;)<br>
+#8 lib/classes/StudipDispatcher.php(105): StudipController-&gt;perform(&#039;&#039;)<br>
+#9 composer/slim/slim/Slim/Handlers/Strategies/RequestResponse.php(38): StudipDispatcher-&gt;{closure}(Object(Nyholm\Psr7\ServerRequest), Object(Nyholm\Psr7\Response), Array)<br>
+#10 composer/slim/slim/Slim/Routing/Route.php(363): Slim\Handlers\Strategies\RequestResponse-&gt;__invoke(Object(Closure), Object(Nyholm\Psr7\ServerRequest), Object(Nyholm\Psr7\Response), Array)<br>
+#11 composer/slim/slim/Slim/MiddlewareDispatcher.php(73): Slim\Routing\Route-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#12 composer/slim/slim/Slim/MiddlewareDispatcher.php(73): Slim\MiddlewareDispatcher-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#13 composer/slim/slim/Slim/Routing/Route.php(321): Slim\MiddlewareDispatcher-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#14 composer/slim/slim/Slim/Routing/RouteRunner.php(74): Slim\Routing\Route-&gt;run(Object(Nyholm\Psr7\ServerRequest))<br>
+#15 lib/middleware/SeminarOpenMiddleware.php(308): Slim\Routing\RouteRunner-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#16 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\SeminarOpenMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Slim\Routing\RouteRunner))<br>
+#17 lib/middleware/AuthenticationMiddleware.php(35): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#18 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\AuthenticationMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Psr\Http\Server\RequestHandlerInterface@anonymous))<br>
+#19 lib/middleware/SessionMiddleware.php(33): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#20 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\SessionMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Psr\Http\Server\RequestHandlerInterface@anonymous))<br>
+#21 lib/middleware/LegacyRedirectorMiddleware.php(51): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#22 composer/slim/slim/Slim/MiddlewareDispatcher.php(177): Studip\Middleware\LegacyRedirectorMiddleware-&gt;process(Object(Nyholm\Psr7\ServerRequest), Object(Psr\Http\Server\RequestHandlerInterface@anonymous))<br>
+#23 composer/slim/slim/Slim/MiddlewareDispatcher.php(73): Psr\Http\Server\RequestHandlerInterface@anonymous-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#24 composer/slim/slim/Slim/App.php(209): Slim\MiddlewareDispatcher-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#25 composer/slim/slim/Slim/App.php(193): Slim\App-&gt;handle(Object(Nyholm\Psr7\ServerRequest))<br>
+#26 public/dispatch.php(45): Slim\App-&gt;run()<br>
+#27 {main}</li>
+                        </ul>
+        </div>
+        </div>
+</div>
+    <p>
+      Zurück zur <a href="https://studip.example/index.php">Startseite</a>
+    </p>
+        </div>
+        <div data-vue-app>
+     <script type="application/json">{"appPath":"SystemNotificationManager","plugins":[],"props":{"id":"system-notifications","notifications":[],"placement":"topcenter"},"slots":[],"stores":[],"storeData":[],"vuexStores":[],"vuexStoreData":[]}</script>
+</div>
+    </main>
+    <!-- End main content -->
+
+    <a id="scroll-to-top" class="hide" tabindex="0" title="Zurück zum Seitenanfang">
+        <svg class="studip-icon icon-role-info_alt icon-shape-arr_1up" style="width:24px;height:24px" alt=""><use href="https://studip.example/assets/images/icons/icons.svg#icon-arr_1up"></svg>    </a>
+
+        <!-- Beginn Footer -->
+        <footer id="main-footer" aria-label="Fußzeile">
+                            <nav id="main-footer-navigation" aria-label="Fußzeilennavigation">
+                <ul>
+                                                                                            <li>
+                                <a                                     href="https://studip.example/dispatch.php/siteinfo/show?cancel_login=1"                                     >Impressum</a>
+                            </li>
+                                                                                                <li>
+                                <a                                     href="http://www.studip.de/" target="_blank" rel="noopener noreferrer"                                     >Stud.IP</a>
+                            </li>
+                                                                                                <li>
+                                <a                                     href="https://studip.example/dispatch.php/siteinfo/show/1/7?cancel_login=1"                                     >Datenschutzerklärung</a>
+                            </li>
+                                                                                                <li>
+                                <a                                     href="https://studip.example/dispatch.php/accessibility/forms/report_barrier?page=https%3A%2F%2Fstudip.example%2Fdispatch.php%2Fapi%2Foauth2%2Ftoken&amp;cancel_login=1"                                     >Barriere melden</a>
+                            </li>
+                                                            </ul>
+            </nav>
+            </footer>
+<!-- Ende Footer -->
+        <ul id="skiplink_list">
+            <li>
+                    <button class="skiplink" role="link" onclick="STUDIP.SkipLinks.setActiveTarget('#navigation-level-1');"
+                    data-in-fullscreen="">
+                Hauptnavigation            </button>
+                </li>
+            <li>
+                    <button class="skiplink" role="link" onclick="STUDIP.SkipLinks.setActiveTarget('#content');"
+                    data-in-fullscreen="1">
+                Hauptinhalt            </button>
+                </li>
+            <li>
+                    <button class="skiplink" role="link" onclick="STUDIP.SkipLinks.setActiveTarget('#main-footer');"
+                    data-in-fullscreen="">
+                Fußzeile            </button>
+                </li>
+        </ul>
+    <section class="sr-only" id="notes_for_screenreader" aria-live="polite"></section>
+
+</body>
+</html>

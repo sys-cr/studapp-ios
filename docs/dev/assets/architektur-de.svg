@@ -1,0 +1,89 @@
+<svg viewBox="0 0 940 545" xmlns="http://www.w3.org/2000/svg" role="img" font-family="-apple-system,Segoe UI,Roboto,Helvetica,sans-serif">
+<title>iOS-App – Architektur-Skizze</title>
+<desc>Modul- und Schichtendiagramm der iOS-App. App-Target oben, darunter StudIpUI und StudIpPlatform, darunter der plattformneutrale StudIpCore, darunter Apple-Frameworks. Rechts die externen Systeme: Stud.IP mit JSON:API und dem Plugin app-connect sowie optional OpenMensa und das Matomo des Standorts. Pfeile zeigen die Abhängigkeitsrichtung.</desc>
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7A8499"/></marker>
+</defs>
+<rect width="940" height="545" rx="14" fill="#F7F8FA"/>
+<text x="40" y="36" font-size="22" font-weight="700" fill="#1A1F2B">Stud.App – iOS-Architektur</text>
+<text x="40" y="58" font-size="13" fill="#5B6472">Swift · Pure SwiftUI · 3 SPM-Pakete · OAuth 2.0 + PKCE · Persistenz lokal (Core Data)</text>
+<g font-size="11.5" fill="#5B6472">
+<rect x="40" y="74" width="12" height="12" rx="3" fill="#EEF1FE" stroke="#4F46E5"/><text x="58" y="84">unsere Module</text>
+<rect x="168" y="74" width="12" height="12" rx="3" fill="#EFF1F4" stroke="#C2C9D4"/><text x="186" y="84">Apple-Frameworks</text>
+<rect x="320" y="74" width="12" height="12" rx="3" fill="#E4F4EF" stroke="#14866B"/><text x="338" y="84">externe Systeme</text>
+<line x1="470" y1="80" x2="492" y2="80" stroke="#7A8499" stroke-width="1.5" marker-end="url(#arr)"/><text x="500" y="84">hängt ab von</text>
+</g>
+<g stroke="#7A8499" stroke-width="1.6" fill="none">
+<line x1="180" y1="190" x2="180" y2="208" marker-end="url(#arr)"/>
+<line x1="486" y1="190" x2="486" y2="208" marker-end="url(#arr)"/>
+<line x1="180" y1="314" x2="180" y2="332" marker-end="url(#arr)"/>
+<line x1="486" y1="314" x2="486" y2="332" marker-end="url(#arr)"/>
+<line x1="334" y1="424" x2="334" y2="442" marker-end="url(#arr)"/>
+<line x1="628" y1="256" x2="660" y2="256" marker-end="url(#arr)"/>
+<line x1="628" y1="368" x2="660" y2="368" marker-end="url(#arr)"/>
+<line x1="628" y1="470" x2="660" y2="470" marker-end="url(#arr)"/>
+</g>
+<g font-size="10" fill="#7A8499">
+<text x="632" y="250">OAuth2 + JSON:API</text>
+<text x="632" y="362">Discovery (ohne Login)</text>
+<text x="632" y="464">HTTPS (optional)</text>
+</g>
+<g>
+<rect x="40" y="100" width="588" height="90" rx="9" fill="#FFFFFF" stroke="#CBD2DC"/>
+<rect x="40" y="100" width="5" height="90" rx="2" fill="#4F46E5"/>
+<text x="58" y="122" font-size="14.5" font-weight="700" fill="#3730A3">App-Target  ·  de.studapp.ios2</text>
+<text x="58" y="143" font-size="12" fill="#37404F">App-Entry · Tab- / Navigation-Struktur</text>
+<text x="58" y="161" font-size="12" fill="#37404F">App/Features/* : Login · Courses · Files · Announcements · Schedule</text>
+<text x="58" y="179" font-size="12" fill="#37404F">Extensions: Widgets · FileProvider</text>
+</g>
+<g>
+<rect x="40" y="210" width="286" height="100" rx="9" fill="#FFFFFF" stroke="#CBD2DC"/>
+<rect x="40" y="210" width="5" height="100" rx="2" fill="#4F46E5"/>
+<text x="58" y="232" font-size="14" font-weight="700" fill="#3730A3">StudIpUI  <tspan font-weight="400" fill="#7A8499">(iOS-only)</tspan></text>
+<text x="58" y="254" font-size="12" fill="#37404F">DesignTokens · Theme · AccessibilityMode</text>
+<text x="58" y="272" font-size="12" fill="#37404F">StudApp*-Komponenten</text>
+<text x="58" y="290" font-size="12" fill="#37404F">Empty / Error / Loading-States</text>
+<text x="58" y="306" font-size="10.5" fill="#7A8499">importiert nur StudIpCore</text>
+</g>
+<g>
+<rect x="342" y="210" width="286" height="100" rx="9" fill="#FFFFFF" stroke="#CBD2DC"/>
+<rect x="342" y="210" width="5" height="100" rx="2" fill="#4F46E5"/>
+<text x="360" y="232" font-size="14" font-weight="700" fill="#3730A3">StudIpPlatform  <tspan font-weight="400" fill="#7A8499">(iOS-only)</tspan></text>
+<text x="360" y="254" font-size="12" fill="#37404F">AuthService (AppAuth) + <tspan font-weight="700" fill="#3730A3">Keychain</tspan></text>
+<text x="360" y="272" font-size="12" fill="#37404F">PersistenceController (Core Data)</text>
+<text x="360" y="290" font-size="12" fill="#37404F">BGTask-Sync · Spotlight · Telemetrie-Adapter</text>
+<text x="360" y="306" font-size="10.5" fill="#7A8499">implementiert Repository-Protokolle</text>
+</g>
+<g>
+<rect x="40" y="334" width="588" height="88" rx="9" fill="#EEF1FE" stroke="#4F46E5" stroke-width="2"/>
+<text x="58" y="357" font-size="14.5" font-weight="700" fill="#3730A3">StudIpCore  <tspan font-weight="400" fill="#4F46E5">– plattformneutral (Linux-CI-fähig)</tspan></text>
+<text x="58" y="379" font-size="12" fill="#2A3340">Domain-Entitäten · JsonApiClient + Decoder · FeatureFlags</text>
+<text x="58" y="397" font-size="12" fill="#2A3340">RoleResolver · plattformneutrale Sync-Logik</text>
+<text x="58" y="415" font-size="12" fill="#2A3340">Repository-Protokolle (Implementierung in StudIpPlatform)</text>
+</g>
+<g>
+<rect x="40" y="444" width="588" height="58" rx="9" fill="#EFF1F4" stroke="#C2C9D4"/>
+<text x="58" y="467" font-size="13.5" font-weight="700" fill="#475569">Apple-Frameworks  ·  Infrastructure</text>
+<text x="58" y="488" font-size="12" fill="#475569">URLSession · Core Data · Keychain · BackgroundTasks · WidgetKit</text>
+</g>
+<g>
+<rect x="660" y="210" width="240" height="90" rx="9" fill="#E4F4EF" stroke="#14866B"/>
+<text x="676" y="234" font-size="13.5" font-weight="700" fill="#0F766E">Stud.IP 6.2</text>
+<text x="676" y="254" font-size="11.5" fill="#33564E">pro Hochschule · fremdverantwortet</text>
+<text x="676" y="273" font-size="11.5" fill="#33564E">JSON:API · OAuth 2.0 + PKCE</text>
+<text x="676" y="291" font-size="11.5" fill="#33564E">Daten-Quelle (kein Proxy)</text>
+</g>
+<g>
+<rect x="660" y="322" width="240" height="88" rx="9" fill="#E4F4EF" stroke="#14866B"/>
+<text x="676" y="346" font-size="13.5" font-weight="700" fill="#0F766E">app-connect</text>
+<text x="676" y="366" font-size="11.5" fill="#33564E">Stud.IP-Plugin am Standort</text>
+<text x="676" y="385" font-size="11.5" fill="#33564E">Discovery · OAuth2-Client</text>
+<text x="676" y="403" font-size="11.5" fill="#33564E">Feature-Registry · Branding</text>
+</g>
+<g>
+<rect x="660" y="432" width="240" height="70" rx="9" fill="#E4F4EF" stroke="#14866B"/>
+<text x="676" y="456" font-size="13.5" font-weight="700" fill="#0F766E">OpenMensa · Matomo</text>
+<text x="676" y="476" font-size="11.5" fill="#33564E">Speiseplan; Statistik des Standorts</text>
+<text x="676" y="494" font-size="11.5" fill="#33564E">nur wenn vom Standort angeboten</text>
+</g>
+</svg>

@@ -1,0 +1,104 @@
+# Xcode
+build/
+DerivedData/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Swift Package Manager
+#
+# Policy: the root `Package.resolved`
+# (`Stud.App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/`) IS committed so the umbrella build
+# is deterministic and CI / maintainer machines pin the same dependency
+# hashes. Per-package `Package.resolved` is ignored – SPM resolves it
+# again in the umbrella context anyway, and the sub-files would only add
+# noise.
+.swiftpm/
+.build/
+Packages/*/Package.resolved
+
+# CocoaPods (not used, defensive)
+Pods/
+*.xcworkspace
+# ...except the project's embedded workspace, which carries the committed
+# root `Package.resolved` (user data inside it stays ignored above).
+!Stud.App.xcodeproj/project.xcworkspace
+
+# Carthage (not used)
+Carthage/Build
+Carthage/Checkouts
+*.framework.dSYM.zip
+
+# Secrets – never commit
+.env
+.env.local
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+AuthKey_*.p8
+
+# Tests
+*.xcresult/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDEs
+.idea/
+.vscode/
+
+# Bundler / Ruby
+.bundle/
+vendor/bundle/
+
+# Logs – *.log + Xcode console exports (logs.rtf / logs.txt)
+*.log
+logs.rtf
+logs.txt
+
+# Local dev files
+*.local
+.local/
+
+# Asset-Catalog Editor-Backup-Verzeichnisse (Affinity/Sketch/…)
+**/*.imageset/.backup/
+**/*.imageset/.backup/**
+
+# Snapshot test failure diffs (only in CI artifacts, not git)
+**/__Snapshots__/*.failed.png
+**/FailureDiffs/
+
+# Editor / OS backup and duplicate artifacts
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+.*.bak
+# macOS-style "<name> 2.<ext>" rename artifacts (virtually never
+# intentional; intentional duplicates should use clearer names).
+**/* 2.*
+**/* copy.*
+**/* copy 2.*
+# ...except for the deliberately-versioned Core Data model directories,
+# which use "StudApp 2.xcdatamodel" and "StudApp 3.xcdatamodel" as
+# Apple's standard versioning convention.
+!**/*.xcdatamodeld/* 2.xcdatamodel/
+!**/*.xcdatamodeld/* 3.xcdatamodel/
+!**/*.xcdatamodeld/* 2.xcdatamodel/**
+!**/*.xcdatamodeld/* 3.xcdatamodel/**
+
+# FUSE filesystem artifacts
+.fuse_hidden*
+**/.fuse_hidden*
+
+# Own signing team (see Config/Signing.xcconfig)
+Config/Signing.local.xcconfig

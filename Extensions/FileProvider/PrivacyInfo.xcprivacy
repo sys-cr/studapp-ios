@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PrivacyInfo.xcprivacy – FileProvider extension
+
+  Apple-mandated manifest. Each bundle that uses required-reason APIs
+  needs its own.
+
+  The FileProvider uses:
+    - UserDefaults of the shared app group (1C8F.1): the session context
+      and access flag the app publishes for the extension. The linked
+      packages also carry per-app defaults code (CA92.1).
+    - File timestamps (C617.1): the linked file-cache code reads the
+      timestamps of files inside the app and app-group containers.
+
+  Lives in `Extensions/FileProvider/`, which is assigned exclusively
+  to the `StudAppFileProvider` target.
+-->
+<plist version="1.0">
+<dict>
+    <key>NSPrivacyTracking</key>
+    <false/>
+    <key>NSPrivacyTrackingDomains</key>
+    <array/>
+    <key>NSPrivacyCollectedDataTypes</key>
+    <array/>
+    <key>NSPrivacyAccessedAPITypes</key>
+    <array>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>1C8F.1</string>
+                <string>CA92.1</string>
+            </array>
+        </dict>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>C617.1</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

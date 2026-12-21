@@ -1,0 +1,210 @@
+//
+// BlubberConversationService.swift
+// StudIpCore / Blubber
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Bodo Steffen
+// Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
+//
+// Starting a private chat, managing its participants and following a
+// channel. A private chat is three server calls – create, invite, first
+// message – and the JSON:API has no DELETE for threads, so a half-done
+// attempt must never start over: the draft remembers what already
+// happened and a retry continues where it stopped.
+//
+
+import Foundation
+
+/// A private chat in the making; carried between attempts.
+public struct BlubberPrivateChatDraft: Sendable, Equatable {
+    /// Set once the thread exists on the server.
+    public var threadId: String?
+    /// Set once the invitations went through.
+    public var invited: Bool
+    /// Who takes part besides the author.
+    public var participantIds: [String]
+    /// The first message; a chat without one is never created.
+    public var message: String
+
+    /// Creates a draft.
+    public init(threadId: String? = nil, invited: Bool = false, participantIds: [String], message: String) {
+        self.threadId = threadId
+        self.invited = invited
+        self.participantIds = participantIds
+        self.message = message
+    }
+}
+
+/// Creates private chats, edits their participants and follows channels.
+public actor BlubberConversationService {
+    /// How far an attempt got.
+    public enum StartResult: Sendable, Equatable {
+        /// The chat exists and carries its first message.
+        case created(BlubberThread)
+        /// A step failed; `draft` resumes at exactly that step.
+        case incomplete(draft: BlubberPrivateChatDraft, status: Int?)
+    }
+
+    private let clientProvider: @Sendable (String) async throws -> JsonApiClient
+    private let threadRepository: any BlubberThreadRepository
+    private let commentRepository: any BlubberCommentRepository
+
+    /// Creates the service.
+    public init(
+        clientProvider: @Sendable @escaping (String) async throws -> JsonApiClient,
+        threadRepository: any BlubberThreadRepository,
+        commentRepository: any BlubberCommentRepository
+    ) {
+        self.clientProvider = clientProvider
+        self.threadRepository = threadRepository
+        self.commentRepository = commentRepository
+    }
+
+    // MARK: - Private chat
+
+    /// Runs the three steps of ``BlubberPrivateChatDraft``, resuming the
+    /// unfinished ones. The thread is stored locally only once it carries
+    /// its first message.
+    public func startPrivateChat(_ draft: BlubberPrivateChatDraft, orgId: String) async -> StartResult {
+        var draft = draft
+        guard let client = try? await self.clientProvider(orgId) else { return .incomplete(draft: draft, status: nil) }
+        do {
+            if draft.threadId == nil {
+                let created = try await self.createThread(client: client, message: draft.message)
+                draft.threadId = created
+            }
+            guard let threadId = draft.threadId else { return .incomplete(draft: draft, status: nil) }
+            if draft.invited == false {
+                try await self.invite(draft.participantIds, to: threadId, client: client)
+                draft.invited = true
+            }
+            let comment = try await self.postFirstMessage(
+                draft.message, threadId: threadId, orgId: orgId, client: client
+            )
+            let thread = try await self.storeThread(threadId, orgId: orgId, client: client)
+            try await self.commentRepository.upsertAll([comment])
+            return .created(thread)
+        } catch {
+            return .incomplete(draft: draft, status: (error as? JsonApiError)?.status)
+        }
+    }
+
+    private func createThread(client: JsonApiClient, message: String) async throws -> String {
+        let body = JsonApiWriteBody(
+            type: BlubberThreadResource.type,
+            attributes: ["context-type": .string(BlubberContextType.private.rawValue), "content": .string(message)]
+        )
+        let document = try await client.post(BlubberThreadResource.self, body: body, at: "blubber-threads")
+        guard case let .single(resource) = document.data else {
+            throw JsonApiError(status: -1, code: "decode", title: "Unexpected collection", detail: nil)
+        }
+        return resource.id
+    }
+
+    private func invite(_ userIds: [String], to threadId: String, client: JsonApiClient) async throws {
+        guard userIds.isEmpty == false else { return }
+        try await client.writeRelationship(
+            method: "POST",
+            type: "users",
+            ids: userIds,
+            at: "blubber-threads/\(threadId)/relationships/mentions"
+        )
+    }
+
+    private func postFirstMessage(
+        _ message: String,
+        threadId: String,
+        orgId: String,
+        client: JsonApiClient
+    ) async throws -> BlubberComment {
+        let body = JsonApiWriteBody(type: BlubberCommentResource.type, attributes: ["content": .string(message)])
+        let document = try await client.post(
+            BlubberCommentResource.self,
+            body: body,
+            at: "blubber-threads/\(threadId)/comments"
+        )
+        guard case let .single(resource) = document.data else {
+            throw JsonApiError(status: -1, code: "decode", title: "Unexpected collection", detail: nil)
+        }
+        return BlubberComment.from(resource, orgId: orgId, threadId: threadId, authorNames: [:])
+    }
+
+    // MARK: - Participants
+
+    /// Everyone taking part, resolved to names via `include=mentions`.
+    public func participants(threadId: String, orgId: String) async throws -> [UserSummary] {
+        let client = try await self.clientProvider(orgId)
+        let document = try await client.fetch(
+            BlubberThreadResource.self,
+            at: "blubber-threads/\(threadId)",
+            includes: ["mentions"],
+            fields: ["users": ["formatted-name", "username"]]
+        )
+        return document.included
+            .filter { $0.type == "users" }
+            .map { resource in
+                var name = ""
+                var username = ""
+                if case let .string(value)? = resource.rawAttributes["formatted-name"] { name = value }
+                if case let .string(value)? = resource.rawAttributes["username"] { username = value }
+                return UserSummary(id: resource.id, orgId: orgId, username: username, formattedName: name)
+            }
+            .sorted { $0.formattedName.localizedCaseInsensitiveCompare($1.formattedName) == .orderedAscending }
+    }
+
+    /// Invites more people into an existing private chat.
+    public func addParticipants(_ userIds: [String], threadId: String, orgId: String) async throws {
+        let client = try await self.clientProvider(orgId)
+        try await self.invite(userIds, to: threadId, client: client)
+    }
+
+    /// Leaves a private chat. The API only lets someone remove themselves,
+    /// so this is "leave", never "remove that person".
+    public func leave(threadId: String, orgId: String, userId: String) async throws {
+        let client = try await self.clientProvider(orgId)
+        try await client.writeRelationship(
+            method: "DELETE",
+            type: "users",
+            ids: [userId],
+            at: "blubber-threads/\(threadId)/relationships/mentions"
+        )
+        try await self.commentRepository.deleteAll(threadId: threadId, orgId: orgId)
+        try await self.threadRepository.delete(id: threadId, orgId: orgId)
+    }
+
+    // MARK: - Follow
+
+    /// Turns notifications for a channel on or off and stores the result.
+    @discardableResult
+    public func setFollowed(_ followed: Bool, threadId: String, orgId: String) async throws -> BlubberThread {
+        let client = try await self.clientProvider(orgId)
+        let document = try await client.patch(
+            BlubberThreadResource.self,
+            id: threadId,
+            type: BlubberThreadResource.type,
+            fields: ["is-followed": .boolean(followed)],
+            at: "blubber-threads/\(threadId)"
+        )
+        guard case let .single(resource) = document.data else {
+            throw JsonApiError(status: -1, code: "decode", title: "Unexpected collection", detail: nil)
+        }
+        let stored = try? await self.threadRepository.find(id: threadId, orgId: orgId)
+        let thread = BlubberThread.from(resource, orgId: orgId, localVisitedAt: stored?.localVisitedAt)
+        try await self.threadRepository.upsertAll([thread])
+        return thread
+    }
+
+    private func storeThread(_ threadId: String, orgId: String, client: JsonApiClient) async throws -> BlubberThread {
+        let document = try await client.fetch(
+            BlubberThreadResource.self,
+            at: "blubber-threads/\(threadId)",
+            fields: ["blubber-threads": BlubberThreadResource.sparseFields]
+        )
+        guard case let .single(resource) = document.data else {
+            throw JsonApiError(status: -1, code: "decode", title: "Unexpected collection", detail: nil)
+        }
+        let thread = BlubberThread.from(resource, orgId: orgId, localVisitedAt: nil)
+        try await self.threadRepository.upsertAll([thread])
+        return thread
+    }
+}

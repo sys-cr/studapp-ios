@@ -1,0 +1,299 @@
+{
+  "data": {
+    "attributes": {
+      "can-edit": false,
+      "can-visit": false,
+      "chdate": "2026-10-22T00:01:06+02:00",
+      "commentable": false,
+      "content-approval": {},
+      "copy-approval": {},
+      "external-relations": {},
+      "is-link": 0,
+      "mkdate": "2026-10-22T00:01:06+02:00",
+      "payload": {
+        "color": "studip-blue",
+        "description": "",
+        "difficulty_end": "",
+        "difficulty_start": "",
+        "license_type": "",
+        "required_time": ""
+      },
+      "permission-type": "all",
+      "position": 1,
+      "public": 0,
+      "purpose": "content",
+      "target-id": 0,
+      "title": "Streuungsmaße",
+      "visible": "always",
+      "visible-all": false,
+      "visible-approval": [],
+      "visible-end-date": null,
+      "visible-start-date": null,
+      "writable": "never",
+      "writable-all": false,
+      "writable-approval": [],
+      "writable-end-date": null,
+      "writable-start-date": null
+    },
+    "id": "14",
+    "links": {
+      "self": "/jsonapi.php/v1/courseware-structural-elements/14"
+    },
+    "relationships": {
+      "ancestors": {
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/14/ancestors"
+        }
+      },
+      "children": {
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/14/children"
+        }
+      },
+      "containers": {
+        "data": [
+          {
+            "id": "14",
+            "type": "courseware-containers"
+          }
+        ],
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/14/containers"
+        }
+      },
+      "course": {
+        "data": {
+          "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+          "type": "courses"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+        }
+      },
+      "descendants": {
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/14/descendants"
+        }
+      },
+      "edit-blocker": {
+        "data": null,
+        "links": {
+          "self": "/jsonapi.php/v1/courseware-structural-elements/14/relationships/edit-blocker"
+        }
+      },
+      "editor": {
+        "data": {
+          "id": "205f3efb7997a0fc9755da2b535038da",
+          "type": "users"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+        }
+      },
+      "feedback-element": {
+        "data": null,
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/14/feedback-element"
+        }
+      },
+      "image": {
+        "data": null
+      },
+      "owner": {
+        "data": {
+          "id": "205f3efb7997a0fc9755da2b535038da",
+          "type": "users"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+        }
+      },
+      "parent": {
+        "data": {
+          "id": "12",
+          "type": "courseware-structural-elements"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/12"
+        }
+      },
+      "task": {
+        "data": null
+      },
+      "unit": {
+        "data": {
+          "id": "2",
+          "type": "courseware-units"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/14/unit"
+        }
+      }
+    },
+    "type": "courseware-structural-elements"
+  },
+  "included": [
+    {
+      "attributes": {
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "container-type": "list",
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "colspan": "full",
+          "sections": [
+            {
+              "blocks": [
+                "46"
+              ],
+              "icon": "",
+              "name": ""
+            }
+          ]
+        },
+        "position": 0,
+        "site": 0,
+        "title": "Liste",
+        "visible": false,
+        "width": "Volle Breite"
+      },
+      "id": "14",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-containers/14"
+      },
+      "relationships": {
+        "blocks": {
+          "data": [
+            {
+              "id": "46",
+              "type": "courseware-blocks"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/14/blocks",
+            "self": "/jsonapi.php/v1/courseware-containers/14/relationships/blocks"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-containers/14/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "structural-element": {
+          "data": {
+            "id": "14",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/14"
+          }
+        }
+      },
+      "type": "courseware-containers"
+    },
+    {
+      "attributes": {
+        "block-type": "text",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "text": "<!--HTML--><p>Streuungsmaße im Überblick.</p>"
+        },
+        "position": 0,
+        "title": "Text",
+        "visible": true
+      },
+      "id": "46",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/46"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/46/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "14",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/14"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/46/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/46/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_46",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/46/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_46",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/46/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    }
+  ],
+  "meta": {
+    "can-visit": false
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "chdate": "2026-09-18T16:01:07+02:00",
+        "content": "Bei mir läuft's so – vielleicht hilft euch das auch.",
+        "content-html": "<div class=\"formatted-content ck-content\">Bei mir läuft&#039;s so – vielleicht hilft euch das auch.</div>",
+        "is-writable": false,
+        "mkdate": "2026-09-18T16:01:07+02:00"
+      },
+      "id": "8598ecec15d218ac1fe2fa5d17b32cfb",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-comments/8598ecec15d218ac1fe2fa5d17b32cfb"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "5b2b1b6b2f5e399ea93dc7136a86e835",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/5b2b1b6b2f5e399ea93dc7136a86e835"
+          }
+        },
+        "thread": {
+          "data": {
+            "id": "568344f541a946665eb5981c8c408040",
+            "type": "blubber-threads"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040"
+          }
+        }
+      },
+      "type": "blubber-comments"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-09-17T22:01:07+02:00",
+        "content": "Hab ich auch gemerkt – Aufgabe 2(b) ist kniffliger als gedacht.",
+        "content-html": "<div class=\"formatted-content ck-content\">Hab ich auch gemerkt – Aufgabe 2(b) ist kniffliger als gedacht.</div>",
+        "is-writable": false,
+        "mkdate": "2026-09-17T22:01:07+02:00"
+      },
+      "id": "554de08ea0103b125a960fe061181926",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-comments/554de08ea0103b125a960fe061181926"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "b961b64d71c2c95fca17db6bb9a58e3e",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/b961b64d71c2c95fca17db6bb9a58e3e"
+          }
+        },
+        "thread": {
+          "data": {
+            "id": "568344f541a946665eb5981c8c408040",
+            "type": "blubber-threads"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040"
+          }
+        }
+      },
+      "type": "blubber-comments"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-09-17T06:01:07+02:00",
+        "content": "Hat jemand das Buch von Stroustrup zur Hand?",
+        "content-html": "<div class=\"formatted-content ck-content\">Hat jemand das Buch von Stroustrup zur Hand?</div>",
+        "is-writable": false,
+        "mkdate": "2026-09-17T06:01:07+02:00"
+      },
+      "id": "fedb238f1aa218b1a5a44d8a00b9384a",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-comments/fedb238f1aa218b1a5a44d8a00b9384a"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "b58f894bbd9cc0297afc750568c4e285",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/b58f894bbd9cc0297afc750568c4e285"
+          }
+        },
+        "thread": {
+          "data": {
+            "id": "568344f541a946665eb5981c8c408040",
+            "type": "blubber-threads"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040"
+          }
+        }
+      },
+      "type": "blubber-comments"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-09-16T22:01:07+02:00",
+        "content": "Danke! Sehr hilfreich.",
+        "content-html": "<div class=\"formatted-content ck-content\">Danke! Sehr hilfreich.</div>",
+        "is-writable": false,
+        "mkdate": "2026-09-16T22:01:07+02:00"
+      },
+      "id": "c59e8df2a6b9c4d9307834104ae75a98",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-comments/c59e8df2a6b9c4d9307834104ae75a98"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "9737f19f232a633ff9688d593636e2cf",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/9737f19f232a633ff9688d593636e2cf"
+          }
+        },
+        "thread": {
+          "data": {
+            "id": "568344f541a946665eb5981c8c408040",
+            "type": "blubber-threads"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040"
+          }
+        }
+      },
+      "type": "blubber-comments"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-09-12T19:01:07+02:00",
+        "content": "Lass uns nach der Vorlesung kurz reden.",
+        "content-html": "<div class=\"formatted-content ck-content\">Lass uns nach der Vorlesung kurz reden.</div>",
+        "is-writable": false,
+        "mkdate": "2026-09-12T19:01:07+02:00"
+      },
+      "id": "071b0840a6f9e106cabe337d02c75a13",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-comments/071b0840a6f9e106cabe337d02c75a13"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "2a99a8440126f430540792a5fb6d1bcf",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/2a99a8440126f430540792a5fb6d1bcf"
+          }
+        },
+        "thread": {
+          "data": {
+            "id": "568344f541a946665eb5981c8c408040",
+            "type": "blubber-threads"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040"
+          }
+        }
+      },
+      "type": "blubber-comments"
+    },
+    {
+      "attributes": {
+        "chdate": "2026-09-12T01:01:07+02:00",
+        "content": "Verstehe Punkt 3 noch nicht ganz – kann das jemand erklären?",
+        "content-html": "<div class=\"formatted-content ck-content\">Verstehe Punkt 3 noch nicht ganz – kann das jemand erklären?</div>",
+        "is-writable": false,
+        "mkdate": "2026-09-12T01:01:07+02:00"
+      },
+      "id": "1fafe2a6772e95b1f98d82e37a4f4e3a",
+      "links": {
+        "self": "/jsonapi.php/v1/blubber-comments/1fafe2a6772e95b1f98d82e37a4f4e3a"
+      },
+      "relationships": {
+        "author": {
+          "data": {
+            "id": "5b2b1b6b2f5e399ea93dc7136a86e835",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/5b2b1b6b2f5e399ea93dc7136a86e835"
+          }
+        },
+        "thread": {
+          "data": {
+            "id": "568344f541a946665eb5981c8c408040",
+            "type": "blubber-threads"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040"
+          }
+        }
+      },
+      "type": "blubber-comments"
+    }
+  ],
+  "included": [
+    {
+      "attributes": {
+        "formatted-name": "Alfred Mitschke",
+        "username": "alfred.mitschke01"
+      },
+      "id": "5b2b1b6b2f5e399ea93dc7136a86e835",
+      "links": {
+        "self": "/jsonapi.php/v1/users/5b2b1b6b2f5e399ea93dc7136a86e835"
+      },
+      "meta": {
+        "avatar": {
+          "medium": "https://studip.example.org/assets/images/avatars/user/nobody_medium.webp",
+          "normal": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "original": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "small": "https://studip.example.org/assets/images/avatars/user/nobody_small.webp"
+        }
+      },
+      "type": "users"
+    },
+    {
+      "attributes": {
+        "formatted-name": "Loretta Textor",
+        "username": "loretta.textor01"
+      },
+      "id": "b961b64d71c2c95fca17db6bb9a58e3e",
+      "links": {
+        "self": "/jsonapi.php/v1/users/b961b64d71c2c95fca17db6bb9a58e3e"
+      },
+      "meta": {
+        "avatar": {
+          "medium": "https://studip.example.org/assets/images/avatars/user/nobody_medium.webp",
+          "normal": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "original": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "small": "https://studip.example.org/assets/images/avatars/user/nobody_small.webp"
+        }
+      },
+      "type": "users"
+    },
+    {
+      "attributes": {
+        "formatted-name": "Traugott Loos",
+        "username": "traugott.loos01"
+      },
+      "id": "b58f894bbd9cc0297afc750568c4e285",
+      "links": {
+        "self": "/jsonapi.php/v1/users/b58f894bbd9cc0297afc750568c4e285"
+      },
+      "meta": {
+        "avatar": {
+          "medium": "https://studip.example.org/assets/images/avatars/user/nobody_medium.webp",
+          "normal": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "original": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "small": "https://studip.example.org/assets/images/avatars/user/nobody_small.webp"
+        }
+      },
+      "type": "users"
+    },
+    {
+      "attributes": {
+        "formatted-name": "Patrick Heidrich",
+        "username": "patrick.heidrich01"
+      },
+      "id": "9737f19f232a633ff9688d593636e2cf",
+      "links": {
+        "self": "/jsonapi.php/v1/users/9737f19f232a633ff9688d593636e2cf"
+      },
+      "meta": {
+        "avatar": {
+          "medium": "https://studip.example.org/assets/images/avatars/user/nobody_medium.webp",
+          "normal": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "original": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "small": "https://studip.example.org/assets/images/avatars/user/nobody_small.webp"
+        }
+      },
+      "type": "users"
+    },
+    {
+      "attributes": {
+        "formatted-name": "Gertraut Warmer",
+        "username": "gertraut.warmer01"
+      },
+      "id": "2a99a8440126f430540792a5fb6d1bcf",
+      "links": {
+        "self": "/jsonapi.php/v1/users/2a99a8440126f430540792a5fb6d1bcf"
+      },
+      "meta": {
+        "avatar": {
+          "medium": "https://studip.example.org/assets/images/avatars/user/nobody_medium.webp",
+          "normal": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "original": "https://studip.example.org/assets/images/avatars/user/nobody_normal.webp",
+          "small": "https://studip.example.org/assets/images/avatars/user/nobody_small.webp"
+        }
+      },
+      "type": "users"
+    }
+  ],
+  "links": {
+    "first": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040/comments?page%5Blimit%5D=50&page%5Boffset%5D=0&sort=-mkdate&include=author&fields%5Bblubber-comments%5D=content%2Ccontent-html%2Cmkdate%2Cchdate%2Cis-writable%2Cauthor%2Cthread&fields%5Busers%5D=formatted-name%2Cusername",
+    "last": "/jsonapi.php/v1/blubber-threads/568344f541a946665eb5981c8c408040/comments?page%5Blimit%5D=50&page%5Boffset%5D=0&sort=-mkdate&include=author&fields%5Bblubber-comments%5D=content%2Ccontent-html%2Cmkdate%2Cchdate%2Cis-writable%2Cauthor%2Cthread&fields%5Busers%5D=formatted-name%2Cusername"
+  },
+  "meta": {
+    "page": {
+      "limit": 50,
+      "offset": 0,
+      "total": 6
+    }
+  }
+}

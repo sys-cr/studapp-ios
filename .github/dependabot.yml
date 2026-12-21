@@ -1,0 +1,18 @@
+# Dependabot: weekly update PRs. Actions are pinned to commit SHAs in the
+# workflows; Dependabot bumps the SHA together with its version comment.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The only package with remote dependencies (AppAuth); StudIpCore and
+  # StudIpUI depend on local packages only.
+  - package-ecosystem: swift
+    directory: /Packages/StudIpPlatform
+    schedule:
+      interval: weekly

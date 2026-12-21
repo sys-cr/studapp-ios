@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  StudApp.entitlements – main app
+  Bundle ID: de.studapp2.open
+
+  Capability bindings:
+    App Groups        shared with the widget and File Provider extensions
+    Keychain Sharing  shared with the File Provider extension (OAuth tokens);
+                      a second, app-only group for the iCal key
+
+  Apple Developer Portal prerequisite:
+    - App Group `group.de.studapp2.open` provisioned
+    - Keychain access group active in the provisioning profile
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- App Group for data shared with the widget and File Provider
+         extensions (shared UserDefaults suites). The Core Data store is
+         not in the group container; it stays in the app's default
+         location (Application Support). -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>group.de.studapp2.open</string>
+    </array>
+
+    <!-- Keychain sharing between targets. AppIdentifierPrefix is
+         injected by the provisioning profile. Service name per Stud.IP token = org id.
+         The first entry stays the default group (items written without an
+         explicit group live there). The second one is app-only: the iCal key
+         goes there, out of the File Provider extension's reach. -->
+    <key>keychain-access-groups</key>
+    <array>
+        <string>$(AppIdentifierPrefix)de.studapp2.open</string>
+        <string>$(AppIdentifierPrefix)de.studapp2.open.private</string>
+    </array>
+</dict>
+</plist>

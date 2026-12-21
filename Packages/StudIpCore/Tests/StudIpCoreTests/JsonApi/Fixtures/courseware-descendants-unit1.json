@@ -1,0 +1,1215 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "can-edit": false,
+        "can-visit": true,
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "content-approval": {},
+        "copy-approval": {},
+        "external-relations": {},
+        "is-link": 0,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "studip-blue",
+          "description": "",
+          "difficulty_end": "",
+          "difficulty_start": "",
+          "license_type": "",
+          "required_time": ""
+        },
+        "permission-type": "all",
+        "position": 0,
+        "public": 0,
+        "purpose": "content",
+        "target-id": 0,
+        "title": "Kapitel 1: Einführung",
+        "visible": "always",
+        "visible-all": false,
+        "visible-approval": [],
+        "visible-end-date": null,
+        "visible-start-date": null,
+        "writable": "never",
+        "writable-all": false,
+        "writable-approval": [],
+        "writable-end-date": null,
+        "writable-start-date": null
+      },
+      "id": "2",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-structural-elements/2"
+      },
+      "relationships": {
+        "ancestors": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/2/ancestors"
+          }
+        },
+        "children": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/2/children"
+          }
+        },
+        "containers": {
+          "data": [
+            {
+              "id": "2",
+              "type": "courseware-containers"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/2/containers"
+          }
+        },
+        "course": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "descendants": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/2/descendants"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-structural-elements/2/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback-element": {
+          "data": null,
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/2/feedback-element"
+          }
+        },
+        "image": {
+          "data": null
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "parent": {
+          "data": {
+            "id": "1",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/1"
+          }
+        },
+        "task": {
+          "data": null
+        },
+        "unit": {
+          "data": {
+            "id": "1",
+            "type": "courseware-units"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/2/unit"
+          }
+        }
+      },
+      "type": "courseware-structural-elements"
+    },
+    {
+      "attributes": {
+        "can-edit": false,
+        "can-visit": true,
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "content-approval": {},
+        "copy-approval": {},
+        "external-relations": {},
+        "is-link": 0,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "studip-blue",
+          "description": "",
+          "difficulty_end": "",
+          "difficulty_start": "",
+          "license_type": "",
+          "required_time": ""
+        },
+        "permission-type": "all",
+        "position": 0,
+        "public": 0,
+        "purpose": "content",
+        "target-id": 0,
+        "title": "Medien und Dateien",
+        "visible": "always",
+        "visible-all": false,
+        "visible-approval": [],
+        "visible-end-date": null,
+        "visible-start-date": null,
+        "writable": "never",
+        "writable-all": false,
+        "writable-approval": [],
+        "writable-end-date": null,
+        "writable-start-date": null
+      },
+      "id": "3",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-structural-elements/3"
+      },
+      "relationships": {
+        "ancestors": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/3/ancestors"
+          }
+        },
+        "children": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/3/children"
+          }
+        },
+        "containers": {
+          "data": [
+            {
+              "id": "3",
+              "type": "courseware-containers"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/3/containers"
+          }
+        },
+        "course": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "descendants": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/3/descendants"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-structural-elements/3/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback-element": {
+          "data": null,
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/3/feedback-element"
+          }
+        },
+        "image": {
+          "data": null
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "parent": {
+          "data": {
+            "id": "2",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/2"
+          }
+        },
+        "task": {
+          "data": null
+        },
+        "unit": {
+          "data": {
+            "id": "1",
+            "type": "courseware-units"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/3/unit"
+          }
+        }
+      },
+      "type": "courseware-structural-elements"
+    },
+    {
+      "attributes": {
+        "can-edit": false,
+        "can-visit": true,
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "content-approval": {},
+        "copy-approval": {},
+        "external-relations": {},
+        "is-link": 0,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "studip-blue",
+          "description": "",
+          "difficulty_end": "",
+          "difficulty_start": "",
+          "license_type": "",
+          "required_time": ""
+        },
+        "permission-type": "all",
+        "position": 1,
+        "public": 0,
+        "purpose": "content",
+        "target-id": 0,
+        "title": "Abschnitte und weitere Blöcke",
+        "visible": "always",
+        "visible-all": false,
+        "visible-approval": [],
+        "visible-end-date": null,
+        "visible-start-date": null,
+        "writable": "never",
+        "writable-all": false,
+        "writable-approval": [],
+        "writable-end-date": null,
+        "writable-start-date": null
+      },
+      "id": "4",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-structural-elements/4"
+      },
+      "relationships": {
+        "ancestors": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/4/ancestors"
+          }
+        },
+        "children": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/4/children"
+          }
+        },
+        "containers": {
+          "data": [
+            {
+              "id": "4",
+              "type": "courseware-containers"
+            },
+            {
+              "id": "5",
+              "type": "courseware-containers"
+            },
+            {
+              "id": "6",
+              "type": "courseware-containers"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/4/containers"
+          }
+        },
+        "course": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "descendants": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/4/descendants"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-structural-elements/4/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback-element": {
+          "data": null,
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/4/feedback-element"
+          }
+        },
+        "image": {
+          "data": null
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "parent": {
+          "data": {
+            "id": "2",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/2"
+          }
+        },
+        "task": {
+          "data": null
+        },
+        "unit": {
+          "data": {
+            "id": "1",
+            "type": "courseware-units"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/4/unit"
+          }
+        }
+      },
+      "type": "courseware-structural-elements"
+    },
+    {
+      "attributes": {
+        "can-edit": false,
+        "can-visit": true,
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "content-approval": {},
+        "copy-approval": {},
+        "external-relations": {},
+        "is-link": 0,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "studip-blue",
+          "description": "",
+          "difficulty_end": "",
+          "difficulty_start": "",
+          "license_type": "",
+          "required_time": ""
+        },
+        "permission-type": "all",
+        "position": 1,
+        "public": 0,
+        "purpose": "content",
+        "target-id": 0,
+        "title": "Kapitel 2: Vertiefung",
+        "visible": "always",
+        "visible-all": false,
+        "visible-approval": [],
+        "visible-end-date": null,
+        "visible-start-date": null,
+        "writable": "never",
+        "writable-all": false,
+        "writable-approval": [],
+        "writable-end-date": null,
+        "writable-start-date": null
+      },
+      "id": "5",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-structural-elements/5"
+      },
+      "relationships": {
+        "ancestors": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/5/ancestors"
+          }
+        },
+        "children": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/5/children"
+          }
+        },
+        "containers": {
+          "data": [
+            {
+              "id": "7",
+              "type": "courseware-containers"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/5/containers"
+          }
+        },
+        "course": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "descendants": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/5/descendants"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-structural-elements/5/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback-element": {
+          "data": null,
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/5/feedback-element"
+          }
+        },
+        "image": {
+          "data": null
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "parent": {
+          "data": {
+            "id": "1",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/1"
+          }
+        },
+        "task": {
+          "data": null
+        },
+        "unit": {
+          "data": {
+            "id": "1",
+            "type": "courseware-units"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/5/unit"
+          }
+        }
+      },
+      "type": "courseware-structural-elements"
+    },
+    {
+      "attributes": {
+        "can-edit": false,
+        "can-visit": true,
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "content-approval": {},
+        "copy-approval": {},
+        "external-relations": {},
+        "is-link": 0,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "studip-blue",
+          "description": "",
+          "difficulty_end": "",
+          "difficulty_start": "",
+          "license_type": "",
+          "required_time": ""
+        },
+        "permission-type": "all",
+        "position": 1,
+        "public": 0,
+        "purpose": "content",
+        "target-id": 0,
+        "title": "Datenstrukturen",
+        "visible": "always",
+        "visible-all": false,
+        "visible-approval": [],
+        "visible-end-date": null,
+        "visible-start-date": null,
+        "writable": "never",
+        "writable-all": false,
+        "writable-approval": [],
+        "writable-end-date": null,
+        "writable-start-date": null
+      },
+      "id": "7",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-structural-elements/7"
+      },
+      "relationships": {
+        "ancestors": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/7/ancestors"
+          }
+        },
+        "children": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/7/children"
+          }
+        },
+        "containers": {
+          "data": [
+            {
+              "id": "8",
+              "type": "courseware-containers"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/7/containers"
+          }
+        },
+        "course": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "descendants": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/7/descendants"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-structural-elements/7/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback-element": {
+          "data": null,
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/7/feedback-element"
+          }
+        },
+        "image": {
+          "data": null
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "parent": {
+          "data": {
+            "id": "5",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/5"
+          }
+        },
+        "task": {
+          "data": null
+        },
+        "unit": {
+          "data": {
+            "id": "1",
+            "type": "courseware-units"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/7/unit"
+          }
+        }
+      },
+      "type": "courseware-structural-elements"
+    },
+    {
+      "attributes": {
+        "can-edit": false,
+        "can-visit": true,
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "content-approval": {},
+        "copy-approval": {},
+        "external-relations": {},
+        "is-link": 0,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "studip-blue",
+          "description": "",
+          "difficulty_end": "",
+          "difficulty_start": "",
+          "license_type": "",
+          "required_time": ""
+        },
+        "permission-type": "all",
+        "position": 0,
+        "public": 0,
+        "purpose": "content",
+        "target-id": 0,
+        "title": "Bäume",
+        "visible": "always",
+        "visible-all": false,
+        "visible-approval": [],
+        "visible-end-date": null,
+        "visible-start-date": null,
+        "writable": "never",
+        "writable-all": false,
+        "writable-approval": [],
+        "writable-end-date": null,
+        "writable-start-date": null
+      },
+      "id": "8",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-structural-elements/8"
+      },
+      "relationships": {
+        "ancestors": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/8/ancestors"
+          }
+        },
+        "children": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/8/children"
+          }
+        },
+        "containers": {
+          "data": [
+            {
+              "id": "9",
+              "type": "courseware-containers"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/8/containers"
+          }
+        },
+        "course": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "descendants": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/8/descendants"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-structural-elements/8/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback-element": {
+          "data": null,
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/8/feedback-element"
+          }
+        },
+        "image": {
+          "data": null
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "parent": {
+          "data": {
+            "id": "7",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/7"
+          }
+        },
+        "task": {
+          "data": null
+        },
+        "unit": {
+          "data": {
+            "id": "1",
+            "type": "courseware-units"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/8/unit"
+          }
+        }
+      },
+      "type": "courseware-structural-elements"
+    },
+    {
+      "attributes": {
+        "can-edit": false,
+        "can-visit": true,
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "content-approval": {},
+        "copy-approval": {},
+        "external-relations": {},
+        "is-link": 0,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "studip-blue",
+          "description": "",
+          "difficulty_end": "",
+          "difficulty_start": "",
+          "license_type": "",
+          "required_time": ""
+        },
+        "permission-type": "all",
+        "position": 0,
+        "public": 0,
+        "purpose": "content",
+        "target-id": 0,
+        "title": "AVL-Bäume",
+        "visible": "always",
+        "visible-all": false,
+        "visible-approval": [],
+        "visible-end-date": null,
+        "visible-start-date": null,
+        "writable": "never",
+        "writable-all": false,
+        "writable-approval": [],
+        "writable-end-date": null,
+        "writable-start-date": null
+      },
+      "id": "9",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-structural-elements/9"
+      },
+      "relationships": {
+        "ancestors": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/9/ancestors"
+          }
+        },
+        "children": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/9/children"
+          }
+        },
+        "containers": {
+          "data": [
+            {
+              "id": "10",
+              "type": "courseware-containers"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/9/containers"
+          }
+        },
+        "course": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "descendants": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/9/descendants"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-structural-elements/9/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback-element": {
+          "data": null,
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/9/feedback-element"
+          }
+        },
+        "image": {
+          "data": null
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "parent": {
+          "data": {
+            "id": "8",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/8"
+          }
+        },
+        "task": {
+          "data": null
+        },
+        "unit": {
+          "data": {
+            "id": "1",
+            "type": "courseware-units"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/9/unit"
+          }
+        }
+      },
+      "type": "courseware-structural-elements"
+    },
+    {
+      "attributes": {
+        "can-edit": false,
+        "can-visit": true,
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "content-approval": {},
+        "copy-approval": {},
+        "external-relations": {},
+        "is-link": 0,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "studip-blue",
+          "description": "",
+          "difficulty_end": "",
+          "difficulty_start": "",
+          "license_type": "",
+          "required_time": ""
+        },
+        "permission-type": "all",
+        "position": 0,
+        "public": 0,
+        "purpose": "content",
+        "target-id": 0,
+        "title": "Rotationen",
+        "visible": "always",
+        "visible-all": false,
+        "visible-approval": [],
+        "visible-end-date": null,
+        "visible-start-date": null,
+        "writable": "never",
+        "writable-all": false,
+        "writable-approval": [],
+        "writable-end-date": null,
+        "writable-start-date": null
+      },
+      "id": "10",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-structural-elements/10"
+      },
+      "relationships": {
+        "ancestors": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/10/ancestors"
+          }
+        },
+        "children": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/10/children"
+          }
+        },
+        "containers": {
+          "data": [
+            {
+              "id": "11",
+              "type": "courseware-containers"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/10/containers"
+          }
+        },
+        "course": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "descendants": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/10/descendants"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-structural-elements/10/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback-element": {
+          "data": null,
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/10/feedback-element"
+          }
+        },
+        "image": {
+          "data": null
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "parent": {
+          "data": {
+            "id": "9",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/9"
+          }
+        },
+        "task": {
+          "data": null
+        },
+        "unit": {
+          "data": {
+            "id": "1",
+            "type": "courseware-units"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/10/unit"
+          }
+        }
+      },
+      "type": "courseware-structural-elements"
+    },
+    {
+      "attributes": {
+        "can-edit": false,
+        "can-visit": false,
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "content-approval": {},
+        "copy-approval": {},
+        "external-relations": {},
+        "is-link": 0,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "studip-blue",
+          "description": "",
+          "difficulty_end": "",
+          "difficulty_start": "",
+          "license_type": "",
+          "required_time": ""
+        },
+        "permission-type": "all",
+        "position": 2,
+        "public": 0,
+        "purpose": "task",
+        "target-id": 0,
+        "title": "Hausaufgabe",
+        "visible": "always",
+        "visible-all": false,
+        "visible-approval": [],
+        "visible-end-date": null,
+        "visible-start-date": null,
+        "writable": "never",
+        "writable-all": false,
+        "writable-approval": [],
+        "writable-end-date": null,
+        "writable-start-date": null
+      },
+      "id": "11",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-structural-elements/11"
+      },
+      "relationships": {
+        "ancestors": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/11/ancestors"
+          }
+        },
+        "children": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/11/children"
+          }
+        },
+        "containers": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/11/containers"
+          }
+        },
+        "course": {
+          "data": {
+            "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+            "type": "courses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+          }
+        },
+        "descendants": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/11/descendants"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-structural-elements/11/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback-element": {
+          "data": null,
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/11/feedback-element"
+          }
+        },
+        "image": {
+          "data": null
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "parent": {
+          "data": {
+            "id": "5",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/5"
+          }
+        },
+        "task": {
+          "data": null
+        },
+        "unit": {
+          "data": {
+            "id": "1",
+            "type": "courseware-units"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/11/unit"
+          }
+        }
+      },
+      "type": "courseware-structural-elements"
+    }
+  ],
+  "links": {
+    "first": "/jsonapi.php/v1/courseware-structural-elements/1/descendants?page%5Blimit%5D=200&page%5Boffset%5D=0",
+    "last": "/jsonapi.php/v1/courseware-structural-elements/1/descendants?page%5Blimit%5D=200&page%5Boffset%5D=0"
+  },
+  "meta": {
+    "page": {
+      "limit": 200,
+      "offset": 0,
+      "total": 9
+    }
+  }
+}

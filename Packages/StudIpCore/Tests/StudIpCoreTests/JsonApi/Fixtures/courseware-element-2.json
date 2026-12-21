@@ -1,0 +1,1036 @@
+{
+  "data": {
+    "attributes": {
+      "can-edit": false,
+      "can-visit": true,
+      "chdate": "2026-10-22T00:01:06+02:00",
+      "commentable": false,
+      "content-approval": {},
+      "copy-approval": {},
+      "external-relations": {},
+      "is-link": 0,
+      "mkdate": "2026-10-22T00:01:06+02:00",
+      "payload": {
+        "color": "studip-blue",
+        "description": "",
+        "difficulty_end": "",
+        "difficulty_start": "",
+        "license_type": "",
+        "required_time": ""
+      },
+      "permission-type": "all",
+      "position": 0,
+      "public": 0,
+      "purpose": "content",
+      "target-id": 0,
+      "title": "Kapitel 1: Einführung",
+      "visible": "always",
+      "visible-all": false,
+      "visible-approval": [],
+      "visible-end-date": null,
+      "visible-start-date": null,
+      "writable": "never",
+      "writable-all": false,
+      "writable-approval": [],
+      "writable-end-date": null,
+      "writable-start-date": null
+    },
+    "id": "2",
+    "links": {
+      "self": "/jsonapi.php/v1/courseware-structural-elements/2"
+    },
+    "relationships": {
+      "ancestors": {
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/2/ancestors"
+        }
+      },
+      "children": {
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/2/children"
+        }
+      },
+      "containers": {
+        "data": [
+          {
+            "id": "2",
+            "type": "courseware-containers"
+          }
+        ],
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/2/containers"
+        }
+      },
+      "course": {
+        "data": {
+          "id": "a07535cf2f8a72df33c12ddfa4b53dde",
+          "type": "courses"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/courses/a07535cf2f8a72df33c12ddfa4b53dde"
+        }
+      },
+      "descendants": {
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/2/descendants"
+        }
+      },
+      "edit-blocker": {
+        "data": null,
+        "links": {
+          "self": "/jsonapi.php/v1/courseware-structural-elements/2/relationships/edit-blocker"
+        }
+      },
+      "editor": {
+        "data": {
+          "id": "205f3efb7997a0fc9755da2b535038da",
+          "type": "users"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+        }
+      },
+      "feedback-element": {
+        "data": null,
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/2/feedback-element"
+        }
+      },
+      "image": {
+        "data": null
+      },
+      "owner": {
+        "data": {
+          "id": "205f3efb7997a0fc9755da2b535038da",
+          "type": "users"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+        }
+      },
+      "parent": {
+        "data": {
+          "id": "1",
+          "type": "courseware-structural-elements"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/1"
+        }
+      },
+      "task": {
+        "data": null
+      },
+      "unit": {
+        "data": {
+          "id": "1",
+          "type": "courseware-units"
+        },
+        "links": {
+          "related": "/jsonapi.php/v1/courseware-structural-elements/2/unit"
+        }
+      }
+    },
+    "type": "courseware-structural-elements"
+  },
+  "included": [
+    {
+      "attributes": {
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "container-type": "list",
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "colspan": "full",
+          "sections": [
+            {
+              "blocks": [
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11"
+              ],
+              "icon": "",
+              "name": ""
+            }
+          ]
+        },
+        "position": 0,
+        "site": 0,
+        "title": "Liste",
+        "visible": false,
+        "width": "Volle Breite"
+      },
+      "id": "2",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-containers/2"
+      },
+      "relationships": {
+        "blocks": {
+          "data": [
+            {
+              "id": "3",
+              "type": "courseware-blocks"
+            },
+            {
+              "id": "4",
+              "type": "courseware-blocks"
+            },
+            {
+              "id": "5",
+              "type": "courseware-blocks"
+            },
+            {
+              "id": "6",
+              "type": "courseware-blocks"
+            },
+            {
+              "id": "7",
+              "type": "courseware-blocks"
+            },
+            {
+              "id": "8",
+              "type": "courseware-blocks"
+            },
+            {
+              "id": "9",
+              "type": "courseware-blocks"
+            },
+            {
+              "id": "10",
+              "type": "courseware-blocks"
+            },
+            {
+              "id": "11",
+              "type": "courseware-blocks"
+            }
+          ],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2/blocks",
+            "self": "/jsonapi.php/v1/courseware-containers/2/relationships/blocks"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-containers/2/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "structural-element": {
+          "data": {
+            "id": "2",
+            "type": "courseware-structural-elements"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-structural-elements/2"
+          }
+        }
+      },
+      "type": "courseware-containers"
+    },
+    {
+      "attributes": {
+        "block-type": "headline",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "background_color": "#28497c",
+          "background_image_id": "",
+          "background_type": "color",
+          "gradient": "",
+          "height": "half",
+          "icon": "learnmodule",
+          "icon_color": "white",
+          "second_subtitle": "ca. 20 Minuten",
+          "style": "bigicon_before",
+          "subtitle": "Begriffe und Beispiele",
+          "text_background_color": "#000000",
+          "text_color": "#ffffff",
+          "title": "Was ist ein Algorithmus?"
+        },
+        "position": 0,
+        "title": "Blickfang",
+        "visible": true
+      },
+      "id": "3",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/3"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/3/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "2",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/3/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/3/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_3",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/3/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_3",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/3/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    },
+    {
+      "attributes": {
+        "block-type": "text",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "text": "<!--HTML--><h2>Definition</h2><p>Ein <strong>Algorithmus</strong> ist eine endliche Folge eindeutiger Anweisungen. Das folgende Diagramm zeigt den Ablauf:</p><p><img src=\"https://studip.example.org/sendfile.php?force_download=1&amp;type=0&amp;file_id=c86a2f0fcf5e9418296413f3d37aa5e5&amp;file_name=diagramm.png\" alt=\"Ablaufdiagramm eines Algorithmus\" /></p><p>Externe Grafiken lädt die App nicht: </p><table class=\"content\"><tr><th>Begriff</th><th>Bedeutung</th></tr><tr><td>Eingabe</td><td>Daten am Anfang</td></tr><tr><td>Ausgabe</td><td>Ergebnis</td></tr></table>"
+        },
+        "position": 1,
+        "title": "Text",
+        "visible": true
+      },
+      "id": "4",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/4"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/4/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "2",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/4/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/4/feedback"
+          }
+        },
+        "file-refs": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/4/file-refs"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_4",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/4/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_4",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/4/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    },
+    {
+      "attributes": {
+        "block-type": "key-point",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "color": "red",
+          "icon": "exclaim-circle",
+          "text": "Merke: Jeder Algorithmus muss terminieren."
+        },
+        "position": 2,
+        "title": "Merksatz",
+        "visible": true
+      },
+      "id": "5",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/5"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/5/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "2",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/5/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/5/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_5",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/5/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_5",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/5/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    },
+    {
+      "attributes": {
+        "block-type": "code",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "content": "def ggt(a, b):\n    while b:\n        a, b = b, a % b\n    return a",
+          "lang": "python"
+        },
+        "position": 3,
+        "title": "Quelltext",
+        "visible": true
+      },
+      "id": "6",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/6"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/6/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "2",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/6/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/6/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_6",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/6/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_6",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/6/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    },
+    {
+      "attributes": {
+        "block-type": "link",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "target": "",
+          "title": "Algorithmus in der Wikipedia",
+          "type": "external",
+          "unit-target": "",
+          "url": "https://de.wikipedia.org/wiki/Algorithmus"
+        },
+        "position": 4,
+        "title": "Link",
+        "visible": true
+      },
+      "id": "7",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/7"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/7/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "2",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/7/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/7/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_7",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/7/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_7",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/7/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    },
+    {
+      "attributes": {
+        "block-type": "link",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "target": "",
+          "title": "Unsicherer Link (http)",
+          "type": "external",
+          "unit-target": "",
+          "url": "http://example.org/unsicher"
+        },
+        "position": 5,
+        "title": "Link",
+        "visible": true
+      },
+      "id": "8",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/8"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/8/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "2",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/8/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/8/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_8",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/8/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_8",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/8/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    },
+    {
+      "attributes": {
+        "block-type": "date",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "style": "countdown",
+          "timestamp": 1793523600000
+        },
+        "position": 6,
+        "title": "Termin",
+        "visible": true
+      },
+      "id": "9",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/9"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/9/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "2",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/9/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/9/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_9",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/9/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_9",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/9/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    },
+    {
+      "attributes": {
+        "block-type": "date",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "style": "date",
+          "timestamp": 1797598800000
+        },
+        "position": 7,
+        "title": "Termin",
+        "visible": true
+      },
+      "id": "10",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/10"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/10/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "2",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/10/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/10/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_10",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/10/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_10",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/10/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    },
+    {
+      "attributes": {
+        "block-type": "typewriter",
+        "chdate": "2026-10-22T00:01:06+02:00",
+        "commentable": false,
+        "mkdate": "2026-10-22T00:01:06+02:00",
+        "payload": {
+          "font": "font-typewriter",
+          "size": "size-default",
+          "speed": "1",
+          "text": "Programmieren ist Problemlösen."
+        },
+        "position": 8,
+        "title": "Schreibmaschine",
+        "visible": true
+      },
+      "id": "11",
+      "links": {
+        "self": "/jsonapi.php/v1/courseware-blocks/11"
+      },
+      "relationships": {
+        "comments": {
+          "data": [],
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/11/comments"
+          }
+        },
+        "container": {
+          "data": {
+            "id": "2",
+            "type": "courseware-containers"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-containers/2"
+          }
+        },
+        "edit-blocker": {
+          "data": null,
+          "links": {
+            "self": "/jsonapi.php/v1/courseware-blocks/11/relationships/edit-blocker"
+          }
+        },
+        "editor": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "feedback": {
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/11/feedback"
+          }
+        },
+        "owner": {
+          "data": {
+            "id": "205f3efb7997a0fc9755da2b535038da",
+            "type": "users"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/users/205f3efb7997a0fc9755da2b535038da"
+          }
+        },
+        "user-data-field": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_11",
+            "type": "courseware-user-data-fields"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/11/user-data-field"
+          }
+        },
+        "user-progress": {
+          "data": {
+            "id": "e7a0a84b161f3e8c09b4a0a2e8a58147_11",
+            "type": "courseware-user-progresses"
+          },
+          "links": {
+            "related": "/jsonapi.php/v1/courseware-blocks/11/user-progress"
+          }
+        }
+      },
+      "type": "courseware-blocks"
+    }
+  ],
+  "meta": {
+    "can-visit": true
+  }
+}

@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22758" systemVersion="23A344" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="10">
+    <entity name="CDSessionState" representedClassName="CDSessionState" syncable="YES" codeGenerationType="class">
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="subClaim" optional="YES" attributeType="String"/>
+        <attribute name="loggedInAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="lastForegroundAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="lastBackgroundedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="lastSessionDidShowHomeAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="orgSnapshot" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDSyncOperation" representedClassName="CDSyncOperation" syncable="YES" codeGenerationType="class">
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="resource" attributeType="String"/>
+        <attribute name="lastSuccessAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="lastAttemptAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="filterUpdatedSince" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="status" attributeType="String"/>
+        <attribute name="failureReason" optional="YES" attributeType="String"/>
+        <attribute name="failureCount" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="lastFullSyncAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="orgId"/>
+                <constraint value="resource"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDAnnouncement" representedClassName="CDAnnouncement" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="seminarId" optional="YES" attributeType="String"/>
+        <attribute name="topic" attributeType="String"/>
+        <attribute name="bodyHtml" attributeType="String"/>
+        <attribute name="bodyPlain" attributeType="String"/>
+        <attribute name="mkdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="chdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="expire" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="courseIds" optional="YES" attributeType="String"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDEvent" representedClassName="CDEvent" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="courseId" optional="YES" attributeType="String"/>
+        <attribute name="title" attributeType="String"/>
+        <attribute name="descriptionHtml" attributeType="String"/>
+        <attribute name="descriptionPlain" attributeType="String"/>
+        <attribute name="location" optional="YES" attributeType="String"/>
+        <attribute name="categoriesJson" attributeType="String" defaultValueString="[]"/>
+        <attribute name="colorGroup" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="start" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="end" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="mkdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="chdate" attributeType="Date" usesScalarValueType="NO"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDSemester" representedClassName="CDSemester" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="title" attributeType="String"/>
+        <attribute name="token" attributeType="String" defaultValueString=""/>
+        <attribute name="start" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="end" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="startOfLectures" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="endOfLectures" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="visible" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="isCurrent" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDFolder" representedClassName="CDFolder" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="parentId" optional="YES" attributeType="String"/>
+        <attribute name="rangeId" optional="YES" attributeType="String"/>
+        <attribute name="rangeType" optional="YES" attributeType="String"/>
+        <attribute name="folderType" attributeType="String" defaultValueString="StandardFolder"/>
+        <attribute name="name" attributeType="String"/>
+        <attribute name="folderDescription" attributeType="String" defaultValueString=""/>
+        <attribute name="isReadable" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="isWritable" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="isEmpty" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="mkdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="chdate" attributeType="Date" usesScalarValueType="NO"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDFileRef" representedClassName="CDFileRef" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="folderId" attributeType="String"/>
+        <attribute name="name" attributeType="String"/>
+        <attribute name="fileDescription" attributeType="String" defaultValueString=""/>
+        <attribute name="filesize" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="mimeType" attributeType="String" defaultValueString="application/octet-stream"/>
+        <attribute name="isReadable" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="isDownloadable" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="downloadUrl" optional="YES" attributeType="String"/>
+        <attribute name="ownerId" optional="YES" attributeType="String"/>
+        <attribute name="lastOpenedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="mkdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="chdate" attributeType="Date" usesScalarValueType="NO"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDUserProfile" representedClassName="CDUserProfile" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="username" attributeType="String"/>
+        <attribute name="formattedName" attributeType="String"/>
+        <attribute name="givenName" attributeType="String" defaultValueString=""/>
+        <attribute name="familyName" attributeType="String" defaultValueString=""/>
+        <attribute name="namePrefix" optional="YES" attributeType="String"/>
+        <attribute name="nameSuffix" optional="YES" attributeType="String"/>
+        <attribute name="role" attributeType="String" defaultValueString="user"/>
+        <attribute name="email" optional="YES" attributeType="String"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDCourseSemester" representedClassName="CDCourseSemester" syncable="YES" codeGenerationType="class">
+        <attribute name="courseId" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="semesterId" attributeType="String"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="courseId"/>
+                <constraint value="orgId"/>
+                <constraint value="semesterId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDCourse" representedClassName="CDCourse" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="semesterId" optional="YES" attributeType="String"/>
+        <attribute name="title" attributeType="String"/>
+        <attribute name="subtitle" optional="YES" attributeType="String"/>
+        <attribute name="number" optional="YES" attributeType="String"/>
+        <attribute name="descriptionPlain" attributeType="String" defaultValueString=""/>
+        <attribute name="location" optional="YES" attributeType="String"/>
+        <attribute name="type" optional="YES" attributeType="String"/>
+        <attribute name="status" optional="YES" attributeType="String"/>
+        <attribute name="colorGroup" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="isStudyGroup" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="mkdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="chdate" attributeType="Date" usesScalarValueType="NO"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDMessage" representedClassName="CDMessage" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="subject" attributeType="String"/>
+        <attribute name="senderId" optional="YES" attributeType="String"/>
+        <attribute name="isRead" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="mkdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="chdate" attributeType="Date" usesScalarValueType="NO"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDScheduleSlot" representedClassName="CDScheduleSlot" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="originType" attributeType="String" defaultValueString="personal"/>
+        <attribute name="originCourseId" optional="YES" attributeType="String"/>
+        <attribute name="title" attributeType="String"/>
+        <attribute name="slotDescription" optional="YES" attributeType="String"/>
+        <attribute name="weekday" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="startWallclock" attributeType="String" defaultValueString="00:00"/>
+        <attribute name="endWallclock" attributeType="String" defaultValueString="00:00"/>
+        <attribute name="recurrenceJson" optional="YES" attributeType="String"/>
+        <attribute name="locationsJson" attributeType="String" defaultValueString="[]"/>
+        <attribute name="colorHex" optional="YES" attributeType="String"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDBlubberThread" representedClassName="CDBlubberThread" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="contextType" attributeType="String" defaultValueString="public"/>
+        <attribute name="contextId" optional="YES" attributeType="String"/>
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <attribute name="bodyHtml" optional="YES" attributeType="String"/>
+        <attribute name="isCommentable" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="isWritable" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="isFollowed" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="latestActivity" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="mkdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="chdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="serverUnseenCount" optional="YES" attributeType="Integer 32" usesScalarValueType="NO"/>
+        <attribute name="localVisitedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="syncState" optional="YES" attributeType="Binary"/>
+        <fetchIndex name="byActivity">
+            <fetchIndexElement property="orgId" type="Binary" order="ascending"/>
+            <fetchIndexElement property="latestActivity" type="Binary" order="descending"/>
+        </fetchIndex>
+        <fetchIndex name="byContext">
+            <fetchIndexElement property="orgId" type="Binary" order="ascending"/>
+            <fetchIndexElement property="contextType" type="Binary" order="ascending"/>
+            <fetchIndexElement property="contextId" type="Binary" order="ascending"/>
+        </fetchIndex>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDBlubberComment" representedClassName="CDBlubberComment" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="threadId" attributeType="String"/>
+        <attribute name="authorId" optional="YES" attributeType="String"/>
+        <attribute name="authorName" optional="YES" attributeType="String"/>
+        <attribute name="authorAvatarURL" optional="YES" attributeType="String"/>
+        <attribute name="bodyHtml" attributeType="String" defaultValueString=""/>
+        <attribute name="bodyPlain" attributeType="String" defaultValueString=""/>
+        <attribute name="contentRaw" attributeType="String" defaultValueString=""/>
+        <attribute name="isWritable" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="mkdate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="chdate" attributeType="Date" usesScalarValueType="NO"/>
+        <fetchIndex name="byThreadAndDate">
+            <fetchIndexElement property="orgId" type="Binary" order="ascending"/>
+            <fetchIndexElement property="threadId" type="Binary" order="ascending"/>
+            <fetchIndexElement property="mkdate" type="Binary" order="ascending"/>
+        </fetchIndex>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDBlubberOutboxItem" representedClassName="CDBlubberOutboxItem" syncable="YES" codeGenerationType="class">
+        <attribute name="id" attributeType="String"/>
+        <attribute name="orgId" attributeType="String"/>
+        <attribute name="threadId" attributeType="String"/>
+        <attribute name="authorId" attributeType="String"/>
+        <attribute name="content" attributeType="String" defaultValueString=""/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="attempt" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="stateJson" attributeType="String" defaultValueString=""/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+                <constraint value="orgId"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+</model>

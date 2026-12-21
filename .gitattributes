@@ -1,0 +1,3 @@
+# Reference renders are binary and are rewritten whenever a surface changes;
+# keeping them out of the object store keeps clones small.
+**/__Snapshots__/**/*.png filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,39 @@
+{
+  "images" : [
+    {
+      "filename" : "AppIcon-Dark.png",
+      "idiom" : "universal",
+      "platform" : "ios",
+      "size" : "1024x1024"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "filename" : "AppIcon-Light.png",
+      "idiom" : "universal",
+      "platform" : "ios",
+      "size" : "1024x1024"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "tinted"
+        }
+      ],
+      "filename" : "AppIcon-Tinted.png",
+      "idiom" : "universal",
+      "platform" : "ios",
+      "size" : "1024x1024"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1,
+    "comment" : "App-Icon-Inversion: iOS-Default (= System Light Mode) zeigt das DUNKLE Icon, weil es gegen einen hellen Homescreen-Hintergrund kontrastiert. iOS-Dark-Luminosity zeigt das HELLE (Brand-Lila) Icon, weil es gegen einen dunklen Homescreen-Hintergrund kontrastiert. Tinted bleibt unverändert (System-Stylus-Anpassung)."
+  }
+}

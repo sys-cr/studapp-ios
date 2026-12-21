@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "System permission prompt shown before the document scanner or the QR scanner of the connect screen opens the camera",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App nutzt die Kamera, um den QR-Code aus deinem Stud.IP-Profil zu lesen und um Dokumente zu scannen und ihren Text auf deinem Gerät zu erkennen. Ein Scan wird nur hochgeladen, wenn du ihn selbst in einen Kursordner hochlädst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app uses the camera to read the QR code from your Stud.IP profile and to scan documents and recognise their text on your device. A scan is only uploaded when you upload it to a course folder yourself."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

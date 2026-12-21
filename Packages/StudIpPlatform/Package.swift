@@ -33,12 +33,12 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../StudIpCore"),
-        // AppAuth-iOS for OAuth2. Pinned to the 2.0.x line so a minor or
+        // AppAuth-iOS for OAuth2. Pinned to the 3.1.x line so a minor or
         // major upstream bump is gated through review rather than picked
         // up automatically (supply-chain hygiene).
         .package(
             url: "https://github.com/openid/AppAuth-iOS.git",
-            .upToNextMinor(from: "2.0.0")
+            .upToNextMinor(from: "3.1.0")
         )
     ],
     targets: [

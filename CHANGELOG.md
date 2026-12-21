@@ -69,6 +69,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 
 - Das Abmelden bleibt nicht mehr stehen, wenn die Mitteilungszentrale des
   iPhones nicht antwortet.
+- Das Abbrechen der Anmeldung im Browser kann die App nicht mehr abstürzen
+  lassen (AppAuth 3.1).
 
 ## [1.0.2] – 2026-11-08
 
@@ -298,6 +300,8 @@ project follows [Semantic Versioning](https://semver.org/).
 
 - Signing out no longer hangs when the notification centre of the iPhone does
   not answer.
+- Cancelling the sign-in in the browser can no longer crash the app
+  (AppAuth 3.1).
 
 ### [1.0.2] – 2026-11-08
 

@@ -113,15 +113,40 @@ public enum CoursewareContainerKind: String, Hashable, Sendable {
 
 /// A section of a page (`courseware-containers`), its groups in order.
 public struct CoursewareContainer: Hashable, Sendable, Identifiable {
+    /// How much of the page's width the section takes (`payload.colspan`).
+    public enum Width: String, Hashable, Sendable {
+        case full
+        /// Half the width; two in a row sit side by side.
+        case half
+        /// Half the width, centred.
+        case halfCenter = "half-center"
+    }
+
     public let id: String
     public let kind: CoursewareContainerKind
     public let sections: [CoursewareSection]
+    public let width: Width
 
     /// Creates a container.
-    public init(id: String, kind: CoursewareContainerKind, sections: [CoursewareSection]) {
+    public init(id: String, kind: CoursewareContainerKind, sections: [CoursewareSection], width: Width = .full) {
         self.id = id
         self.kind = kind
         self.sections = sections
+        self.width = width
+    }
+
+    /// Containers in rows as a wide screen lays them out: two consecutive
+    /// half-width containers share a row, every other container has its own.
+    public static func rows(_ containers: [CoursewareContainer]) -> [[CoursewareContainer]] {
+        var rows: [[CoursewareContainer]] = []
+        for container in containers {
+            if container.width == .half, let last = rows.last, last.count == 1, last[0].width == .half {
+                rows[rows.count - 1].append(container)
+            } else {
+                rows.append([container])
+            }
+        }
+        return rows
     }
 }
 
@@ -162,23 +187,29 @@ public struct CoursewareBlock: Hashable, Sendable, Identifiable {
 /// ``fallback(_:)``: a row that opens the page in the web.
 public enum CoursewareBlockContent: Hashable, Sendable {
     case text(CoursewareRichText)
-    case headline(title: String, subtitle: String, secondSubtitle: String)
+    case headline(CoursewareHeadline)
     case link(CoursewareExternalLink)
     case internalLink(title: String, targetId: String)
     case file(CoursewareFileBlock)
     case media(CoursewareMediaBlock)
-    case keyPoint(text: String)
+    case keyPoint(CoursewareKeyPoint)
     case code(content: String, language: String)
     case date(Date, style: CoursewareDateStyle)
-    case typewriter(text: String)
+    case typewriter(CoursewareTypewriter)
     case tableOfContents(title: String)
-    case timeline([CoursewareTimelineItem])
+    case timeline(CoursewareTimeline)
     case folder(title: String, files: [CoursewareFolderFile])
     case blubber(threadId: String)
     /// A `confirm` block: its statement, plain text. Confirming writes the
     /// person's progress, which the app does not record, so it happens on
     /// the web.
     case confirm(text: String)
+    case chart(CoursewareChart)
+    case gallery(CoursewareGallery)
+    case dialogCards([CoursewareDialogCard])
+    case comparison(CoursewareComparison)
+    case imageMap(CoursewareImageMap)
+    case canvas(CoursewareCanvas)
     case fallback(CoursewareFallback)
 }
 
@@ -244,24 +275,6 @@ public enum CoursewareDateStyle: String, Hashable, Sendable {
     /// Shown as a static relative time ("in 3 days"), no animation.
     case countdown
     case date
-}
-
-/// One entry of a `timeline` block, plain text only.
-public struct CoursewareTimelineItem: Hashable, Sendable {
-    /// Raw `date` (`yyyy-MM-dd`) as the editor stored it.
-    public let date: String
-    /// Raw `time` (`HH:mm`), may be empty.
-    public let time: String
-    public let title: String
-    public let description: String
-
-    /// Creates a timeline entry.
-    public init(date: String, time: String, title: String, description: String) {
-        self.date = date
-        self.time = time
-        self.title = title
-        self.description = description
-    }
 }
 
 /// A file listed by a `folder` block.

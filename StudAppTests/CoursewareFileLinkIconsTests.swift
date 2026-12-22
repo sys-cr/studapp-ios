@@ -26,8 +26,7 @@ final class CoursewareFileLinkIconsTests: XCTestCase {
             "<p><a href=\"sendfile.php?type=0&amp;file_id=\(self.fileId)&amp;file_name=Skript.pdf\">Skript</a></p>",
             instanceHost: "studip.example.org"
         )
-        guard case let .html(html) = rich.segments.first else { return XCTFail("html expected") }
-        let filled = CoursewareFileLinkIcons.filled(html, colorScheme: .light, scale: 2)
+        let filled = CoursewareFileLinkIcons.filled(rich.html, colorScheme: .light, scale: 2)
         XCTAssertFalse(filled.contains("studapp-file-icon:"))
         let prefix = "src=\"data:image/png;base64,"
         let start = try XCTUnwrap(filled.range(of: prefix))

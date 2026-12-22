@@ -40,10 +40,10 @@ enum CoursewareBlockDecoder {
         "download": Self.download,
         "audio": Self.audio,
         "video": Self.video,
-        "key-point": { payload, _ in .keyPoint(text: CoursewareValue.plain(payload["text"])) },
+        "key-point": Self.keyPoint,
         "code": Self.code,
         "date": Self.date,
-        "typewriter": { payload, _ in .typewriter(text: CoursewareValue.plain(payload["text"])) },
+        "typewriter": Self.typewriter,
         "table-of-contents": { payload, context in
             .tableOfContents(title: Self.first(CoursewareValue.plain(payload["title"]), context.title))
         },
@@ -54,7 +54,13 @@ enum CoursewareBlockDecoder {
         },
         "blubber": Self.blubber,
         "embed": Self.embed,
-        "iframe": Self.iframe
+        "iframe": Self.iframe,
+        "chart": Self.chart,
+        "gallery": Self.gallery,
+        "dialog-cards": Self.dialogCards,
+        "before-after": Self.beforeAfter,
+        "image-map": Self.imageMap,
+        "canvas": Self.canvas
     ]
 
     /// Decodes a block; unknown types become an `unsupportedType` fallback.
@@ -69,16 +75,59 @@ enum CoursewareBlockDecoder {
     // MARK: - Text and headings
 
     private static func text(_ payload: [String: Any], _ context: Context) -> CoursewareBlockContent {
-        guard let html = payload["text"] as? String else { return .text(CoursewareRichText(segments: [])) }
+        guard let html = payload["text"] as? String else { return .text(CoursewareRichText(html: "")) }
         return .text(CoursewareRichText.parse(html, instanceHost: context.instanceHost))
     }
 
     private static func headline(_ payload: [String: Any], _: Context) -> CoursewareBlockContent {
-        .headline(
+        let color = Self.hex(payload["background_color"]) ?? CoursewarePalette.studipBlue
+        let background: CoursewareHeadline.Background = switch payload["background_type"] as? String {
+        case "gradient":
+            .gradient(CoursewareValue.plain(payload["gradient"]).isEmpty
+                ? "color-blue" : String(CoursewareValue.plain(payload["gradient"]).prefix(40)))
+        case "image":
+            // Stock images are no file refs; they keep the colour.
+            if (payload["background_image_type"] as? String) != "stock-images",
+               let fileId = Self.fileId(payload["background_image_id"]) {
+                .image(fileId: fileId, fallback: color)
+            } else {
+                .color(color)
+            }
+        case "structural-element-image":
+            .color(CoursewarePalette.studipBlue)
+        default:
+            .color(color)
+        }
+        return .headline(CoursewareHeadline(
             title: CoursewareValue.plain(payload["title"]),
             subtitle: CoursewareValue.plain(payload["subtitle"]),
-            secondSubtitle: CoursewareValue.plain(payload["second_subtitle"])
-        )
+            secondSubtitle: CoursewareValue.plain(payload["second_subtitle"]),
+            style: CoursewareHeadline.Style(rawValue: (payload["style"] as? String) ?? "") ?? .bigIconBefore,
+            height: CoursewareHeadline.Height(rawValue: (payload["height"] as? String) ?? "") ?? .half,
+            background: background,
+            textColor: Self.hex(payload["text_color"]) ?? "#ffffff",
+            textBackgroundColor: Self.hex(payload["text_background_color"]) ?? "#000000",
+            icon: Self.icon(payload["icon"])
+        ))
+    }
+
+    private static func keyPoint(_ payload: [String: Any], _: Context) -> CoursewareBlockContent {
+        .keyPoint(CoursewareKeyPoint(
+            text: CoursewareValue.plain(payload["text"]),
+            icon: self.icon(payload["icon"]),
+            color: self.paletteColor(payload["color"]) ?? "#000000"
+        ))
+    }
+
+    private static func typewriter(_ payload: [String: Any], _: Context) -> CoursewareBlockContent {
+        let speed = CoursewareValue.double(payload["speed"]).map(Int.init) ?? 1
+        let delays = CoursewareTypewriter.delays
+        return .typewriter(CoursewareTypewriter(
+            text: CoursewareValue.plain(payload["text"]),
+            font: CoursewareTypewriter.Font(rawValue: (payload["font"] as? String) ?? "") ?? .standard,
+            scale: CoursewareTypewriter.scales[(payload["size"] as? String) ?? ""] ?? 1,
+            characterDelay: delays[min(max(speed, 0), delays.count - 1)]
+        ))
     }
 
     private static func code(_ payload: [String: Any], _: Context) -> CoursewareBlockContent {
@@ -104,15 +153,19 @@ enum CoursewareBlockDecoder {
                 date: String(CoursewareValue.plain(item["date"]).prefix(32)),
                 time: String(CoursewareValue.plain(item["time"]).prefix(16)),
                 title: CoursewareValue.plain(item["title"]),
-                description: CoursewareValue.plain(item["description"])
+                description: CoursewareValue.plain(item["description"]),
+                color: Self.paletteColor(item["color"]) ?? CoursewarePalette.studipBlue,
+                icon: Self.icon(item["icon"])
             )
         }
         let key: (CoursewareTimelineItem) -> String = { "\($0.date) \($0.time)" }
-        switch (payload["sort"] as? String)?.lowercased() {
-        case "asc": return .timeline(items.sorted { key($0) < key($1) })
-        case "desc": return .timeline(items.sorted { key($0) > key($1) })
-        default: return .timeline(items)
+        let sorted: [CoursewareTimelineItem] = switch (payload["sort"] as? String)?.lowercased() {
+        case "asc": items.sorted { key($0) < key($1) }
+        case "desc": items.sorted { key($0) > key($1) }
+        default: items
         }
+        let format = CoursewareTimeline.DateFormat(rawValue: (payload["dateformat"] as? String) ?? "") ?? .date
+        return .timeline(CoursewareTimeline(dateFormat: format, items: sorted))
     }
 
     // MARK: - Links
@@ -236,6 +289,26 @@ enum CoursewareBlockDecoder {
     private static func fileId(_ raw: Any?) -> String? {
         guard let id = CoursewareValue.string(raw), CoursewareIds.isValidFileId(id) else { return nil }
         return id
+    }
+
+    /// A hex colour value or `nil`.
+    private static func hex(_ raw: Any?) -> String? {
+        CoursewareValue.string(raw).flatMap { CoursewarePalette.hex($0) }
+    }
+
+    /// A palette class name (or a hex value) as `#rrggbb`, or `nil`.
+    private static func paletteColor(_ raw: Any?) -> String? {
+        guard let value = CoursewareValue.string(raw) else { return nil }
+        return CoursewarePalette.hex(named: value) ?? CoursewarePalette.hex(value)
+    }
+
+    /// A Stud.IP icon name: letters, digits, `-` and `_` only.
+    private static func icon(_ raw: Any?) -> String {
+        let name = CoursewareValue.plain(raw).trimmingCharacters(in: .whitespaces)
+        let allowed = name.count <= 60 && name.unicodeScalars.allSatisfy {
+            ($0 >= "a" && $0 <= "z") || ($0 >= "0" && $0 <= "9") || $0 == "-" || $0 == "_"
+        }
+        return allowed ? name : ""
     }
 
     private static func first(_ preferred: String, _ fallback: String) -> String {

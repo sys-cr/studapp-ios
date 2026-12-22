@@ -52,6 +52,26 @@ final class CoursewareSnapshotTests: XCTestCase {
         }
     }
 
+    /// Eye catcher styles, a timeline and a typewriter, each as the author styled it.
+    func testStyledBlocks() {
+        assertSnapshotMatrix("courseware_styled_blocks") {
+            CoursewareReaderView(model: CoursewareScenes.reader(
+                currentId: "2",
+                page: .loaded(CoursewareScenes.styledPage, isStale: false)
+            ))
+        }
+    }
+
+    /// Charts, dialog cards, image map and gallery; pictures stay placeholders without a loader.
+    func testPictureBlocks() {
+        assertSnapshotMatrix("courseware_picture_blocks") {
+            CoursewareReaderView(model: CoursewareScenes.reader(
+                currentId: "2",
+                page: .loaded(CoursewareScenes.picturePage, isStale: false)
+            ))
+        }
+    }
+
     func testPageWithSectionsAndFallbacks() {
         assertSnapshotMatrix("courseware_page_fallbacks") {
             CoursewareReaderView(model: CoursewareScenes.reader(
@@ -76,6 +96,27 @@ final class CoursewareSnapshotTests: XCTestCase {
         assertSnapshotMatrix("courseware_page_error") {
             CoursewareReaderView(model: CoursewareScenes.reader(currentId: "3", page: .failed(.transient)))
         }
+    }
+
+    /// On an iPad, two half-width sections share a row and a lone one stays half wide.
+    func testHalfWidthSectionsOnIPad() {
+        NSTimeZone.default = TimeZone(identifier: "UTC") ?? .gmt
+        StudAppActiveColorScheme.apply(.aurora, increasedContrast: false)
+        let view = CoursewareReaderView(
+            model: CoursewareScenes.reader(
+                currentId: "2",
+                page: .loaded(CoursewareScenes.halfWidthPage, isStale: false)
+            )
+        )
+        .environment(\.studAppPinnedNow, SnapshotFixtures.pinnedNow)
+        assertSnapshot(
+            of: view,
+            as: .image(
+                layout: .device(config: .iPadPro11(.portrait)),
+                traits: UITraitCollection(userInterfaceStyle: .light)
+            ),
+            named: "courseware_half_width_ipad"
+        )
     }
 
     func testHighContrast() {
@@ -157,19 +198,121 @@ enum CoursewareScenes {
 
     private static let fileId = "99690e62ae1330ff96cf7b220b07939f"
 
+    static let halfWidthPage = CoursewarePage(id: "2", title: "Abschnitte nebeneinander", containers: [
+        CoursewareContainer(id: "1", kind: .list, sections: [CoursewareSection(name: "", blocks: [
+            block(60, "key-point", "Merksatz", .keyPoint(CoursewareKeyPoint(text: "Linke Hälfte.", color: "#008512")))
+        ])], width: .half),
+        CoursewareContainer(id: "2", kind: .list, sections: [CoursewareSection(name: "", blocks: [
+            block(61, "key-point", "Merksatz", .keyPoint(CoursewareKeyPoint(text: "Rechte Hälfte.", color: "#d60000")))
+        ])], width: .half),
+        CoursewareContainer(id: "3", kind: .list, sections: [CoursewareSection(name: "", blocks: [
+            block(62, "key-point", "Merksatz", .keyPoint(CoursewareKeyPoint(text: "Volle Breite.")))
+        ])]),
+        CoursewareContainer(id: "4", kind: .list, sections: [CoursewareSection(name: "", blocks: [
+            block(
+                63,
+                "key-point",
+                "Merksatz",
+                .keyPoint(CoursewareKeyPoint(text: "Halb, zentriert.", color: "#f26e00"))
+            )
+        ])], width: .halfCenter)
+    ])
+
+    static let picturePage = CoursewarePage(id: "2", title: "Bilder und Daten", containers: [
+        CoursewareContainer(id: "1", kind: .list, sections: [CoursewareSection(name: "", blocks: [
+            block(
+                50,
+                "chart",
+                "Diagramm",
+                .chart(CoursewareChart(title: "Anzahl der Mondmissionen", kind: .bar, entries: [
+                    CoursewareChart.Entry(label: "1950er", value: 14, color: "#3498db"),
+                    CoursewareChart.Entry(label: "1960er", value: 67, color: "#2ecc71"),
+                    CoursewareChart.Entry(label: "1970er", value: 20, color: "#9b59b6"),
+                    CoursewareChart.Entry(label: "2020er", value: 23, color: "#1abc9c")
+                ]))
+            ),
+            block(
+                51,
+                "chart",
+                "Diagramm",
+                .chart(CoursewareChart(title: "Materie im Universum", kind: .doughnut, entries: [
+                    CoursewareChart.Entry(label: "Normale Materie", value: 4, color: "#2ecc71"),
+                    CoursewareChart.Entry(label: "Dunkle Materie", value: 23, color: "#9b59b6"),
+                    CoursewareChart.Entry(label: "Dunkle Energie", value: 73, color: "#000000")
+                ]))
+            ),
+            block(52, "dialog-cards", "Lernkarten", .dialogCards([
+                CoursewareDialogCard(
+                    id: 0,
+                    frontText: "Welche Mondphase sehen Sie hier?",
+                    backText: "Abnehmender Halbmond"
+                ),
+                CoursewareDialogCard(id: 1, frontText: "Wie weit ist der Mond entfernt?", backText: "Rund 384 000 km")
+            ]))
+        ])])
+    ])
+
+    static let styledPage = CoursewarePage(id: "2", title: "Gestaltung", containers: [
+        CoursewareContainer(id: "1", kind: .list, sections: [CoursewareSection(name: "", blocks: [
+            block(40, "headline", "Blickfang", .headline(CoursewareHeadline(
+                title: "Der Mond im Visier",
+                subtitle: "Beobachtungen im Wintersemester",
+                style: .ribbon,
+                height: .quarter,
+                background: .gradient("color-purple")
+            ))),
+            block(41, "headline", "Blickfang", .headline(CoursewareHeadline(
+                title: "Sternbilder",
+                subtitle: "Eine Einführung",
+                style: .iconTopLines,
+                height: .quarter,
+                background: .color("#41afaa"),
+                icon: "star"
+            ))),
+            block(42, "timeline", "Zeitstrahl", .timeline(CoursewareTimeline(dateFormat: .date, items: [
+                CoursewareTimelineItem(
+                    date: "1969-07-20",
+                    time: "",
+                    title: "Mondlandung",
+                    description: "Apollo 11 landet im Meer der Ruhe.",
+                    icon: "arr_2up"
+                ),
+                CoursewareTimelineItem(
+                    date: "2021-12-25",
+                    time: "",
+                    title: "James Webb",
+                    description: "Das Weltraumteleskop startet.",
+                    color: "#ffbd33",
+                    icon: "outer-space"
+                )
+            ]))),
+            block(43, "typewriter", "Schreibmaschine", .typewriter(CoursewareTypewriter(
+                text: "Per aspera ad astra.",
+                font: .typewriter,
+                scale: 1.25
+            )))
+        ])])
+    ])
+
     static let blocksPage = CoursewarePage(id: "2", title: "Kapitel 1: Einführung", containers: [
         CoursewareContainer(id: "1", kind: .list, sections: [CoursewareSection(name: "", blocks: [
             block(
                 1,
                 "headline",
                 "Blickfang",
-                .headline(
+                .headline(CoursewareHeadline(
                     title: "Was ist ein Algorithmus?",
                     subtitle: "Begriffe und Beispiele",
-                    secondSubtitle: "ca. 20 Minuten"
-                )
+                    secondSubtitle: "ca. 20 Minuten",
+                    style: .bigIconBefore,
+                    icon: "learnmodule"
+                ))
             ),
-            block(2, "key-point", "Merksatz", .keyPoint(text: "Merke: Jeder Algorithmus muss terminieren.")),
+            block(2, "key-point", "Merksatz", .keyPoint(CoursewareKeyPoint(
+                text: "Merke: Jeder Algorithmus muss terminieren.",
+                icon: "exclaim-circle",
+                color: "#d60000"
+            ))),
             block(
                 3,
                 "code",
@@ -207,7 +350,11 @@ enum CoursewareScenes {
                 .date(SnapshotFixtures.pinnedNow.addingTimeInterval(3 * 86_400), style: .countdown)
             ),
             block(8, "date", "Termin", .date(SnapshotFixtures.pinnedNow.addingTimeInterval(40 * 86_400), style: .date)),
-            block(9, "typewriter", "Schreibmaschine", .typewriter(text: "Programmieren ist Problemlösen.")),
+            block(9, "typewriter", "Schreibmaschine", .typewriter(CoursewareTypewriter(
+                text: "Programmieren ist Problemlösen.",
+                font: .georgia,
+                scale: 1.5
+            ))),
             block(10, "document", "Dokument", .file(CoursewareFileBlock(title: "Vorlesungsskript", fileId: fileId))),
             block(
                 11,
@@ -233,20 +380,23 @@ enum CoursewareScenes {
                     provider: "youtube"
                 ))
             ),
-            block(15, "timeline", "Zeitstrahl", .timeline([
+            block(15, "timeline", "Zeitstrahl", .timeline(CoursewareTimeline(dateFormat: .year, items: [
                 CoursewareTimelineItem(
                     date: "1936-01-01",
                     time: "",
                     title: "Turingmaschine",
-                    description: "Alan Turing beschreibt ein Rechenmodell."
+                    description: "Alan Turing beschreibt ein Rechenmodell.",
+                    icon: "info"
                 ),
                 CoursewareTimelineItem(
                     date: "1945-01-01",
                     time: "",
                     title: "Von-Neumann-Architektur",
-                    description: "Speicherprogrammierter Rechner."
+                    description: "Speicherprogrammierter Rechner.",
+                    color: "#008512",
+                    icon: "arr_2up"
                 )
-            ])),
+            ]))),
             block(16, "folder", "Dateiordner", .folder(title: "Material zum Kurs", files: [
                 CoursewareFolderFile(id: fileId, name: "skript.pdf", mimeType: "application/pdf", filesize: 632),
                 CoursewareFolderFile(id: fileId, name: "video.mp4", mimeType: "video/mp4", filesize: 3_775_729)
@@ -259,7 +409,11 @@ enum CoursewareScenes {
         CoursewareContainer(id: "4", kind: .accordion, sections: [
             CoursewareSection(
                 name: "Grundbegriffe",
-                blocks: [block(24, "key-point", "Merksatz", .keyPoint(text: "Variable, Schleife, Bedingung."))]
+                blocks: [block(24, "key-point", "Merksatz", .keyPoint(CoursewareKeyPoint(
+                    text: "Variable, Schleife, Bedingung.",
+                    icon: "brainstorm",
+                    color: "#008512"
+                )))]
             ),
             CoursewareSection(
                 name: "Beispiele",
@@ -274,11 +428,21 @@ enum CoursewareScenes {
         CoursewareContainer(id: "5", kind: .tabs, sections: [
             CoursewareSection(
                 name: "Theorie",
-                blocks: [block(26, "typewriter", "Text", .typewriter(text: "Theorieteil im Reiter."))]
+                blocks: [block(
+                    26,
+                    "typewriter",
+                    "Text",
+                    .typewriter(CoursewareTypewriter(text: "Theorieteil im Reiter."))
+                )]
             ),
             CoursewareSection(
                 name: "Praxis",
-                blocks: [block(27, "key-point", "Merksatz", .keyPoint(text: "Praxisteil im Reiter."))]
+                blocks: [block(
+                    27,
+                    "key-point",
+                    "Merksatz",
+                    .keyPoint(CoursewareKeyPoint(text: "Praxisteil im Reiter."))
+                )]
             )
         ]),
         CoursewareContainer(id: "6", kind: .list, sections: [CoursewareSection(name: "", blocks: [

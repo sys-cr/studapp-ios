@@ -239,6 +239,7 @@ enum CoursewareDecoder {
                 sections.append(CoursewareSection(name: group.name, blocks: decoded))
             }
         }
-        return CoursewareContainer(id: container.id, kind: kind, sections: sections)
+        let width = CoursewareContainer.Width(rawValue: container.payload["colspan"] as? String ?? "") ?? .full
+        return CoursewareContainer(id: container.id, kind: kind, sections: sections, width: width)
     }
 }

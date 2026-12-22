@@ -22,6 +22,7 @@ public struct StudAppHyphenatedText: View {
     private let size: CGFloat
     private let weight: Font.Weight
     private let textStyle: Font.TextStyle
+    private let alignment: TextAlignment
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var width: CGFloat = 0
@@ -33,11 +34,19 @@ public struct StudAppHyphenatedText: View {
     ///   - size: Lato point size at the default content size.
     ///   - weight: Lato weight.
     ///   - textStyle: Dynamic Type style the size scales with.
-    public init(_ text: String, size: CGFloat, weight: Font.Weight = .regular, relativeTo textStyle: Font.TextStyle) {
+    ///   - alignment: Alignment of the lines.
+    public init(
+        _ text: String,
+        size: CGFloat,
+        weight: Font.Weight = .regular,
+        relativeTo textStyle: Font.TextStyle,
+        alignment: TextAlignment = .leading
+    ) {
         self.text = text
         self.size = size
         self.weight = weight
         self.textStyle = textStyle
+        self.alignment = alignment
     }
 
     public var body: some View {
@@ -47,8 +56,8 @@ public struct StudAppHyphenatedText: View {
                 size: self.size,
                 relativeTo: self.textStyle
             ))
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(self.alignment)
+            .frame(maxWidth: .infinity, alignment: self.alignment == .center ? .center : .leading)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.width }, action: { self.width = $0 })
             .accessibilityLabel(Text(verbatim: self.text))
     }

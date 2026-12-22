@@ -11,43 +11,71 @@
 import XCTest
 
 final class CoursewareRowTests: StudIpTestCase {
-    private func text(_ id: String, _ segments: [CoursewareTextSegment], cut: Bool = false) -> CoursewareBlock {
+    private let image = CoursewareImage(fileId: String(repeating: "a", count: 32), alt: "")
+
+    private func text(
+        _ id: String,
+        _ html: String,
+        images: [CoursewareImage] = [],
+        cut: Bool = false
+    ) -> CoursewareBlock {
         CoursewareBlock(
             id: id,
             type: "text",
             title: "Text",
-            content: .text(CoursewareRichText(segments: segments, isTruncated: cut))
+            content: .text(CoursewareRichText(html: html, images: images, isTruncated: cut))
         )
     }
 
-    func test_consecutiveTextBlocks_shareOneHtmlRow() {
-        let rows = CoursewareRow.rows(for: [self.text("1", [.html("<p>a</p>")]), self.text("2", [.html("<p>b</p>")])])
-        XCTAssertEqual(rows, [.html(id: "t-1-0", html: "<p>a</p>\n<p>b</p>")])
+    func test_consecutiveTextBlocks_shareOneRow_withTheirPictures() {
+        let rows = CoursewareRow.rows(for: [
+            self.text("1", "<p>a</p>"),
+            self.text("2", "<p><img src=\"\(self.image.placeholderSource)\"></p>", images: [self.image])
+        ])
+        XCTAssertEqual(rows, [.richText(id: "t-1", text: CoursewareRichText(
+            html: "<p>a</p>\n<p><img src=\"\(self.image.placeholderSource)\"></p>",
+            images: [self.image]
+        ))])
     }
 
-    func test_imagesOtherBlocksAndCuts_endTheRun() {
-        let image = CoursewareImage(fileId: String(repeating: "a", count: 32), alt: "")
+    func test_otherBlocksAndCuts_endTheRun() {
         let code = CoursewareBlock(id: "3", type: "code", title: "", content: .code(content: "x", language: ""))
         let rows = CoursewareRow.rows(for: [
-            self.text("1", [.html("a"), .image(image), .html("b")], cut: true),
+            self.text("1", "a", cut: true),
             code,
-            self.text("4", [.html("c")])
+            self.text("4", "c")
         ])
         XCTAssertEqual(rows, [
-            .html(id: "t-1-0", html: "a"),
-            .image(id: "t-1-1", image: image),
-            .html(id: "t-1-2", html: "b"),
+            .richText(id: "t-1", text: CoursewareRichText(html: "a")),
             .truncated(id: "t-1-cut"),
             .block(code),
-            .html(id: "t-4-0", html: "c")
+            .richText(id: "t-4", text: CoursewareRichText(html: "c"))
         ])
         XCTAssertEqual(Set(rows.map(\.id)).count, rows.count, "ids are unique")
     }
 
-    func test_recordedPage_mergesNothingAcrossOtherBlocks() throws {
+    func test_emptyText_makesNoRow() {
+        XCTAssertEqual(CoursewareRow.rows(for: [self.text("1", "<p> </p>")]), [])
+    }
+
+    func test_recordedPage_keepsThePictureInItsText() throws {
         let page = try CoursewareFixtures.page("element-2")
         let rows = CoursewareRow.rows(for: CoursewareFixtures.blocks(page))
-        XCTAssertEqual(rows.filter { if case .image = $0 { true } else { false } }.count, 1)
+        let texts = rows.compactMap { row -> CoursewareRichText? in
+            if case let .richText(_, text) = row { text } else { nil }
+        }
+        XCTAssertEqual(texts.flatMap(\.images).count, 1)
         XCTAssertEqual(rows.first?.id, "b-3")
+    }
+
+    func test_halfWidthContainers_pairUp_otherwiseOnePerRow() {
+        func container(_ id: String, _ width: CoursewareContainer.Width) -> CoursewareContainer {
+            CoursewareContainer(id: id, kind: .list, sections: [], width: width)
+        }
+        let rows = CoursewareContainer.rows([
+            container("a", .half), container("b", .half), container("c", .half),
+            container("d", .full), container("e", .half), container("f", .halfCenter), container("g", .half)
+        ])
+        XCTAssertEqual(rows.map { $0.map(\.id) }, [["a", "b"], ["c"], ["d"], ["e"], ["f"], ["g"]])
     }
 }

@@ -55,9 +55,7 @@ final class CoursewareFileLinkTests: StudIpTestCase {
         let html = "<p>Siehe <a href=\"\(href)\" target=\"_blank\" rel=\"noopener\">Skript</a> und "
             + "<a href=\"https://www.example.org/\">Web</a>.</p>"
         let rich = CoursewareRichText.parse(html, instanceHost: self.host)
-        guard case let .html(text) = rich.segments.first, rich.segments.count == 1 else {
-            return XCTFail("one html piece expected: \(rich.segments)")
-        }
+        let text = rich.html
         XCTAssertTrue(text.contains(
             "<a class=\"studapp-file-link\" href=\"studapp-file-link:\(self.fileId)\">"
                 + "<img class=\"studapp-file-icon\" src=\"studapp-file-icon:pdf\" alt=\"\" aria-hidden=\"true\">"
@@ -70,7 +68,7 @@ final class CoursewareFileLinkTests: StudIpTestCase {
     func test_fileRefLink_withoutName_getsTheGenericIcon() {
         let html = "<a href=\"/jsonapi.php/v1/file-refs/\(self.fileId)\">Material</a>"
         let rich = CoursewareRichText.parse(html, instanceHost: self.host)
-        guard case let .html(text) = rich.segments.first else { return XCTFail("html expected") }
+        let text = rich.html
         XCTAssertTrue(text.contains("src=\"studapp-file-icon:\""), text)
     }
 

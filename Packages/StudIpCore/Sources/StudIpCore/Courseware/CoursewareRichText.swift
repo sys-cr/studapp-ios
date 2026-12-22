@@ -6,16 +6,13 @@
 //  SPDX-FileCopyrightText: 2026 Bodo Steffen
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-//  The HTML of a `text` block, cut into pieces the app can show.
+//  The HTML of a `text` block, ready for the web view.
 //
-//  The web view that renders HTML only allows `img-src data:`, so pictures
-//  cannot load inside it. The text is therefore split at top-level images:
-//  the pieces before and after go to the web view, the picture in between
-//  is shown natively. Layout tables (a picture next to text, see
-//  `CoursewareLayoutTable`) are first rewritten into plain blocks, so
-//  their pictures are cut out in reading order. An image inside any other
-//  table or a list cannot be cut out without breaking it; it follows
-//  after the block.
+//  Authors lay out Courseware text with tables, figures and pictures next
+//  to text, so pictures stay where they are in the markup. The web view
+//  only allows `img-src data:`; an internal picture therefore keeps its
+//  tag with `src` set to a placeholder (`studapp-file:<id>`), which the
+//  app replaces with the picture's data once it has loaded it natively.
 //
 //  Internal images – `<img src>` on the instance's own host or relative
 //  to it, path ending in `sendfile.php`, parameter `file_id` matching
@@ -25,7 +22,7 @@
 //  the instance are rewritten as described in `CoursewareFileLink`.
 //
 //  Input is bounded before parsing (`HtmlBodySanitizer.maxInputLength`)
-//  and sanitized first; the splitter then works on the sanitizer's
+//  and sanitized first; the rewriter then works on the sanitizer's
 //  canonical output, where a `>` inside an attribute value is always
 //  escaped, so the first `>` after a `<` ends the tag.
 //
@@ -34,31 +31,31 @@ import Foundation
 
 /// A `text` block, ready to render.
 public struct CoursewareRichText: Hashable, Sendable {
-    /// Pieces in reading order.
-    public let segments: [CoursewareTextSegment]
+    /// Sanitized HTML; internal pictures carry ``CoursewareImage/placeholderSource``.
+    public let html: String
+    /// Internal pictures in reading order, each file once.
+    public let images: [CoursewareImage]
     /// The source was longer than the limit and has been cut.
     public let isTruncated: Bool
 
-    /// Creates rich text from already split segments.
-    public init(segments: [CoursewareTextSegment], isTruncated: Bool = false) {
-        self.segments = segments
+    /// Creates rich text from already rewritten HTML.
+    public init(html: String, images: [CoursewareImage] = [], isTruncated: Bool = false) {
+        self.html = html
+        self.images = images
         self.isTruncated = isTruncated
     }
-}
 
-/// One piece of a `text` block.
-public enum CoursewareTextSegment: Hashable, Sendable {
-    /// Sanitized HTML for the web view.
-    case html(String)
-    /// A picture from Stud.IP's own file store.
-    case image(CoursewareImage)
-    /// A picture from elsewhere – only a link, never loaded. `url` is `nil`
-    /// when the address is not safe to open.
-    case externalImage(url: URL?, alt: String)
+    /// Whether the HTML shows anything besides whitespace.
+    public var hasVisibleContent: Bool {
+        CoursewareHtmlImages.hasVisibleContent(self.html)
+    }
 }
 
 /// An internal picture of a `text` block.
 public struct CoursewareImage: Hashable, Sendable {
+    /// Scheme of the placeholder `src` an internal picture carries until it has loaded.
+    public static let placeholderScheme = "studapp-file"
+
     /// File-ref id (`^[0-9a-f]{32}$`).
     public let fileId: String
     /// `alt` text; VoiceOver falls back to the file name when it is empty.
@@ -69,10 +66,21 @@ public struct CoursewareImage: Hashable, Sendable {
         self.fileId = fileId
         self.alt = alt
     }
+
+    /// The `src` attribute the picture carries in ``CoursewareRichText/html``.
+    public var placeholderSource: String {
+        "\(Self.placeholderScheme):\(self.fileId)"
+    }
+}
+
+/// Class names the rewriter gives the markup it writes, for the stylesheet.
+public enum CoursewareHtmlClass {
+    /// Link in place of an external picture.
+    public static let externalImage = "studapp-external-image"
 }
 
 public extension CoursewareRichText {
-    /// Splits the HTML of a `text` block.
+    /// Rewrites the HTML of a `text` block.
     ///
     /// - Parameters:
     ///   - html: Raw `payload.text`.
@@ -83,9 +91,20 @@ public extension CoursewareRichText {
         let isTruncated = html.count > limit
         let bounded = isTruncated ? String(html.prefix(limit)) : html
         let sanitized = HtmlBodySanitizer.sanitize(bounded)
-        let unwrapped = CoursewareLayoutTable.unwrap(sanitized)
-        var splitter = CoursewareHtmlSplitter(html: unwrapped, instanceHost: instanceHost?.lowercased())
-        return CoursewareRichText(segments: splitter.split(), isTruncated: isTruncated)
+        var rewriter = CoursewareHtmlImages(html: sanitized, instanceHost: instanceHost?.lowercased())
+        let rewritten = rewriter.rewrite()
+        return CoursewareRichText(html: rewritten, images: rewriter.images, isTruncated: isTruncated)
+    }
+
+    /// Joins consecutive text blocks into one piece of HTML.
+    static func joined(_ parts: [CoursewareRichText]) -> CoursewareRichText {
+        var seen = Set<String>()
+        let images = parts.flatMap(\.images).filter { seen.insert($0.fileId).inserted }
+        return CoursewareRichText(
+            html: parts.map(\.html).joined(separator: "\n"),
+            images: images,
+            isTruncated: parts.contains(where: \.isTruncated)
+        )
     }
 }
 
@@ -134,111 +153,70 @@ enum CoursewareImageSource {
     }
 }
 
-/// Splits canonical sanitizer output at top-level `<img>` tags.
-struct CoursewareHtmlSplitter {
-    private struct OpenElement {
-        let name: String
-        let tag: String
-    }
-
-    /// Elements whose images follow after the block instead of being cut out.
-    private static let containers: Set<String> = ["table", "ul", "ol", "dl"]
-    /// Elements without an end tag.
-    private static let voidElements: Set<String> = [
-        "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"
-    ]
-
+/// Rewrites the `<img>` tags and the file links of canonical sanitizer output.
+struct CoursewareHtmlImages {
     private let html: String
     private let instanceHost: String?
-    private var stack: [OpenElement] = []
-    private var current = ""
-    private var segments: [CoursewareTextSegment] = []
-    private var deferred: [CoursewareTextSegment] = []
+    private(set) var images: [CoursewareImage] = []
+    private var seen = Set<String>()
 
     init(html: String, instanceHost: String?) {
         self.html = html
         self.instanceHost = instanceHost
     }
 
-    mutating func split() -> [CoursewareTextSegment] {
+    mutating func rewrite() -> String {
+        var output = ""
         var rest = Substring(self.html)
         while let open = rest.firstIndex(of: "<") {
-            self.current += rest[..<open]
+            output += rest[..<open]
             guard let close = rest[open...].firstIndex(of: ">") else {
                 // Canonical output never leaves a tag open; drop a stray one.
                 rest = rest[rest.endIndex...]
                 break
             }
-            self.handle(tag: String(rest[open ... close]))
+            let tag = String(rest[open ... close])
+            if Self.isImage(tag) {
+                output += self.image(tag)
+            } else if Self.isAnchor(tag), let href = Self.attributes(of: tag)["href"],
+                      let link = CoursewareFileLink.rewrite(href: href, instanceHost: self.instanceHost) {
+                // A file of the instance: opened in the app, with its icon.
+                output += link.open + link.icon
+            } else {
+                output += tag
+            }
             rest = rest[rest.index(after: close)...]
         }
-        self.current += rest
-        self.flush()
-        return self.segments + self.deferred
+        output += rest
+        return output
     }
 
-    private mutating func handle(tag: String) {
-        let parsed = Self.parse(tag)
-        if parsed.isEnd {
-            self.current += tag
-            if let index = self.stack.lastIndex(where: { $0.name == parsed.name }) {
-                self.stack.removeSubrange(index...)
-            }
-            return
-        }
-        if parsed.name == "img" {
-            self.handleImage(tag)
-            return
-        }
-        if parsed.name == "a", let href = Self.attributes(of: tag)["href"],
-           let link = CoursewareFileLink.rewrite(href: href, instanceHost: self.instanceHost) {
-            // A file of the instance: opened in the app, with its icon.
-            self.current += link.open + link.icon
-            self.stack.append(OpenElement(name: "a", tag: link.open))
-            return
-        }
-        self.current += tag
-        if Self.voidElements.contains(parsed.name) == false, tag.hasSuffix("/>") == false {
-            self.stack.append(OpenElement(name: parsed.name, tag: tag))
-        }
-    }
-
-    private mutating func handleImage(_ tag: String) {
+    /// An internal picture keeps its tag with the placeholder source; an
+    /// external one becomes a link, or its `alt` text when the address is
+    /// not safe to open.
+    private mutating func image(_ tag: String) -> String {
         let attributes = Self.attributes(of: tag)
-        guard let segment = self.segment(src: attributes["src"] ?? "", alt: attributes["alt"] ?? "") else { return }
-        if self.stack.contains(where: { Self.containers.contains($0.name) }) {
-            self.deferred.append(segment)
-            return
-        }
-        // Close what is open, emit the picture, reopen the same elements.
-        for element in self.stack.reversed() {
-            self.current += "</\(element.name)>"
-        }
-        self.flush()
-        self.segments.append(segment)
-        self.current = self.stack.map(\.tag).joined()
-    }
-
-    private func segment(src: String, alt: String) -> CoursewareTextSegment? {
-        let source = src.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard source.isEmpty == false else { return nil }
-        let alt = CoursewareImageSource.caption(alt: alt, src: source)
+        let source = (attributes["src"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard source.isEmpty == false else { return "" }
+        let alt = CoursewareImageSource.caption(alt: attributes["alt"] ?? "", src: source)
         if let fileId = CoursewareImageSource.internalFileId(source, instanceHost: self.instanceHost) {
-            return .image(CoursewareImage(fileId: fileId, alt: alt))
+            let image = CoursewareImage(fileId: fileId, alt: alt)
+            if self.seen.insert(fileId).inserted { self.images.append(image) }
+            // An `alt` that only repeats the address is not read out either.
+            let captioned = Self.replacing("alt", in: tag, with: alt)
+            return Self.replacing("src", in: captioned, with: image.placeholderSource)
         }
         let url = URL(string: source).flatMap { ExternalLinkSanitizer.isSafe($0) ? $0 : nil }
-        return .externalImage(url: url, alt: alt)
-    }
-
-    /// Ends the running HTML piece; a piece without visible text is dropped.
-    private mutating func flush() {
-        defer { self.current = "" }
-        guard Self.hasVisibleContent(self.current) else { return }
-        self.segments.append(.html(self.current))
+        let label = Self.escape(alt.isEmpty ? (url?.host ?? "") : alt)
+        guard let url else {
+            return "<span class=\"\(CoursewareHtmlClass.externalImage)\">\(label)</span>"
+        }
+        return "<a class=\"\(CoursewareHtmlClass.externalImage)\" href=\"\(Self.escape(url.absoluteString))\">"
+            + "\(label)</a>"
     }
 
     static func hasVisibleContent(_ html: String) -> Bool {
-        if html.contains("<hr") || html.contains("<table") { return true }
+        if html.contains("<hr") || html.contains("<table") || html.contains("<img") { return true }
         var inTag = false
         for scalar in html.unicodeScalars {
             switch scalar {
@@ -253,12 +231,26 @@ struct CoursewareHtmlSplitter {
 
     // MARK: - Tag parsing (canonical output only)
 
-    private static func parse(_ tag: String) -> (name: String, isEnd: Bool) {
-        var body = tag.dropFirst()
-        let isEnd = body.first == "/"
-        if isEnd { body = body.dropFirst() }
-        let name = body.prefix { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == ":" || $0 == "." }
-        return (name.lowercased(), isEnd)
+    private static func isImage(_ tag: String) -> Bool {
+        let body = tag.dropFirst()
+        guard body.lowercased().hasPrefix("img") else { return false }
+        let next = body.dropFirst(3).first
+        return next == nil || next == " " || next == ">" || next == "/"
+    }
+
+    private static func isAnchor(_ tag: String) -> Bool {
+        let body = tag.dropFirst()
+        guard body.first == "a" || body.first == "A" else { return false }
+        let next = body.dropFirst().first
+        return next == " " || next == ">"
+    }
+
+    /// The tag with the value of one of its attributes replaced.
+    private static func replacing(_ attribute: String, in tag: String, with value: String) -> String {
+        guard let start = tag.range(of: " \(attribute)=\"", options: .caseInsensitive),
+              let end = tag[start.upperBound...].firstIndex(of: "\"")
+        else { return tag }
+        return String(tag[..<start.upperBound]) + Self.escape(value) + String(tag[end...])
     }
 
     /// Attribute values of a canonical tag (`name="value"`), entities decoded.
@@ -288,5 +280,13 @@ struct CoursewareHtmlSplitter {
             .replacingOccurrences(of: "&#39;", with: "'")
             .replacingOccurrences(of: "&#039;", with: "'")
             .replacingOccurrences(of: "&amp;", with: "&")
+    }
+
+    static func escape(_ value: String) -> String {
+        value
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
     }
 }

@@ -6,10 +6,19 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), die Versionierung
 [Semantic Versioning](https://semver.org/).
 
-## [Unveröffentlicht]
+## [1.1.0] – 2026-12-22
 
 ### Hinzugefügt
 
+- Courseware erscheint so, wie die Lehrenden sie gestaltet haben. Texte
+  behalten Tabellen, Abbildungen und Bildgrößen, und Bilder stehen an ihrer
+  Stelle, auch neben Text. Im dunklen Modus passen sich die Farben an, damit
+  alles lesbar bleibt. Blickfang, Merksatz, Zeitstrahl und Schreibmaschine
+  zeigen ihre Farben, Symbole und Schriften. Diagramme, Galerien, Lernkarten,
+  Vorher-Nachher-Vergleiche und Bildkarten öffnen sich direkt in der App.
+  Halbbreite Abschnitte stehen auf dem iPad nebeneinander. Formeln erscheinen
+  als LaTeX-Text; LTI-Inhalte und Zeichnungen auf einer Zeichenfläche öffnen
+  sich weiter im Browser.
 - Die App läuft auf dem iPad in voller Größe: Eine Seitenleiste mit den fünf
   Bereichen ersetzt dort die Tableiste, lange Texte und Formulare bleiben auf
   eine lesbare Breite begrenzt, und die Einstellungen öffnen sich als Fenster in
@@ -241,10 +250,18 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project follows [Semantic Versioning](https://semver.org/).
 
-### [Unreleased]
+### [1.1.0] – 2026-12-22
 
 #### Added
 
+- Courseware appears as its authors designed it. Texts keep their tables,
+  figures and picture sizes, and pictures stay in place, also next to text.
+  In dark mode the colours adapt so that everything stays readable. Eye
+  catchers, key points, timelines and typewriter blocks show their colours,
+  icons and fonts. Charts, galleries, flash cards, before/after comparisons
+  and image maps open right in the app. Half-width sections sit side by side
+  on the iPad. Formulas appear as LaTeX text; LTI content and drawings on a
+  canvas still open in the browser.
 - The app runs on the iPad at full size: a sidebar with the five sections
   replaces the tab bar there, long texts and forms keep a readable width, and the
   settings open as a window in the centre. The sidebar can be collapsed and

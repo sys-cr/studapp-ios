@@ -189,6 +189,7 @@
                 settings: settings,
                 scheduler: scheduler,
                 watchdogTimeout: watchdogTimeout,
+                refreshPriority: .userInitiated,
                 sessionEpoch: epoch
             )
             self.services.append(service)

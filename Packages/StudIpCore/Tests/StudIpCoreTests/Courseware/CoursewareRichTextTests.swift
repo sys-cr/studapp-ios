@@ -6,7 +6,7 @@
 //  SPDX-FileCopyrightText: 2026 Bodo Steffen
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-//  Splitting `text` blocks at images, internal image detection, the length
+//  Rewriting the images of `text` blocks, internal image detection, the length
 //  limit before parsing, plus id rules and the web address of a page.
 //
 
@@ -24,7 +24,7 @@ final class CoursewareRichTextTests: StudIpTestCase {
     // MARK: - Image detection
 
     func test_internalImage_onOwnHost_withEscapedQuery() {
-        let src = CoursewareHtmlSplitter.decodeEntities(self.src())
+        let src = CoursewareHtmlImages.decodeEntities(self.src())
         XCTAssertEqual(CoursewareImageSource.internalFileId(src, instanceHost: self.host), self.fileId)
         XCTAssertEqual(
             CoursewareImageSource
@@ -73,10 +73,9 @@ final class CoursewareRichTextTests: StudIpTestCase {
         let html = "<p><img src=\"https://\(self.host)/\(relative)\" alt=\"\(relative)\"></p>"
             + "<p><img src=\"\(relative)\" alt=\"\(relative)\"></p>"
         let rich = CoursewareRichText.parse(html, instanceHost: self.host)
-        XCTAssertEqual(rich.segments, [
-            .image(CoursewareImage(fileId: self.fileId, alt: "")),
-            .image(CoursewareImage(fileId: self.fileId, alt: ""))
-        ])
+        XCTAssertEqual(rich.images, [CoursewareImage(fileId: self.fileId, alt: "")])
+        XCTAssertFalse(rich.html.contains("alt=\"sendfile"), rich.html)
+        XCTAssertEqual(rich.html.components(separatedBy: "src=\"\(self.placeholder)\"").count, 3, rich.html)
     }
 
     func test_caption_keepsDescriptions_andDropsAddressesAndPaths() {
@@ -99,147 +98,104 @@ final class CoursewareRichTextTests: StudIpTestCase {
         }
     }
 
-    // MARK: - Splitting
+    // MARK: - Images in place
 
-    func test_recordedText_splitsAroundTheImage_andKeepsTheTable() {
+    private var placeholder: String {
+        "studapp-file:\(self.fileId)"
+    }
+
+    func test_recordedText_keepsTheImageInPlace_withAPlaceholderSource() throws {
         let html = "<!--HTML--><h2>Definition</h2><p>Vorher</p><p><img src=\"\(self.src())\" alt=\"Diagramm\" /></p>"
             + "<p>Nachher</p><table><tr><td>Eingabe</td></tr></table>"
         let rich = CoursewareRichText.parse(html, instanceHost: self.host)
-        XCTAssertEqual(rich.segments.count, 3)
-        guard case let .html(before) = rich.segments[0], case let .image(image) = rich.segments[1],
-              case let .html(after) = rich.segments[2]
-        else { return XCTFail("html, image, html expected: \(rich.segments)") }
-        XCTAssertTrue(before.contains("Vorher"))
-        XCTAssertFalse(before.contains("<img"))
-        XCTAssertEqual(image, CoursewareImage(fileId: self.fileId, alt: "Diagramm"))
-        XCTAssertTrue(after.contains("Nachher"))
-        XCTAssertTrue(after.contains("<table>"))
+        XCTAssertEqual(rich.images, [CoursewareImage(fileId: self.fileId, alt: "Diagramm")])
+        let before = try XCTUnwrap(rich.html.range(of: "Vorher"))
+        let image = try XCTUnwrap(rich.html.range(of: "src=\"\(self.placeholder)\""))
+        let after = try XCTUnwrap(rich.html.range(of: "Nachher"))
+        XCTAssertTrue(before.upperBound < image.lowerBound && image.upperBound < after.lowerBound)
+        XCTAssertTrue(rich.html.contains("alt=\"Diagramm\""))
+        XCTAssertTrue(rich.html.contains("<table>"))
+        XCTAssertFalse(rich.html.contains("sendfile.php"))
         XCTAssertFalse(rich.isTruncated)
     }
 
-    func test_imageInsideParagraph_closesAndReopensTheParagraph() {
-        let html = "<p class=\"x\">eins <img src=\"\(self.src())\"> zwei</p>"
+    func test_layoutTable_keepsItsPictureInTheCell_andTheFigureWidth() throws {
+        let html = "<figure class=\"table\"><table class=\"content\"><tbody><tr><td>"
+            + "<figure class=\"image image_resized\" style=\"width:87.13%;\"><img src=\"\(self.src())\" alt=\"\" />"
+            + "</figure></td><td><h2>Audio</h2></td></tr></tbody></table></figure>"
         let rich = CoursewareRichText.parse(html, instanceHost: self.host)
-        XCTAssertEqual(rich.segments, [
-            .html("<p class=\"x\">eins </p>"),
-            .image(CoursewareImage(fileId: self.fileId, alt: "")),
-            .html("<p class=\"x\"> zwei</p>")
-        ])
+        let cell = try XCTUnwrap(rich.html.range(of: "<td><figure"))
+        let image = try XCTUnwrap(rich.html.range(of: self.placeholder))
+        let heading = try XCTUnwrap(rich.html.range(of: "<h2>Audio"))
+        XCTAssertTrue(cell.upperBound < image.lowerBound && image.upperBound < heading.lowerBound)
+        XCTAssertTrue(rich.html.contains("style=\"width:87.13%;\""))
+        XCTAssertEqual(rich.images.count, 1)
     }
 
-    func test_imagesInTablesAndLists_followAfterTheBlock() {
-        let html = "<ul><li>a<img src=\"\(self.src())\" alt=\"in Liste\"></li></ul><p>Text</p>"
-        let rich = CoursewareRichText.parse(html, instanceHost: self.host)
-        XCTAssertEqual(rich.segments.count, 2)
-        guard case let .html(text) = rich.segments[0] else { return XCTFail("html first") }
-        XCTAssertFalse(text.contains("<img"))
-        XCTAssertEqual(rich.segments[1], .image(CoursewareImage(fileId: self.fileId, alt: "in Liste")))
+    func test_theSameFile_isLoadedOnce() {
+        let tag = "<img src=\"\(self.src())\" alt=\"x\">"
+        let rich = CoursewareRichText.parse("<p>\(tag)</p><p>\(tag)</p>", instanceHost: self.host)
+        XCTAssertEqual(rich.images.count, 1)
+        XCTAssertEqual(rich.html.components(separatedBy: self.placeholder).count - 1, 2)
     }
 
-    /// Recorded tutorial layout ("Blöcke – Dokument"): picture in the left
-    /// cell, text in the right one. The cells become plain blocks, the
-    /// picture stays in place, no empty table is left behind.
-    func test_layoutTable_withPictureLeftAndTextRight_isStackedInReadingOrder() {
-        let html = "<p>Davor</p><table style=\"width:100%\"><tbody><tr>"
-            + "<td style=\"width:30%\"><img src=\"\(self.src())\" alt=\"Dokument-Block\"></td>"
-            + "<td><p>Rechts daneben steht der Text.</p></td></tr></tbody></table><p>Danach</p>"
-        let rich = CoursewareRichText.parse(html, instanceHost: self.host)
-        XCTAssertEqual(rich.segments.count, 3)
-        guard case let .html(before) = rich.segments[0], case let .image(image) = rich.segments[1],
-              case let .html(after) = rich.segments[2]
-        else { return XCTFail("html, image, html expected: \(rich.segments)") }
-        XCTAssertTrue(before.contains("Davor"))
-        XCTAssertEqual(image, CoursewareImage(fileId: self.fileId, alt: "Dokument-Block"))
-        XCTAssertTrue(after.contains("Rechts daneben steht der Text."))
-        XCTAssertTrue(after.contains("Danach"))
-        for segment in rich.segments {
-            guard case let .html(html) = segment else { continue }
-            XCTAssertFalse(html.contains("<table"), html)
-            XCTAssertFalse(html.contains("<td"), html)
-            XCTAssertFalse(html.contains("<img"), html)
-        }
-    }
-
-    func test_layoutTable_pictureFirstInBlock_comesFirst() {
-        let html = "<table><tr><td><img src=\"\(self.src())\"></td><td>Text</td></tr></table>"
-        let rich = CoursewareRichText.parse(html, instanceHost: self.host)
-        XCTAssertEqual(rich.segments.first, .image(CoursewareImage(fileId: self.fileId, alt: "")))
-        XCTAssertEqual(rich.segments.count, 2)
-        guard case let .html(text) = rich.segments.last else { return XCTFail("html last") }
-        XCTAssertTrue(text.contains("Text"))
-        XCTAssertFalse(text.contains("<table"))
-    }
-
-    /// A data table (header cells, or more columns than a layout uses)
-    /// keeps its layout; its picture still follows after the block.
-    func test_dataTables_keepTheirLayout() {
-        let picture = "<img src=\"\(self.src())\">"
-        let tables = [
-            "<table><tr><th>Bild</th><th>Text</th></tr><tr><td>\(picture)</td><td>a</td></tr></table>",
-            "<table><thead><tr><td>Bild</td></tr></thead><tbody><tr><td>\(picture)</td></tr></tbody></table>",
-            "<table><tr><td>\(picture)</td><td>a</td><td>b</td><td>c</td></tr></table>"
-        ]
-        for html in tables {
-            let rich = CoursewareRichText.parse(html, instanceHost: self.host)
-            XCTAssertEqual(rich.segments.count, 2, html)
-            guard case let .html(table) = rich.segments.first else { return XCTFail("html first: \(html)") }
-            XCTAssertTrue(table.contains("<table>"), table)
-            XCTAssertTrue(table.contains("<td>"), table)
-            XCTAssertEqual(rich.segments.last, .image(CoursewareImage(fileId: self.fileId, alt: "")), html)
-        }
-    }
-
-    func test_tablesOfTextAlone_areUnchanged() {
-        let html = "<table><tr><td>Name</td><td>Wert</td></tr></table>"
-        XCTAssertEqual(CoursewareLayoutTable.unwrap(html), html)
-    }
-
-    /// Only the layout table is rewritten; a data table nested in it stays.
-    func test_nestedDataTable_insideLayoutTable_staysATable() {
-        let html = "<table><tr><td><img src=\"x.png\"></td><td>"
-            + "<table><tr><th>A</th></tr><tr><td>1</td></tr></table></td></tr></table>"
-        XCTAssertEqual(
-            CoursewareLayoutTable.unwrap(html),
-            "<div><div><div><img src=\"x.png\"></div><div>"
-                + "<table><tr><th>A</th></tr><tr><td>1</td></tr></table></div></div></div>"
-        )
-    }
-
-    func test_externalImage_isOnlyALink_andUnsafeOnesHaveNone() {
+    func test_externalImage_becomesALink_andUnsafeOnesOnlyText() {
         let rich = CoursewareRichText.parse(
-            "<p><img src=\"https://cdn.example/tracker.gif\" alt=\"A\"><img src=\"http://cdn.example/x.png\"></p>",
+            "<p><img src=\"https://cdn.example/tracker.gif\" alt=\"A &amp; B\"><img src=\"http://cdn.example/x.png\" alt=\"C\"></p>",
             instanceHost: self.host
         )
-        XCTAssertEqual(rich.segments, [
-            .externalImage(url: URL(string: "https://cdn.example/tracker.gif"), alt: "A"),
-            .externalImage(url: nil, alt: "")
-        ])
+        XCTAssertEqual(rich.images, [])
+        XCTAssertFalse(rich.html.contains("<img"))
+        XCTAssertTrue(rich.html.contains(
+            "<a class=\"studapp-external-image\" href=\"https://cdn.example/tracker.gif\">A &amp; B</a>"
+        ))
+        XCTAssertTrue(rich.html.contains("<span class=\"studapp-external-image\">C</span>"))
     }
 
-    func test_scriptsAndHandlers_areSanitizedBeforeSplitting() {
+    func test_externalImageWithoutAlt_isLabelledWithItsHost() {
+        let rich = CoursewareRichText.parse("<img src=\"https://cdn.example/x.png\">", instanceHost: self.host)
+        XCTAssertTrue(rich.html.contains(">cdn.example</a>"))
+    }
+
+    func test_imageWithoutSource_isDropped() {
+        let rich = CoursewareRichText.parse("<p>a<img alt=\"leer\">b</p>", instanceHost: self.host)
+        XCTAssertFalse(rich.html.contains("<img"))
+        XCTAssertTrue(rich.html.contains("ab"))
+    }
+
+    func test_visibleContent_countsPicturesButNotWhitespace() {
+        let rich = CoursewareRichText.parse("<p>a</p>", instanceHost: self.host)
+        XCTAssertFalse(CoursewareHtmlImages.hasVisibleContent("<p> </p>"))
+        XCTAssertTrue(CoursewareHtmlImages.hasVisibleContent("<p><img src=\"x\"></p>"))
+        XCTAssertTrue(rich.hasVisibleContent)
+    }
+
+    func test_scriptsAndHandlers_areSanitizedBeforeRewriting() {
         let rich = CoursewareRichText.parse(
             "<p onclick=\"x()\">a<script>alert(1)</script></p>",
             instanceHost: self.host
         )
-        guard case let .html(html) = rich.segments.first else { return XCTFail("html expected") }
-        XCTAssertFalse(html.contains("script"))
-        XCTAssertFalse(html.contains("onclick"))
+        XCTAssertFalse(rich.html.contains("script"))
+        XCTAssertFalse(rich.html.contains("onclick"))
     }
 
     func test_lengthLimit_appliesBeforeParsing() {
         let huge = "<p>" + String(repeating: "x", count: HtmlBodySanitizer.maxInputLength + 10) + "</p>"
         let rich = CoursewareRichText.parse(huge, instanceHost: self.host)
         XCTAssertTrue(rich.isTruncated)
-        let length = rich.segments.reduce(0) { total, segment in
-            if case let .html(html) = segment { return total + html.count }
-            return total
-        }
-        XCTAssertLessThanOrEqual(length, HtmlBodySanitizer.maxInputLength + 8)
+        XCTAssertLessThanOrEqual(rich.html.count, HtmlBodySanitizer.maxInputLength + 8)
     }
 
-    func test_whitespaceOnlyPieces_areDropped() {
-        let rich = CoursewareRichText.parse("<p> </p><img src=\"\(self.src())\"><p>\n</p>", instanceHost: self.host)
-        XCTAssertEqual(rich.segments, [.image(CoursewareImage(fileId: self.fileId, alt: ""))])
+    func test_joined_keepsOrder_andEachFileOnce() {
+        let first = CoursewareImage(fileId: self.fileId, alt: "a")
+        let second = CoursewareImage(fileId: String(repeating: "b", count: 32), alt: "b")
+        let joined = CoursewareRichText.joined([
+            CoursewareRichText(html: "<p>1</p>", images: [first]),
+            CoursewareRichText(html: "<p>2</p>", images: [second, first], isTruncated: true)
+        ])
+        XCTAssertEqual(joined.html, "<p>1</p>\n<p>2</p>")
+        XCTAssertEqual(joined.images, [first, second])
+        XCTAssertTrue(joined.isTruncated)
     }
 
     // MARK: - Ids

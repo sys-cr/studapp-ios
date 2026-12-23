@@ -126,10 +126,13 @@
 
         /// Wraps the body in the `<html>...<body>{...}</body></html>` skeleton.
         /// Sets CSP, viewport, light/dark CSS, and Stud.IP-typical typography.
-        private static func wrappedHtml(_ body: String, scheme: ColorScheme) -> String {
+        private static func wrappedHtml(_ html: String, scheme: ColorScheme) -> String {
             let textColor = scheme == .dark ? "#FFFFFF" : "#000000"
             let linkColor = scheme == .dark ? "#5AC8FA" : "#007AFF"
             let mutedColor = scheme == .dark ? "#A0A0A0" : "#6B6B6B"
+            let lineColor = scheme == .dark ? "#48484A" : "#C6C6C8"
+            let fillColor = scheme == .dark ? "#2C2C2E" : "#F2F2F7"
+            let body = scheme == .dark ? HtmlDarkColors.adapted(html) : html
 
             return """
             <!DOCTYPE html>
@@ -146,13 +149,27 @@
             <meta http-equiv="Content-Security-Policy"
                   content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src 'self'">
             <style>
+            \(Self.baseStyle(text: textColor, link: linkColor, muted: mutedColor, fill: fillColor))
+            \(Self.editorStyle(muted: mutedColor, line: lineColor, fill: fillColor))
+            </style>
+            </head>
+            <body>
+            \(body)
+            </body>
+            </html>
+            """
+        }
+
+        /// Type, links, lists, quotes and code.
+        private static func baseStyle(text: String, link: String, muted: String, fill: String) -> String {
+            """
               body {
                 font-family: -apple-system, system-ui, sans-serif;
                 font-size: 17px;
                 line-height: 1.5;
                 margin: 0;
                 padding: 0;
-                color: \(textColor);
+                color: \(text);
                 background: transparent;
                 -webkit-text-size-adjust: 100%;
                 word-wrap: break-word;
@@ -160,7 +177,7 @@
               }
               p { margin: 0 0 1em 0; }
               p:last-child { margin-bottom: 0; }
-              a { color: \(linkColor); }
+              a { color: \(link); }
               strong, b { font-weight: 600; }
               em, i { font-style: italic; }
               ul, ol { margin: 0 0 1em 1.25em; padding: 0; }
@@ -173,24 +190,71 @@
               blockquote {
                 margin: 0 0 1em 0;
                 padding: 0.25em 0 0.25em 0.75em;
-                border-left: 3px solid \(mutedColor);
-                color: \(mutedColor);
+                border-left: 3px solid \(muted);
+                color: \(muted);
               }
               code, pre {
                 font-family: ui-monospace, SFMono-Regular, monospace;
                 font-size: 15px;
               }
               pre { white-space: pre-wrap; }
-              img { max-width: 100%; height: auto; }
+              pre {
+                padding: 0.5em 0.75em;
+                border-radius: 8px;
+                background: \(fill);
+              }
+              img { max-width: 100%; height: auto; vertical-align: middle; }
+              hr { border: none; border-top: 1px solid \(muted); margin: 1em 0; }
+              sub, sup { font-size: 0.75em; line-height: 0; }
+              mark { background: #FFE066; color: #000000; padding: 0 0.1em; }
+            """
+        }
+
+        /// Output of Stud.IP's editor: figures, picture widths and tables, plus
+        /// the placeholders and links of Courseware pictures.
+        private static func editorStyle(muted: String, line: String, fill: String) -> String {
+            """
+              /* Output of Stud.IP's editor: figures carry tables and pictures,
+                 `image_resized` sets the width on the figure. */
+              figure { margin: 0 0 1em 0; }
+              figure.image img, figure.image_resized img { display: block; width: 100%; }
+              figure.image:not(.image_resized) img { width: auto; max-width: 100%; }
+              figcaption {
+                font-size: 15px;
+                color: \(muted);
+                text-align: center;
+                margin-top: 0.4em;
+              }
+              /* Wide tables scroll sideways instead of squeezing the page. */
+              figure.table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+              table { border-collapse: collapse; margin: 0 0 1em 0; max-width: 100%; }
+              figure.table table { margin-bottom: 0; }
+              figure.table > table { width: 100%; }
+              th, td {
+                border: 1px solid \(line);
+                padding: 0.35em 0.5em;
+                vertical-align: top;
+                text-align: start;
+              }
+              th { font-weight: 600; background: \(fill); }
+              td > :last-child, th > :last-child { margin-bottom: 0; }
+              td figure, th figure { margin: 0; }
+              .math-tex { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 15px; }
+              /* Pictures of a Courseware text: a placeholder until loaded,
+                 a link in place of an external one. */
+              img[src^="studapp-file:"] {
+                display: inline-block;
+                min-width: 48px;
+                min-height: 48px;
+                border-radius: 8px;
+                background: \(fill);
+              }
+              a.studapp-external-image::before, span.studapp-external-image::before {
+                content: "\\1F5BC\\FE0E\\00A0";
+              }
+              span.studapp-external-image { color: \(muted); }
               /* Icon in front of a link to a file of the instance. */
               img.studapp-file-icon { width: 1.4em; height: 1.4em; vertical-align: -0.4em; margin-right: 0.3em; }
-              hr { border: none; border-top: 1px solid \(mutedColor); margin: 1em 0; }
-            </style>
-            </head>
-            <body>
-            \(body)
-            </body>
-            </html>
             """
         }
 

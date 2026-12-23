@@ -32,6 +32,18 @@ Lato (typeface)
             legal/Lato-OFL.txt, which ships alongside the font.
   Note:     Reserved Font Name "Lato". The font files are not modified.
 
+Stud.IP icons (Courseware selection)
+  Version:  Stud.IP 6.2, public/assets/images/icons/blue, the 159 icons the
+            Courseware blocks offer (resources/vue/mixins/courseware/
+            content-icons.js)
+  Files:    App/Assets.xcassets/StudipIcons/*.imageset/*.svg
+  Source:   https://gitlab.studip.de/studip/studip
+  Author:   The Stud.IP developers
+  License:  GNU General Public License, version 2 or (at your option) any
+            later version (GPL-2.0-or-later), as stated for all files of
+            Stud.IP; used here under GPL-3.0-or-later.
+  Note:     unchanged SVG files.
+
 Stud.IP icon set (subset)
   Version:  Stud.IP 6.2, public/assets/images/icons/black/<name>.svg
   Files:    30 icons in

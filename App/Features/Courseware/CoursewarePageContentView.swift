@@ -41,25 +41,17 @@ extension EnvironmentValues {
 
 struct CoursewarePageContentView: View {
     let page: CoursewarePage
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        ForEach(self.page.containers) { container in
-            switch container.kind {
-            case .list:
-                ForEach(Array(container.sections.enumerated()), id: \.offset) { _, section in
-                    CoursewareSectionRows(section: section)
-                }
-            case .accordion:
-                ForEach(Array(container.sections.enumerated()), id: \.offset) { _, section in
-                    CoursewareAccordionSection(section: section)
-                }
-            case .tabs:
-                ForEach(Array(container.sections.enumerated()), id: \.offset) { _, section in
-                    if section.name.isEmpty == false {
-                        CoursewareSectionHeading(text: section.name)
-                    }
-                    CoursewareSectionRows(section: section)
-                }
+        if self.sizeClass == .regular {
+            // Wide screens follow the web: half-width sections side by side.
+            ForEach(Array(CoursewareContainer.rows(self.page.containers).enumerated()), id: \.offset) { _, row in
+                CoursewareContainerRow(containers: row)
+            }
+        } else {
+            ForEach(self.page.containers) { container in
+                CoursewareContainerContent(container: container)
             }
         }
         if self.page.omittedBlockCount > 0 {
@@ -67,6 +59,63 @@ struct CoursewarePageContentView: View {
                 fallback: CoursewareFallback(reason: .moreContent, blockType: "more"),
                 title: ""
             )
+        }
+    }
+}
+
+/// One row of a wide page: a full-width section, a half-width one (left or
+/// centred), or two half-width sections side by side.
+private struct CoursewareContainerRow: View {
+    let containers: [CoursewareContainer]
+
+    var body: some View {
+        if self.containers.count == 2 {
+            HStack(alignment: .top, spacing: Spacing.l) {
+                ForEach(self.containers) { container in
+                    self.column(container).frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        } else if let container = self.containers.first {
+            switch container.width {
+            case .full:
+                CoursewareContainerContent(container: container)
+            case .half, .halfCenter:
+                // Half of the scroll view's width, so a lone half matches the halves of a pair.
+                self.column(container)
+                    .containerRelativeFrame(.horizontal, count: 2, spacing: Spacing.l)
+                    .frame(maxWidth: .infinity, alignment: container.width == .half ? .leading : .center)
+            }
+        }
+    }
+
+    private func column(_ container: CoursewareContainer) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            CoursewareContainerContent(container: container)
+        }
+    }
+}
+
+/// The sections of one container, as its kind shows them.
+private struct CoursewareContainerContent: View {
+    let container: CoursewareContainer
+
+    var body: some View {
+        switch self.container.kind {
+        case .list:
+            ForEach(Array(self.container.sections.enumerated()), id: \.offset) { _, section in
+                CoursewareSectionRows(section: section)
+            }
+        case .accordion:
+            ForEach(Array(self.container.sections.enumerated()), id: \.offset) { _, section in
+                CoursewareAccordionSection(section: section)
+            }
+        case .tabs:
+            ForEach(Array(self.container.sections.enumerated()), id: \.offset) { _, section in
+                if section.name.isEmpty == false {
+                    CoursewareSectionHeading(text: section.name)
+                }
+                CoursewareSectionRows(section: section)
+            }
         }
     }
 }
@@ -118,30 +167,15 @@ private struct CoursewareAccordionSection: View {
     }
 }
 
-/// One row: HTML, a picture, a cut-off note or a block.
+/// One row: text with its pictures, a cut-off note or a block.
 struct CoursewareRowView: View {
     let row: CoursewareRow
     @Environment(\.coursewareActions) private var actions
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         switch self.row {
-        case let .html(_, html):
-            SafeHtmlBodyView(
-                html: CoursewareFileLinkIcons.filled(html, colorScheme: self.colorScheme, scale: self.displayScale),
-                linkHandler: { url in
-                    // Files of the instance open in the app, like a download block's.
-                    guard let request = CoursewareFileLinkIcons.request(for: url) else { return false }
-                    self.actions.openFile(request)
-                    return true
-                }
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-        case let .image(_, image):
-            CoursewareImageView(image: image, loader: self.actions.images)
-        case let .externalImage(_, url, alt):
-            CoursewareExternalImageRow(url: url, alt: alt)
+        case let .richText(_, text):
+            CoursewareRichTextView(text: text, loader: self.actions.images)
         case .truncated:
             CoursewareTruncatedRow(url: self.actions.pageWebURL)
         case let .block(block):
@@ -160,36 +194,5 @@ private struct CoursewareTruncatedRow: View {
                 .foregroundStyle(StudAppColor.textSecondary)
             if let url { CoursewareWebButton(url: url) }
         }
-    }
-}
-
-private struct CoursewareExternalImageRow: View {
-    let url: URL?
-    let alt: String
-
-    var body: some View {
-        if let url {
-            Link(destination: url) {
-                self.label.foregroundStyle(StudAppColor.accentOnSoft)
-            }
-            .accessibilityHint(Text("feat.courseware.web.a11y_hint"))
-        } else {
-            self.label.foregroundStyle(StudAppColor.textSecondary)
-        }
-    }
-
-    private var label: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("feat.courseware.image.external")
-                    .font(StudAppFont.subheadline.weight(.semibold))
-                if self.alt.isEmpty == false {
-                    Text(verbatim: self.alt).font(StudAppFont.footnote)
-                }
-            }
-        } icon: {
-            Image(systemName: "photo").accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
     }
 }

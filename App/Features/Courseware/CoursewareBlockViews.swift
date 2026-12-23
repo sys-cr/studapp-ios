@@ -25,8 +25,8 @@ struct CoursewareBlockView: View {
         case .text:
             // Text blocks are rendered as rows (`CoursewareRow`).
             EmptyView()
-        case let .headline(title, subtitle, second):
-            CoursewareHeadlineView(title: title, subtitle: subtitle, secondSubtitle: second)
+        case let .headline(headline):
+            CoursewareHeadlineView(headline: headline, loader: self.actions.images)
         case let .link(link):
             CoursewareLinkRow(link: link)
         case let .internalLink(title, target):
@@ -43,20 +43,18 @@ struct CoursewareBlockView: View {
             ) {
                 self.actions.openFile(CoursewareFileRequest(fileId: media.fileId, title: media.title, kind: .media))
             }
-        case let .keyPoint(text):
-            CoursewareKeyPointView(text: text)
+        case let .keyPoint(keyPoint):
+            CoursewareKeyPointView(keyPoint: keyPoint)
         case let .code(content, language):
             CoursewareCodeView(content: content, language: language)
         case let .date(date, style):
             CoursewareDateView(date: date, style: style)
-        case let .typewriter(text):
-            Text(verbatim: text)
-                .font(StudAppFont.body)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        case let .typewriter(typewriter):
+            CoursewareTypewriterView(typewriter: typewriter)
         case let .tableOfContents(title):
             self.tableOfContents(title: title)
-        case let .timeline(items):
-            CoursewareTimelineView(items: items)
+        case let .timeline(timeline):
+            CoursewareTimelineView(timeline: timeline)
         case let .folder(title, files):
             CoursewareFolderView(title: title, files: files)
         case let .blubber(threadId):
@@ -65,6 +63,18 @@ struct CoursewareBlockView: View {
             }
         case let .confirm(text):
             self.confirm(text: text)
+        case let .chart(chart):
+            CoursewareChartView(chart: chart)
+        case let .gallery(gallery):
+            CoursewareGalleryView(gallery: gallery)
+        case let .dialogCards(cards):
+            CoursewareDialogCardsView(cards: cards)
+        case let .comparison(comparison):
+            CoursewareComparisonView(comparison: comparison)
+        case let .imageMap(map):
+            CoursewareImageMapView(map: map)
+        case let .canvas(canvas):
+            CoursewareCanvasView(canvas: canvas, blockTitle: self.block.title)
         case let .fallback(fallback):
             CoursewareFallbackRow(fallback: fallback, title: self.block.title)
         }
@@ -110,56 +120,7 @@ struct CoursewareBlockView: View {
     }
 }
 
-// MARK: - Headline, key point, code, date
-
-private struct CoursewareHeadlineView: View {
-    let title: String
-    let subtitle: String
-    let secondSubtitle: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(verbatim: self.title)
-                .font(StudAppFont.title3)
-                .foregroundStyle(.primary)
-                .accessibilityAddTraits(.isHeader)
-            ForEach([self.subtitle, self.secondSubtitle].filter { $0.isEmpty == false }, id: \.self) { line in
-                Text(verbatim: line)
-                    .font(StudAppFont.subheadline)
-                    .foregroundStyle(StudAppColor.textSecondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct CoursewareKeyPointView: View {
-    let text: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: Spacing.m) {
-            Image(systemName: "lightbulb")
-                .studAppSymbolFont(size: 17, weight: .semibold, relativeTo: .body)
-                .foregroundStyle(.primary)
-                .accessibilityHidden(true)
-            Text(verbatim: self.text)
-                .font(StudAppFont.body.weight(.semibold))
-                .foregroundStyle(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(Spacing.m)
-        .background(
-            StudAppColor.backgroundSecondary,
-            in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                .strokeBorder(StudAppColor.textSecondary.opacity(0.5), lineWidth: 1)
-        )
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("feat.courseware.key_point.a11y_label \(self.text)"))
-    }
-}
+// MARK: - Code, date
 
 /// Monospace, scrolls sideways; VoiceOver reads it as one piece.
 private struct CoursewareCodeView: View {
@@ -223,48 +184,7 @@ private struct CoursewareDateView: View {
     }
 }
 
-// MARK: - Timeline, folder
-
-private struct CoursewareTimelineView: View {
-    let items: [CoursewareTimelineItem]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            ForEach(Array(self.items.enumerated()), id: \.offset) { _, item in
-                HStack(alignment: .top, spacing: Spacing.m) {
-                    Circle()
-                        .fill(StudAppColor.textSecondary)
-                        .frame(width: 8, height: 8)
-                        .padding(.top, 6)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: Self.when(item))
-                            .font(StudAppFont.footnote.weight(.semibold))
-                            .foregroundStyle(StudAppColor.textSecondary)
-                        Text(verbatim: item.title).font(StudAppFont.headline)
-                        if item.description.isEmpty == false {
-                            Text(verbatim: item.description).font(StudAppFont.subheadline)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    /// `yyyy-MM-dd` as a localised date; anything else as it was stored.
-    static func when(_ item: CoursewareTimelineItem) -> String {
-        let parser = DateFormatter()
-        parser.locale = Locale(identifier: "en_US_POSIX")
-        parser.timeZone = TimeZone(identifier: "UTC")
-        parser.dateFormat = "yyyy-MM-dd"
-        let day = parser.date(from: item.date).map {
-            $0.formatted(Date.FormatStyle(date: .long, time: .omitted, timeZone: TimeZone(identifier: "UTC") ?? .gmt))
-        } ?? item.date
-        return item.time.isEmpty ? day : "\(day), \(item.time)"
-    }
-}
+// MARK: - Folder
 
 private struct CoursewareFolderView: View {
     let title: String

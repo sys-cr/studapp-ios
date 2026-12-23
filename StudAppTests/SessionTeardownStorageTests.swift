@@ -41,6 +41,7 @@ final class SessionTeardownStorageTests: XCTestCase {
             .deleteTokens(for: Self.orgId)
         try? ICalKeyStore().delete(forOrgId: Self.orgId)
         try? KeychainDeviceIdStore(accessGroup: ICalKeyStore.privateAccessGroup()).deleteDeviceId(for: Self.orgId)
+        try? KeychainAppAttestKeyStore(accessGroup: ICalKeyStore.privateAccessGroup()).deleteKeyId(for: Self.orgId)
         PinnedCoursesRepository.shared.deactivate()
         HomeLayoutRepository.shared.deactivate()
         try await super.tearDown()
@@ -123,6 +124,7 @@ final class SessionTeardownStorageTests: XCTestCase {
             self.keychainProbe(),
             self.iCalProbe(deps),
             self.deviceIdProbe(deps),
+            self.appAttestKeyProbe(deps),
             self.fileCacheProbe(deps, fileRef: fileRef),
             self.tmpProbe(),
             self.tenantDefaultsProbe(),
@@ -226,6 +228,11 @@ final class SessionTeardownStorageTests: XCTestCase {
         return Probe(location: "keychainDeviceId") {
             (try? deps.deviceIdStore.deviceId(for: self.orgId)) == seeded
         }
+    }
+
+    private static func appAttestKeyProbe(_ deps: AppDependencies) throws -> Probe {
+        try deps.appAttestKeyStore.save("probe-key-id", for: self.orgId)
+        return Probe(location: "keychainAppAttestKey") { deps.appAttestKeyStore.keyId(for: self.orgId) != nil }
     }
 
     private static func fileCacheProbe(_ deps: AppDependencies, fileRef: FileRef) throws -> Probe {

@@ -23,9 +23,10 @@ struct DiscoveryPayload: Decodable {
     let links: Links?
     let pollIntervals: PollIntervals?
     let sync: Sync?
+    let attestation: Attestation?
 
     private enum CodingKeys: String, CodingKey {
-        case instance, oauth2, features, pairing, branding, links, pollIntervals, sync
+        case instance, oauth2, features, pairing, branding, links, pollIntervals, sync, attestation
     }
 
     init(from decoder: Decoder) throws {
@@ -38,6 +39,15 @@ struct DiscoveryPayload: Decodable {
         self.links = try? container.decodeIfPresent(Links.self, forKey: .links)
         self.pollIntervals = try? container.decodeIfPresent(PollIntervals.self, forKey: .pollIntervals)
         self.sync = try? container.decodeIfPresent(Sync.self, forKey: .sync)
+        self.attestation = try? container.decodeIfPresent(Attestation.self, forKey: .attestation)
+    }
+
+    /// The app check (`attestation`). An unknown version or mode drops the
+    /// block: the app then sends no proof, as for a site without it.
+    struct Attestation: Decodable {
+        let version: Int
+        let mode: OrganizationAttestation.Mode
+        let challengeEndpoint: URL
     }
 
     struct Instance: Decodable {

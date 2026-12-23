@@ -47,6 +47,11 @@ struct PrivacyPolicyView: View {
             body: "feat.settings.privacy.policy.notdoing.body"
         ),
         Card(
+            id: "attestation",
+            title: "feat.settings.privacy.policy.attestation.title",
+            body: "feat.settings.privacy.policy.attestation.body"
+        ),
+        Card(
             id: "local",
             title: "feat.settings.privacy.policy.local.title",
             body: "feat.settings.privacy.policy.local.body"

@@ -88,6 +88,11 @@ enum StorageInventory {
             lifecycle: .clearedAtLogout(step: "deviceId")
         ),
         Location(
+            id: "keychainAppAttestKey",
+            sources: ["Packages/StudIpPlatform/Sources/StudIpPlatform/Auth/AppAttest/AppAttestKeyStore.swift"],
+            lifecycle: .clearedAtLogout(step: "appAttestKey")
+        ),
+        Location(
             id: "offlineFileCache",
             sources: ["Packages/StudIpCore/Sources/StudIpCore/Files/FileDownloadService.swift"],
             lifecycle: .clearedAtLogout(step: "fileCache")

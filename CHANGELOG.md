@@ -63,6 +63,15 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   die auf dem Gerät gespeichert sind.
 - Die Veranstaltungsliste zeigt das Bild, das eine Veranstaltung in Stud.IP
   hat. Ohne eigenes Bild stehen dort wie bisher die Initialen auf der Kursfarbe.
+- Echtheitsnachweis der App: Verlangt eine Hochschule den App-Nachweis von
+  app-connect, weist die App beim Verbinden per QR-Code und im Browser mit App
+  Attest nach, dass sie die Stud.App aus dem App Store ist, und unterschreibt
+  jede Erneuerung ihres Zugangs mit diesem Schlüssel. Bei der Anmeldung im
+  Browser nennt die App ihr Gerät gleich beim Code-Tausch. Hochschulen ohne den
+  Nachweis merken davon nichts, und die App spricht für sie nicht mit Apple.
+  Lehnt eine Hochschule die App ab, sagt die App, ob sie aktualisiert werden
+  muss oder sich nicht ausweisen kann. Hinweis „Schutz vor nachgebauten Apps“
+  in der Anleitung und Absatz in der Datenschutzerklärung.
 
 ### Geändert
 
@@ -321,6 +330,15 @@ project follows [Semantic Versioning](https://semver.org/).
   the device.
 - The course list shows the picture a course has in Stud.IP. Without one of its
   own, the initials on the course colour stand there as before.
+- App authenticity check: when a university requires the app check of
+  app-connect, the app proves with App Attest, when connecting by QR code and
+  in the browser, that it is Stud.App from the App Store, and signs every
+  renewal of its access with that key. At the browser sign-in the app names its
+  device right at the code exchange. Universities without the check notice
+  nothing, and the app does not talk to Apple for them. When a university
+  refuses the app, the app says whether it needs an update or cannot prove
+  itself. Notice "Protection against copied apps" in the guide and a paragraph
+  in the privacy policy.
 
 #### Changed
 

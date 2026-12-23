@@ -34,6 +34,8 @@ struct SessionTeardownService {
         var wipeTenantStore: (_ orgId: String) async throws -> Void
         var deleteCalendarKey: (_ orgId: String) throws -> Void
         var deleteDeviceId: (_ orgId: String) throws -> Void
+        /// Forgets the id of the site's App Attest key.
+        var deleteAppAttestKey: (_ orgId: String) throws -> Void = { _ in }
         var purgeFileCache: (_ orgId: String) async throws -> Void
         /// Cancels the sync services' in-flight runs, waits for them and
         /// clears their session caches (cooldown results carrying the
@@ -152,6 +154,8 @@ struct SessionTeardownService {
         await Self.step("calendarKey") { try? ops.deleteCalendarKey(orgId) }
         // Connecting again is a new device; no id outlives the account.
         await Self.step("deviceId") { try? ops.deleteDeviceId(orgId) }
+        // The site's attested key belongs to this connection as well.
+        await Self.step("appAttestKey") { try? ops.deleteAppAttestKey(orgId) }
         // Downloaded attachments live on disk, outside Core Data. Slow on a
         // full cache and irrelevant to the next sign-in, so it runs detached
         // – noted first, so a quit app finishes it on the next launch.
@@ -251,6 +255,7 @@ extension SessionTeardownService {
             wipeTenantStore: { try await deps.persistenceController.deleteAllData(forOrgId: $0) },
             deleteCalendarKey: { try deps.icalKeyStore.delete(forOrgId: $0) },
             deleteDeviceId: { try deps.deviceIdStore.deleteDeviceId(for: $0) },
+            deleteAppAttestKey: { try deps.appAttestKeyStore.deleteKeyId(for: $0) },
             purgeFileCache: { try await deps.fileDownloadService.purgeCache(forOrgId: $0) },
             // Bounded: a request that ignores cancellation (a token refresh
             // inside the auth stack) must not keep the user on a spinning

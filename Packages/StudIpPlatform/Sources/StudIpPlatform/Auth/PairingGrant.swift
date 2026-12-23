@@ -52,11 +52,13 @@ public struct PairingResult: Equatable, Sendable {
 enum PairingGrant {
     static let grantType = "urn:studip:app-connect:pairing"
 
-    /// The form POST of the grant (RFC 6749 § 3.2).
+    /// The form POST of the grant (RFC 6749 § 3.2), with the fields of the
+    /// app's attestation when the site asks for one.
     static func request(
         code: PairingCode,
         organization: Organization,
-        device: DeviceIdentity
+        device: DeviceIdentity,
+        attestation: AttestationFields = .none
     ) -> URLRequest {
         var request = URLRequest(url: organization.oauth2TokenUrl)
         request.httpMethod = "POST"
@@ -70,7 +72,7 @@ enum PairingGrant {
             ("device_id", device.deviceId),
             ("device_name", device.name),
             ("platform", DeviceIdentity.platform)
-        ]).utf8)
+        ] + attestation.pairs).utf8)
         return request
     }
 

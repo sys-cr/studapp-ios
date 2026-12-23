@@ -31,7 +31,7 @@ public extension Organization {
         case iconAssetName, accentColorHex, supportEmail, webHomeUrl, studIpWebUrl
         case externalLinks, mensaProvider, pollIntervals
         case oauth2RevocationUrl, logoUrl, backgroundSyncIntervalMinutes
-        case disclaimer
+        case disclaimer, attestation
     }
 
     init(from decoder: Decoder) throws {
@@ -63,7 +63,8 @@ public extension Organization {
                 Int.self,
                 forKey: .backgroundSyncIntervalMinutes
             ),
-            disclaimer: try? container.decodeIfPresent(OrganizationDisclaimer.self, forKey: .disclaimer)
+            disclaimer: try? container.decodeIfPresent(OrganizationDisclaimer.self, forKey: .disclaimer),
+            attestation: try? container.decodeIfPresent(OrganizationAttestation.self, forKey: .attestation)
         )
     }
 
@@ -93,6 +94,7 @@ public extension Organization {
         try container.encodeIfPresent(self.logoUrl, forKey: .logoUrl)
         try container.encodeIfPresent(self.backgroundSyncIntervalMinutes, forKey: .backgroundSyncIntervalMinutes)
         try container.encodeIfPresent(self.disclaimer, forKey: .disclaimer)
+        try container.encodeIfPresent(self.attestation, forKey: .attestation)
     }
 
     /// Decodes `externalLinks` element-by-element, dropping any entry that

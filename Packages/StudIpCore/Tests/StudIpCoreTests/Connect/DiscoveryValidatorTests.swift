@@ -23,6 +23,8 @@ final class DiscoveryValidatorTests: StudIpTestCase {
     private struct Case: Decodable {
         let file: String
         let app: String
+        /// What the app makes of the `attestation` block, where the case has one.
+        let attestation: String?
     }
 
     private static func fixture(_ name: String) throws -> Data {
@@ -41,9 +43,13 @@ final class DiscoveryValidatorTests: StudIpTestCase {
     func test_contractFixtures() throws {
         let index = try JSONDecoder().decode(Index.self, from: Self.fixture("index.json"))
         let address = try InstanceAddress(authority: index.host, allowLoopback: false)
-        XCTAssertEqual(index.cases.count, 11)
+        XCTAssertEqual(index.cases.count, 15)
         for fixture in index.cases {
             let result = try DiscoveryValidator.validate(Self.fixture(fixture.file), for: address)
+            if let expected = fixture.attestation {
+                let mode = (try? result.get())?.organization.attestation?.mode.rawValue ?? "ignored"
+                XCTAssertEqual(mode, expected, fixture.file)
+            }
             switch (fixture.app, result) {
             case ("valid", .success), ("updateRequired", .failure(.updateRequired)), ("invalid", .failure(.invalid)):
                 continue
@@ -278,6 +284,27 @@ final class DiscoveryValidatorTests: StudIpTestCase {
         XCTAssertNil(try minutes(#"{"backgroundIntervalMinutes":14}"#))
         XCTAssertNil(try minutes(#"{"backgroundIntervalMinutes":"30"}"#))
         XCTAssertNil(try minutes("{}"))
+    }
+
+    func test_attestation_keepsModeAndChallengeEndpoint() throws {
+        let discovery = try DiscoveryValidator.validate(Self.fixture("attestation-enforce.json"), for: self.address())
+            .get()
+        XCTAssertEqual(discovery.organization.attestation, try OrganizationAttestation(
+            mode: .enforce,
+            challengeUrl: XCTUnwrap(
+                URL(string: "https://studip.example.org/jsonapi.php/v1/app-connect/attestation/challenge")
+            )
+        ))
+        let minimal = try DiscoveryValidator.validate(Self.fixture("minimal.json"), for: self.address()).get()
+        XCTAssertNil(minimal.organization.attestation)
+    }
+
+    func test_attestation_survivesTheStoredRecord() throws {
+        let org = try DiscoveryValidator.validate(Self.fixture("attestation-observe.json"), for: self.address()).get()
+            .organization
+        let decoded = try JSONDecoder().decode(Organization.self, from: JSONEncoder().encode(org))
+        XCTAssertEqual(decoded.attestation?.mode, .observe)
+        XCTAssertEqual(decoded, org)
     }
 
     func test_revocationEndpoint_isKeptForTheLogout() throws {

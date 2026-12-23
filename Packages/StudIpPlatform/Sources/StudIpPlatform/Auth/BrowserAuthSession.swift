@@ -52,4 +52,28 @@ public protocol BrowserAuthSession: Sendable {
         configuration: OAuth2Configuration,
         scopes: [String]
     ) async throws -> OAuth2Tokens
+
+    /// The flow above with more fields in the code exchange, asked for once
+    /// the browser returned the code: the device of the sign-in and the
+    /// app's attestation, whose challenge must not age while the person
+    /// signs in.
+    func authorize(
+        configuration: OAuth2Configuration,
+        scopes: [String],
+        tokenParameters: @escaping TokenParameters
+    ) async throws -> OAuth2Tokens
+}
+
+/// The extra fields of a code exchange, produced right before it.
+public typealias TokenParameters = @Sendable () async -> [String: String]
+
+public extension BrowserAuthSession {
+    /// Sessions without extra fields (test doubles) run the plain flow.
+    func authorize(
+        configuration: OAuth2Configuration,
+        scopes: [String],
+        tokenParameters _: @escaping TokenParameters
+    ) async throws -> OAuth2Tokens {
+        try await self.authorize(configuration: configuration, scopes: scopes)
+    }
 }

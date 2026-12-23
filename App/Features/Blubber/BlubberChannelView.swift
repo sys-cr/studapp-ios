@@ -106,7 +106,7 @@ struct BlubberChannelView: View {
             Text("feat.blubber.channel.send_failed.message")
         }
         .studAppPushedNavBar(
-            title: Text(verbatim: self.viewModel.thread.name),
+            verbatimTitle: self.viewModel.thread.name,
             backTitle: "feat.blubber.list.title",
             trailing: { self.channelMenu }
         )
@@ -185,6 +185,8 @@ struct BlubberChannelView: View {
             }
         } label: {
             Image(systemName: "ellipsis.circle")
+                .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("feat.blubber.channel.menu.a11y")
     }

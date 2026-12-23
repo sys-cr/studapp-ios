@@ -177,8 +177,17 @@ struct RecentFileRow: View {
     /// the line.
     var contextTitle: String?
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var isAccessibilitySize: Bool {
+        self.dynamicTypeSize.isAccessibilitySize
+    }
+
     var body: some View {
-        HStack(spacing: Spacing.m) {
+        // At accessibility sizes icon and status share a row above the
+        // texts, which then have the full width and as many lines as
+        // they need.
+        StudAppAdaptiveRow {
             // Unified MIME icon. PDF is red everywhere in the app
             // (`doc.richtext.fill`); other bucket-typical colors for
             // images, audio, video, office. The non-downloadable
@@ -187,24 +196,24 @@ struct RecentFileRow: View {
             // would be a double visual cue with loss of file-type
             // information.
             StudAppFileTypeIcon(mimeType: self.fileRef.mimeType, style: .listRow)
-
+        } content: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: self.fileRef.name)
                     .font(StudAppFont.body)
                     .foregroundStyle(.primary)
-                    .lineLimit(2)
+                    .lineLimit(self.isAccessibilitySize ? nil : 2)
 
                 HStack(spacing: Spacing.xs) {
                     if let stamp = subtitleStamp {
                         StudAppRelativeTimestamp(date: stamp.date, action: stamp.action)
                             .font(StudAppFont.footnote)
                             .foregroundStyle(StudAppColor.textSecondary)
-                            .lineLimit(1)
+                            .lineLimit(self.isAccessibilitySize ? nil : 1)
                     }
                     Text(verbatim: self.formattedSize(self.fileRef.filesize))
                         .font(StudAppFont.footnote)
                         .foregroundStyle(StudAppColor.textSecondary)
-                        .lineLimit(1)
+                        .lineLimit(self.isAccessibilitySize ? nil : 1)
                 }
 
                 if let contextTitle, contextTitle.isEmpty == false {
@@ -216,13 +225,11 @@ struct RecentFileRow: View {
                         Text(verbatim: contextTitle)
                             .font(StudAppFont.footnote)
                             .foregroundStyle(StudAppColor.textSecondary)
-                            .lineLimit(1)
+                            .lineLimit(self.isAccessibilitySize ? nil : 1)
                     }
                 }
             }
-
-            Spacer(minLength: 0)
-
+        } trailing: {
             if !self.fileRef.isDownloadable {
                 Image(systemName: "lock.fill")
                     .imageScale(.small)

@@ -167,7 +167,7 @@ struct LicenseDocumentView: View {
         }
         .background(StudAppColor.background.ignoresSafeArea())
         .studAppPushedNavBar(
-            title: LocalizedStringKey(self.document.titleKey),
+            title: LocalizedStringResource(String.LocalizationValue(self.document.titleKey)),
             backTitle: "feat.settings.about.license.title"
         )
     }

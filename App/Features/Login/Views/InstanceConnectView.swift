@@ -123,6 +123,7 @@ struct InstanceConnectView: View {
                 self.connectionRequestCard(connectionRequest)
             }
 
+            let continueDisabled = discovering || self.addressText.trimmingCharacters(in: .whitespaces).isEmpty
             Button {
                 self.actions.submitAddress()
             } label: {
@@ -133,16 +134,21 @@ struct InstanceConnectView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
             }
-            .buttonStyle(.bordered)
-            .disabled(discovering || self.addressText.trimmingCharacters(in: .whitespaces).isEmpty)
+            .buttonStyle(ContinueButtonStyle())
+            .disabled(continueDisabled)
             .accessibilityIdentifier("connect.address.continue")
 
             if let openDevServer = self.actions.openDevServer {
-                Button("connect.dev_instance", action: openDevServer)
-                    .font(StudAppFont.callout)
-                    .frame(minHeight: HitTarget.minimum)
-                    .disabled(discovering)
-                    .accessibilityIdentifier("connect.dev_instance")
+                Button(action: openDevServer) {
+                    // Frame and shape inside the label, so the tap target
+                    // and the accessibility frame are 44 pt tall.
+                    Text("connect.dev_instance")
+                        .font(StudAppFont.callout)
+                        .frame(minHeight: HitTarget.minimum)
+                        .contentShape(Rectangle())
+                }
+                .disabled(discovering)
+                .accessibilityIdentifier("connect.dev_instance")
             }
         }
     }
@@ -346,6 +352,31 @@ struct InstanceConnectView: View {
 }
 
 // MARK: - Previews
+
+/// The bordered look of the continue button. The system's bordered style
+/// fades a disabled label below readable contrast; here the label turns
+/// secondary text on a neutral fill, which still reads as inactive.
+private struct ContinueButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.vertical, Spacing.s)
+            .padding(.horizontal, Spacing.m)
+            .foregroundStyle(self.labelStyle)
+            .background(RoundedRectangle(cornerRadius: Radius.button).fill(self.fillStyle))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(RoundedRectangle(cornerRadius: Radius.button))
+    }
+
+    private var labelStyle: AnyShapeStyle {
+        self.isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(StudAppColor.textSecondary)
+    }
+
+    private var fillStyle: AnyShapeStyle {
+        self.isEnabled ? AnyShapeStyle(.tint.opacity(0.15)) : AnyShapeStyle(StudAppColor.backgroundSecondary)
+    }
+}
 
 #if DEBUG
     extension ConnectCandidate {

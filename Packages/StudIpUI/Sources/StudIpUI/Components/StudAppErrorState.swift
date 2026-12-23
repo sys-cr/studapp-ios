@@ -17,8 +17,8 @@ import SwiftUI
 /// Visually clear as an error (icon + color + text),
 /// without PII or stack traces.
 public struct StudAppErrorState: View {
-    private let title: LocalizedStringKey
-    private let message: LocalizedStringKey?
+    private let title: LocalizedStringResource
+    private let message: LocalizedStringResource?
     private let retry: Retry?
 
     /// Optional retry button shown below the message.
@@ -37,8 +37,8 @@ public struct StudAppErrorState: View {
 
     /// Creates an error state with a title, optional message and optional retry.
     public init(
-        title: LocalizedStringKey,
-        message: LocalizedStringKey? = nil,
+        title: LocalizedStringResource,
+        message: LocalizedStringResource? = nil,
         retry: Retry? = nil
     ) {
         self.title = title
@@ -55,13 +55,11 @@ public struct StudAppErrorState: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: Spacing.s) {
-                Text(self.title)
-                    .font(StudAppFont.title3)
+                StudAppWordSafeText(source: .localized(self.title), font: StatusTextFont.title)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.primary)
                 if let message {
-                    Text(message)
-                        .font(StudAppFont.subheadline)
+                    StudAppWordSafeText(source: .localized(message), font: StatusTextFont.message)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(StudAppColor.textSecondary)
                 }
@@ -78,8 +76,9 @@ public struct StudAppErrorState: View {
         .padding(.vertical, Spacing.xxl)
         // Fill the available height (matches StudAppLoadingIndicator /
         // StudAppEmptyState) so transitions between status states do
-        // not collapse the layout to its intrinsic content size.
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // not collapse the layout to its intrinsic content size; scroll
+        // where the texts need more than that.
+        .scrollsWhenTall()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isStaticText)
     }

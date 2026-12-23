@@ -20223,6 +20223,24 @@
         }
       }
     },
+    "feat.settings.quick.app_support.a11y" : {
+      "comment" : "Settings quick access: VoiceOver label of the app support tile, with the app name as spoken",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud App Support"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud App support"
+          }
+        }
+      }
+    },
     "feat.settings.quick.header" : {
       "localizations" : {
         "de" : {

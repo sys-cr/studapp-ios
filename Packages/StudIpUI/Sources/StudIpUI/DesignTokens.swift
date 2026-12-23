@@ -363,6 +363,18 @@ public enum StudAppFont {
         )
     }
 
+    /// ``lato(size:weight:italic:)`` scaling with a given text style, for
+    /// text drawn at a fraction of its regular size that should still grow
+    /// like the regular size does.
+    public static func lato(
+        size: CGFloat,
+        weight: Font.Weight = .regular,
+        italic: Bool = false,
+        relativeTo style: Font.TextStyle
+    ) -> Font {
+        Font.custom(self.faceName(weight: weight, italic: italic), size: size, relativeTo: style)
+    }
+
     /// Resolves a weight + italic flag onto one of the four bundled faces.
     static func faceName(weight: Font.Weight, italic: Bool) -> String {
         let bold = switch weight {

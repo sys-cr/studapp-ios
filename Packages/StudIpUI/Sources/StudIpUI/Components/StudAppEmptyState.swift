@@ -17,8 +17,8 @@ import SwiftUI
 /// Convention: icon **plus** text, status never via color alone.
 public struct StudAppEmptyState: View {
     private let systemImage: String
-    private let title: LocalizedStringKey
-    private let description: LocalizedStringKey?
+    private let title: LocalizedStringResource
+    private let description: LocalizedStringResource?
     private let primaryAction: Action?
     private let secondaryAction: Action?
 
@@ -40,8 +40,8 @@ public struct StudAppEmptyState: View {
     /// and up to two actions; the second one is drawn as a plain text button.
     public init(
         systemImage: String,
-        title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
+        title: LocalizedStringResource,
+        description: LocalizedStringResource? = nil,
         primaryAction: Action? = nil,
         secondaryAction: Action? = nil
     ) {
@@ -68,13 +68,11 @@ public struct StudAppEmptyState: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: Spacing.s) {
-                Text(self.title)
-                    .font(StudAppFont.title3)
+                StudAppWordSafeText(source: .localized(self.title), font: StatusTextFont.title)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.primary)
                 if let description {
-                    Text(description)
-                        .font(StudAppFont.subheadline)
+                    StudAppWordSafeText(source: .localized(description), font: StatusTextFont.message)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(StudAppColor.textSecondary)
                 }
@@ -105,8 +103,9 @@ public struct StudAppEmptyState: View {
         // Fill the available height so the empty state stays vertically
         // centered in the container instead of collapsing to its
         // intrinsic size – matches StudAppLoadingIndicator so the
-        // transition loading → empty does not shrink the layout.
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // transition loading → empty does not shrink the layout. Where
+        // the texts need more height than that, it scrolls.
+        .scrollsWhenTall()
         .accessibilityElement(children: .combine)
     }
 }

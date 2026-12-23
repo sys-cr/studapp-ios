@@ -102,7 +102,7 @@ struct CourseDetailView: View {
             case let .error(message):
                 StudAppErrorState(
                     title: "feat.courses.detail.error.title",
-                    message: LocalizedStringKey(message),
+                    message: LocalizedStringResource(String.LocalizationValue(message)),
                     retry: .init("feat.courses.detail.error.retry") {
                         await self.viewModel.load()
                     }

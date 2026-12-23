@@ -25,6 +25,11 @@ struct TodayWidget: View {
     var onSelectEvent: ((Event) -> Void)?
 
     @Environment(\.studAppPinnedNow) private var pinnedNow
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Width of the widest day-and-time column, so the colour bars and
+    /// the titles of all rows start on the same line. Unused at
+    /// accessibility sizes, where the time sits above the title.
+    @State private var timeColumnWidth: CGFloat?
 
     var body: some View {
         WidgetCard(
@@ -76,59 +81,105 @@ struct TodayWidget: View {
         }
     }
 
-    /// The sessions as one grid, so day and time, the colour bar and the
-    /// text start on the same line in every row.
+    /// The sessions one below the other. Each row is a view of its own, so
+    /// it is one tap target and one VoiceOver element; the shared width of
+    /// the time column lines up the colour bars and the text.
     private func rows(_ events: [Event]) -> some View {
-        Grid(alignment: .topLeading, horizontalSpacing: Spacing.m, verticalSpacing: Spacing.m) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
                 if index > 0 {
-                    Divider().gridCellColumns(3)
+                    Divider()
                 }
                 self.row(for: event)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onPreferenceChange(TimeColumnWidthKey.self) { self.timeColumnWidth = $0 }
     }
 
     private func row(for event: Event) -> some View {
-        let isToday = Calendar.current.isDate(event.start, inSameDayAs: self.pinnedNow ?? Date())
-        return GridRow {
-            // Date only when not today – avoids a false "today" impression.
-            VStack(alignment: .leading, spacing: 1) {
-                if isToday == false {
-                    Text(verbatim: SessionTiming.dayFormatter.string(from: event.start))
-                        .font(StudAppFont.caption)
-                        .foregroundStyle(StudAppColor.textSecondary)
+        Group {
+            if self.dynamicTypeSize.isAccessibilitySize {
+                // Beside each other, time and title would both be squeezed
+                // into narrow columns; the time goes on top instead.
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    self.time(for: event)
+                    HStack(alignment: .top, spacing: Spacing.m) {
+                        self.colourBar(for: event)
+                        self.details(for: event)
+                    }
                 }
-                Text(verbatim: StudAppTimeFormat.clock(event.start))
-                    .font(StudAppFont.lato(size: 15, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .monospacedDigit()
-            }
-            .gridColumnAlignment(.leading)
-            RoundedRectangle(cornerRadius: 2)
-                .fill(StudAppColor.courseGroupColor(self.colorGroup(of: event)))
-                .frame(width: 4)
-                .frame(maxHeight: .infinity)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                StudAppHyphenatedText(EventTitleCleaner.clean(event.title), size: 15, relativeTo: .subheadline)
-                    .foregroundStyle(.primary)
-                if event.isCancelled {
-                    CancelledSessionMark()
-                }
-                if let location = event.location, location.isEmpty == false {
-                    Text(verbatim: location)
-                        .font(StudAppFont.footnote)
-                        .foregroundStyle(StudAppColor.textSecondary)
+            } else {
+                HStack(alignment: .top, spacing: Spacing.m) {
+                    self.time(for: event)
+                        .fixedSize()
+                        .background(GeometryReader { proxy in
+                            Color.clear.preference(key: TimeColumnWidthKey.self, value: proxy.size.width)
+                        })
+                        .frame(width: self.timeColumnWidth, alignment: .leading)
+                    self.colourBar(for: event)
+                    self.details(for: event)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // Lets the colour bar take the height of the taller column.
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(minHeight: HitTarget.minimum)
         .contentShape(Rectangle())
         .onTapGesture { self.onSelectEvent?(event) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(self.onSelectEvent == nil ? [] : .isButton)
+    }
+
+    /// Start time, with the day before it when the session is not today
+    /// (avoids a false "today" impression).
+    private func time(for event: Event) -> some View {
+        let isToday = Calendar.current.isDate(event.start, inSameDayAs: self.pinnedNow ?? Date())
+        return VStack(alignment: .leading, spacing: 1) {
+            if isToday == false {
+                Text(verbatim: SessionTiming.dayFormatter.string(from: event.start))
+                    .font(StudAppFont.caption)
+                    .foregroundStyle(StudAppColor.textSecondary)
+            }
+            Text(verbatim: StudAppTimeFormat.clock(event.start))
+                .font(StudAppFont.lato(size: 15, weight: .semibold))
+                .foregroundStyle(.primary)
+                .monospacedDigit()
+        }
+    }
+
+    private func colourBar(for event: Event) -> some View {
+        RoundedRectangle(cornerRadius: 2)
+            .fill(StudAppColor.courseGroupColor(self.colorGroup(of: event)))
+            .frame(width: 4)
+            .frame(maxHeight: .infinity)
+            .accessibilityHidden(true)
+    }
+
+    private func details(for event: Event) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            StudAppHyphenatedText(EventTitleCleaner.clean(event.title), size: 15, relativeTo: .subheadline)
+                .foregroundStyle(.primary)
+            if event.isCancelled {
+                CancelledSessionMark()
+            }
+            if let location = event.location, location.isEmpty == false {
+                Text(verbatim: location)
+                    .font(StudAppFont.footnote)
+                    .foregroundStyle(StudAppColor.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Widest time column among the rows of one block.
+private struct TimeColumnWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat? = nil
+
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
+        guard let next = nextValue() else { return }
+        value = max(value ?? 0, next)
     }
 }
 

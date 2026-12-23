@@ -47,6 +47,7 @@ struct AllFilesByCourseView: View {
     let onSelectPersonal: (_ userId: String, _ displayName: String) -> Void
 
     @State private var searchText: String = ""
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// IDs of course blocks the user has manually expanded with the
     /// "X more in course" row. Resets only when the view goes away.
@@ -95,79 +96,15 @@ struct AllFilesByCourseView: View {
         }
     }
 
-    /// Liquid-glass pill – same chrome as the semester picker in the
-    /// courses view (`thinMaterial` capsule, hairline brand border,
-    /// brand-tinted text). A `Menu` with plain `Button`s; chosen
-    /// against `Picker` for the same reason as ``CoursesView`` (the
-    /// SwiftUI 17 `Picker`-in-`Menu` warning when an async write
-    /// happens during the menu lifecycle).
+    /// The same semester picker as in the courses view.
     private var semesterPickerPill: some View {
-        let sorted = self.viewModel.availableSemesters.sorted(by: Semester.chronological)
-        let activeId = self.viewModel.selectedSemesterId ?? ""
-        let activeTitle = sorted.first(where: { $0.id == activeId })?.title
-            ?? sorted.first?.title
-            ?? ""
-
-        return Menu {
-            ForEach(sorted, id: \.id) { semester in
-                Button {
-                    self.viewModel.selectSemester(semester.id)
-                } label: {
-                    Text(verbatim: self.menuOptionLabel(for: semester))
-                    if semester.id == activeId {
-                        Image(systemName: "checkmark").accessibilityHidden(true)
-                    }
-                }
-            }
-        } label: {
-            HStack(spacing: Spacing.xs) {
-                // Stud.IP's own schedule icon instead of an SF Symbol –
-                // consistent brand iconography across course / semester affordances.
-                StudAppIcon(.schedule)
-                    .frame(width: 14, height: 14)
-                    .accessibilityHidden(true)
-                Text(verbatim: activeTitle)
-                    .font(StudAppFont.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                Spacer(minLength: Spacing.xs)
-                Image(systemName: "chevron.up.chevron.down")
-                    .studAppSymbolFont(size: 11, weight: .semibold, relativeTo: .caption2)
-                    .accessibilityHidden(true)
-            }
-            // `.primary` text as in CoursesView – brand purple on dark
-            // `accentSoft` gives only ~3.8:1, well below WCAG AA.
-            // Surface + border carry the branding, text stays readable
-            // (white in dark mode, black in light mode).
-            .foregroundStyle(.primary)
-            .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.s)
-            .frame(minHeight: HitTarget.minimum)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .background(StudAppColor.accentSoft, in: Capsule())
-            .overlay(
-                Capsule().strokeBorder(
-                    StudAppColor.brand.opacity(0.40),
-                    lineWidth: 0.5
-                )
-            )
-        }
-        .menuStyle(.borderlessButton)
-        // Inherited brand-tint of MainTabView overrides
-        // foregroundStyle on the label – explicit tint(.primary)
-        // breaks that inheritance so the label renders in white
-        // (dark mode) / black (light mode), with brand identity
-        // carried by the surface + border instead.
-        .tint(Color.primary)
-        .accessibilityLabel("feat.courses.semester.picker.a11y_label")
-        .accessibilityValue(Text(verbatim: activeTitle))
-        .accessibilityHint("feat.courses.semester.picker.a11y_hint")
-    }
-
-    private func menuOptionLabel(for semester: Semester) -> String {
-        guard semester.isCurrent else { return semester.title }
-        let marker = String(localized: "feat.courses.semester.current_marker")
-        return "\(semester.title) \(marker)"
+        SemesterPickerMenu(
+            semesters: self.viewModel.availableSemesters,
+            selectedSemesterId: self.viewModel.selectedSemesterId,
+            a11yLabel: "feat.courses.semester.picker.a11y_label",
+            a11yHint: "feat.courses.semester.picker.a11y_hint",
+            onSelect: { [viewModel = self.viewModel] id in await viewModel.selectSemester(id) }
+        )
     }
 
     private var searchField: some View {
@@ -262,25 +199,26 @@ struct AllFilesByCourseView: View {
                 Rectangle()
                     .fill(StudAppColor.brand)
                     .frame(width: 8)
-                HStack(spacing: Spacing.m) {
+                StudAppAdaptiveRow {
                     // Brand-tinted tile – matches the folder rows
                     // in `FolderTreeView` so personal-files cards
                     // and folder-tree rows read with the same
                     // visual rhythm. Avoids the bare purple glyph on
                     // dark-mode surfaces.
                     StudAppIconTile(.systemImage("person.crop.circle.fill"))
+                } content: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("feat.files.personal.row_title")
                             .font(StudAppFont.body)
                             .fontWeight(.medium)
                             .foregroundStyle(.primary)
-                            .lineLimit(1)
+                            .lineLimit(self.dynamicTypeSize.isAccessibilitySize ? nil : 1)
                         Text("feat.files.personal.row_subtitle")
                             .font(StudAppFont.footnote)
                             .foregroundStyle(StudAppColor.textSecondary)
-                            .lineLimit(1)
+                            .lineLimit(self.dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     }
-                    Spacer(minLength: 0)
+                } trailing: {
                     Image(systemName: "chevron.right")
                         .studAppSymbolFont(size: 13, weight: .semibold, relativeTo: .footnote)
                         .foregroundStyle(.tertiary)
@@ -343,7 +281,7 @@ struct AllFilesByCourseView: View {
                     Text(verbatim: group.title)
                         .font(StudAppFont.subheadline.weight(.semibold))
                         .foregroundStyle(StudAppColor.textSecondary)
-                        .lineLimit(1)
+                        .lineLimit(self.dynamicTypeSize.isAccessibilitySize ? nil : 1)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
@@ -362,7 +300,7 @@ struct AllFilesByCourseView: View {
             Text(verbatim: group.title)
                 .font(StudAppFont.subheadline.weight(.semibold))
                 .foregroundStyle(StudAppColor.textSecondary)
-                .lineLimit(1)
+                .lineLimit(self.dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
         }

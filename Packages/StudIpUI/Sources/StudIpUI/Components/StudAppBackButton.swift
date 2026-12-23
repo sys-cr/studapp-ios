@@ -7,7 +7,9 @@
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
 //  Leading-slot back button for `StudAppUnifiedNavBar` on push-detail
-//  screens. Chevron + previous-screen label in `.primary`, always both.
+//  screens. Chevron + previous-screen label in `.primary`; the chevron
+//  stands alone where the label does not fit. The label wraps only
+//  between words, never inside one.
 //
 
 import SwiftUI
@@ -15,14 +17,14 @@ import SwiftUI
 /// Back-affordance for the unified nav bar. Pass to `leading:` on a
 /// push-detail header.
 public struct StudAppBackButton: View {
-    private let title: LocalizedStringKey
-    private let a11yLabel: LocalizedStringKey
+    private let title: LocalizedStringResource
+    private let a11yLabel: LocalizedStringResource
     private let action: () -> Void
 
     /// Creates the back button with a visible title, a VoiceOver label and an action.
     public init(
-        title: LocalizedStringKey,
-        a11yLabel: LocalizedStringKey,
+        title: LocalizedStringResource,
+        a11yLabel: LocalizedStringResource,
         action: @escaping () -> Void
     ) {
         self.title = title
@@ -31,26 +33,62 @@ public struct StudAppBackButton: View {
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.locale) private var locale
 
     /// A chevron plus title button.
     public var body: some View {
         Button(action: self.action) {
-            HStack(spacing: Spacing.s) {
-                Image(systemName: "chevron.backward")
-                    .studAppSymbolFont(size: 17, weight: .semibold, relativeTo: .body)
-                // Always labelled: the user sees where the arrow leads.
-                // Long names shrink and, at the largest sizes, truncate.
-                Text(self.title)
-                    .font(StudAppFont.lato(size: 17))
-                    .lineLimit(1)
-                    .minimumScaleFactor(self.dynamicTypeSize.isAccessibilitySize ? 0.6 : 0.85)
+            // The name is never cut off. Beside the title, where room is
+            // short, the chevron stands alone, as in the system navigation
+            // bar. At accessibility sizes the bar gives the button a row of
+            // its own, and there the name wraps between words; where its
+            // widest word does not fit on one line, the chevron stands alone
+            // there too. The VoiceOver label always names the screen it
+            // returns to.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.s) {
+                    self.chevron
+                    self.label.fixedSize()
+                }
+                if self.dynamicTypeSize.isAccessibilitySize {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                        self.chevron
+                        self.wrappingLabel
+                    }
+                }
+                self.chevron
             }
             .foregroundStyle(.primary)
+            .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum, alignment: .leading)
+            // After the frame, so the tap target and the accessibility frame
+            // cover the full 44 pt and not just the glyphs.
             .contentShape(Rectangle())
-            .frame(minHeight: HitTarget.minimum, alignment: .leading)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(self.a11yLabel))
+    }
+
+    private var label: some View {
+        Text(self.title)
+            .font(Self.font)
+    }
+
+    private var wrappingLabel: some View {
+        var resource = self.title
+        resource.locale = self.locale
+        return WordWrappedText(
+            text: Text(self.title),
+            words: LineBreakWords.pieces(of: String(localized: resource)),
+            font: Self.font,
+            alignment: .leading
+        )
+    }
+
+    private static let font = StudAppFont.lato(size: 17)
+
+    private var chevron: some View {
+        Image(systemName: "chevron.backward")
+            .studAppSymbolFont(size: 17, weight: .semibold, relativeTo: .body)
     }
 }
 

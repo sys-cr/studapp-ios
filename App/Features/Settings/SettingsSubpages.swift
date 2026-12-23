@@ -20,7 +20,7 @@ import UserNotifications
 
 /// Form chrome shared by the subpages.
 private struct SettingsSubpage<Content: View>: View {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     @ViewBuilder let content: () -> Content
 
     var body: some View {

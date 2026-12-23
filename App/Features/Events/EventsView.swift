@@ -81,7 +81,7 @@ struct EventsView: View {
             case let .error(message):
                 StudAppErrorState(
                     title: "feat.events.error.title",
-                    message: LocalizedStringKey(message),
+                    message: LocalizedStringResource(String.LocalizationValue(message)),
                     retry: .init("feat.events.error.retry") {
                         await self.onRetry()
                     }

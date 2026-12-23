@@ -71,7 +71,7 @@ struct CatalogueCourseDetailView: View {
             case let .error(messageKey):
                 StudAppErrorState(
                     title: "feat.courses.catalogue.detail.error.title",
-                    message: LocalizedStringKey(messageKey),
+                    message: LocalizedStringResource(String.LocalizationValue(messageKey)),
                     retry: .init("feat.courses.catalogue.detail.retry") {
                         await self.viewModel.load(
                             courseId: self.courseId,
@@ -93,7 +93,7 @@ struct CatalogueCourseDetailView: View {
         }
     }
 
-    private var titleKey: LocalizedStringKey {
+    private var titleKey: LocalizedStringResource {
         "feat.courses.catalogue.detail.title"
     }
 

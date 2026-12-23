@@ -185,7 +185,7 @@ struct AnnouncementsView: View {
         case let .error(message):
             StudAppErrorState(
                 title: "feat.announcements.error.title",
-                message: LocalizedStringKey(message),
+                message: LocalizedStringResource(String.LocalizationValue(message)),
                 retry: .init("feat.announcements.error.retry") {
                     await self.onRetry()
                 }

@@ -77,8 +77,8 @@
                 let host = UIHostingController(rootView: bar.fixedSize())
                 return host.sizeThatFits(in: CGSize(width: 2_000, height: 200)).width
             }
-            let typed = width(StudAppUnifiedNavBar(title: Text(verbatim: title)))
-            let parsed = width(StudAppUnifiedNavBar(title: LocalizedStringKey(stringLiteral: title)))
+            let typed = width(StudAppUnifiedNavBar(verbatimTitle: title))
+            let parsed = width(StudAppUnifiedNavBar(title: Text(LocalizedStringKey(stringLiteral: title))))
             XCTAssertGreaterThan(typed, parsed + 100)
         }
 

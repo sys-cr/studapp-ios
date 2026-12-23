@@ -50,7 +50,7 @@ struct RecentFilesListView: View {
         // target. The FAB lives in `FolderTreeView`.
     }
 
-    private var titleKey: LocalizedStringKey {
+    private var titleKey: LocalizedStringResource {
         switch self.section {
         case .opened: "feat.files.recent.section.opened.title"
         case .provided: "feat.files.recent.section.provided.title"
@@ -106,7 +106,7 @@ struct RecentFilesListView: View {
         self.section != .personal
     }
 
-    private var emptyTitleKey: LocalizedStringKey {
+    private var emptyTitleKey: LocalizedStringResource {
         switch self.section {
         case .opened: "feat.files.recent.section.opened.empty"
         case .provided: "feat.files.recent.section.provided.empty"
@@ -115,7 +115,7 @@ struct RecentFilesListView: View {
         }
     }
 
-    private var emptyDescriptionKey: LocalizedStringKey {
+    private var emptyDescriptionKey: LocalizedStringResource {
         "feat.files.recent.list.empty.description"
     }
 

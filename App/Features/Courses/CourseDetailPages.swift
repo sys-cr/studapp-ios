@@ -17,7 +17,7 @@ import SwiftUI
 
 /// Back button and page title shared by the three pages.
 private struct CoursePage<Content: View>: View {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     @ViewBuilder let content: () -> Content
     @Environment(\.dismiss) private var dismiss
 

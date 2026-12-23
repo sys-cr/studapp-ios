@@ -25,6 +25,28 @@ private let snapshotPixelPrecision: Float = 0.9998
 /// 0.98 is below what the eye notices and above a colour swap.
 private let snapshotPerceptualPrecision: Float = 0.98
 
+/// The iOS versions the references fit: this major version, from this minor
+/// version on. Update both together with the references.
+private let snapshotReferenceVersion = (major: 27, minor: 2)
+
+/// Whether the simulator runs an iOS version the references fit. iOS 26
+/// places content below navigation bars differently, iOS 27.0 the sidebar
+/// rows and bar buttons; the test then fails with this one reason instead of
+/// image differences that look like a defect in the view.
+@MainActor
+func snapshotReferencesFitSystem(file: StaticString = #filePath, line: UInt = #line) -> Bool {
+    let system = ProcessInfo.processInfo.operatingSystemVersion
+    let (major, minor) = snapshotReferenceVersion
+    guard system.majorVersion != major || system.minorVersion < minor else { return true }
+    XCTFail(
+        "The snapshot references need iOS \(major).\(minor) or a later iOS \(major), "
+            + "not \(system.majorVersion).\(system.minorVersion)",
+        file: file,
+        line: line
+    )
+    return false
+}
+
 /// Captures a view in light and dark appearance, each at the default and at
 /// the largest accessibility type size.
 ///
@@ -44,6 +66,7 @@ func assertSnapshotMatrix(
     line: UInt = #line,
     @ViewBuilder _ content: () -> some View
 ) {
+    guard snapshotReferencesFitSystem(file: file, line: line) else { return }
     // Times render in UTC and relative stamps are bucketed against a fixed
     // instant, so an image does not depend on the machine or the hour it ran.
     NSTimeZone.default = TimeZone(identifier: "UTC") ?? .gmt

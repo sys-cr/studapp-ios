@@ -130,6 +130,7 @@ final class CoursewareSnapshotTests: XCTestCase {
     }
 
     func testHighContrast() {
+        guard snapshotReferencesFitSystem() else { return }
         NSTimeZone.default = TimeZone(identifier: "UTC") ?? .gmt
         StudAppActiveColorScheme.apply(.aurora, increasedContrast: true)
         defer { StudAppActiveColorScheme.apply(.aurora, increasedContrast: false) }

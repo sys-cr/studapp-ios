@@ -83,6 +83,7 @@ final class IPadSnapshotTests: XCTestCase {
         line: UInt = #line,
         @ViewBuilder _ content: () -> some View
     ) {
+        guard snapshotReferencesFitSystem(file: file, line: line) else { return }
         NSTimeZone.default = TimeZone(identifier: "UTC") ?? .gmt
         StudAppActiveColorScheme.apply(.aurora, increasedContrast: false)
         let preferences = UserDefaults(suiteName: "snapshot-tests") ?? .standard

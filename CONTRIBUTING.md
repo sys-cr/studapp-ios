@@ -48,7 +48,9 @@ Contributor License Agreement (CLA) gibt es nicht.
   führt alle Prüfungen auf einmal aus.
 - Neue Funktionen kommen mit Tests; kritische Pfade (OAuth2, JSON:API-Decoding,
   Sync) zuerst mit Test.
-- Die Referenzbilder der Snapshots liegen in Git LFS (`git lfs pull`).
+- Die Referenzbilder der Snapshots liegen in Git LFS (`git lfs pull`). Sie
+  gelten für iOS 27 ab 27.2; auf anderen Versionen scheitern die
+  Snapshot-Tests mit einem Hinweis darauf.
 
 ## Code-Stil
 
@@ -155,7 +157,8 @@ There is no contributor license agreement (CLA).
   every check at once.
 - New functionality ships with tests; critical paths (OAuth2, JSON:API
   decoding, sync) test-first.
-- Snapshot reference images live in Git LFS (`git lfs pull`).
+- Snapshot reference images live in Git LFS (`git lfs pull`). They belong to
+  iOS 27 from 27.2 on; on other versions the snapshot tests fail and say so.
 
 ### Code style
 

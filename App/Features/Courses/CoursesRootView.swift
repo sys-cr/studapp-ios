@@ -156,6 +156,10 @@ struct CoursesRootView: View {
                     loader: self.dependencies.remoteImageLoader,
                     allowedHost: self.pictureHost
                 ),
+                lecturerNames: self.viewModel.lecturerSearch.names,
+                onSearch: { query, courseIds in
+                    self.viewModel.lecturerSearch.search(query, in: courseIds)
+                },
                 onSelectSemester: { id in
                     await self.viewModel.selectSemester(id)
                 },

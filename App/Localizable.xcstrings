@@ -8696,6 +8696,24 @@
         }
       }
     },
+    "feat.courses.search.lecturers.loading" : {
+      "comment" : "Below the spinner while the course search still reads the lecturers' names and nothing matches yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nach Lehrenden …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching lecturers …"
+          }
+        }
+      }
+    },
     "feat.courses.search.placeholder" : {
       "comment" : "Placeholder in the course list search field",
       "extractionState" : "manual",

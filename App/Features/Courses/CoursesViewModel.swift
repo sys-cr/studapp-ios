@@ -72,6 +72,9 @@ final class CoursesViewModel {
     /// sync finishes; always set afterwards (default = server `isCurrent`).
     var selectedSemesterId: String?
 
+    /// Lecturer names for the search; the list itself comes without them.
+    let lecturerSearch: CourseLecturerSearch
+
     // MARK: - Dependencies
 
     private let courseRepository: (any CourseRepository)?
@@ -97,6 +100,12 @@ final class CoursesViewModel {
         self.semesterRepository = semesterRepository
         self.factory = jsonApiClientFactory
         self.sessionRepository = sessionStateRepository
+        self.lecturerSearch = CourseLecturerSearch { courseId in
+            guard let session = try? await sessionStateRepository.loadCurrentSession(),
+                  let client = try? await jsonApiClientFactory.make(forOrgId: session.orgId)
+            else { return nil }
+            return try? await client.courseLecturerNames(courseId: courseId)
+        }
     }
 
     /// Preview init. ``loadCourses()`` is a no-op.
@@ -106,6 +115,7 @@ final class CoursesViewModel {
         self.semesterRepository = nil
         self.factory = nil
         self.sessionRepository = nil
+        self.lecturerSearch = CourseLecturerSearch { _ in nil }
     }
 
     // MARK: - Load path
@@ -586,7 +596,8 @@ final class CoursesViewModel {
             monogram: course.monogram,
             colorGroup: course.colorGroup,
             isStudyGroup: course.isStudyGroup,
-            avatarURL: course.avatarURL
+            avatarURL: course.avatarURL,
+            number: course.number
         )
     }
 }

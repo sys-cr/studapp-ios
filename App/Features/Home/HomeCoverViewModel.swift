@@ -324,7 +324,8 @@ final class HomeCoverViewModel {
                 unreadAnnouncementCount: 0,
                 monogram: $0.monogram,
                 colorGroup: $0.colorGroup,
-                isStudyGroup: $0.isStudyGroup
+                isStudyGroup: $0.isStudyGroup,
+                avatarURL: $0.avatarURL
             )
         }
     }

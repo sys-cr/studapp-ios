@@ -61,8 +61,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   sich im Forum ausblenden wie in Blubber und bei Nachrichten, Beiträge melden.
 - Die Datenauskunft und der Datenschutztext der App nennen die Forumsbeiträge,
   die auf dem Gerät gespeichert sind.
-- Die Veranstaltungsliste zeigt das Bild, das eine Veranstaltung in Stud.IP
-  hat. Ohne eigenes Bild stehen dort wie bisher die Initialen auf der Kursfarbe.
+- Die Veranstaltungsliste und das Widget „Aktuelle Veranstaltung“ auf der Startseite
+  zeigen das Bild, das eine Veranstaltung in Stud.IP hat. Ohne eigenes Bild
+  stehen dort wie bisher die Initialen auf der Kursfarbe.
 - Echtheitsnachweis der App: Verlangt eine Hochschule den App-Nachweis von
   app-connect, weist die App beim Verbinden per QR-Code und im Browser mit App
   Attest nach, dass sie die Stud.App aus dem App Store ist, und unterschreibt
@@ -328,8 +329,9 @@ project follows [Semantic Versioning](https://semver.org/).
   hidden in the forum as in Blubber and in messages, and posts reported.
 - The data export and the app's privacy text name the forum posts stored on
   the device.
-- The course list shows the picture a course has in Stud.IP. Without one of its
-  own, the initials on the course colour stand there as before.
+- The course list and the "Current course" widget on the home screen show the
+  picture a course has in Stud.IP. Without one, its initials stand on the
+  course colour as before.
 - App authenticity check: when a university requires the app check of
   app-connect, the app proves with App Attest, when connecting by QR code and
   in the browser, that it is Stud.App from the App Store, and signs every

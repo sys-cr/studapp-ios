@@ -47,6 +47,9 @@ struct HomeCoverView: View {
     /// schedule tab and opens that session.
     var onSelectEvent: ((Event) -> Void)?
 
+    /// Where course pictures come from. `nil` in previews: monograms only.
+    var coursePictures: CoursePictureSource?
+
     /// Mensa descriptor of the current org (from the session snapshot).
     /// `nil` / not presentable → the mensa widget renders nothing.
     var mensaProvider: MensaProvider?
@@ -581,6 +584,7 @@ struct HomeCoverView: View {
         if let currentCourse = viewModel.state.currentCourse {
             CurrentCourseWidget(
                 course: currentCourse,
+                pictures: self.coursePictures,
                 onTap: { self.onSelectTab(.kurse) }
             )
         }

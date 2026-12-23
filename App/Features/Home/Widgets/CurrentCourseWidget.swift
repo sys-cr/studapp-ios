@@ -10,7 +10,8 @@
 //
 //  Layout:
 //    - Header: `graduationcap` icon + title "Current course" + chevron
-//    - Content: course avatar (44 x 44 rounded square, course-colored) +
+//    - Content: course avatar (44 x 44 rounded square: the course's
+//      picture, else its monogram on the course color) +
 //      title (17 Lato 600) + meta (15 secondary)
 //
 
@@ -19,6 +20,8 @@ import SwiftUI
 
 struct CurrentCourseWidget: View {
     let course: CourseListItem
+    /// Loads the course's own picture; without it the monogram stands.
+    var pictures: CoursePictureSource?
     let onTap: () -> Void
 
     var body: some View {
@@ -27,10 +30,12 @@ struct CurrentCourseWidget: View {
             onTap: self.onTap
         ) {
             HStack(spacing: Spacing.m) {
-                StudAppCourseAvatar(
+                CourseAvatar(
                     backgroundColor: self.course.colorGroup.map(StudAppColor.courseGroupColor)
                         ?? StudAppColor.color(forCourseID: self.course.id),
                     monogram: self.course.monogram,
+                    url: self.course.avatarURL,
+                    source: self.pictures,
                     size: .medium
                 )
 

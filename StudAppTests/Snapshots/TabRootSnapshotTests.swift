@@ -30,6 +30,42 @@ final class TabRootSnapshotTests: XCTestCase {
         }
     }
 
+    /// The current course with its own picture, and below it one without.
+    func testCurrentCourseTile() async throws {
+        let host = "studip.example.org"
+        let picture = try XCTUnwrap(URL(string: "https://\(host)/pictures/course/c1_medium.png"))
+        let loader = Self.solidPictureLoader(serving: picture)
+        // The tile's 44 points at the scale of the rendered device.
+        _ = try await loader.image(at: picture, maxPixel: 132, allowedHost: host)
+        let source = CoursePictureSource(loader: loader, allowedHost: host)
+        var withPicture = SnapshotFixtures.courses[0]
+        withPicture.avatarURL = picture
+
+        assertSnapshotMatrix("home_current_course") {
+            VStack(spacing: Spacing.l) {
+                CurrentCourseWidget(course: withPicture, pictures: source, onTap: {})
+                CurrentCourseWidget(course: SnapshotFixtures.courses[1], pictures: source, onTap: {})
+                Spacer()
+            }
+            .padding(Spacing.l)
+        }
+    }
+
+    /// Serves one plain tone for `picture` and nothing for any other address.
+    private static func solidPictureLoader(serving picture: URL) -> RemoteImageLoader {
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).pngData { context in
+            UIColor(red: 0.18, green: 0.49, blue: 0.42, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+        }
+        return RemoteImageLoader { url in
+            let response = HTTPURLResponse(
+                url: url, statusCode: url == picture ? 200 : 404, httpVersion: nil,
+                headerFields: ["Content-Type": "image/png"]
+            )
+            return (png, response ?? URLResponse())
+        }
+    }
+
     func testCourses() {
         assertSnapshotMatrix("courses") {
             CoursesView(
@@ -51,17 +87,7 @@ final class TabRootSnapshotTests: XCTestCase {
         let host = "studip.example.org"
         let picture = try XCTUnwrap(URL(string: "https://\(host)/pictures/course/c1_medium.png"))
         let broken = try XCTUnwrap(URL(string: "https://\(host)/pictures/course/c2_medium.png"))
-        let png = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).pngData { context in
-            UIColor(red: 0.18, green: 0.49, blue: 0.42, alpha: 1).setFill()
-            context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
-        }
-        let loader = RemoteImageLoader { url in
-            let response = HTTPURLResponse(
-                url: url, statusCode: url == picture ? 200 : 404, httpVersion: nil,
-                headerFields: ["Content-Type": "image/png"]
-            )
-            return (png, response ?? URLResponse())
-        }
+        let loader = Self.solidPictureLoader(serving: picture)
         // The list row's 40 points at the scale of the rendered device.
         _ = try await loader.image(at: picture, maxPixel: 120, allowedHost: host)
         var courses = SnapshotFixtures.courses

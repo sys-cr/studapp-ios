@@ -42,6 +42,9 @@ struct HomeTab: View {
     let onSelectMessage: (Message) -> Void
     let onSelectEvent: (Event) -> Void
 
+    /// Where the course pictures on the overview come from.
+    var coursePictures: CoursePictureSource?
+
     /// Mensa descriptor + data source for the optional mensa home widget.
     var mensaProvider: MensaProvider?
     var mensaDataProvider: (any MensaDataProviding)?
@@ -86,6 +89,7 @@ struct HomeTab: View {
                     onSelectTab: self.onSelectTab,
                     onSelectMessage: self.onSelectMessage,
                     onSelectEvent: self.onSelectEvent,
+                    coursePictures: self.coursePictures,
                     mensaProvider: self.mensaProvider,
                     mensaDataProvider: self.mensaDataProvider,
                     mensaAccountScope: self.mensaAccountScope,

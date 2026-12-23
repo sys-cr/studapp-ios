@@ -390,7 +390,6 @@ final class SessionTeardownStorageTests: XCTestCase {
     }
 
     private static func organization() -> Organization {
-        // swiftlint:disable force_unwrapping
         Organization(
             id: self.orgId,
             title: "Teardown Probe",
@@ -404,7 +403,6 @@ final class SessionTeardownStorageTests: XCTestCase {
             studipVersion: "6.2.6",
             features: ["courses", "messages"]
         )
-        // swiftlint:enable force_unwrapping
     }
 
     // MARK: - Store access

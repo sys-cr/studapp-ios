@@ -81,7 +81,6 @@ final class CoursesRootModelTests: XCTestCase {
     }
 
     private static func organization(switchedOff: Set<String>) -> Organization {
-        // swiftlint:disable force_unwrapping
         Organization(
             id: "uni.example",
             title: "Uni",
@@ -96,6 +95,5 @@ final class CoursesRootModelTests: XCTestCase {
             features: ["courses"],
             switchedOffFeatures: switchedOff
         )
-        // swiftlint:enable force_unwrapping
     }
 }

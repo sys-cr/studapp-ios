@@ -157,11 +157,8 @@ final class OrganizationTests: StudIpTestCase {
             id: "nord",
             title: "Universität Nordstadt",
             shortTitle: "NORD",
-            // swiftlint:disable:next force_unwrapping
             jsonApiBaseUrl: URL(string: "https://studip.uni-nord.example/jsonapi.php/v1/")!,
-            // swiftlint:disable:next force_unwrapping
             oauth2AuthorizeUrl: URL(string: "https://studip.uni-nord.example/dispatch.php/api/oauth2/authorize")!,
-            // swiftlint:disable:next force_unwrapping
             oauth2TokenUrl: URL(string: "https://studip.uni-nord.example/dispatch.php/api/oauth2/token")!,
             oauth2ClientId: "studapp-ios-nord",
             oauth2RedirectUri: "de.studapp2.open:/oauth2/callback",

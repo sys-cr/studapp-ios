@@ -30,7 +30,6 @@ final class InstitutionLogoSourceTests: XCTestCase {
     }
 
     private static func organization(logo: URL?) -> Organization {
-        // swiftlint:disable force_unwrapping
         Organization(
             id: "studip.example.org",
             title: "Universität Musterstadt",
@@ -45,6 +44,5 @@ final class InstitutionLogoSourceTests: XCTestCase {
             features: [],
             logoUrl: logo
         )
-        // swiftlint:enable force_unwrapping
     }
 }

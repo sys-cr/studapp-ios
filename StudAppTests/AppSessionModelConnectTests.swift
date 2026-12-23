@@ -236,7 +236,6 @@ final class AppSessionModelConnectTests: XCTestCase {
         return try SessionState.fresh(from: organization, subClaim: nil)
     }
 
-    // swiftlint:disable force_unwrapping
     private nonisolated static func organization(id: String, host: String) -> Organization {
         Organization(
             id: id,
@@ -252,8 +251,6 @@ final class AppSessionModelConnectTests: XCTestCase {
             features: []
         )
     }
-
-    // swiftlint:enable force_unwrapping
 
     /// Answers every discovery with the probe instance.
     private struct StubDiscovery: InstanceDiscovering {

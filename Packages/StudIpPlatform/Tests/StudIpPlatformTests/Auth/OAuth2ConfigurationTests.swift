@@ -78,13 +78,11 @@ final class OAuth2ConfigurationTests: XCTestCase {
     func test_configuration_acceptsHttpsEndpoints() throws {
         let config = try OAuth2Configuration(
             organizationId: "nord",
-            // swiftlint:disable force_unwrapping
             authorizeUrl: XCTUnwrap(URL(string: "https://studip.uni-nord.example/authorize")),
             tokenUrl: XCTUnwrap(URL(string: "https://studip.uni-nord.example/token")),
             revocationUrl: XCTUnwrap(URL(string: "https://studip.uni-nord.example/revoke")),
             clientId: "c",
             redirectUri: XCTUnwrap(URL(string: "de.studapp2.open:/oauth2/callback")),
-            // swiftlint:enable force_unwrapping
             scopes: ["openid"]
         )
         XCTAssertEqual(config.authorizeUrl.scheme, "https")
@@ -95,12 +93,10 @@ final class OAuth2ConfigurationTests: XCTestCase {
     func test_configuration_acceptsHttpForLoopbackOnly() throws {
         let config = try OAuth2Configuration(
             organizationId: "dev",
-            // swiftlint:disable force_unwrapping
             authorizeUrl: XCTUnwrap(URL(string: "http://localhost:8062/authorize")),
             tokenUrl: XCTUnwrap(URL(string: "http://localhost:8062/token")),
             clientId: "c",
             redirectUri: XCTUnwrap(URL(string: "de.studapp2.open:/oauth2/callback")),
-            // swiftlint:enable force_unwrapping
             scopes: ["openid"]
         )
         XCTAssertEqual(config.tokenUrl.host, "localhost")
@@ -113,7 +109,6 @@ final class OAuth2ConfigurationTests: XCTestCase {
     /// precondition.
     func test_insecureEndpoint_throwsInsteadOfCrashing() throws {
         let org = try self.makeFixtureOrganization(
-            // swiftlint:disable:next force_unwrapping
             authorize: XCTUnwrap(URL(string: "http://studip.example.de/dispatch.php/api/oauth2/authorize"))
         )
         XCTAssertThrowsError(try OAuth2Configuration(organization: org)) { error in
@@ -139,7 +134,6 @@ final class OAuth2ConfigurationTests: XCTestCase {
     // MARK: - Helpers
 
     private func makeFixtureOrganization(
-        // swiftlint:disable force_unwrapping
         authorize: URL = URL(string: "https://studip.uni-nord.example/dispatch.php/api/oauth2/authorize")!,
         redirect: String = "de.studapp2.open:/oauth2/callback",
         revocation: URL? = nil
@@ -151,7 +145,6 @@ final class OAuth2ConfigurationTests: XCTestCase {
             jsonApiBaseUrl: URL(string: "https://studip.uni-nord.example/jsonapi.php/v1/")!,
             oauth2AuthorizeUrl: authorize,
             oauth2TokenUrl: URL(string: "https://studip.uni-nord.example/dispatch.php/api/oauth2/token")!,
-            // swiftlint:enable force_unwrapping
             oauth2ClientId: "studapp-ios-nord",
             oauth2RedirectUri: redirect,
             oauth2Scopes: ["openid", "profile", "email"],

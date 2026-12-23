@@ -201,7 +201,10 @@ public actor AnnouncementSyncService {
             client = try await self.clientProvider(orgId)
         } catch {
             Self.logger.error(
-                "News user-feed failed (client): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                News user-feed failed (client): orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return
         }
@@ -210,7 +213,10 @@ public actor AnnouncementSyncService {
             userId = try await client.currentUserId()
         } catch {
             Self.logger.error(
-                "News user-feed failed (userId): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                News user-feed failed (userId): orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return
         }
@@ -250,7 +256,10 @@ public actor AnnouncementSyncService {
             self.lastUserFeedSuccessAt[orgId] = Date()
         } catch {
             Self.logger.error(
-                "News user-feed upsert failed: orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                News user-feed upsert failed: orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
         }
     }
@@ -276,7 +285,10 @@ public actor AnnouncementSyncService {
             client = try await self.clientProvider(orgId)
         } catch {
             Self.logger.error(
-                "News aggregation failed (client): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                News aggregation failed (client): orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return
         }
@@ -286,7 +298,10 @@ public actor AnnouncementSyncService {
             userId = try await client.currentUserId()
         } catch {
             Self.logger.error(
-                "News aggregation failed (userId): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                News aggregation failed (userId): orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return
         }
@@ -309,11 +324,13 @@ public actor AnnouncementSyncService {
             wasFullFetch = true
         }
 
-        // swiftlint:disable line_length
         Self.logger.info(
-            "News aggregation done: orgId=\(orgId, privacy: .public) totalCount=\(result.announcements.count, privacy: .public) failed=\(result.failed, privacy: .public) full=\(wasFullFetch, privacy: .public)"
+            """
+            News aggregation done: orgId=\(orgId, privacy: .public) \
+            totalCount=\(result.announcements.count, privacy: .public) failed=\(result.failed, privacy: .public) \
+            full=\(wasFullFetch, privacy: .public)
+            """
         )
-        // swiftlint:enable line_length
 
         await self.store(
             result, orgId: orgId, prior: prior, startedAt: runStartedAt, wasFullFetch: wasFullFetch, epoch: epoch
@@ -342,7 +359,10 @@ public actor AnnouncementSyncService {
             }
         } catch {
             Self.logger.error(
-                "News aggregation store failed: orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                News aggregation store failed: orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return
         }
@@ -438,13 +458,19 @@ public actor AnnouncementSyncService {
             }
         } catch {
             Self.logger.error(
-                "News sync (single) failed: path=\(path, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                News sync (single) failed: path=\(path, privacy: .private(mask: .hash)) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             throw error
         }
 
         Self.logger.info(
-            "News sync (single) returned: path=\(path, privacy: .private(mask: .hash)) count=\(resources.count, privacy: .public)"
+            """
+            News sync (single) returned: path=\(path, privacy: .private(mask: .hash)) \
+            count=\(resources.count, privacy: .public)
+            """
         )
 
         let domain = resources.map {
@@ -490,11 +516,13 @@ public actor AnnouncementSyncService {
             // diagnosed straight from the logs: does the server actually return
             // current news for this branch, or only old ones? Dates are not PII.
             let newest = resources.map(\.mkdate).max().map { DeltaSyncFilter.iso8601.string(from: $0) } ?? "none"
-            // swiftlint:disable line_length
             Self.logger.info(
-                "News aggregation branch: path=\(path, privacy: .private(mask: .hash)) count=\(resources.count, privacy: .public) newest=\(newest, privacy: .public) delta=\(!filters.isEmpty, privacy: .public)"
+                """
+                News aggregation branch: path=\(path, privacy: .private(mask: .hash)) \
+                count=\(resources.count, privacy: .public) newest=\(newest, privacy: .public) \
+                delta=\(!filters.isEmpty, privacy: .public)
+                """
             )
-            // swiftlint:enable line_length
             return BranchResult(
                 announcements: resources.map { Announcement.from(resource: $0, orgId: orgId, seminarId: seminarId) },
                 failed: false
@@ -508,7 +536,10 @@ public actor AnnouncementSyncService {
             if toleratesAbsence, let apiError = error as? JsonApiError,
                apiError.status == 404 || apiError.status == 403 {
                 Self.logger.notice(
-                    "News aggregation branch absent (tolerated): path=\(path, privacy: .private(mask: .hash)) status=\(apiError.status, privacy: .public)"
+                    """
+                    News aggregation branch absent (tolerated): path=\(path, privacy: .private(mask: .hash)) \
+                    status=\(apiError.status, privacy: .public)
+                    """
                 )
                 return BranchResult(announcements: [], failed: false)
             }
@@ -539,11 +570,17 @@ public actor AnnouncementSyncService {
             }
             courseIds = ids
             Self.logger.info(
-                "News aggregation course list: orgId=\(orgId, privacy: .public) courseCount=\(courseIds.count, privacy: .public)"
+                """
+                News aggregation course list: orgId=\(orgId, privacy: .public) \
+                courseCount=\(courseIds.count, privacy: .public)
+                """
             )
         } catch {
             Self.logger.error(
-                "News aggregation course list failed: orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                News aggregation course list failed: orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return BranchResult(announcements: [], failed: true)
         }

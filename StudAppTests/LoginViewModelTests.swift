@@ -499,7 +499,6 @@ final class LoginViewModelTests: XCTestCase {
         )
     }
 
-    // swiftlint:disable force_unwrapping
     private nonisolated static func organization(_ address: InstanceAddress) -> Organization {
         let base = address.baseURL.absoluteString
         return Organization(
@@ -516,7 +515,6 @@ final class LoginViewModelTests: XCTestCase {
             features: ["courses"]
         )
     }
-    // swiftlint:enable force_unwrapping
 }
 
 private actor Recorder {

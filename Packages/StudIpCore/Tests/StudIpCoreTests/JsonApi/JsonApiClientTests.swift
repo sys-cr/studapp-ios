@@ -30,7 +30,6 @@
 
 // JSON fixture strings + multi-decoder smoke tests are intentionally
 // verbose; the test bodies stay flat sequences for readability.
-// swiftlint:disable line_length function_body_length type_body_length
 
 @testable import StudIpCore
 #if canImport(FoundationNetworking)

@@ -21,7 +21,6 @@ final class MensaRegistryGateTests: XCTestCase {
     private static let openmensa = MensaProvider(kind: .openmensa, canteenIds: [6, 7])
 
     private static func organization(features: Set<String>, mensa: MensaProvider?) -> Organization {
-        // swiftlint:disable force_unwrapping
         Organization(
             id: "gate-probe",
             title: "Gate Probe",
@@ -36,7 +35,6 @@ final class MensaRegistryGateTests: XCTestCase {
             features: features,
             mensaProvider: mensa
         )
-        // swiftlint:enable force_unwrapping
     }
 
     private func gated(features: Set<String>, mensa: MensaProvider?) -> MensaProvider? {

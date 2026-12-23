@@ -145,11 +145,13 @@ public actor ScheduleSyncService: ScheduleSyncing {
         let weekdayHistogram: [Int: Int] = merged.reduce(into: [:]) { acc, slot in
             acc[slot.weekday, default: 0] += 1
         }
-        // swiftlint:disable line_length
         Self.logger.info(
-            "schedule sync: personal=\(personal.count, privacy: .public) cycles=\(courseSlots.count, privacy: .public) (\(droppedCycles, privacy: .public) dropped of \(cycleCount, privacy: .public)) weekdays=\(String(describing: weekdayHistogram), privacy: .public)"
+            """
+            schedule sync: personal=\(personal.count, privacy: .public) \
+            cycles=\(courseSlots.count, privacy: .public) (\(droppedCycles, privacy: .public) dropped of \
+            \(cycleCount, privacy: .public)) weekdays=\(String(describing: weekdayHistogram), privacy: .public)
+            """
         )
-        // swiftlint:enable line_length
 
         return merged
     }

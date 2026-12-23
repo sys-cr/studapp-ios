@@ -75,6 +75,102 @@ final class ForumSyncServiceTests: StudIpTestCase {
         XCTAssertEqual(Set(remaining.map(\.id)), ["a", "c"])
     }
 
+    // MARK: - Marks
+
+    /// The fixture's first discussion belongs to `topic`, see ``serveMarks``.
+    func test_marks_nameOwnAndSubscribedDiscussions_andSurviveTheCourseList() async throws {
+        let discussions = InMemoryForumDiscussionRepository()
+        try self.serveMarks(mine: ["discussion-1"], subscriptions: [("discussion-2", "all")])
+        let service = self.service(discussions: discussions)
+
+        try await service.syncMarkedDiscussions(courseId: "course-1", orgId: F.orgId)
+
+        var stored = try await discussions.all(forOrgId: F.orgId)
+        XCTAssertEqual(stored.map(\.isMine), [true, false])
+        XCTAssertEqual(stored.map(\.isSubscribed), [false, true])
+        let queries = MockURLProtocol.recordedRequests.compactMap { $0.url?.query?.removingPercentEncoding }
+        XCTAssertTrue(queries.contains { $0.contains("filter[user-ids]=user-me") })
+        XCTAssertTrue(queries.contains { $0.contains("include=subject") })
+
+        try self.serve("forum-discussions")
+        try await service.syncDiscussions(courseId: "course-1", orgId: F.orgId)
+        stored = try await discussions.all(forOrgId: F.orgId)
+        XCTAssertEqual(stored.map(\.isMine), [true, false])
+        XCTAssertEqual(stored.map(\.isSubscribed), [false, true])
+    }
+
+    func test_marks_discussionOutweighsItsTopic() async throws {
+        let topic = try XCTUnwrap(self.topicOfTheFirstDiscussion())
+        for (own, expected) in [(nil, true), ("none", false)] as [(String?, Bool)] {
+            let discussions = InMemoryForumDiscussionRepository()
+            let subscriptions = [(topic, "replies_only")] + (own.map { [("discussion-1", $0)] } ?? [])
+            try self.serveMarks(mine: [], subscriptions: subscriptions)
+            try await self.service(discussions: discussions)
+                .syncMarkedDiscussions(courseId: "course-1", orgId: F.orgId)
+            let first = try await discussions.find(id: "discussion-1", orgId: F.orgId)
+            XCTAssertEqual(first?.isSubscribed, expected)
+        }
+    }
+
+    func test_marks_theServerDoesNotTell_stayAsTheyWere() async throws {
+        let discussions = InMemoryForumDiscussionRepository([
+            F.discussion("discussion-1").with(isMine: true, isSubscribed: true)
+        ])
+        let list = try self.fixture("forum-discussions")
+        MockURLProtocol.handler = { request in
+            let isMark = request.url!.path.hasSuffix("forum-subscriptions")
+                || request.url!.query?.contains("user-ids") == true || request.url!.path.hasSuffix("users/me")
+            return isMark
+                ? (MockURLProtocol.jsonApiResponse(url: request.url!, status: 403), Data(#"{"errors":[]}"#.utf8))
+                : (MockURLProtocol.jsonApiResponse(url: request.url!), list)
+        }
+
+        try await self.service(discussions: discussions).syncMarkedDiscussions(courseId: "course-1", orgId: F.orgId)
+
+        let first = try await discussions.find(id: "discussion-1", orgId: F.orgId)
+        XCTAssertEqual(first?.title, "Frage zu [Blatt 3](https://example.org)")
+        XCTAssertEqual(first?.isMine, true)
+        XCTAssertEqual(first?.isSubscribed, true)
+    }
+
+    func test_marks_ofAnEmptyForum_costOneRequest() async throws {
+        MockURLProtocol.handler = { (MockURLProtocol.jsonApiResponse(url: $0.url!), Data(#"{"data":[]}"#.utf8)) }
+        try await self.service().syncMarkedDiscussions(courseId: "course-1", orgId: F.orgId)
+        XCTAssertEqual(MockURLProtocol.recordedRequests.count, 1)
+    }
+
+    private func topicOfTheFirstDiscussion() throws -> String? {
+        let document = try JSONSerialization.jsonObject(with: self.fixture("forum-discussions")) as? [String: Any]
+        let first = (document?["data"] as? [[String: Any]])?.first { $0["id"] as? String == "discussion-1" }
+        let relationships = first?["relationships"] as? [String: Any]
+        let topic = (relationships?["topic"] as? [String: Any])?["data"] as? [String: Any]
+        return topic?["id"] as? String
+    }
+
+    /// The recorded list, and what the person has to do with its discussions.
+    private func serveMarks(mine: [String], subscriptions: [(subject: String, notification: String)]) throws {
+        let list = try self.fixture("forum-discussions")
+        let own = mine.map { #"{"type":"forum-discussions","id":"\#($0)","attributes":{}}"# }
+        let subscribed = subscriptions.map { subject, notification in
+            #"{"type":"forum-subscriptions","id":"s-\#(subject)","#
+                + #""attributes":{"notification-type":"\#(notification)"},"#
+                + #""relationships":{"subject":{"data":{"type":"forum-topics","id":"\#(subject)"}}}}"#
+        }
+        MockURLProtocol.handler = { request in
+            let url = request.url!
+            let body = if url.path.hasSuffix("users/me") {
+                Data(#"{"data":{"type":"users","id":"user-me","attributes":{}}}"#.utf8)
+            } else if url.path.hasSuffix("forum-subscriptions") {
+                Data(#"{"data":[\#(subscribed.joined(separator: ","))]}"#.utf8)
+            } else if url.query?.contains("user-ids") == true {
+                Data(#"{"data":[\#(own.joined(separator: ","))]}"#.utf8)
+            } else {
+                list
+            }
+            return (MockURLProtocol.jsonApiResponse(url: url), body)
+        }
+    }
+
     func test_lostAccess_clearsTheCachedForum_forbiddenAndMissing() async throws {
         for status in [403, 404] {
             let discussions = InMemoryForumDiscussionRepository([F.discussion("discussion-1")])

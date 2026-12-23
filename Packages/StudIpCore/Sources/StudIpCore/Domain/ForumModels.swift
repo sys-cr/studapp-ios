@@ -94,6 +94,11 @@ public struct ForumDiscussion: Hashable, Sendable, Codable, Identifiable {
     public let mkdate: Date
     /// Last modification timestamp. Used for sorting and delta sync.
     public let chdate: Date
+    /// The signed-in person wrote in it, also anonymously. Known once the
+    /// overview of all forums was read.
+    public let isMine: Bool
+    /// The person subscribed to it or to its topic. Known like ``isMine``.
+    public let isSubscribed: Bool
 
     /// Creates a discussion.
     public init(
@@ -110,7 +115,9 @@ public struct ForumDiscussion: Hashable, Sendable, Codable, Identifiable {
         unreadPostingsCount: Int,
         recentActivity: Date? = nil,
         mkdate: Date,
-        chdate: Date
+        chdate: Date,
+        isMine: Bool = false,
+        isSubscribed: Bool = false
     ) {
         self.id = id
         self.orgId = orgId
@@ -126,6 +133,8 @@ public struct ForumDiscussion: Hashable, Sendable, Codable, Identifiable {
         self.recentActivity = recentActivity
         self.mkdate = mkdate
         self.chdate = chdate
+        self.isMine = isMine
+        self.isSubscribed = isSubscribed
     }
 
     /// The timestamp to sort a discussion list by: last activity, else change.
@@ -135,6 +144,15 @@ public struct ForumDiscussion: Hashable, Sendable, Codable, Identifiable {
 
     /// The same discussion with another author.
     public func with(author: ForumAuthor?) -> ForumDiscussion {
+        self.with(author: author, isMine: self.isMine, isSubscribed: self.isSubscribed)
+    }
+
+    /// The same discussion with other marks for the signed-in person.
+    public func with(isMine: Bool, isSubscribed: Bool) -> ForumDiscussion {
+        self.with(author: self.author, isMine: isMine, isSubscribed: isSubscribed)
+    }
+
+    private func with(author: ForumAuthor?, isMine: Bool, isSubscribed: Bool) -> ForumDiscussion {
         ForumDiscussion(
             id: self.id,
             orgId: self.orgId,
@@ -149,7 +167,9 @@ public struct ForumDiscussion: Hashable, Sendable, Codable, Identifiable {
             unreadPostingsCount: self.unreadPostingsCount,
             recentActivity: self.recentActivity,
             mkdate: self.mkdate,
-            chdate: self.chdate
+            chdate: self.chdate,
+            isMine: isMine,
+            isSubscribed: isSubscribed
         )
     }
 

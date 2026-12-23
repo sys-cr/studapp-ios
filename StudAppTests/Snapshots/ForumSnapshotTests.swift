@@ -70,6 +70,44 @@ final class ForumSnapshotTests: XCTestCase {
         }
     }
 
+    func testOverview() {
+        self.assertOverview("forum_overview", ForumOverviewViewModel(
+            state: .loaded, discussions: Self.discussions, titles: ["c1": "Analysis II"], webOnlyCount: 2
+        ))
+    }
+
+    func testOverviewWithoutSubscriptions() {
+        let viewModel = ForumOverviewViewModel(state: .loaded, discussions: Self.discussions, webOnlyCount: 1)
+        viewModel.scope = .subscribed
+        self.assertOverview("forum_overview_empty", viewModel)
+    }
+
+    func testOverviewWebOnly() {
+        self.assertOverview("forum_overview_web_only", ForumOverviewViewModel(state: .webOnly))
+    }
+
+    private func assertOverview(_ name: String, _ viewModel: ForumOverviewViewModel) {
+        assertSnapshotMatrix(name) {
+            NavigationStack { ForumOverviewView(viewModel: viewModel, onSelect: { _ in }) }
+        }
+    }
+
+    /// The tile that leads to the overview, above the course list.
+    func testCoursesWithForum() {
+        assertSnapshotMatrix("courses_forum_tile") {
+            CoursesView(
+                state: .loaded(SnapshotFixtures.courses),
+                searchText: .constant(""),
+                semesters: [SnapshotFixtures.semester],
+                selectedSemesterId: SnapshotFixtures.semester.id,
+                onSelect: { _ in },
+                onOpenForums: {},
+                onSelectSemester: { _ in },
+                onRetry: {}
+            )
+        }
+    }
+
     private static let discussions = [
         discussion("Regeln für dieses *Forum*", sticky: true, closed: true, author: "Prof. Dr. Ada Beispiel"),
         discussion("Frage zu Blatt 3", type: "Fragen", author: "Maxi Muster", postings: 12, unread: 3, hours: 2),

@@ -44,6 +44,8 @@ struct CoursesView: View {
     var pictures: CoursePictureSource?
     /// Lecturer names known so far; the search matches them too.
     var lecturerNames = CourseLecturerNames()
+    /// Opens the forums of all courses; `nil` hides the tile above the list.
+    var onOpenForums: (() -> Void)?
     /// Tells which text is searched in which courses (by ID).
     var onSearch: ((String, [String]) -> Void)?
     nonisolated let onSelectSemester: @Sendable (String) async -> Void
@@ -225,6 +227,9 @@ struct CoursesView: View {
         // off so the tab root's `StudAppColor.background` separates
         // cleanly from the material card in dark mode.
         return List {
+            if let onOpenForums, isSearching == false {
+                self.forumTile(onOpenForums)
+            }
             if !visibleCourses.isEmpty {
                 Section {
                     self.rows(visibleCourses)
@@ -260,6 +265,21 @@ struct CoursesView: View {
         // StudAppColor.background shows through.
         .scrollContentBackground(.hidden)
         .autocorrectionDisabled(true)
+    }
+
+    private func forumTile(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            StudAppTargetTile(
+                title: "feat.forum.list.title",
+                detail: "feat.forum.overview.tile.detail",
+                symbol: .studApp(.forum)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("courses.forum")
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: Spacing.s, leading: Spacing.l, bottom: 4, trailing: Spacing.l))
     }
 
     private func rows(_ items: [CourseListItem]) -> some View {

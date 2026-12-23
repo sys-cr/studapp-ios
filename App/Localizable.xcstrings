@@ -109,6 +109,336 @@
         }
       }
     },
+    "feat.forum.overview.tile.detail" : {
+      "comment" : "Line on the forum tile above the course list",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues aus allen deinen Veranstaltungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is new in all your courses"
+          }
+        }
+      }
+    },
+    "feat.forum.overview.search" : {
+      "comment" : "Placeholder in the search field of the forum overview",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel, Person oder Veranstaltung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title, person or course"
+          }
+        }
+      }
+    },
+    "feat.forum.overview.scope" : {
+      "comment" : "Label of the picker for which discussions the forum overview shows",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selection"
+          }
+        }
+      }
+    },
+    "feat.forum.overview.scope.all" : {
+      "comment" : "Forum overview: all discussions",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
+    "feat.forum.overview.scope.mine" : {
+      "comment" : "Forum overview: discussions the person wrote in",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mine"
+          }
+        }
+      }
+    },
+    "feat.forum.overview.scope.subscribed" : {
+      "comment" : "Forum overview: subscribed discussions",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonniert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribed"
+          }
+        }
+      }
+    },
+    "feat.forum.overview.stale" : {
+      "comment" : "Forum overview: some course did not answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud.IP ist gerade nicht vollständig erreichbar. Angezeigt wird der zuletzt geladene Stand."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud.IP cannot be fully reached right now. Showing what was loaded last."
+          }
+        }
+      }
+    },
+    "feat.forum.overview.empty.description" : {
+      "comment" : "Forum overview empty state, description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen aktuellen Veranstaltungen wurde noch nichts ins Forum geschrieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody has posted in the forums of your current courses yet."
+          }
+        }
+      }
+    },
+    "feat.forum.overview.empty.mine.title" : {
+      "comment" : "Forum overview, \"Meine\" without results, title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts von dir"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing from you yet"
+          }
+        }
+      }
+    },
+    "feat.forum.overview.empty.mine.description" : {
+      "comment" : "Forum overview, \"Meine\" without results, description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier stehen die Diskussionen, in denen du geschrieben hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discussions you have posted in appear here."
+          }
+        }
+      }
+    },
+    "feat.forum.overview.empty.subscribed.title" : {
+      "comment" : "Forum overview, \"Abonniert\" without results, title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts abonniert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No subscriptions"
+          }
+        }
+      }
+    },
+    "feat.forum.overview.empty.subscribed.description" : {
+      "comment" : "Forum overview, \"Abonniert\" without results, description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier stehen die Diskussionen und Themen, die du in Stud.IP abonniert hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discussions and topics you have subscribed to in Stud.IP appear here."
+          }
+        }
+      }
+    },
+    "feat.forum.overview.empty.search.description" : {
+      "comment" : "Forum overview: search without results, description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesucht wird in den Titeln, den Veranstaltungen und nach Personen, deren Diskussion du hier schon geöffnet hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search covers titles, courses, and people whose discussion you have already opened here."
+          }
+        }
+      }
+    },
+    "feat.forum.overview.empty.read.description" : {
+      "comment" : "Forum overview: \"Nur ungelesene\" without results, description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier gibt es keine ungelesenen Beiträge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no unread posts here."
+          }
+        }
+      }
+    },
+    "feat.forum.overview.web_only.title" : {
+      "comment" : "Forum overview: no course offers its forum to the app, title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forum nur im Web"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forum on the web only"
+          }
+        }
+      }
+    },
+    "feat.forum.overview.web_only.description" : {
+      "comment" : "Forum overview: no course offers its forum to the app, description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Stud.IP gibt die Foren deiner Veranstaltungen nicht für die App frei. Du erreichst sie über die Kachel „Forum“ in der jeweiligen Veranstaltung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Stud.IP does not offer your courses' forums to the app. The \"Forum\" tile of each course takes you there."
+          }
+        }
+      }
+    },
+    "feat.forum.overview.web_only.courses %lld" : {
+      "comment" : "Forum overview: how many courses offer their forum on the web only",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Veranstaltung bietet ihr Forum nur im Web an."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Veranstaltungen bieten ihr Forum nur im Web an."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld course offers its forum on the web only."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld courses offer their forum on the web only."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "feat.forum.list.title" : {
       "comment" : "Title of a course's forum list",
       "extractionState" : "manual",

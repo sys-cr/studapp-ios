@@ -37,7 +37,8 @@
 // - blubberChannels ([ExportedBlubberChannel]) ← chat channels + local read marker
 // - blubberComments ([BlubberComment]) ← locally kept chat windows
 // - forumDiscussions ([ForumDiscussion]) ← forum discussions opened or
-//   listed, with the unread count
+//   listed, with the unread count and whether the person wrote in them or
+//   subscribed to them
 // - forumPostings ([ForumPosting]) ← locally kept postings with authors
 //   and reactions
 // - pendingEnrolments ([PendingEnrolment]) ← courses awaited, with the

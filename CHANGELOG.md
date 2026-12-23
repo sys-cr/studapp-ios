@@ -57,6 +57,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   reagieren. Geschlossene und angeheftete Diskussionen sind gekennzeichnet.
   Gibt das Stud.IP das Forum nicht frei oder ist es älter, führt die App zum
   Forum im Web.
+- Die Kachel „Forum“ über der Veranstaltungsliste zeigt die Diskussionen aller
+  aktuellen Veranstaltungen in einer Liste, die neuesten zuerst. Sie lässt sich
+  auf Diskussionen eingrenzen, in denen du geschrieben oder die du in Stud.IP
+  abonniert hast.
 - Wer anonym geschrieben hat, bleibt auch in Zitaten anonym. Personen lassen
   sich im Forum ausblenden wie in Blubber und bei Nachrichten, Beiträge melden.
 - Die Datenauskunft und der Datenschutztext der App nennen die Forumsbeiträge,
@@ -325,6 +329,9 @@ project follows [Semantic Versioning](https://semver.org/).
   to unread ones, read posts, reply, quote and react with emojis. Closed and
   pinned discussions are marked. Where the Stud.IP does not offer the forum or
   is older, the app leads to the forum on the web.
+- The "Forum" tile above the course list shows the discussions of all current
+  courses in one list, newest first. It can be narrowed down to discussions you
+  have posted in or subscribed to in Stud.IP.
 - Whoever posted anonymously stays anonymous in quotes too. People can be
   hidden in the forum as in Blubber and in messages, and posts reported.
 - The data export and the app's privacy text name the forum posts stored on

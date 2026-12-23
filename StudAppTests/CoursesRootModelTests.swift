@@ -20,7 +20,7 @@ final class CoursesRootModelTests: XCTestCase {
     func test_catalogueSwitchedOff_hidesTheSegment_andFallsBackToEnrolled() async {
         let model = self.model(organization: Self.organization(switchedOff: ["courseCatalogue"]))
 
-        await model.loadCatalogueAvailability()
+        await model.loadAvailability()
 
         XCTAssertFalse(model.isCatalogueAvailable)
         XCTAssertFalse(model.showsViewModePicker)
@@ -30,7 +30,7 @@ final class CoursesRootModelTests: XCTestCase {
     func test_catalogueNotNamed_keepsTheSegment() async {
         let model = self.model(organization: Self.organization(switchedOff: ["blubber"]))
 
-        await model.loadCatalogueAvailability()
+        await model.loadAvailability()
 
         XCTAssertTrue(model.showsViewModePicker)
         XCTAssertEqual(model.effectiveViewMode(.catalogue), .catalogue)
@@ -39,7 +39,7 @@ final class CoursesRootModelTests: XCTestCase {
     func test_withoutOrganization_keepsTheSegment() async {
         let model = self.model(organization: nil)
 
-        await model.loadCatalogueAvailability()
+        await model.loadAvailability()
 
         XCTAssertTrue(model.showsViewModePicker)
     }
@@ -47,11 +47,25 @@ final class CoursesRootModelTests: XCTestCase {
     func test_lecturer_seesNoSegment_evenWithTheCatalogueOn() async {
         let model = self.model(organization: Self.organization(switchedOff: []), role: .dozent)
 
-        await model.loadCatalogueAvailability()
+        await model.loadAvailability()
         await model.loadRole()
 
         XCTAssertFalse(model.showsViewModePicker)
         XCTAssertEqual(model.effectiveViewMode(.catalogue), .enrolled)
+    }
+
+    func test_forumOverview_needsAForumTheAppCanRead() async {
+        let unread = self.model(organization: nil)
+        await unread.loadAvailability()
+        XCTAssertFalse(unread.isForumOverviewAvailable)
+
+        let on = self.model(organization: Self.organization(switchedOff: []))
+        await on.loadAvailability()
+        XCTAssertTrue(on.isForumOverviewAvailable)
+
+        let off = self.model(organization: Self.organization(switchedOff: ["forum"]))
+        await off.loadAvailability()
+        XCTAssertFalse(off.isForumOverviewAvailable)
     }
 
     // MARK: - Helpers

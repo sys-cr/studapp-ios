@@ -648,7 +648,7 @@ private final class ForumServer: URLProtocol, @unchecked Sendable {
 
 // MARK: - In-memory repositories
 
-private actor ForumDiscussionStore: ForumDiscussionRepository {
+actor ForumDiscussionStore: ForumDiscussionRepository {
     private var rows: [ForumDiscussion]
 
     init(_ rows: [ForumDiscussion] = []) {
@@ -681,7 +681,7 @@ private actor ForumDiscussionStore: ForumDiscussionRepository {
     }
 }
 
-private actor ForumPostingStore: ForumPostingRepository {
+actor ForumPostingStore: ForumPostingRepository {
     struct WriteFailed: Error {}
 
     private var rows: [ForumPosting]

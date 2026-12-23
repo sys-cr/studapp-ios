@@ -132,6 +132,8 @@ public actor CoreDataForumDiscussionRepository: ForumDiscussionRepository {
         entity.setValue(discussion.recentActivity, forKey: "recentActivity")
         entity.setValue(discussion.mkdate, forKey: "mkdate")
         entity.setValue(discussion.chdate, forKey: "chdate")
+        entity.setValue(discussion.isMine, forKey: "isMine")
+        entity.setValue(discussion.isSubscribed, forKey: "isSubscribed")
     }
 
     private static func toDomain(_ entity: NSManagedObject) -> ForumDiscussion {
@@ -163,7 +165,9 @@ public actor CoreDataForumDiscussionRepository: ForumDiscussionRepository {
             unreadPostingsCount: Int(entity.value(forKey: "unreadPostingsCount") as? Int32 ?? 0),
             recentActivity: entity.value(forKey: "recentActivity") as? Date,
             mkdate: entity.value(forKey: "mkdate") as? Date ?? .distantPast,
-            chdate: entity.value(forKey: "chdate") as? Date ?? .distantPast
+            chdate: entity.value(forKey: "chdate") as? Date ?? .distantPast,
+            isMine: entity.value(forKey: "isMine") as? Bool ?? false,
+            isSubscribed: entity.value(forKey: "isSubscribed") as? Bool ?? false
         )
     }
 }

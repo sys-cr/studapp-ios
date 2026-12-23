@@ -35,7 +35,8 @@
                 id: "d1", orgId: "a", courseId: "c1", topicId: "t1", title: "Frage", isSticky: true, isClosed: true,
                 author: ForumAuthor(id: "u1", name: "Maxi", avatarUrl: "https://hs.example/a.png"),
                 discussionType: ForumDiscussionType(id: "1", name: "Fragen", icon: "question"), postingsCount: 7,
-                unreadPostingsCount: 3, recentActivity: self.now, mkdate: self.now, chdate: self.now
+                unreadPostingsCount: 3, recentActivity: self.now, mkdate: self.now, chdate: self.now, isMine: true,
+                isSubscribed: true
             )
             let bare = self.discussion("d2")
             try await repository.upsertAll([full, bare])

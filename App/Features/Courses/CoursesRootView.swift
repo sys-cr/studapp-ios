@@ -87,6 +87,10 @@ struct CoursesRootView: View {
                     target: target,
                     dependencies: self.dependencies,
                     onAppendPath: { self.path.append($0) },
+                    onOpenDiscussion: { discussion in
+                        let webForumURL = await self.rootModel.webForumURL(courseId: discussion.courseId)
+                        self.path.append(.courseForumDiscussion(discussion: discussion, webForumURL: webForumURL))
+                    },
                     onSelectFile: self.filePreview.open(_:)
                 )
             }
@@ -104,7 +108,7 @@ struct CoursesRootView: View {
             // catalogue without providers.
             self.rootModel.bootstrapCatalogue(with: self.viewModel.availableSemesters)
             await self.dependencies.matomoClient.track(.coursesListViewed)
-            await self.rootModel.loadCatalogueAvailability()
+            await self.rootModel.loadAvailability()
             await self.viewModel.loadCourses()
             await self.rootModel.loadRole()
         }
@@ -157,6 +161,9 @@ struct CoursesRootView: View {
                     allowedHost: self.pictureHost
                 ),
                 lecturerNames: self.viewModel.lecturerSearch.names,
+                onOpenForums: self.rootModel.isForumOverviewAvailable
+                    ? { self.path.append(.forumOverview) }
+                    : nil,
                 onSearch: { query, courseIds in
                     self.viewModel.lecturerSearch.search(query, in: courseIds)
                 },
@@ -189,6 +196,8 @@ private struct CoursesNavDestination: View {
     let target: CoursesNavTarget
     let dependencies: AppDependencies
     let onAppendPath: (CoursesNavTarget) -> Void
+    /// Opens a discussion of any course, with that course's web forum.
+    let onOpenDiscussion: (ForumDiscussion) async -> Void
     let onSelectFile: (FileRef) -> Void
 
     var body: some View {
@@ -267,6 +276,10 @@ private struct CoursesNavDestination: View {
                     ))
                 }
             )
+        case .forumOverview:
+            ForumOverviewDestination(dependencies: self.dependencies) { discussion in
+                Task { await self.onOpenDiscussion(discussion) }
+            }
         case let .courseForumDiscussion(discussion, webForumURL):
             CourseForumDiscussionDestination(
                 discussion: discussion,
@@ -328,6 +341,25 @@ private struct CourseForumDestination: View {
             onSelect: self.onSelect,
             webForumURL: self.webForumURL
         )
+    }
+}
+
+/// Holds the ``ForumOverviewViewModel`` in `@State`, so coming back from a
+/// discussion finds the list as it was.
+private struct ForumOverviewDestination: View {
+    let onSelect: (ForumDiscussion) -> Void
+
+    @State private var viewModel: ForumOverviewViewModel
+
+    init(dependencies: AppDependencies, onSelect: @escaping (ForumDiscussion) -> Void) {
+        self.onSelect = onSelect
+        self._viewModel = State(initialValue: ForumOverviewViewModel(
+            source: ForumOverviewSource(dependencies: dependencies)
+        ))
+    }
+
+    var body: some View {
+        ForumOverviewView(viewModel: self.viewModel, onSelect: self.onSelect)
     }
 }
 

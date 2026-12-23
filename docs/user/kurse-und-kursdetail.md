@@ -69,6 +69,12 @@ In einer Diskussion:
   die Diskussionen, von denen sie weiß, dass die Person sie begonnen hat. Zitiert jemand anderes
   sie, bleibt das Zitat stehen. Anonyme Beiträge bleiben sichtbar.
 
+Die Kachel **Forum** über deiner Veranstaltungsliste sammelt die Diskussionen des laufenden
+Semesters und deiner Studiengruppen, die mit der letzten Aktivität zuerst. **„Meine“** zeigt nur
+Diskussionen, in denen du geschrieben hast, auch anonym; **„Abonniert“** die, die du in Stud.IP
+selbst oder über ihr Thema abonniert hast. Bietet eine Veranstaltung ihr Forum nur im Web an, sagt
+die App das unter der Liste.
+
 Das Forum in der App braucht Stud.IP 6.1 oder neuer, und dein Stud.IP muss es für die App
 freigeben. Sonst bietet die App **„Forum im Web öffnen“** an.
 
@@ -162,6 +168,11 @@ In a discussion:
 - **Report** and **Hide person** – press and hold someone else's post. The app no longer shows a
   hidden person's posts and reactions on this device, nor the discussions it knows that person
   started. When someone else quotes them, the quote stays. Anonymous posts stay visible.
+
+The **Forum** tile above your course list gathers the discussions of the current semester and of
+your study groups, the latest activity first. **"Mine"** shows only discussions you have posted in,
+also anonymously; **"Subscribed"** those you subscribed to in Stud.IP, directly or through their
+topic. Where a course offers its forum on the web only, the app says so below the list.
 
 The forum in the app needs Stud.IP 6.1 or later, and your Stud.IP has to offer it to the app.
 Otherwise the app offers **"Open forum on the web"**.

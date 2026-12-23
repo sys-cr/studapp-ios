@@ -120,16 +120,39 @@ struct CoursewareRichTextView: View {
     @Environment(\.coursewareActions) private var actions
     @Environment(\.coursewareTextSettling) private var settling
     @State private var sources: [String: String] = [:]
+    /// The HTML with its formulas typeset; the text shows once it is there,
+    /// so it does not jump.
+    @State private var typeset: CoursewareFormulaTypesetter.Typeset?
     /// Ticket of the page settling while this text waits for its height.
     @State private var settlingTicket: UUID?
 
     var body: some View {
+        // A container that is there from the start, for the tasks below.
+        VStack(spacing: 0) {
+            if CoursewareFormula.mayOccur(in: self.text.html) == false {
+                self.web(self.text.html)
+            } else if let typeset {
+                self.web(typeset.html, styleSheet: typeset.styleSheet)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: self.text.html) {
+            guard CoursewareFormula.mayOccur(in: self.text.html) else { return }
+            self.typeset = await CoursewareFormulaTypesetter.shared.typeset(self.text.html)
+        }
+        .task(id: self.text.images) { await self.load() }
+        .onAppear { self.settlingTicket = self.settling?.begin() }
+        .onDisappear { self.endSettling() }
+    }
+
+    private func web(_ html: String, styleSheet: String = "") -> some View {
         SafeHtmlBodyView(
             html: CoursewareFileLinkIcons.filled(
-                CoursewareImageData.filled(self.text, sources: self.sources),
+                CoursewareImageData.filled(html, images: self.text.images, sources: self.sources),
                 colorScheme: self.colorScheme,
                 scale: self.displayScale
             ),
+            styleSheet: styleSheet,
             linkHandler: { url in
                 // Files of the instance open in the app, like a download block's.
                 guard let request = CoursewareFileLinkIcons.request(for: url) else { return false }
@@ -138,10 +161,6 @@ struct CoursewareRichTextView: View {
             },
             onLoaded: { self.endSettling() }
         )
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .task(id: self.text.images) { await self.load() }
-        .onAppear { self.settlingTicket = self.settling?.begin() }
-        .onDisappear { self.endSettling() }
     }
 
     private func endSettling() {
@@ -179,11 +198,11 @@ nonisolated enum CoursewareImageData {
     /// JPEG quality of pictures without transparency.
     static let jpegQuality = 0.82
 
-    /// `text.html` with each loaded picture's placeholder replaced by its data address.
-    static func filled(_ text: CoursewareRichText, sources: [String: String]) -> String {
-        guard sources.isEmpty == false else { return text.html }
-        var html = text.html
-        for image in text.images {
+    /// `html` with each loaded picture's placeholder replaced by its data address.
+    static func filled(_ html: String, images: [CoursewareImage], sources: [String: String]) -> String {
+        guard sources.isEmpty == false else { return html }
+        var html = html
+        for image in images {
             guard let address = sources[image.fileId] else { continue }
             html = html.replacingOccurrences(of: "src=\"\(image.placeholderSource)\"", with: "src=\"\(address)\"")
         }

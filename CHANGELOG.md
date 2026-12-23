@@ -16,8 +16,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   alles lesbar bleibt. Blickfang, Merksatz, Zeitstrahl und Schreibmaschine
   zeigen ihre Farben, Symbole und Schriften. Diagramme, Galerien, Lernkarten,
   Vorher-Nachher-Vergleiche und Bildkarten öffnen sich direkt in der App.
-  Halbbreite Abschnitte stehen auf dem iPad nebeneinander. Formeln erscheinen
-  als LaTeX-Text; LTI-Inhalte und Zeichnungen auf einer Zeichenfläche öffnen
+  Halbbreite Abschnitte stehen auf dem iPad nebeneinander. Formeln sind
+  gesetzt, auch ohne Netz; LTI-Inhalte und Zeichnungen auf einer Zeichenfläche öffnen
   sich weiter im Browser.
 - Die App läuft auf dem iPad in voller Größe: Eine Seitenleiste mit den fünf
   Bereichen ersetzt dort die Tableiste, lange Texte und Formulare bleiben auf
@@ -293,7 +293,7 @@ project follows [Semantic Versioning](https://semver.org/).
   catchers, key points, timelines and typewriter blocks show their colours,
   icons and fonts. Charts, galleries, flash cards, before/after comparisons
   and image maps open right in the app. Half-width sections sit side by side
-  on the iPad. Formulas appear as LaTeX text; LTI content and drawings on a
+  on the iPad. Formulas are typeset, also offline; LTI content and drawings on a
   canvas still open in the browser.
 - The app runs on the iPad at full size: a sidebar with the five sections
   replaces the tab bar there, long texts and forms keep a readable width, and the

@@ -31,6 +31,8 @@ struct SemesterPickerMenu: View {
     let a11yHint: LocalizedStringKey
     let onSelect: @Sendable (String) async -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         let sorted = self.semesters.sorted(by: Semester.chronological)
         let activeId = self.selectedSemesterId ?? ""
@@ -69,9 +71,12 @@ struct SemesterPickerMenu: View {
             StudAppIcon(.schedule)
                 .frame(width: 14, height: 14)
                 .accessibilityHidden(true)
-            Text(verbatim: title)
-                .font(StudAppFont.subheadline.weight(.semibold))
-                .lineLimit(1)
+            // Wraps between words instead of ending in "…", so the
+            // semester stays readable at large text sizes.
+            StudAppWordSafeText(verbatim: title) { scale in
+                StudAppFont.lato(size: 15 * scale, weight: .semibold, relativeTo: .subheadline)
+            }
+            .multilineTextAlignment(.leading)
             Spacer(minLength: Spacing.xs)
             Image(systemName: "chevron.up.chevron.down")
                 .studAppSymbolFont(size: 11, weight: .semibold, relativeTo: .caption2)
@@ -89,10 +94,24 @@ struct SemesterPickerMenu: View {
         // `accentSoft` instead of a material: in dark mode the material
         // loses so much saturation that the pill barely separates from
         // the background.
-        .background(StudAppColor.accentSoft, in: Capsule())
-        .overlay(
-            Capsule().strokeBorder(StudAppColor.brand.opacity(0.40), lineWidth: 0.5)
-        )
+        .background { self.pillBackground }
+    }
+
+    /// A capsule while the title takes one line; at accessibility sizes,
+    /// where it may wrap, a rounded rectangle, whose corners leave the
+    /// lines room.
+    @ViewBuilder
+    private var pillBackground: some View {
+        if self.dynamicTypeSize.isAccessibilitySize {
+            Self.filledOutline(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        } else {
+            Self.filledOutline(Capsule())
+        }
+    }
+
+    private static func filledOutline(_ shape: some InsettableShape) -> some View {
+        shape.fill(StudAppColor.accentSoft)
+            .overlay(shape.strokeBorder(StudAppColor.brand.opacity(0.40), lineWidth: 0.5))
     }
 
     /// Menu option label with a "(current)" marker after the server's

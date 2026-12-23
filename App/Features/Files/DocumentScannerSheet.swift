@@ -46,7 +46,7 @@ struct DocumentScannerSheet: View {
         case camera
         case ocr(VNDocumentCameraScan)
         case result(DocumentScanResult)
-        case error(LocalizedStringKey)
+        case error(LocalizedStringResource)
 
         static func == (lhs: Phase, rhs: Phase) -> Bool {
             switch (lhs, rhs) {
@@ -214,7 +214,7 @@ struct DocumentScannerSheet: View {
         }
     }
 
-    private func errorView(messageKey: LocalizedStringKey) -> some View {
+    private func errorView(messageKey: LocalizedStringResource) -> some View {
         VStack(spacing: Spacing.l) {
             StudAppErrorState(
                 title: "feat.files.scan.error.title",

@@ -54,8 +54,11 @@ extension SettingsView {
             }
         }
         // Questions about the app itself go to its maintainers, on every site.
+        // VoiceOver reads the dot in "Stud.App" out loud; the label says
+        // the name the way it is spoken.
         self.quickTile(
             "feat.settings.quick.app_support",
+            a11yLabel: "feat.settings.quick.app_support.a11y",
             symbol: .systemImage("iphone.gen3"),
             id: "app_support"
         ) {
@@ -81,6 +84,7 @@ extension SettingsView {
 
     private func quickTile(
         _ title: LocalizedStringKey,
+        a11yLabel: LocalizedStringKey? = nil,
         symbol: StudAppIconTileSource,
         id: String,
         action: @escaping () -> Void
@@ -89,6 +93,7 @@ extension SettingsView {
             StudAppTargetTile(title: title, symbol: symbol)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(a11yLabel ?? title))
         .accessibilityIdentifier("settings.quick.\(id)")
     }
 

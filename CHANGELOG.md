@@ -92,6 +92,13 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Hast du in den iOS-Einstellungen Englisch für die App gewählt und nutzt auch
   Stud.IP auf Englisch, bleibt diese Wahl erhalten, wenn du „Sprache folgt
   Stud.IP“ ausschaltest.
+- Bei sehr großer Schrift bleiben Texte lesbar: Wörter brechen nicht mehr
+  mitten im Wort um, Titel, Hinweise und Semesterauswahl werden nicht mehr
+  abgeschnitten, und in den Listen der Veranstaltungen und Dateien steht der
+  Text in voller Breite unter dem Symbol.
+- Die nächsten Sitzungen auf der Startseite, die Zurück-Knöpfe und das Menü im
+  Blubber-Chat lassen sich leichter treffen. VoiceOver liest jede Sitzung als
+  ein Element vor.
 
 ## [1.0.2] – 2026-11-08
 
@@ -342,6 +349,11 @@ project follows [Semantic Versioning](https://semver.org/).
 - If you chose English for the app in the iOS settings and use Stud.IP in
   English too, that choice stays when you turn off following the Stud.IP
   language.
+- At very large text sizes texts stay readable: words no longer break in the
+  middle, titles, notices and the semester picker are no longer cut off, and in
+  the course and file lists the text takes the full width below the icon.
+- The next sessions on the home screen, the back buttons and the menu in a
+  Blubber chat are easier to tap. VoiceOver reads each session as one element.
 
 ### [1.0.2] – 2026-11-08
 

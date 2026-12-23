@@ -86,9 +86,15 @@ public struct WidgetCard<Content: View>: View {
 
     @ViewBuilder private var header: some View {
         if let onHeaderTap {
-            Button(action: onHeaderTap) { self.headerRow(showsChevron: true) }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
+            // A heading on its own is shorter than a finger. The extra
+            // height goes above it, so the heading stays next to its block.
+            Button(action: onHeaderTap) {
+                self.headerRow(showsChevron: true)
+                    .frame(minHeight: HitTarget.minimum, alignment: .bottom)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
         } else {
             self.headerRow(showsChevron: self.onTap != nil)
         }

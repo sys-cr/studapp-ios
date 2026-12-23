@@ -59,7 +59,7 @@ struct FolderTreeView: View {
 
     var body: some View {
         StudAppContent(
-            title: LocalizedStringKey(stringLiteral: self.navigationTitle),
+            verbatimTitle: self.navigationTitle,
             kind: .sub,
             leading: {
                 StudAppBackButton(
@@ -114,7 +114,7 @@ struct FolderTreeView: View {
             case let .error(message):
                 StudAppErrorState(
                     title: "feat.files.error.title",
-                    message: LocalizedStringKey(message),
+                    message: LocalizedStringResource(String.LocalizationValue(message)),
                     retry: .init("feat.files.error.retry") {
                         await self.onRefresh()
                     }

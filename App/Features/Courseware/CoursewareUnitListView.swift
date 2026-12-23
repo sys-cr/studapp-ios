@@ -215,11 +215,11 @@ struct CoursewareErrorView: View {
         )
     }
 
-    private var title: LocalizedStringKey {
+    private var title: LocalizedStringResource {
         self.failure == .unavailable ? "feat.courseware.unavailable.title" : "feat.courseware.error.title"
     }
 
-    private var message: LocalizedStringKey {
+    private var message: LocalizedStringResource {
         switch self.failure {
         case .transient: "feat.courseware.error.offline"
         case .unauthorized: "feat.courseware.error.auth"

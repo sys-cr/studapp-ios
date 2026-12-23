@@ -326,13 +326,13 @@ public extension EnvironmentValues {
 /// EnvironmentValues/studAppMainToolbar – the title comes as a modifier
 /// argument because it differs per tab (Localizable key).
 public struct StudAppMainNavBarModifier<Leading: View, Trailing: View>: ViewModifier {
-    private let title: LocalizedStringKey
+    private let title: LocalizedStringResource
     private let leading: () -> Leading
     private let trailing: () -> Trailing
 
     /// Creates the modifier with a title and optional leading and trailing content.
     public init(
-        title: LocalizedStringKey,
+        title: LocalizedStringResource,
         @ViewBuilder leading: @escaping () -> Leading = { EmptyView() },
         @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }
     ) {
@@ -379,7 +379,7 @@ public extension View {
     ///     – modal hosts like the announcements cover use this to
     ///     mount their own per-cover action menu.
     func studAppMainNavBar(
-        title: LocalizedStringKey,
+        title: LocalizedStringResource,
         @ViewBuilder leading: @escaping () -> some View = { EmptyView() },
         @ViewBuilder trailing: @escaping () -> some View = { EmptyView() }
     ) -> some View {

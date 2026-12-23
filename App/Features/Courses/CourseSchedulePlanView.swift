@@ -58,7 +58,7 @@ struct CourseSchedulePlanView: View {
             case let .error(message):
                 StudAppErrorState(
                     title: "feat.courses.schedule_plan.error.title",
-                    message: LocalizedStringKey(message),
+                    message: LocalizedStringResource(String.LocalizationValue(message)),
                     retry: .init("feat.courses.schedule_plan.error.retry") {
                         await self.viewModel.load()
                     }

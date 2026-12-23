@@ -123,7 +123,7 @@ struct ForumDiscussionsView: View {
             StudAppEmptyState(
                 systemImage: "wifi.exclamationmark",
                 title: "feat.forum.error.title",
-                description: LocalizedStringKey(message),
+                description: LocalizedStringResource(String.LocalizationValue(message)),
                 primaryAction: .init("feat.forum.retry") { await self.viewModel.load() },
                 secondaryAction: self.webForumURL.map { url in
                     .init("feat.forum.fallback.open_web") { await open(url) }

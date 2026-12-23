@@ -159,7 +159,7 @@ struct CoursesView: View {
         case let .error(message):
             StudAppErrorState(
                 title: "feat.courses.error.title",
-                message: LocalizedStringKey(message),
+                message: LocalizedStringResource(String.LocalizationValue(message)),
                 retry: .init("feat.courses.error.retry") {
                     await self.onRetry()
                 }
@@ -379,26 +379,27 @@ struct CourseListRow: View {
     let course: CourseListItem
     let pictures: CoursePictureSource?
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: Spacing.m) {
+        // At accessibility sizes avatar, badge and chevron go on a row of
+        // their own and the texts take the full width, as many lines as
+        // they need.
+        StudAppAdaptiveRow(minTrailingGap: Spacing.s) {
             CourseAvatar(
                 backgroundColor: self.avatarColor,
                 monogram: self.course.monogram,
                 url: self.course.avatarURL,
                 source: self.pictures
             )
-
+        } content: {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(verbatim: self.course.title)
-                    .font(StudAppFont.body)
-                    .fontWeight(.medium)
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
+                self.title
                 if !self.course.lecturers.isEmpty {
                     Text(verbatim: self.course.lecturers)
                         .font(StudAppFont.subheadline)
                         .foregroundStyle(StudAppColor.textSecondary)
-                        .lineLimit(1)
+                        .lineLimit(self.dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 }
                 if !self.course.semesterLabel.isEmpty {
                     Text(verbatim: self.course.semesterLabel)
@@ -406,13 +407,10 @@ struct CourseListRow: View {
                         .foregroundStyle(StudAppColor.textSecondary)
                 }
             }
-
-            Spacer(minLength: Spacing.s)
-
+        } trailing: {
             if self.course.unreadAnnouncementCount > 0 {
                 self.unreadBadge
             }
-
             Image(systemName: "chevron.right")
                 .studAppSymbolFont(size: 13, weight: .semibold, relativeTo: .footnote)
                 .foregroundStyle(.tertiary)
@@ -426,6 +424,23 @@ struct CourseListRow: View {
         .accessibilityValue(Text(verbatim: self.a11yValue))
         .accessibilityHint(Text("feat.courses.row.a11y_hint"))
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// Two lines beside the avatar; at accessibility sizes all it needs,
+    /// with a word too long for a line hyphenated, so the name keeps the
+    /// size that ranks it above the lecturer.
+    @ViewBuilder
+    private var title: some View {
+        if self.dynamicTypeSize.isAccessibilitySize {
+            StudAppHyphenatedText(self.course.title, size: 17, weight: .medium, relativeTo: .body)
+                .foregroundStyle(.primary)
+        } else {
+            Text(verbatim: self.course.title)
+                .font(StudAppFont.body)
+                .fontWeight(.medium)
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+        }
     }
 
     private var avatarColor: Color {

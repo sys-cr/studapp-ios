@@ -269,7 +269,7 @@ struct CourseCatalogueView: View {
     private func errorState(messageKey: String) -> some View {
         StudAppErrorState(
             title: "feat.courses.catalogue.search.error.title",
-            message: LocalizedStringKey(messageKey),
+            message: LocalizedStringResource(String.LocalizationValue(messageKey)),
             retry: .init("feat.courses.catalogue.search.retry") {
                 await self.viewModel.runSearchImmediate(query: self.viewModel.searchText)
             }

@@ -71,7 +71,7 @@ struct ParticipantListView: View {
         case let .error(messageKey):
             StudAppErrorState(
                 title: "feat.courses.participants.error.title",
-                message: LocalizedStringKey(messageKey),
+                message: LocalizedStringResource(String.LocalizationValue(messageKey)),
                 retry: .init("feat.courses.participants.retry") { await self.viewModel.load() }
             )
         case let .loaded(members):

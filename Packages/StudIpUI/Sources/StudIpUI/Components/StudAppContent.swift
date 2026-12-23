@@ -40,7 +40,7 @@ import SwiftUI
 /// Layout wrapper composing unified nav bar, optional SubBar, and a
 /// scrolling body.
 public struct StudAppContent<Leading: View, Trailing: View, SubBar: View, Content: View>: View {
-    private let title: LocalizedStringKey
+    private let title: TextSource
     private let kind: StudAppNavBarKind
     private let leading: () -> Leading
     private let trailing: () -> Trailing
@@ -52,14 +52,51 @@ public struct StudAppContent<Leading: View, Trailing: View, SubBar: View, Conten
     /// `kind` is `.sub` for the segments of a main view (a course's schedule,
     /// description …), `.main` otherwise.
     public init(
-        title: LocalizedStringKey = "",
+        title: LocalizedStringResource = "",
         kind: StudAppNavBarKind = .main,
         @ViewBuilder leading: @escaping () -> Leading = { EmptyView() },
         @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() },
         @ViewBuilder subBar: @escaping () -> SubBar = { EmptyView() },
         @ViewBuilder content: @escaping () -> Content
     ) {
-        self.title = title
+        self.init(
+            navTitle: .localized(title),
+            kind: kind,
+            leading: leading,
+            trailing: trailing,
+            subBar: subBar,
+            content: content
+        )
+    }
+
+    /// The layout with a title people wrote, shown as typed.
+    public init(
+        verbatimTitle: String,
+        kind: StudAppNavBarKind = .main,
+        @ViewBuilder leading: @escaping () -> Leading = { EmptyView() },
+        @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() },
+        @ViewBuilder subBar: @escaping () -> SubBar = { EmptyView() },
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(
+            navTitle: .verbatim(verbatimTitle),
+            kind: kind,
+            leading: leading,
+            trailing: trailing,
+            subBar: subBar,
+            content: content
+        )
+    }
+
+    private init(
+        navTitle: TextSource,
+        kind: StudAppNavBarKind,
+        leading: @escaping () -> Leading,
+        trailing: @escaping () -> Trailing,
+        subBar: @escaping () -> SubBar,
+        content: @escaping () -> Content
+    ) {
+        self.title = navTitle
         self.kind = kind
         self.leading = leading
         self.trailing = trailing
@@ -82,7 +119,7 @@ public struct StudAppContent<Leading: View, Trailing: View, SubBar: View, Conten
         // the modifier directly without going through this wrapper
         // (e.g. CourseSchedulePlanView) – inherits the gesture.
         .studAppUnifiedNavBar(
-            title: self.title,
+            navTitle: self.title,
             kind: self.kind,
             leading: self.leading,
             trailing: self.trailing

@@ -86,7 +86,7 @@ struct MessagesView: View {
             case let .error(message):
                 StudAppErrorState(
                     title: "feat.messages.error.title",
-                    message: LocalizedStringKey(message),
+                    message: LocalizedStringResource(String.LocalizationValue(message)),
                     retry: .init("feat.messages.error.retry") {
                         await self.onRetry()
                     }

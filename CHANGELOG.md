@@ -110,6 +110,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   mitten im Wort um, Titel, Hinweise und Semesterauswahl werden nicht mehr
   abgeschnitten, und in den Listen der Veranstaltungen und Dateien steht der
   Text in voller Breite unter dem Symbol.
+- In der Terminliste und im Ablaufplan brechen Uhrzeiten nicht mehr um, weder
+  mit „AM“ und „PM“ noch bei sehr großer Schrift. Dort steht die Zeit über dem
+  Titel.
 - Die nächsten Sitzungen auf der Startseite, die Zurück-Knöpfe und das Menü im
   Blubber-Chat lassen sich leichter treffen. VoiceOver liest jede Sitzung als
   ein Element vor.
@@ -379,6 +382,9 @@ project follows [Semantic Versioning](https://semver.org/).
 - At very large text sizes texts stay readable: words no longer break in the
   middle, titles, notices and the semester picker are no longer cut off, and in
   the course and file lists the text takes the full width below the icon.
+- Times in the schedule list and in a course's schedule no longer wrap, neither
+  with "AM" and "PM" nor at very large text sizes. There the time stands above
+  the title.
 - The next sessions on the home screen, the back buttons and the menu in a
   Blubber chat are easier to tap. VoiceOver reads each session as one element.
 

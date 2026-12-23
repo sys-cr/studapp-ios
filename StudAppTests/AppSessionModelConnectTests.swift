@@ -159,7 +159,10 @@ final class AppSessionModelConnectTests: XCTestCase {
 
         await model.bootstrap()
         let login = try XCTUnwrap(model.loginViewModel)
-        for _ in 0 ..< 50 where login.step == .address {
+        // The link is checked in the background: wait past the address and
+        // the discovery step, not just the first.
+        for _ in 0 ..< 250 {
+            if case .confirm = login.step { break }
             try await Task.sleep(for: .milliseconds(20))
         }
         guard case let .confirm(candidate) = login.step else { return XCTFail("\(login.step)") }

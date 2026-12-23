@@ -76,6 +76,11 @@
         /// when the system does not call the expiration handler.
         public let watchdogTimeout: TimeInterval
 
+        /// Priority of a refresh run. Background work yields to everything
+        /// else on the device; on a loaded machine it may not run for minutes,
+        /// so a test that waits for a run picks a higher one.
+        private let refreshPriority: TaskPriority
+
         private static let logger = Logger(
             subsystem: "de.studapp2.open",
             category: "platform.sync.background"
@@ -94,6 +99,7 @@
             scheduler: any BGTaskSchedulerProtocol = BGTaskSchedulerAdapter(),
             earliestRefreshInterval: TimeInterval = 30 * 60,
             watchdogTimeout: TimeInterval = 25,
+            refreshPriority: TaskPriority = .background,
             sessionEpoch: SessionEpoch = .shared,
             now: @Sendable @escaping () -> Date = { Date() }
         ) {
@@ -106,6 +112,7 @@
             self.scheduler = scheduler
             self.earliestRefreshInterval = earliestRefreshInterval
             self.watchdogTimeout = watchdogTimeout
+            self.refreshPriority = refreshPriority
             self.sessionEpoch = sessionEpoch
             self.now = now
         }
@@ -186,7 +193,7 @@
                 task.setTaskCompleted(success: success)
             }
             let timeout = self.watchdogTimeout
-            let work = Task.detached(priority: .background) { [weak self] in
+            let work = Task.detached(priority: self.refreshPriority) { [weak self] in
                 guard let self else {
                     completion.complete(success: false)
                     return

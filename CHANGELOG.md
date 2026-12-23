@@ -73,6 +73,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Gerät enthält der Link nicht.
 - Der Name eines Blubber-Kanals steht im Kopf genau so, wie er geschrieben ist.
   Bisher konnten Zeichen darin als Formatierung oder Link gedeutet werden.
+- Nachrichten zeigen, von wem sie sind: Im Posteingang steht der Name unter dem
+  Betreff, in der Nachricht selbst über der Uhrzeit. Bei deinen eigenen
+  Nachrichten entfällt er, und die Suche findet Nachrichten auch nach dem
+  Absender.
 
 ### Behoben
 
@@ -315,6 +319,9 @@ project follows [Semantic Versioning](https://semver.org/).
   device.
 - The name of a Blubber channel appears in the header exactly as it was
   written. Until now characters in it could be read as formatting or a link.
+- Messages show who sent them: the inbox names the sender under the subject,
+  the message itself above the time. Your own messages leave it out, and the
+  search finds messages by sender too.
 
 #### Fixed
 

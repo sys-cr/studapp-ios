@@ -264,6 +264,7 @@ struct MessagesView: View {
         let needle = trimmed.localizedLowercase
         return items.filter { item in
             item.subject.localizedLowercase.contains(needle)
+                || (item.senderName?.localizedLowercase.contains(needle) ?? false)
                 || item.bodyPlain.localizedLowercase.contains(needle)
         }
     }
@@ -280,7 +281,7 @@ struct MessagesView: View {
 
 // MARK: - MessageListRow
 
-/// Single inbox row with subject, snippet, date, and an unread
+/// Single inbox row with subject, sender, snippet, date, and an unread
 /// indicator.
 ///
 /// The unread indicator combines a colored dot (brand accent) with
@@ -304,6 +305,14 @@ struct MessageListRow: View {
         return sender == me
     }
 
+    /// Sender name for the row; left out for the user's own messages.
+    private var senderName: String? {
+        guard self.isSentByMe == false, let name = self.message.senderName, name.isEmpty == false else {
+            return nil
+        }
+        return name
+    }
+
     /// Effective read status for the display: sent is always
     /// "read".
     private var displayedAsRead: Bool {
@@ -320,6 +329,13 @@ struct MessageListRow: View {
                     .fontWeight(self.displayedAsRead ? .regular : .semibold)
                     .foregroundStyle(.primary)
                     .lineLimit(2)
+
+                if let senderName {
+                    Text(verbatim: senderName)
+                        .font(StudAppFont.subheadline)
+                        .foregroundStyle(StudAppColor.textSecondary)
+                        .lineLimit(1)
+                }
 
                 if !self.message.bodyPlain.isEmpty {
                     Text(verbatim: self.message.bodyPlain)
@@ -347,7 +363,7 @@ struct MessageListRow: View {
         .padding(.horizontal, Spacing.l)
         .frame(minHeight: HitTarget.minimum)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: self.message.subject))
+        .accessibilityLabel(Text(verbatim: self.accessibilityTitle))
         .accessibilityValue(self.accessibilityValue)
         .accessibilityHint(Text("feat.messages.row.a11y_hint"))
         .accessibilityAddTraits(.isButton)
@@ -363,6 +379,11 @@ struct MessageListRow: View {
             .frame(width: 10, height: 10)
             .padding(.top, 8)
             .accessibilityHidden(true)
+    }
+
+    /// VoiceOver label: the subject, then the sender when there is one.
+    private var accessibilityTitle: String {
+        [self.message.subject, self.senderName].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// VoiceOver value: combines the read state ("unread" / "read")

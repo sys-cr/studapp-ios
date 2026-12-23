@@ -14204,6 +14204,24 @@
         }
       }
     },
+    "feat.messages.detail.sender.a11y_label %@" : {
+      "comment" : "VoiceOver label of the sender line in the message detail; the argument is the sender's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %@"
+          }
+        }
+      }
+    },
     "feat.messages.detail.title" : {
       "comment" : "Header of the message page",
       "extractionState" : "manual",

@@ -21,7 +21,7 @@
 //    - Unified nav bar with leading back button + empty title
 //      (subject is hero in the body, matches the push-detail pattern
 //      in `StudAppContent` previews).
-//    - Subject + metadata as a hero card on the brand-tinted body.
+//    - Subject, sender and time as a hero card on the brand-tinted body.
 //    - Reply + Forward as stacked FABs in the bottom-right corner.
 //      The 56-pt brand reply FAB mirrors the compose FAB on the
 //      messages list – same shape, same place, same weight – so that
@@ -195,12 +195,43 @@ struct MessageDetailView: View {
                 .foregroundStyle(.primary)
                 .accessibilityAddTraits(.isHeader)
 
+            if let senderName = self.senderName {
+                self.senderRow(senderName)
+            }
+
             self.metadataRow
 
             Divider()
                 .padding(.top, Spacing.xs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Sender of someone else's message; `nil` for the user's own and for
+    /// messages without a known name.
+    private var senderName: String? {
+        guard self.viewModel?.isForeign(self.message) ?? true,
+              let name = self.message.senderName, name.isEmpty == false else {
+            return nil
+        }
+        return name
+    }
+
+    private func senderRow(_ name: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+            Image(systemName: "person")
+                .imageScale(.small)
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+
+            Text(verbatim: name)
+                .font(StudAppFont.subheadline)
+                .foregroundStyle(.primary)
+
+            Spacer()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("feat.messages.detail.sender.a11y_label \(name)"))
     }
 
     private var metadataRow: some View {

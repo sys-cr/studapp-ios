@@ -135,6 +135,7 @@ enum SnapshotFixtures {
             bodyHtml: "",
             bodyPlain: "",
             senderId: "u-weber",
+            senderName: "Studienbüro Informatik",
             isRead: false,
             mkdate: hoursBeforeNow(2),
             chdate: hoursBeforeNow(2)
@@ -146,6 +147,7 @@ enum SnapshotFixtures {
             bodyHtml: "",
             bodyPlain: "",
             senderId: "u-brandt",
+            senderName: "Prüfungsamt",
             isRead: false,
             mkdate: hoursBeforeNow(26),
             chdate: hoursBeforeNow(26)
@@ -157,6 +159,7 @@ enum SnapshotFixtures {
             bodyHtml: "",
             bodyPlain: "",
             senderId: "u-kessler",
+            senderName: "Ada Lovelace",
             isRead: true,
             mkdate: hoursBeforeNow(72),
             chdate: hoursBeforeNow(72)

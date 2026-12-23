@@ -43,6 +43,10 @@ public struct Message: Hashable, Sendable, Codable, Identifiable {
     /// provide a sender for an entry (system message).
     public let senderId: String?
 
+    /// Sender display name (Stud.IP `formatted-name` of the included
+    /// `sender` user). `nil` when unknown, e.g. a system message.
+    public let senderName: String?
+
     /// Server read state. Set optimistically to `true` as soon as the user
     /// opens the detail view, and sent back to the server via
     /// `PATCH /messages/{id}` at the same time.
@@ -62,6 +66,7 @@ public struct Message: Hashable, Sendable, Codable, Identifiable {
         bodyHtml: String,
         bodyPlain: String,
         senderId: String? = nil,
+        senderName: String? = nil,
         isRead: Bool,
         mkdate: Date,
         chdate: Date
@@ -72,6 +77,7 @@ public struct Message: Hashable, Sendable, Codable, Identifiable {
         self.bodyHtml = bodyHtml
         self.bodyPlain = bodyPlain
         self.senderId = senderId
+        self.senderName = senderName
         self.isRead = isRead
         self.mkdate = mkdate
         self.chdate = chdate
@@ -87,9 +93,12 @@ public extension Message {
     /// - Parameters:
     /// - resource: Decoded `MessageResource` (JSON:API attributes + sender relationship).
     /// - orgId: Institution slug (tenant isolation).
+    /// - senderName: Display name of the sender from the compound
+    ///   document's `included` users, if the server sent it.
     static func from(
         resource: MessageResource,
-        orgId: String
+        orgId: String,
+        senderName: String? = nil
     ) -> Message {
         // Stud.IP messages have no `chdate` – content is immutable
         // (`PATCH /messages/{id}` only allows `is-read`). We set
@@ -102,6 +111,7 @@ public extension Message {
             bodyHtml: HtmlBodySanitizer.sanitize(resource.message),
             bodyPlain: HtmlBodySanitizer.plainText(resource.message),
             senderId: resource.senderId,
+            senderName: senderName,
             isRead: resource.isRead,
             mkdate: resource.mkdate,
             chdate: resource.mkdate
@@ -118,6 +128,7 @@ public extension Message {
             bodyHtml: self.bodyHtml,
             bodyPlain: self.bodyPlain,
             senderId: self.senderId,
+            senderName: self.senderName,
             isRead: value,
             mkdate: self.mkdate,
             chdate: self.chdate

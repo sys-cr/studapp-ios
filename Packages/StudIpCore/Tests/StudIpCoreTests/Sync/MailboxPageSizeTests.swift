@@ -123,6 +123,42 @@ final class MailboxPageSizeTests: StudIpTestCase {
         XCTAssertEqual(Set(Self.pageLimits()), ["30"], "the mailbox asks for less anyway")
     }
 
+    /// The sender arrives as a relationship; its name comes with
+    /// `include=sender` in the compound document and is stored with the row.
+    func test_senderNameComesFromTheIncludedUser() async throws {
+        MockURLProtocol.handler = { request in
+            let url = request.url!
+            if url.path.hasSuffix("/users/me") {
+                return (MockURLProtocol.jsonApiResponse(url: url, status: 200), Data(Self.usersMeJson.utf8))
+            }
+            guard url.path.contains("/inbox") else {
+                return (MockURLProtocol.jsonApiResponse(url: url, status: 200), Data(#"{"data":[]}"#.utf8))
+            }
+            let body = #"""
+            {
+              "data": [{
+                "type": "messages", "id": "m-1",
+                "attributes": {"subject": "Hallo", "message": "Text", "is-read": false, "mkdate": "2026-05-10T10:00:00Z"},
+                "relationships": {"sender": {"data": {"type": "users", "id": "u-2"}}}
+              }],
+              "included": [{"type": "users", "id": "u-2", "attributes": {"formatted-name": "Ada Lovelace"}}]
+            }
+            """#
+            return (MockURLProtocol.jsonApiResponse(url: url, status: 200), Data(body.utf8))
+        }
+        let repository = CollectingMessageRepository()
+
+        _ = await self.makeService(repository: repository).syncAggregated(orgId: Self.orgId)
+
+        let stored = try await repository.all(forOrgId: Self.orgId)
+        XCTAssertEqual(stored.first?.senderId, "u-2")
+        XCTAssertEqual(stored.first?.senderName, "Ada Lovelace")
+        let inboxQuery = MockURLProtocol.recordedRequests
+            .compactMap(\.url)
+            .first { $0.path.contains("/inbox") }?.query
+        XCTAssertTrue(inboxQuery?.contains("include=sender") == true, "the mailbox asks for the sender")
+    }
+
     /// The sequence at a site that refuses the filter: the
     /// mailbox is asked with `filter[updated_since]` and the larger page,
     /// the server refuses and names the filter, the run drops the filter and

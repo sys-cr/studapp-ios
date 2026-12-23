@@ -30,6 +30,7 @@ struct ForumDiscussionsView: View {
     /// The course's web forum, for the fallback button. `nil` hides it.
     let webForumURL: URL?
 
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.openURL) private var openURL
     @Environment(\.studIpWebLogin) private var webLogin
@@ -38,6 +39,13 @@ struct ForumDiscussionsView: View {
         StudAppContent(
             title: "feat.forum.list.title",
             kind: .sub,
+            leading: {
+                StudAppBackButton(
+                    title: "feat.courses.detail.description.back.title",
+                    a11yLabel: "feat.courses.detail.description.back.a11y_label",
+                    action: { self.dismiss() }
+                )
+            },
             subBar: { self.subBar }
         ) {
             self.content

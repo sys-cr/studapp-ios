@@ -18,7 +18,7 @@
 //       - `WKPreferences.javaScriptCanOpenWindowsAutomatically = false`
 //       - `WKPreferences.isFraudulentWebsiteWarningEnabled = true`
 //       - CSP meta `default-src 'none'; img-src data:;
-//         style-src 'unsafe-inline'; font-src 'self'` – only inline
+//         style-src 'unsafe-inline'; font-src data:` – only inline
 //         `data:` images render; remote images (tracking pixels) are
 //         blocked
 //       - `scrollView.isScrollEnabled = false` – the outer SwiftUI
@@ -49,6 +49,7 @@
     /// still not permitted.
     public struct SafeHtmlBodyView: View {
         private let html: String
+        private let styleSheet: String
         private let linkHandler: (@MainActor (URL) -> Bool)?
         private let onLoaded: (@MainActor () -> Void)?
 
@@ -58,6 +59,8 @@
         ///   - html: HTML string that has gone through
         ///     HtmlBodySanitizer/sanitize(_:) in `StudIpCore`. Typically
         ///     `Announcement.bodyHtml` or `Event.descriptionHtml`.
+        ///   - styleSheet: The app's own CSS for markup it added to the body;
+        ///     never anything from the server. Fonts must be `data:`.
         ///   - linkHandler: Asked first for every tapped link; returns
         ///     `true` when it handled the link itself. Links it leaves
         ///     alone follow the default: web links open in the browser,
@@ -66,17 +69,24 @@
         ///     document and reported its height, or failed to load it.
         public init(
             html: String,
+            styleSheet: String = "",
             linkHandler: (@MainActor (URL) -> Bool)? = nil,
             onLoaded: (@MainActor () -> Void)? = nil
         ) {
             self.html = html
+            self.styleSheet = styleSheet
             self.linkHandler = linkHandler
             self.onLoaded = onLoaded
         }
 
         /// The restricted web view rendering the HTML.
         public var body: some View {
-            SafeHtmlBodyRepresentable(html: self.html, linkHandler: self.linkHandler, onLoaded: self.onLoaded)
+            SafeHtmlBodyRepresentable(
+                html: self.html,
+                styleSheet: self.styleSheet,
+                linkHandler: self.linkHandler,
+                onLoaded: self.onLoaded
+            )
         }
     }
 
@@ -84,6 +94,7 @@
 
     private struct SafeHtmlBodyRepresentable: UIViewRepresentable {
         let html: String
+        let styleSheet: String
         let linkHandler: (@MainActor (URL) -> Bool)?
         let onLoaded: (@MainActor () -> Void)?
         @Environment(\.colorScheme) private var colorScheme
@@ -120,7 +131,7 @@
         func updateUIView(_ webView: ContentSizingWebView, context: Context) {
             context.coordinator.linkHandler = self.linkHandler
             context.coordinator.onLoaded = self.onLoaded
-            let wrapped = Self.wrappedHtml(self.html, scheme: self.colorScheme)
+            let wrapped = Self.wrappedHtml(self.html, styleSheet: self.styleSheet, scheme: self.colorScheme)
             // SwiftUI calls this on every parent update; reloading unchanged
             // content would reset the measured height and flicker.
             guard wrapped != context.coordinator.loadedHtml else { return }
@@ -136,7 +147,7 @@
 
         /// Wraps the body in the `<html>...<body>{...}</body></html>` skeleton.
         /// Sets CSP, viewport, light/dark CSS, and Stud.IP-typical typography.
-        private static func wrappedHtml(_ html: String, scheme: ColorScheme) -> String {
+        private static func wrappedHtml(_ html: String, styleSheet: String, scheme: ColorScheme) -> String {
             let textColor = scheme == .dark ? "#FFFFFF" : "#000000"
             let linkColor = scheme == .dark ? "#5AC8FA" : "#007AFF"
             let mutedColor = scheme == .dark ? "#A0A0A0" : "#6B6B6B"
@@ -157,10 +168,11 @@
                  affordance could re-enable remote images per item on explicit
                  user intent. -->
             <meta http-equiv="Content-Security-Policy"
-                  content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src 'self'">
+                  content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:">
             <style>
             \(Self.baseStyle(text: textColor, link: linkColor, muted: mutedColor, fill: fillColor))
             \(Self.editorStyle(muted: mutedColor, line: lineColor, fill: fillColor))
+            \(styleSheet)
             </style>
             </head>
             <body>
@@ -250,6 +262,8 @@
               td > :last-child, th > :last-child { margin-bottom: 0; }
               td figure, th figure { margin: 0; }
               .math-tex { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 15px; }
+              /* A typeset formula; a wide one on its own line scrolls sideways. */
+              .studapp-formula-display { display: block; overflow-x: auto; }
               /* Pictures of a Courseware text: a placeholder until loaded,
                  a link in place of an external one. */
               img[src^="studapp-file:"] {
@@ -404,6 +418,7 @@
         /// and nothing is ever reported as loaded.
         public init(
             html: String,
+            styleSheet: String = "",
             linkHandler: (@MainActor (URL) -> Bool)? = nil,
             onLoaded: (@MainActor () -> Void)? = nil
         ) {

@@ -15,6 +15,8 @@ Der **Veranstaltungen-Tab** ist zweigeteilt:
 
 Oben kannst du das Semester wechseln; die Liste wird gefiltert auf das gewählte Semester.
 
+Hat eine Veranstaltung in Stud.IP ein eigenes Bild, steht es in der Liste vor dem Titel. Sonst siehst du dort die Initialen auf der Kursfarbe.
+
 ## Veranstaltung suchen
 
 Im **Verzeichnis**-Tab kannst du:
@@ -109,6 +111,8 @@ The **Courses tab** is split in two:
 - **Catalogue** – the full course catalogue of your university (for search and browsing). Lecturers don't see this tab – it's primarily for joining a course.
 
 Use the semester picker at the top to filter the list to a specific semester.
+
+If a course has a picture of its own in Stud.IP, the list shows it in front of the title. Otherwise you see the initials on the course colour there.
 
 ### Searching for a course
 

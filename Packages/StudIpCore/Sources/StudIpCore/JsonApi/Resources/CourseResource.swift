@@ -79,6 +79,11 @@ public struct CourseResource: JsonApiResource, Equatable {
     /// study-group signal the API carries besides the class ID.
     public let avatarSmallUrl: String?
 
+    /// The picture the course set in Stud.IP, from `meta.avatar` (medium
+    /// first, as for people). `nil` for the default pictures Stud.IP serves
+    /// for courses and study groups without one.
+    public let avatarURL: URL?
+
     /// Whether the course is a Stud.IP study group.
     ///
     /// The JSON:API does not expose `sem_classes.studygroup_mode`. A
@@ -87,11 +92,17 @@ public struct CourseResource: JsonApiResource, Equatable {
     /// custom picture on installations that deviate from that.
     public var isStudyGroup: Bool {
         if self.semClassId == Self.studyGroupSemClassId { return true }
-        return self.avatarSmallUrl?.contains("/avatars/course/studygroup_") == true
+        return self.avatarSmallUrl?.contains(Self.studyGroupAvatarMarker) == true
     }
 
     /// Stud.IP's default study-group class (`sem_classes.id`).
     static let studyGroupSemClassId = "99"
+
+    /// Path fragment of the default picture of a study group.
+    private static let studyGroupAvatarMarker = "/avatars/course/studygroup_"
+
+    /// Path fragment of the default picture of a course.
+    private static let courseAvatarMarker = "/avatars/course/nobody_"
 
     /// Creates a course resource from decoded values.
     public init(
@@ -105,7 +116,8 @@ public struct CourseResource: JsonApiResource, Equatable {
         miscellaneous: String? = nil,
         startSemesterId: String? = nil,
         semClassId: String? = nil,
-        avatarSmallUrl: String? = nil
+        avatarSmallUrl: String? = nil,
+        avatarURL: URL? = nil
     ) {
         self.id = id
         self.title = title
@@ -118,6 +130,7 @@ public struct CourseResource: JsonApiResource, Equatable {
         self.startSemesterId = startSemesterId
         self.semClassId = semClassId
         self.avatarSmallUrl = avatarSmallUrl
+        self.avatarURL = avatarURL
     }
 
     enum CodingKeys: String, CodingKey {
@@ -134,8 +147,35 @@ public struct CourseResource: JsonApiResource, Equatable {
         case avatar = "meta-avatar"
     }
 
+    /// The sizes of `meta.avatar`. They stand next to `customized` (a bool);
+    /// a malformed entry only costs that size.
     private struct Avatar: Decodable {
         let small: String?
+        let medium: String?
+        let normal: String?
+
+        enum CodingKeys: String, CodingKey {
+            case small, medium, normal
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            self.small = try? c.decodeIfPresent(String.self, forKey: .small)
+            self.medium = try? c.decodeIfPresent(String.self, forKey: .medium)
+            self.normal = try? c.decodeIfPresent(String.self, forKey: .normal)
+        }
+
+        /// The address of the course's own picture, `nil` for a default one.
+        var customURL: URL? {
+            let address = [self.medium, self.normal, self.small]
+                .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .first { $0.isEmpty == false }
+            guard let address,
+                  address.contains(CourseResource.courseAvatarMarker) == false,
+                  address.contains(CourseResource.studyGroupAvatarMarker) == false
+            else { return nil }
+            return URL(string: address)
+        }
     }
 
     /// Decodes the course. Study groups carry `"course-type": null`; that
@@ -152,6 +192,8 @@ public struct CourseResource: JsonApiResource, Equatable {
         self.miscellaneous = try c.decodeIfPresent(String.self, forKey: .miscellaneous)
         self.startSemesterId = try c.decodeIfPresent(String.self, forKey: .startSemesterId)
         self.semClassId = try c.decodeIfPresent(String.self, forKey: .semClassId)
-        self.avatarSmallUrl = (try? c.decodeIfPresent(Avatar.self, forKey: .avatar))?.small
+        let avatar = try? c.decodeIfPresent(Avatar.self, forKey: .avatar)
+        self.avatarSmallUrl = avatar?.small
+        self.avatarURL = avatar?.customURL
     }
 }

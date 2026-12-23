@@ -57,7 +57,7 @@ final class MainTabShellModel {
     private(set) var isBlubberAvailable = false
     /// Polling intervals for the chats, validated from the org record.
     private(set) var blubberPollIntervals: BlubberPollIntervals = .defaults
-    /// Host chat pictures may be loaded from (the institution's Stud.IP).
+    /// Host profile, chat and course pictures may be loaded from (the institution's Stud.IP).
     private(set) var blubberMediaHost = ""
     /// Local marker for the home tile; refreshed without any request.
     private(set) var blubberHasUnread = false

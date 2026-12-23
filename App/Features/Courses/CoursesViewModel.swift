@@ -573,11 +573,7 @@ final class CoursesViewModel {
         from course: Course,
         semesterById: [String: Semester]
     ) -> CourseListItem {
-        let semesterLabel: String = {
-            guard let semId = course.semesterId,
-                  let semester = semesterById[semId] else { return "" }
-            return semester.title
-        }()
+        let semesterLabel = course.semesterId.flatMap { semesterById[$0] }?.title ?? ""
         return CourseListItem(
             id: course.id,
             title: course.displayTitle,
@@ -589,7 +585,8 @@ final class CoursesViewModel {
             unreadAnnouncementCount: 0,
             monogram: course.monogram,
             colorGroup: course.colorGroup,
-            isStudyGroup: course.isStudyGroup
+            isStudyGroup: course.isStudyGroup,
+            avatarURL: course.avatarURL
         )
     }
 }

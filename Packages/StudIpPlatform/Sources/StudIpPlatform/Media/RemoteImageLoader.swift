@@ -6,7 +6,7 @@
 // SPDX-FileCopyrightText: 2026 Bodo Steffen
 // Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-// Loads small pictures for the chat (avatars, inline images). Only hosts
+// Loads small pictures (avatars, course pictures, inline images). Only hosts
 // the caller allows are contacted – redirects included –, the answer must
 // be an image of bounded size (a larger body is cut off while it streams,
 // not after it sits in memory), it is decoded straight to the display
@@ -51,7 +51,9 @@ public actor RemoteImageLoader {
     public typealias Fetch = @Sendable (URL) async throws -> (Data, URLResponse)
 
     private let fetch: Fetch
-    private let cache = NSCache<NSString, LoadedImage>()
+    /// `NSCache` is thread-safe, so ``cachedImage(at:maxPixel:allowedHost:)``
+    /// may read it outside the actor.
+    private nonisolated(unsafe) let cache = NSCache<NSString, LoadedImage>()
     private var inFlight: [String: Task<LoadedImage, Error>] = [:]
 
     /// Creates the loader. The default fetch uses an ephemeral session:
@@ -101,7 +103,7 @@ public actor RemoteImageLoader {
     /// The image at `url`, decoded so its longest edge is at most `maxPixel`.
     public func image(at url: URL, maxPixel: Int, allowedHost: String) async throws -> LoadedImage {
         guard BlubberMediaPolicy.isLoadable(url, allowedHost: allowedHost) else { throw Failure.hostNotAllowed }
-        let key = "\(maxPixel)|\(url.absoluteString)"
+        let key = Self.cacheKey(url, maxPixel: maxPixel)
         if let cached = self.cache.object(forKey: key as NSString) { return cached }
         if let running = self.inFlight[key] { return try await running.value }
         let fetch = self.fetch
@@ -113,6 +115,17 @@ public actor RemoteImageLoader {
         let image = try await task.value
         self.cache.setObject(image, forKey: key as NSString, cost: image.byteCount)
         return image
+    }
+
+    /// The image if it is already in memory, without waiting: a row that
+    /// scrolls back in shows its picture at once.
+    public nonisolated func cachedImage(at url: URL, maxPixel: Int, allowedHost: String) -> LoadedImage? {
+        guard BlubberMediaPolicy.isLoadable(url, allowedHost: allowedHost) else { return nil }
+        return self.cache.object(forKey: Self.cacheKey(url, maxPixel: maxPixel) as NSString)
+    }
+
+    private static func cacheKey(_ url: URL, maxPixel: Int) -> String {
+        "\(maxPixel)|\(url.absoluteString)"
     }
 
     /// Drops every cached bitmap (logout, widget removed).

@@ -510,7 +510,8 @@ struct MainTabView: View {
         CoursesTab(
             dependencies: self.dependencies,
             coursesVM: self.$tabModels.coursesVM,
-            path: self.$coursesPath
+            path: self.$coursesPath,
+            pictureHost: self.shell.blubberMediaHost
         )
     }
 

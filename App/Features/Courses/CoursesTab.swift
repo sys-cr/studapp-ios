@@ -25,6 +25,8 @@ struct CoursesTab: View {
     let dependencies: AppDependencies
     @Binding var coursesVM: CoursesViewModel?
     @Binding var path: [CoursesNavTarget]
+    /// Host course pictures may come from (the Stud.IP instance).
+    let pictureHost: String
 
     var body: some View {
         Group {
@@ -32,7 +34,8 @@ struct CoursesTab: View {
                 CoursesRootView(
                     viewModel: coursesVM,
                     path: self.$path,
-                    dependencies: self.dependencies
+                    dependencies: self.dependencies,
+                    pictureHost: self.pictureHost
                 )
             } else {
                 Color(UIColor.systemBackground).ignoresSafeArea()

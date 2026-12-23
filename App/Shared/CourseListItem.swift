@@ -59,4 +59,7 @@ struct CourseListItem: Identifiable, Hashable {
     /// Whether the course is a Stud.IP study group; the course list
     /// shows study groups in their own section.
     var isStudyGroup: Bool = false
+
+    /// The picture the course set in Stud.IP; `nil` shows the monogram.
+    var avatarURL: URL?
 }

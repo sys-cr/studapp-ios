@@ -9,6 +9,7 @@
 //  Course chip – **rounded square** (`Radius.button = 10`) filled from
 //  the course palette + up to two initials in white on top. The square
 //  shape sets it apart from the round profile avatar in the nav bar.
+//  The picture a course set in Stud.IP fills the same square instead.
 //
 //  No domain-type import (`StudIpCore`-free), like all StudIpUI components –
 //  the color choice happens in the caller (feature code) via
@@ -29,7 +30,8 @@ public enum StudAppCourseAvatarSize: Sendable {
     /// 56 x 56 – empty state / hero position.
     case large
 
-    var dimension: CGFloat {
+    /// Edge length of the square in points.
+    public var dimension: CGFloat {
         switch self {
         case .small: 32
         case .listRow: 40
@@ -68,25 +70,43 @@ public struct StudAppCourseAvatar: View {
     private let backgroundColor: Color
     private let monogram: String
     private let size: StudAppCourseAvatarSize
+    private let image: Image?
 
     /// - Parameters:
     ///   - backgroundColor: Fill color. The caller typically picks it via
     ///     StudAppColor/color(forCourseID:) from the 7-color palette.
     ///   - monogram: 1–2 characters long. Longer strings are silently truncated.
     ///   - size: Avatar size (default `.listRow` = 40 pt).
+    ///   - image: The course's own picture once it is loaded; the monogram
+    ///     stands without one.
     public init(
         backgroundColor: Color,
         monogram: String,
-        size: StudAppCourseAvatarSize = .listRow
+        size: StudAppCourseAvatarSize = .listRow,
+        image: Image? = nil
     ) {
         self.backgroundColor = backgroundColor
         // Defensive truncation so decoder anomalies cannot break the layout.
         self.monogram = String(monogram.prefix(2)).uppercased()
         self.size = size
+        self.image = image
     }
 
-    /// Rounded square filled with the background color and the monogram on top.
+    /// Rounded square showing the picture, or the monogram on the background color.
     public var body: some View {
+        if let image {
+            image
+                .resizable()
+                .scaledToFill()
+                .frame(width: self.size.dimension, height: self.size.dimension)
+                .clipShape(RoundedRectangle(cornerRadius: self.size.cornerRadius, style: .continuous))
+                .accessibilityHidden(true)
+        } else {
+            self.monogramSquare
+        }
+    }
+
+    private var monogramSquare: some View {
         RoundedRectangle(cornerRadius: self.size.cornerRadius, style: .continuous)
             .fill(self.backgroundColor)
             .frame(width: self.size.dimension, height: self.size.dimension)
@@ -143,6 +163,15 @@ public struct StudAppCourseAvatar: View {
             size: .large
         )
     }
+    .padding()
+}
+
+#Preview("Picture") {
+    StudAppCourseAvatar(
+        backgroundColor: StudAppColor.color(forCourseID: "course-1"),
+        monogram: "I1",
+        image: Image(systemName: "photo.fill")
+    )
     .padding()
 }
 

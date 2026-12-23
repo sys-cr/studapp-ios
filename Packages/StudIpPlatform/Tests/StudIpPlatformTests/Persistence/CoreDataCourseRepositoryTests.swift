@@ -55,6 +55,21 @@
             XCTAssertEqual(unwrapped.colorGroup, 5)
         }
 
+        /// The picture is stored, and removing it in Stud.IP removes it here.
+        func test_upsert_storesAndClearsThePicture() async throws {
+            let repo = self.makeRepo()
+            let picture = try XCTUnwrap(URL(string: "https://studip.example/pictures/course/c1_medium.webp"))
+
+            try await repo.upsert(Course(id: "c1", orgId: "dev", title: "Analysis", avatarURL: picture))
+            let stored = try await repo.find(id: "c1", orgId: "dev")
+            XCTAssertEqual(stored?.avatarURL, picture)
+
+            try await repo.upsert(Course(id: "c1", orgId: "dev", title: "Analysis"))
+            let cleared = try await repo.find(id: "c1", orgId: "dev")
+            XCTAssertNotNil(cleared)
+            XCTAssertNil(cleared?.avatarURL)
+        }
+
         func test_upsert_replacesExisting() async throws {
             let repo = self.makeRepo()
             let initial = PersistenceTestFixtures.course(id: "c1", title: "Alt")

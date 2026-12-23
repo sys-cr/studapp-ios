@@ -167,6 +167,55 @@
             XCTAssertNoThrow(try container.viewContext.save())
         }
 
+        /// Version 13 adds the picture to courses and the sender name to
+        /// messages, and keeps the cached rows of both.
+        func test_version12Store_migratesLightweight_addsCoursePictureAndSenderName() throws {
+            let storeURL = self.storeDirectory.appendingPathComponent("StudApp12.sqlite")
+            let momd = try XCTUnwrap(PersistenceController.modelURL)
+            let legacy = try XCTUnwrap(NSManagedObjectModel(contentsOf: momd.appendingPathComponent("StudApp 12.mom")))
+            XCTAssertNil(legacy.entitiesByName["CDCourse"]?.attributesByName["avatarURL"])
+            XCTAssertNil(legacy.entitiesByName["CDMessage"]?.attributesByName["senderName"])
+            let coordinator = NSPersistentStoreCoordinator(managedObjectModel: legacy)
+            let store = try coordinator.addPersistentStore(type: .sqlite, at: storeURL)
+            let context = NSManagedObjectContext(.mainQueue)
+            context.persistentStoreCoordinator = coordinator
+            let course = NSEntityDescription.insertNewObject(forEntityName: "CDCourse", into: context)
+            let now = Date()
+            course.setValuesForKeys([
+                "id": "c-1", "orgId": "dev", "title": "Analysis", "colorGroup": 2, "mkdate": now, "chdate": now
+            ])
+            let message = NSEntityDescription.insertNewObject(forEntityName: "CDMessage", into: context)
+            message.setValuesForKeys([
+                "id": "m-1", "orgId": "dev", "subject": "Alt", "isRead": false, "mkdate": now, "chdate": now
+            ])
+            try context.save()
+            try coordinator.remove(store)
+
+            let current = PersistenceController(inMemory: true).container.managedObjectModel
+            let container = NSPersistentContainer(name: "StudApp", managedObjectModel: current)
+            let description = NSPersistentStoreDescription(url: storeURL)
+            description.shouldInferMappingModelAutomatically = true
+            description.shouldMigrateStoreAutomatically = true
+            container.persistentStoreDescriptions = [description]
+            var loadError: Error?
+            container.loadPersistentStores { _, error in loadError = error }
+            XCTAssertNil(loadError, "Lightweight migration 12 → 13 failed: \(String(describing: loadError))")
+
+            let rows = try container.viewContext.fetch(NSFetchRequest<NSManagedObject>(entityName: "CDCourse"))
+            XCTAssertEqual(rows.compactMap { $0.value(forKey: "title") as? String }, ["Analysis"])
+            XCTAssertEqual(rows.first?.value(forKey: "colorGroup") as? Int, 2)
+            let row = try XCTUnwrap(rows.first)
+            XCTAssertNil(row.value(forKey: "avatarURL"))
+            row.setValue("https://studip.example/pictures/course/c-1_medium.webp", forKey: "avatarURL")
+
+            let messages = try container.viewContext.fetch(NSFetchRequest<NSManagedObject>(entityName: "CDMessage"))
+            XCTAssertEqual(messages.compactMap { $0.value(forKey: "subject") as? String }, ["Alt"])
+            let migrated = try XCTUnwrap(messages.first)
+            XCTAssertNil(migrated.value(forKey: "senderName"))
+            migrated.setValue("Ada Lovelace", forKey: "senderName")
+            XCTAssertNoThrow(try container.viewContext.save())
+        }
+
         /// Version 11 adds the cancelled flag to events.
         func test_version10Store_migratesLightweight_addsCancelledFlag() throws {
             let storeURL = self.storeDirectory.appendingPathComponent("StudApp10.sqlite")

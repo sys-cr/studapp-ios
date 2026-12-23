@@ -40,6 +40,8 @@ struct CoursesView: View {
     let onSelect: (CourseListItem) -> Void
     /// Long press → colour of the course; `nil` hides the entry.
     var onChangeColor: ((CourseListItem) -> Void)?
+    /// Loads the courses' own pictures; `nil` leaves the monograms.
+    var pictures: CoursePictureSource?
     nonisolated let onSelectSemester: @Sendable (String) async -> Void
     let onRetry: @Sendable () async -> Void
 
@@ -241,7 +243,7 @@ struct CoursesView: View {
             Button {
                 self.onSelect(course)
             } label: {
-                CourseListRow(course: course)
+                CourseListRow(course: course, pictures: self.pictures)
                     .background(Self.cardBackground)
             }
             .buttonStyle(.plain)
@@ -334,7 +336,7 @@ struct CoursesView: View {
 /// Single course row with avatar, title, lecturer, semester, and unread badge.
 ///
 /// Component choice:
-///   - `StudAppCourseAvatar` (StudIpUI) – circle + monogram
+///   - ``CourseAvatar`` – the course's picture or its monogram
 ///   - Title + subtitle as HStack/VStack – no `StudAppListRow` reuse,
 ///     because we want the avatar flush left, not the list icon.
 ///     All tokens come from `StudIpUI/DesignTokens`.
@@ -347,12 +349,15 @@ struct CoursesView: View {
 /// the brand color.
 struct CourseListRow: View {
     let course: CourseListItem
+    let pictures: CoursePictureSource?
 
     var body: some View {
         HStack(spacing: Spacing.m) {
-            StudAppCourseAvatar(
+            CourseAvatar(
                 backgroundColor: self.avatarColor,
-                monogram: self.course.monogram
+                monogram: self.course.monogram,
+                url: self.course.avatarURL,
+                source: self.pictures
             )
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {

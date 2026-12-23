@@ -142,16 +142,24 @@ public enum AppLanguagePreference {
     ///
     /// Writes only on a change, so the UserDefaults backing store does
     /// not churn on every launch.
-    public static func applyOnLaunch(defaults: UserDefaults = .standard) {
-        let current = defaults.array(forKey: self.appleLanguagesKey) as? [String] ?? []
+    ///
+    /// - Parameters:
+    ///   - defaults: The store that holds the preference.
+    ///   - domain: The name of the app's own domain in `defaults`. Only an
+    ///     entry there is a language set for the app; a lookup through
+    ///     `defaults` also finds the system list.
+    public static func applyOnLaunch(
+        defaults: UserDefaults = .standard,
+        domain: String? = Bundle.main.bundleIdentifier
+    ) {
+        let ownEntries = domain.flatMap { defaults.persistentDomain(forName: $0) }
+        let current = ownEntries?[self.appleLanguagesKey] as? [String] ?? []
         let applied = defaults.string(forKey: self.appliedKey)
         let resolved = (defaults.string(forKey: self.resolvedKey)).flatMap { $0.isEmpty ? nil : $0 }
 
         if defaults.bool(forKey: self.followKey), let lang = resolved {
             if current.first != lang {
                 defaults.set([lang], forKey: self.appleLanguagesKey)
-            }
-            if applied != lang {
                 defaults.set(lang, forKey: self.appliedKey)
             }
             return

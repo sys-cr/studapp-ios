@@ -72,7 +72,7 @@
             self.makeService(scheduler: scheduler, sessions: StubSessionRepository(mode: .signedOut)).register()
 
             try scheduler.fire(BackgroundSyncIdentifiers.appRefresh, task: task)
-            await task.waitForCompletion()
+            try await task.waitForCompletion()
             task.expirationHandler?()
 
             XCTAssertEqual(task.completions, [true], "a late expiration must not complete a second time")
@@ -87,7 +87,7 @@
             self.makeService(scheduler: scheduler, sessions: sessions, watchdogTimeout: 0.1).register()
 
             try scheduler.fire(BackgroundSyncIdentifiers.appRefresh, task: task)
-            await task.waitForCompletion()
+            try await task.waitForCompletion()
             task.expirationHandler?()
 
             XCTAssertEqual(task.completions, [false])
@@ -98,7 +98,7 @@
             let scheduler = SpyScheduler()
             let task = FakeTask()
             let sessions = StubSessionRepository(mode: .stuck)
-            self.makeService(scheduler: scheduler, sessions: sessions, watchdogTimeout: 30).register()
+            self.makeService(scheduler: scheduler, sessions: sessions).register()
 
             try scheduler.fire(BackgroundSyncIdentifiers.appRefresh, task: task)
             let expire = try XCTUnwrap(task.expirationHandler)
@@ -156,10 +156,12 @@
 
         // MARK: - Fixtures
 
+        /// The default watchdog outlasts every wait of these tests, so only a
+        /// test that shortens it sees it fire.
         private func makeService(
             scheduler: SpyScheduler,
             sessions: StubSessionRepository = StubSessionRepository(mode: .signedOut),
-            watchdogTimeout: TimeInterval = 25,
+            watchdogTimeout: TimeInterval = 600,
             fetch: @escaping ActivityNotificationPoller.Fetch = { _, _, _ in nil }
         ) -> BackgroundSyncService {
             let controller = PersistenceController(inMemory: true)
@@ -251,14 +253,18 @@
             self.lock.withLock { self.recorded.append(success) }
         }
 
-        /// Polls; the completion arrives from a detached task at background
-        /// priority, which a loaded simulator can hold back for seconds.
-        func waitForCompletion(timeout: Duration = .seconds(40)) async {
+        /// Polls until the task is completed. Throws when that never happens:
+        /// going on would let the expiration handler a test calls next report
+        /// in place of the run.
+        func waitForCompletion(timeout: Duration = .seconds(60)) async throws {
             let deadline = ContinuousClock.now + timeout
-            while self.completions.isEmpty, ContinuousClock.now < deadline {
-                try? await Task.sleep(nanoseconds: 10_000_000)
+            while self.completions.isEmpty {
+                guard ContinuousClock.now < deadline else { throw NotCompleted() }
+                try await Task.sleep(nanoseconds: 10_000_000)
             }
         }
+
+        struct NotCompleted: Error {}
     }
 
     /// Session store that is signed in or out, or whose read hangs until

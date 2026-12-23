@@ -216,6 +216,42 @@
             XCTAssertNoThrow(try container.viewContext.save())
         }
 
+        /// Version 14 notes in which discussions the person wrote and which
+        /// they subscribed to.
+        func test_version13Store_migratesLightweight_addsForumMarks() throws {
+            let storeURL = self.storeDirectory.appendingPathComponent("StudApp13.sqlite")
+            let momd = try XCTUnwrap(PersistenceController.modelURL)
+            let legacy = try XCTUnwrap(NSManagedObjectModel(contentsOf: momd.appendingPathComponent("StudApp 13.mom")))
+            XCTAssertNil(legacy.entitiesByName["CDForumDiscussion"]?.attributesByName["isMine"])
+            let coordinator = NSPersistentStoreCoordinator(managedObjectModel: legacy)
+            let store = try coordinator.addPersistentStore(type: .sqlite, at: storeURL)
+            let context = NSManagedObjectContext(.mainQueue)
+            context.persistentStoreCoordinator = coordinator
+            let now = Date()
+            NSEntityDescription.insertNewObject(forEntityName: "CDForumDiscussion", into: context).setValuesForKeys([
+                "id": "d-1", "orgId": "dev", "courseId": "c-1", "title": "Frage", "mkdate": now, "chdate": now
+            ])
+            try context.save()
+            try coordinator.remove(store)
+
+            let current = PersistenceController(inMemory: true).container.managedObjectModel
+            let container = NSPersistentContainer(name: "StudApp", managedObjectModel: current)
+            let description = NSPersistentStoreDescription(url: storeURL)
+            description.shouldInferMappingModelAutomatically = true
+            description.shouldMigrateStoreAutomatically = true
+            container.persistentStoreDescriptions = [description]
+            var loadError: Error?
+            container.loadPersistentStores { _, error in loadError = error }
+            XCTAssertNil(loadError, "Lightweight migration 13 → 14 failed: \(String(describing: loadError))")
+
+            let rows = try container.viewContext.fetch(
+                NSFetchRequest<NSManagedObject>(entityName: "CDForumDiscussion")
+            )
+            XCTAssertEqual(rows.compactMap { $0.value(forKey: "title") as? String }, ["Frage"])
+            XCTAssertEqual(rows.first?.value(forKey: "isMine") as? Bool, false)
+            XCTAssertEqual(rows.first?.value(forKey: "isSubscribed") as? Bool, false)
+        }
+
         /// Version 11 adds the cancelled flag to events.
         func test_version10Store_migratesLightweight_addsCancelledFlag() throws {
             let storeURL = self.storeDirectory.appendingPathComponent("StudApp10.sqlite")

@@ -71,6 +71,10 @@ enum CoursesNavTarget: Hashable {
     /// the page can offer it when the API denies the read route.
     case courseForum(courseId: String, courseTitle: String, webForumURL: URL?)
 
+    /// The forums of all current courses – the user tapped the forum tile
+    /// above the course list.
+    case forumOverview
+
     /// One forum discussion – the user tapped a thread in the forum list.
     /// Pushes the postings timeline with the reply composer. `webForumURL`
     /// travels on for the same fallback.

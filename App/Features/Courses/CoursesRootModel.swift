@@ -30,6 +30,11 @@ final class CoursesRootModel {
     /// is read, and for a site that does not switch it off.
     private(set) var isCatalogueAvailable = true
 
+    /// Whether the course list leads to the forums of all courses: not where
+    /// the site switched the forum off, nor before Stud.IP 6.1, where the app
+    /// cannot read any. `false` until the organisation is read.
+    private(set) var isForumOverviewAvailable = false
+
     private let loadCurrentRole: () async -> GlobalRole?
     private let organizationProvider: @MainActor () async -> Organization?
     private let clientProvider: @MainActor (String) async throws -> JsonApiClient
@@ -91,6 +96,14 @@ final class CoursesRootModel {
         self.showsViewModePicker ? selected : .enrolled
     }
 
+    /// The course's forum on the Stud.IP website.
+    func webForumURL(courseId: String) async -> URL? {
+        guard let organization = await self.organizationProvider(), let root = organization.studIpWebRoot else {
+            return nil
+        }
+        return ForumWebPage.url(courseId: courseId, below: root, studipVersion: organization.studipVersion)
+    }
+
     /// Loads the global role. Errors leave the previous value untouched.
     func loadRole() async {
         guard let role = await self.loadCurrentRole() else { return }
@@ -98,10 +111,13 @@ final class CoursesRootModel {
     }
 
     /// Reads from the signed-in organisation whether the site offers the
-    /// catalogue. Without an organisation the previous value stays.
-    func loadCatalogueAvailability() async {
+    /// catalogue and forums the app can read. Without an organisation the
+    /// previous values stay.
+    func loadAvailability() async {
         guard let organization = await self.organizationProvider() else { return }
         self.isCatalogueAvailable = CourseCatalogueCapability.isAvailable(for: organization)
+        self.isForumOverviewAvailable = organization.switchedOffFeatures.contains("forum") == false
+            && ForumWebPage.hasRedesignedForum(organization.studipVersion)
     }
 
     /// Wires the catalogue providers and the current semester list. Safe to

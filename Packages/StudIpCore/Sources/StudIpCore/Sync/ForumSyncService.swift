@@ -62,10 +62,17 @@ public actor ForumSyncService {
     /// Pulls all discussions of a course and reconciles them into the cache.
     /// Throws on failure so the caller can show an error or fall back to web.
     public func syncDiscussions(courseId: String, orgId: String) async throws {
-        try await self.tracked { try await self.pullDiscussions(courseId: courseId, orgId: orgId) }
+        try await self.tracked { try await self.pullDiscussions(courseId: courseId, orgId: orgId, withMarks: false) }
     }
 
-    private func pullDiscussions(courseId: String, orgId: String) async throws {
+    /// Like ``syncDiscussions(courseId:orgId:)``, and notes in which
+    /// discussions the person wrote and which they subscribed to. A mark the
+    /// server does not tell right now stays as it was.
+    public func syncMarkedDiscussions(courseId: String, orgId: String) async throws {
+        try await self.tracked { try await self.pullDiscussions(courseId: courseId, orgId: orgId, withMarks: true) }
+    }
+
+    private func pullDiscussions(courseId: String, orgId: String, withMarks: Bool) async throws {
         let epoch = self.sessionEpoch.current
         let client = try await self.clientProvider(orgId)
         let resources: [ForumDiscussionResource]
@@ -81,16 +88,23 @@ public actor ForumSyncService {
             try? await self.store([], courseId: courseId, orgId: orgId)
             throw error
         }
+        // An empty forum has nothing to mark, so it costs one request.
+        let marks = withMarks && resources.isEmpty == false
+            ? await Marks.fetch(courseId: courseId, discussions: resources, client: client)
+            : Marks()
         let cached = await (try? self.discussionRepository.all(forCourseId: courseId, orgId: orgId)) ?? []
-        let authors = cached.reduce(into: [String: ForumAuthor]()) { $0[$1.id] = $1.author }
+        let known = Dictionary(cached.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let types = Self.discussionTypes(from: included)
         let domain = resources.map { resource in
             ForumDiscussion.from(
                 resource: resource,
                 orgId: orgId,
                 courseId: courseId,
-                author: authors[resource.id],
+                author: known[resource.id]?.author,
                 discussionType: resource.discussionTypeId.flatMap { types[$0] }
+            ).with(
+                isMine: marks.mine?.contains(resource.id) ?? known[resource.id]?.isMine ?? false,
+                isSubscribed: marks.subscribed?.contains(resource.id) ?? known[resource.id]?.isSubscribed ?? false
             )
         }
         try self.sessionEpoch.check(epoch)
@@ -343,6 +357,64 @@ public actor ForumSyncService {
             case let .string(id)? = data["id"]
         else { return nil }
         return id
+    }
+}
+
+// MARK: - Marks
+
+private extension ForumSyncService {
+    /// Discussion ids by what the person has to do with them; `nil` where
+    /// the server did not tell. The list can do without, so a failure is
+    /// neither thrown nor reported.
+    struct Marks {
+        var mine: Set<String>?
+        var subscribed: Set<String>?
+
+        static func fetch(
+            courseId: String,
+            discussions: [ForumDiscussionResource],
+            client: JsonApiClient
+        ) async -> Marks {
+            async let mine = Self.mine(courseId: courseId, client: client)
+            async let subscriptions = Self.subscriptions(courseId: courseId, client: client)
+            let active = await subscriptions
+            return await Marks(
+                mine: mine,
+                // A subscription to the discussion itself outweighs the one
+                // to its topic.
+                subscribed: active.map { active in
+                    Set(discussions.filter { discussion in
+                        active[discussion.id] ?? discussion.topicId.flatMap { active[$0] } ?? false
+                    }.map(\.id))
+                }
+            )
+        }
+
+        private static func mine(courseId: String, client: JsonApiClient) async -> Set<String>? {
+            let resources = try? await ServerProblemHold.silently {
+                let userId = try await client.currentUserId()
+                return try await client.fetchAllPages(
+                    ForumDiscussionResource.self,
+                    at: "courses/\(courseId)/forum-discussions",
+                    filters: ["user-ids": userId]
+                ).resources
+            }
+            return resources.map { Set($0.map(\.id)) }
+        }
+
+        /// Discussion or topic id → whether its notifications are on.
+        private static func subscriptions(courseId: String, client: JsonApiClient) async -> [String: Bool]? {
+            let resources = try? await ServerProblemHold.silently {
+                try await client.fetchAllPages(
+                    ForumSubscriptionResource.self,
+                    at: "courses/\(courseId)/forum-subscriptions",
+                    includes: ["subject"]
+                ).resources
+            }
+            return resources?.reduce(into: [:]) { active, subscription in
+                if let subject = subscription.subjectId { active[subject] = subscription.isActive }
+            }
+        }
     }
 }
 

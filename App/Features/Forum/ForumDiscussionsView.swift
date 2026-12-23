@@ -182,10 +182,12 @@ struct ForumDiscussionsView: View {
 // MARK: - Row
 
 /// One discussion as a card: type + title, then author, activity and counts.
-private struct ForumDiscussionRow: View {
+struct ForumDiscussionRow: View {
     let discussion: ForumDiscussion
     let postingsCount: Int
     let unreadCount: Int
+    /// The discussion's course, where the list spans several.
+    var courseTitle: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
@@ -225,6 +227,13 @@ private struct ForumDiscussionRow: View {
                 }
             }
 
+            if let courseTitle {
+                Text(verbatim: courseTitle)
+                    .font(StudAppFont.footnote)
+                    .foregroundStyle(StudAppColor.textSecondary)
+                    .multilineTextAlignment(.leading)
+            }
+
             Text(verbatim: self.discussion.title)
                 .font(StudAppFont.headline)
                 .foregroundStyle(.primary)
@@ -245,6 +254,8 @@ private struct ForumDiscussionRow: View {
                     Image(systemName: "text.bubble")
                 }
                 .labelStyle(.titleAndIcon)
+                // The name gives way first; a wrapped number reads as two.
+                .fixedSize()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("feat.forum.postings.a11y \(self.postingsCount)"))
             }

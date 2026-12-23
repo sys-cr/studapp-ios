@@ -108,6 +108,22 @@ App nicht freigegeben.
 
 ---
 
+## Schutz vor nachgebauten Apps
+
+Die Stud.App ist freie Software: Jede Person darf sie verändern und weitergeben. Damit sich
+eine veränderte oder nachgebaute App nicht als Stud.App ausgeben kann, kann deine Hochschule
+verlangen, dass die App ihre Echtheit nachweist. Die App erzeugt dann beim Verbinden einen
+Schlüssel in der Sicherheits-Hardware deines iPhones, lässt ihn einmal von Apple bestätigen
+(App Attest) und unterschreibt damit jede Erneuerung ihres Zugangs. Dieser Schutz setzt die
+App aus dem App Store und ein unverändertes Betriebssystem voraus. Für selbst gebaute Apps
+und auf Geräten mit verändertem Betriebssystem kann er nicht gewährleistet werden; je nach
+Einstellung deiner Hochschule kann sich eine solche App nicht verbinden. Installiere die
+Stud.App nur aus dem App Store, und gib deine Zugangsdaten nur auf der Anmeldeseite deiner
+Hochschule ein.
+
+Meldet die App, dass deine Hochschule eine aktuelle Stud.App verlangt, aktualisiere sie im App
+Store und verbinde sie neu.
+
 ## Barrierefreiheit
 
 Die App erfüllt WCAG 2.2 AA und die Apple-Accessibility-Vorgaben: VoiceOver,
@@ -220,6 +236,20 @@ app.
 → More: [Profile & settings](profil-und-einstellungen.md#english)
 
 ---
+
+### Protection against copied apps
+
+Stud.App is free software: anyone may modify and share it. So that a modified or copied app
+cannot pass itself off as Stud.App, your university can require the app to prove that it is
+genuine. The app then creates a key in your iPhone's security hardware when connecting, has
+Apple confirm it once (App Attest) and signs every renewal of its access with it. This
+protection requires the app from the App Store and an unmodified operating system. It cannot
+be guaranteed for self-built apps or on devices with a modified operating system; depending
+on your university's settings, such an app may not be able to connect. Install Stud.App only
+from the App Store, and enter your login details only on your university's sign-in page.
+
+If the app says that your university requires an up-to-date Stud.App, update it in the App
+Store and connect it again.
 
 ### Accessibility
 

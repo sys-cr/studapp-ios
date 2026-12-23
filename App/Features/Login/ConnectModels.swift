@@ -183,6 +183,14 @@ enum ConnectNotice: String, Equatable {
     case connectBlocked = "connect.notice.connect_blocked"
     /// ``accessPrivileged`` while connecting: there was no data to delete.
     case connectPrivileged = "connect.notice.connect_privileged"
+    /// The site requires the app check and the app sent no proof: update it.
+    case accessAttestationRequired = "connect.notice.access_attestation_required"
+    /// The app or the device could not prove to be the Stud.App.
+    case accessAttestationInvalid = "connect.notice.access_attestation_invalid"
+    /// ``accessAttestationRequired`` while connecting.
+    case connectAttestationRequired = "connect.notice.connect_attestation_required"
+    /// ``accessAttestationInvalid`` while connecting.
+    case connectAttestationInvalid = "connect.notice.connect_attestation_invalid"
 
     /// The notice for a session that ended because the plugin keeps the
     /// person out of the app.
@@ -190,6 +198,8 @@ enum ConnectNotice: String, Equatable {
         switch refusal {
         case .blocked: self = .accessBlocked
         case .privileged: self = .accessPrivileged
+        case .attestationRequired: self = .accessAttestationRequired
+        case .attestationInvalid: self = .accessAttestationInvalid
         }
     }
 
@@ -204,17 +214,24 @@ enum ConnectNotice: String, Equatable {
         case let error as JsonApiError: error.appAccessRefusal
         default: nil
         }
-        switch refusal {
-        case .blocked: self = .connectBlocked
-        case .privileged: self = .connectPrivileged
-        case nil: return nil
-        }
+        guard let refusal, let notice = Self.whileConnecting[refusal] else { return nil }
+        self = notice
     }
+
+    /// The notice of each refusal while connecting: there was no data to delete.
+    private static let whileConnecting: [AccessRefusal: ConnectNotice] = [
+        .blocked: .connectBlocked,
+        .privileged: .connectPrivileged,
+        .attestationRequired: .connectAttestationRequired,
+        .attestationInvalid: .connectAttestationInvalid
+    ]
 
     /// Whether the notice is about the person's app access at one site.
     var isAccessRefusal: Bool {
         switch self {
-        case .accessBlocked, .accessPrivileged, .connectBlocked, .connectPrivileged: true
+        case .accessBlocked, .accessPrivileged, .connectBlocked, .connectPrivileged,
+             .accessAttestationRequired, .accessAttestationInvalid,
+             .connectAttestationRequired, .connectAttestationInvalid: true
         case .deviceRemoved, .reconnect: false
         }
     }

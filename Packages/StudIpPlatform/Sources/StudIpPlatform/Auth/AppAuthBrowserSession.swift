@@ -93,6 +93,12 @@
         }
     }
 
+    /// The authorization response handed to the task that runs the code
+    /// exchange. AppAuth's response objects are immutable after creation.
+    private struct UncheckedResponse: @unchecked Sendable {
+        let value: OIDAuthorizationResponse
+    }
+
     /// AppAuth-iOS-backed browser auth session for iPhone/iPad.
     ///
     /// **Threading:** the underlying `OIDAuthorizationService.present(_:presenting:callback:)` API
@@ -130,6 +136,16 @@
             configuration: OAuth2Configuration,
             scopes: [String]
         ) async throws -> OAuth2Tokens {
+            try await self.authorize(configuration: configuration, scopes: scopes, tokenParameters: { [:] })
+        }
+
+        /// The flow with more fields in the code exchange, produced once the
+        /// browser returned the code.
+        public func authorize(
+            configuration: OAuth2Configuration,
+            scopes: [String],
+            tokenParameters: @escaping TokenParameters
+        ) async throws -> OAuth2Tokens {
             let request = Self.buildAuthorizationRequest(
                 configuration: configuration,
                 scopes: scopes
@@ -148,7 +164,7 @@
             // follow a redirect to another origin with a body.
             OIDURLSessionProvider.setSession(URLSession.studAppHardened)
             // AppAuth automatically sets code_challenge_method=S256 (PKCE).
-            return try await self.runAuthorizationFlow(request: request)
+            return try await self.runAuthorizationFlow(request: request, tokenParameters: tokenParameters)
         }
 
         private static func buildAuthorizationRequest(
@@ -171,7 +187,8 @@
         }
 
         private func runAuthorizationFlow(
-            request: OIDAuthorizationRequest
+            request: OIDAuthorizationRequest,
+            tokenParameters: @escaping TokenParameters
         ) async throws -> OAuth2Tokens {
             // Once-guard around the continuation. Two paths can resume
             // it: (a) the AppAuth callback, (b) Task-cancellation that
@@ -228,13 +245,12 @@
                             // Null out the session token as soon as the
                             // callback runs so the browser sheet is
                             // released cleanly.
-                            self?.lock.lock()
-                            self?.currentAgentSession = nil
-                            self?.lock.unlock()
+                            self?.lock.withLock { self?.currentAgentSession = nil }
                             Self.exchangeCode(
                                 authorizationResponse: response,
                                 error: error,
                                 appVersion: appVersion,
+                                tokenParameters: tokenParameters,
                                 box: box
                             )
                         }
@@ -282,6 +298,7 @@
             authorizationResponse: OIDAuthorizationResponse?,
             error: Error?,
             appVersion: String?,
+            tokenParameters: @escaping TokenParameters,
             box: ContinuationBox
         ) {
             if let error {
@@ -295,18 +312,36 @@
                 ))
                 return
             }
-            let tokenRequest: OIDTokenRequest
+            // Checked before the extra fields are made: a response that must
+            // not reach the token endpoint needs no attestation either.
             do {
-                tokenRequest = try self.checkedTokenRequest(for: authorizationResponse, appVersion: appVersion)
+                _ = try self.checkedTokenRequest(for: authorizationResponse, appVersion: appVersion)
             } catch {
                 box.resume(throwing: error)
                 return
             }
-            OIDAuthorizationService.perform(
-                tokenRequest,
-                originalAuthorizationResponse: authorizationResponse
-            ) { tokenResponse, error in
-                self.deliverAuthResult(tokenResponse: tokenResponse, error: error, box: box)
+            // The extra fields (device, attestation) are made now, so a
+            // challenge does not age while the person signs in.
+            let response = UncheckedResponse(value: authorizationResponse)
+            Task {
+                let parameters = await tokenParameters()
+                let tokenRequest: OIDTokenRequest
+                do {
+                    tokenRequest = try self.checkedTokenRequest(
+                        for: response.value,
+                        appVersion: appVersion,
+                        additionalParameters: parameters
+                    )
+                } catch {
+                    box.resume(throwing: error)
+                    return
+                }
+                OIDAuthorizationService.perform(
+                    tokenRequest,
+                    originalAuthorizationResponse: response.value
+                ) { tokenResponse, error in
+                    self.deliverAuthResult(tokenResponse: tokenResponse, error: error, box: box)
+                }
             }
         }
 
@@ -321,7 +356,8 @@
         /// cannot catch – so the code is checked here before that call.
         static func checkedTokenRequest(
             for authorizationResponse: OIDAuthorizationResponse,
-            appVersion: String? = nil
+            appVersion: String? = nil,
+            additionalParameters: [String: String] = [:]
         ) throws -> OIDTokenRequest {
             let issuer = authorizationResponse.additionalParameters?["iss"] as? String
             let authorizeUrl = authorizationResponse.request.configuration.authorizationEndpoint
@@ -336,7 +372,7 @@
             }
             guard let code = authorizationResponse.authorizationCode, !code.isEmpty,
                   let tokenRequest = authorizationResponse.tokenExchangeRequest(
-                      withAdditionalParameters: nil,
+                      withAdditionalParameters: additionalParameters.isEmpty ? nil : additionalParameters,
                       additionalHeaders: appVersion.map { [AppVersionHeader.name: $0] }
                   )
             else {
@@ -407,9 +443,10 @@
             let nsError = error as NSError
 
             // The answer of the plugin's token endpoint to a person who may
-            // not use the app: the OAuth error names the reason next to it.
-            let answer = nsError.userInfo[OIDOAuthErrorResponseErrorKey] as? [String: Any]
-            if let refusal = AccessRefusal(appConnectCode: answer?[AccessRefusal.tokenErrorMember] as? String) {
+            // not use the app, or to an app that could not prove to be the
+            // Stud.App: the OAuth error names the reason.
+            if let answer = nsError.userInfo[OIDOAuthErrorResponseErrorKey] as? [String: Any],
+               let refusal = AccessRefusal(tokenErrorDocument: answer) {
                 return .accessRefused(refusal)
             }
 

@@ -38,6 +38,8 @@ public actor OAuth2AuthService: AuthService {
     private let configurationProvider: @Sendable (String) async throws -> OAuth2Configuration
     /// The app's version, announced to the token endpoint.
     private let appVersion: String?
+    /// The app's proof for sites that ask for one (discovery `attestation`).
+    private let attestor: any DeviceAttesting
     private var sessionExpirationHandler: SessionExpirationHandler?
     private var accessRefusedHandler: AccessRefusedHandler?
     /// Session generation per org. Logout and a new sign-in bump it; a
@@ -65,12 +67,15 @@ public actor OAuth2AuthService: AuthService {
     ///       OAuth2Configuration/init(organization:).
     ///   - appVersion: The app's version, announced with every request to
     ///       the token endpoint; `nil` leaves it out.
+    ///   - attestor: The app's proof (App Attest) for sites that ask for
+    ///       one; by default none.
     public init(
         storage: any TokenStorage,
         coordinator: TokenRefreshCoordinator = TokenRefreshCoordinator(),
         urlSession: URLSession = .studAppHardened,
         browserSession: (any BrowserAuthSession)? = nil,
         appVersion: String? = nil,
+        attestor: any DeviceAttesting = NoDeviceAttestor(),
         configurationProvider: @Sendable @escaping (String) async throws -> OAuth2Configuration
     ) {
         self.storage = storage
@@ -78,6 +83,7 @@ public actor OAuth2AuthService: AuthService {
         self.urlSession = urlSession
         self.browserSession = browserSession
         self.appVersion = appVersion
+        self.attestor = attestor
         self.configurationProvider = configurationProvider
     }
 
@@ -85,6 +91,17 @@ public actor OAuth2AuthService: AuthService {
 
     /// Runs the interactive browser login for the organization and stores the resulting tokens.
     public func authorize(organization: Organization) async throws -> OAuth2Tokens {
+        try await self.authorize(organization: organization, device: nil)
+    }
+
+    /// The browser login of a site with app-connect: the code exchange names
+    /// the device and carries the app's attestation when the site asks for
+    /// one.
+    public func authorize(organization: Organization, device: DeviceIdentity) async throws -> OAuth2Tokens {
+        try await self.authorize(organization: organization, device: Optional(device))
+    }
+
+    private func authorize(organization: Organization, device: DeviceIdentity?) async throws -> OAuth2Tokens {
         guard let browserSession else {
             throw AuthError.notImplementedYet(
                 reason: "OAuth2AuthService was initialised without a BrowserAuthSession – " +
@@ -99,14 +116,37 @@ public actor OAuth2AuthService: AuthService {
         // Scopes come from the domain model (Organization), not from the
         // OAuth2Configuration – the configuration only encapsulates the static
         // endpoints + ClientId + RedirectURI.
-        let tokens = try await browserSession.authorize(
-            configuration: config,
-            scopes: organization.oauth2Scopes
-        )
+        let tokens: OAuth2Tokens
+        let sent = SentAttestation()
+        if let device {
+            let attestor = self.attestor
+            let orgId = organization.id
+            let attestation = organization.attestation
+            tokens = try await browserSession.authorize(
+                configuration: config,
+                scopes: organization.oauth2Scopes,
+                tokenParameters: {
+                    let fields = await attestor.attestationFields(orgId: orgId, attestation: attestation)
+                    sent.set(fields)
+                    var parameters = [
+                        "device_id": device.deviceId,
+                        "device_name": device.name,
+                        "platform": DeviceIdentity.platform
+                    ]
+                    for (name, value) in fields.pairs {
+                        parameters[name] = value
+                    }
+                    return parameters
+                }
+            )
+        } else {
+            tokens = try await browserSession.authorize(configuration: config, scopes: organization.oauth2Scopes)
+        }
         // The user cancelled while the code exchange was still running: a
         // sign-in nobody waits for any more must not leave tokens behind.
         guard Task.isCancelled == false else { throw AuthError.userCancelled }
         try await self.storeSignIn(tokens, for: organization.id)
+        self.attestor.accepted(sent.value, orgId: organization.id)
         return tokens
     }
 
@@ -117,7 +157,16 @@ public actor OAuth2AuthService: AuthService {
         for organization: Organization,
         device: DeviceIdentity
     ) async throws -> PairingResult {
-        var request = PairingGrant.request(code: code, organization: organization, device: device)
+        let attestation = await self.attestor.attestationFields(
+            orgId: organization.id,
+            attestation: organization.attestation
+        )
+        var request = PairingGrant.request(
+            code: code,
+            organization: organization,
+            device: device,
+            attestation: attestation
+        )
         request.announceAppVersion(self.appVersion)
         let data: Data
         let response: URLResponse
@@ -140,6 +189,7 @@ public actor OAuth2AuthService: AuthService {
         }
         guard Task.isCancelled == false else { throw AuthError.userCancelled }
         try await self.storeSignIn(tokens, for: organization.id)
+        self.attestor.accepted(attestation, orgId: organization.id)
         return PairingResult(tokens: tokens, confirmedNoticeVersion: PairingGrant.confirmedNoticeVersion(in: data))
     }
 
@@ -161,6 +211,7 @@ public actor OAuth2AuthService: AuthService {
         let generation = self.generations[orgId, default: 0]
         let epoch = SessionEpoch.shared.current
         let appVersion = self.appVersion
+        let attestor = self.attestor
 
         do {
             return try await self.coordinator.refresh(orgId: orgId) {
@@ -172,14 +223,25 @@ public actor OAuth2AuthService: AuthService {
                     throw AuthError.invalidGrant
                 }
 
+                // The site's proof of the device: an assertion with its key,
+                // or a key added under `observe`.
+                let proof = await attestor.refreshFields(
+                    orgId: orgId,
+                    clientId: config.clientId,
+                    refreshToken: refreshToken,
+                    attestation: config.attestation
+                )
+
                 // POST to the token endpoint
                 let newTokens = try await Self.performRefresh(
                     refreshToken: refreshToken,
                     config: config,
                     appVersion: appVersion,
+                    proof: proof,
                     using: urlSession,
                     preservingSubFrom: current
                 )
+                attestor.accepted(proof, orgId: orgId)
 
                 // Persist – unless the session ended while the request ran.
                 try await self.persistRefreshed(newTokens, for: orgId, generation: generation)
@@ -334,6 +396,7 @@ public actor OAuth2AuthService: AuthService {
         refreshToken: String,
         config: OAuth2Configuration,
         appVersion: String?,
+        proof: AttestationFields,
         using urlSession: URLSession,
         preservingSubFrom previous: OAuth2Tokens
     ) async throws -> OAuth2Tokens {
@@ -343,13 +406,11 @@ public actor OAuth2AuthService: AuthService {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.announceAppVersion(appVersion)
 
-        var components = URLComponents()
-        components.queryItems = [
-            URLQueryItem(name: "grant_type", value: "refresh_token"),
-            URLQueryItem(name: "refresh_token", value: refreshToken),
-            URLQueryItem(name: "client_id", value: config.clientId)
-        ]
-        request.httpBody = components.query?.data(using: .utf8)
+        request.httpBody = Data(FormEncoding.encode([
+            ("grant_type", "refresh_token"),
+            ("refresh_token", refreshToken),
+            ("client_id", config.clientId)
+        ] + proof.pairs).utf8)
 
         let data: Data
         let response: URLResponse
@@ -379,85 +440,5 @@ public actor OAuth2AuthService: AuthService {
         }
 
         return try self.parseTokenResponse(data, fallbackRefreshToken: refreshToken, sub: previous.sub)
-    }
-
-    /// Markers of league/oauth2-server's grant and client errors. Stud.IP
-    /// (6.2 and later) does not catch `OAuthServerException` at the token
-    /// endpoint, so the error arrives as its generic HTML 500 page – which
-    /// still carries the exception message, in production as in development.
-    static let deadGrantMarkers = [
-        "refresh token is invalid", // invalidRefreshToken, invalidGrant
-        "Client authentication failed", // invalidClient
-        "OAuthServerException" // development page with stack trace
-    ]
-
-    /// True when a failed token response means the grant is dead and the
-    /// session cannot be refreshed any more.
-    ///
-    /// Only a response that names the OAuth error counts. A bare HTML 500 –
-    /// maintenance page, PHP fatal, database outage, reverse proxy – is a
-    /// server hiccup: tearing the session down then would sign out every
-    /// user of the university at once and wipe their offline data.
-    static func isDeadGrantResponse(status: Int, body: Data) -> Bool {
-        let text = String(decoding: body, as: UTF8.self)
-        switch status {
-        case 400, 401:
-            // league/oauth2-server reports a revoked or unknown refresh token
-            // as `invalid_request` with this description – the answer of the
-            // app-connect token endpoint once the device was removed.
-            return text.contains("invalid_grant") || text.contains("invalid_client")
-                || text.localizedCaseInsensitiveContains("refresh token is invalid")
-        case 500:
-            return self.deadGrantMarkers.contains { text.localizedCaseInsensitiveContains($0) }
-        default:
-            return false
-        }
-    }
-
-    private static func parseTokenResponse(
-        _ data: Data,
-        fallbackRefreshToken: String?,
-        sub: String?
-    ) throws -> OAuth2Tokens {
-        // Wire format: RFC 6749 §5.1 (access_token, refresh_token, expires_in,
-        // token_type, scope). CodingKeys map snake_case wire names to camelCase
-        // Swift properties so the lint identifier-name rule stays happy.
-        struct TokenResponse: Decodable {
-            let accessToken: String
-            let refreshToken: String?
-            let expiresIn: TimeInterval?
-            let tokenType: String?
-            let scope: String?
-
-            enum CodingKeys: String, CodingKey {
-                case accessToken = "access_token"
-                case refreshToken = "refresh_token"
-                case expiresIn = "expires_in"
-                case tokenType = "token_type"
-                case scope
-            }
-        }
-
-        let parsed: TokenResponse
-        do {
-            parsed = try JSONDecoder().decode(TokenResponse.self, from: data)
-        } catch {
-            throw AuthError.malformedResponse(reason: "JSON-Parse fehlgeschlagen: \(error)")
-        }
-
-        // Subtract a clock-skew/latency margin so we refresh slightly early
-        // rather than racing the wire expiry into an avoidable 401-then-refresh.
-        let skewMargin: TimeInterval = 60
-        let expiresAt = Date(timeIntervalSinceNow: max(0, (parsed.expiresIn ?? 3_600) - skewMargin))
-        let scopes: [String] = parsed.scope?.split(separator: " ").map(String.init) ?? []
-
-        return OAuth2Tokens(
-            accessToken: parsed.accessToken,
-            refreshToken: parsed.refreshToken ?? fallbackRefreshToken,
-            expiresAt: expiresAt,
-            scope: scopes,
-            tokenType: parsed.tokenType ?? "Bearer",
-            sub: sub
-        )
     }
 }

@@ -54,6 +54,10 @@ public struct OAuth2Configuration: Sendable, Equatable {
     /// Requested scopes (typically `["openid", "profile", "email"]`).
     public let scopes: [String]
 
+    /// The app check of the site (discovery `attestation`); `nil` when it
+    /// asks for none.
+    public let attestation: OrganizationAttestation?
+
     /// Creates a configuration from explicit OAuth 2.0 endpoint and client values.
     ///
     /// - Throws: ``AuthError/invalidConfiguration(reason:)`` when an endpoint
@@ -65,7 +69,8 @@ public struct OAuth2Configuration: Sendable, Equatable {
         revocationUrl: URL? = nil,
         clientId: String,
         redirectUri: URL,
-        scopes: [String]
+        scopes: [String],
+        attestation: OrganizationAttestation? = nil
     ) throws {
         // Defense-in-depth (alongside the discovery's origin rule): every
         // OAuth endpoint that carries the PKCE challenge or tokens must be
@@ -84,6 +89,7 @@ public struct OAuth2Configuration: Sendable, Equatable {
         self.clientId = clientId
         self.redirectUri = redirectUri
         self.scopes = scopes
+        self.attestation = attestation
     }
 
     /// Refuses an OAuth endpoint with an insecure scheme
@@ -124,7 +130,8 @@ public struct OAuth2Configuration: Sendable, Equatable {
             revocationUrl: organization.oauth2RevocationUrl,
             clientId: organization.oauth2ClientId,
             redirectUri: redirectURL,
-            scopes: organization.oauth2Scopes
+            scopes: organization.oauth2Scopes,
+            attestation: organization.attestation
         )
     }
 }

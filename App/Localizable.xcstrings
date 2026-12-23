@@ -1,6 +1,78 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "connect.notice.access_attestation_invalid" : {
+      "comment" : "Connect screen: the app or device could not prove to be the Stud.App; the session ended",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App oder dieses Gerät kann sich nicht als Stud.App ausweisen. Installiere die Stud.App aus dem App Store und verbinde sie neu. Die App-Daten auf diesem Gerät sind gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app or device cannot prove that it is Stud.App. Install Stud.App from the App Store and connect it again. The app's data on this device has been deleted."
+          }
+        }
+      }
+    },
+    "connect.notice.access_attestation_required" : {
+      "comment" : "Connect screen: the site requires the app check and the app sent no proof; the session ended",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Hochschule verlangt eine aktuelle Stud.App. Bitte aktualisiere die App aus dem App Store und verbinde sie neu. Die App-Daten auf diesem Gerät sind gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your university requires an up-to-date Stud.App. Please update the app from the App Store and connect it again. The app's data on this device has been deleted."
+          }
+        }
+      }
+    },
+    "connect.notice.connect_attestation_invalid" : {
+      "comment" : "Connect screen: the app or device could not prove to be the Stud.App; shown while connecting",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App oder dieses Gerät kann sich nicht als Stud.App ausweisen. Installiere die Stud.App aus dem App Store."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app or device cannot prove that it is Stud.App. Install Stud.App from the App Store."
+          }
+        }
+      }
+    },
+    "connect.notice.connect_attestation_required" : {
+      "comment" : "Connect screen: the site requires the app check and the app sent no proof; shown while connecting",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Hochschule verlangt eine aktuelle Stud.App. Bitte aktualisiere die App aus dem App Store."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your university requires an up-to-date Stud.App. Please update the app from the App Store."
+          }
+        }
+      }
+    },
     "feat.forum.report" : {
       "comment" : "Menu entry on a forum post: report content",
       "extractionState" : "manual",
@@ -2094,6 +2166,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The app now connects directly to your university. Please confirm the connection once more."
+          }
+        }
+      }
+    },
+    "feat.settings.privacy.policy.attestation.body" : {
+      "comment" : "Privacy policy card: the app check (App Attest) for sites that switched it on",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat deine Hochschule den App-Nachweis eingeschaltet, erzeugt die App bei der Verbindung einen Schlüssel in der Sicherheits-Hardware deines Geräts und schickt dessen öffentlichen Teil mit einer Bestätigung des Betriebssystems an den Stud.IP-Server deiner Hochschule. Apple bestätigt den Schlüssel über den Dienst App Attest; dabei verarbeitet Apple die Anfrage deines Geräts nach der Datenschutzrichtlinie von Apple. Wir als Herausgeber erhalten keine dieser Daten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your university has switched on the app check, the app creates a key in your device's security hardware when connecting and sends its public part, together with a confirmation from the operating system, to your university's Stud.IP server. Apple confirms the key through its App Attest service; Apple processes your device's request under Apple's privacy policy. We as publisher receive none of this data."
+          }
+        }
+      }
+    },
+    "feat.settings.privacy.policy.attestation.title" : {
+      "comment" : "Privacy policy card title: the app check",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echtheitsnachweis der App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App authenticity check"
           }
         }
       }

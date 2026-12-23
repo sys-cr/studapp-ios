@@ -224,8 +224,15 @@ final class LoginViewModel {
     /// Signs in in the system browser (PKCE) with the instance's client.
     func signInWithBrowser() async {
         guard case let .confirm(candidate) = self.step else { return }
-        await self.perform(candidate, .browser) { auth, organization, _ in
-            try await PairingResult(tokens: auth.authorize(organization: organization))
+        // A site with app-connect connects the device at the code exchange
+        // and may ask for the app's attestation there; the core way of the
+        // debug fallback takes neither.
+        let named = candidate.hasAppConnect
+        await self.perform(candidate, .browser) { auth, organization, device in
+            if named {
+                return try await PairingResult(tokens: auth.authorize(organization: organization, device: device))
+            }
+            return try await PairingResult(tokens: auth.authorize(organization: organization))
         }
     }
 

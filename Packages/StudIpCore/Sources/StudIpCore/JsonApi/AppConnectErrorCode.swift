@@ -89,12 +89,20 @@ public extension JsonApiServerProblem {
 
 /// Why the plugin refuses the person's app access altogether, so the app can
 /// end the session and tell them, instead of a bare connection error. The web
-/// stays usable in both cases.
+/// stays usable in every case.
 public enum AccessRefusal: String, Sendable, Equatable {
     /// root blocked the person for the app (`app-connect-access-blocked`).
     case blocked
     /// The operator keeps admin and root out of the app (`app-connect-access-privileged`).
     case privileged
+    /// The site requires the app check and the request carried no proof
+    /// (`app_connect_attestation_required`): the app is too old, or the
+    /// device could not attest.
+    case attestationRequired
+    /// The proof of the app or the device did not hold
+    /// (`app_connect_attestation_invalid`): not the store app, or a device
+    /// whose key the site does not accept.
+    case attestationInvalid
 
     /// The refusal `code` stands for, `nil` for every other code.
     public init?(appConnectCode code: String?) {
@@ -110,10 +118,28 @@ public enum AccessRefusal: String, Sendable, Equatable {
     /// grant and names the reason only there.
     public static let tokenErrorMember = "app_connect_code"
 
+    /// OAuth `error` values of a refused app check (contract `attestation.md`).
+    public static let attestationErrors: [String: AccessRefusal] = [
+        "app_connect_attestation_required": .attestationRequired,
+        "app_connect_attestation_invalid": .attestationInvalid
+    ]
+
     /// The refusal a failed token answer names, `nil` when it names none.
     public init?(tokenErrorBody body: Data) {
         guard let document = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return nil }
-        self.init(appConnectCode: document[Self.tokenErrorMember] as? String)
+        self.init(tokenErrorDocument: document)
+    }
+
+    /// The refusal of a decoded OAuth error document: the `app_connect_code`
+    /// member, or the `error` of a refused app check.
+    public init?(tokenErrorDocument document: [String: Any]) {
+        if let refusal = AccessRefusal(appConnectCode: document[Self.tokenErrorMember] as? String) {
+            self = refusal
+        } else if let error = document["error"] as? String, let refusal = Self.attestationErrors[error] {
+            self = refusal
+        } else {
+            return nil
+        }
     }
 }
 

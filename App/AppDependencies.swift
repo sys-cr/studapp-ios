@@ -47,6 +47,10 @@ final class AppDependencies {
     /// Random device id per site, sent when the device connects.
     let deviceIdStore: any DeviceIdStore
 
+    /// Id of the App Attest key per site, for sites that ask for the app's
+    /// proof; forgotten at sign-out like the device id.
+    let appAttestKeyStore: any AppAttestKeyStore
+
     /// OAuth 2.0 auth service. `authorize` uses `AppAuthBrowserSession`
     /// (see `BrowserAuthSession`).
     let authService: any AuthService
@@ -300,11 +304,13 @@ final class AppDependencies {
         mensaDataProvider: MensaService = MensaService(),
         coursewareStore: CoursewareStore = CoursewareStore(),
         discoveryClient: any InstanceDiscovering = DiscoveryClient(),
-        deviceIdStore: any DeviceIdStore = InMemoryDeviceIdStore()
+        deviceIdStore: any DeviceIdStore = InMemoryDeviceIdStore(),
+        appAttestKeyStore: any AppAttestKeyStore = InMemoryAppAttestKeyStore()
     ) {
         self.orgDirectoryClient = orgDirectoryClient
         self.discoveryClient = discoveryClient
         self.deviceIdStore = deviceIdStore
+        self.appAttestKeyStore = appAttestKeyStore
         self.authService = authService
         self.persistenceController = persistenceController
         self.sessionStateRepository = sessionStateRepository

@@ -163,8 +163,25 @@ public enum DiscoveryValidator {
             oauth2RevocationUrl: payload.oauth2.revocationEndpoint,
             logoUrl: payload.branding?.safeLogoUrl,
             backgroundSyncIntervalMinutes: payload.sync?.backgroundIntervalMinutes,
-            disclaimer: Self.disclaimer(from: instance.disclaimer)
+            disclaimer: Self.disclaimer(from: instance.disclaimer),
+            attestation: Self.attestation(from: payload.attestation, address: address)
         )
+    }
+
+    /// The app check, when its challenge endpoint is a page of the site the
+    /// discovery came from; otherwise ignored, so the app never sends a
+    /// challenge request elsewhere.
+    private static func attestation(
+        from wire: DiscoveryPayload.Attestation?,
+        address: InstanceAddress
+    ) -> OrganizationAttestation? {
+        guard let wire, wire.version == 1,
+              OrganizationURLPolicy.isAllowedURL(wire.challengeEndpoint),
+              CrossOriginRedirectGuard.isSameOrigin(wire.challengeEndpoint, address.baseURL),
+              let root = SiteURLs.directory(address.baseURL),
+              SiteURLs.isPage(wire.challengeEndpoint, of: root)
+        else { return nil }
+        return OrganizationAttestation(mode: wire.mode, challengeUrl: wire.challengeEndpoint)
     }
 
     /// Maps the wire disclaimer to the domain type, keeping the operator's

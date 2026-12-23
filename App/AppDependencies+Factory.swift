@@ -27,12 +27,14 @@ extension AppDependencies {
     /// group shared with the File Provider extension.
     static func makeAuthService(
         orgClient: any OrgDirectoryClient,
-        storage: any TokenStorage = KeychainTokenStorage(accessGroup: KeychainTokenStorage.sharedAccessGroup())
+        storage: any TokenStorage = KeychainTokenStorage(accessGroup: KeychainTokenStorage.sharedAccessGroup()),
+        attestKeys: any AppAttestKeyStore
     ) -> OAuth2AuthService {
         OAuth2AuthService(
             storage: storage,
             browserSession: AppAuthBrowserSession(appVersion: AppVersion.current),
             appVersion: AppVersion.current,
+            attestor: self.makeAttestor(keys: attestKeys),
             configurationProvider: { orgId in
                 let orgs = try await orgClient.fetchOrganizations()
                 guard let org = orgs.first(where: { $0.id == orgId }) else {
@@ -41,6 +43,26 @@ extension AppDependencies {
                 return try OAuth2Configuration(organization: org)
             }
         )
+    }
+
+    /// App Attest for sites that ask for the app's proof. The challenge goes
+    /// over the hardened session, like every request to a site.
+    static func makeAttestor(keys: any AppAttestKeyStore) -> any DeviceAttesting {
+        #if canImport(DeviceCheck)
+            AppAttestDeviceAttestor(
+                provider: DCAppAttestProvider(),
+                keys: keys,
+                fetchChallenge: { url in
+                    try await AttestationChallengeClient.fetch(
+                        url,
+                        using: .studAppHardened,
+                        appVersion: AppVersion.current
+                    )
+                }
+            )
+        #else
+            NoDeviceAttestor()
+        #endif
     }
 
     /// Notification strings – resolved in the app target against
@@ -181,8 +203,12 @@ extension AppDependencies {
 
         BootTimeline.shared.event(BootPhase.appDepsAuthService, info: "begin")
         let uiTestStorage = Self.uiTestTokenStorage()
-        let authService = uiTestStorage.map { Self.makeAuthService(orgClient: orgClient, storage: $0) }
-            ?? Self.makeAuthService(orgClient: orgClient)
+        let attestKeys: any AppAttestKeyStore = a11yAudit
+            ? InMemoryAppAttestKeyStore()
+            : KeychainAppAttestKeyStore(accessGroup: ICalKeyStore.privateAccessGroup())
+        let authService = uiTestStorage.map {
+            Self.makeAuthService(orgClient: orgClient, storage: $0, attestKeys: attestKeys)
+        } ?? Self.makeAuthService(orgClient: orgClient, attestKeys: attestKeys)
         BootTimeline.shared.event(BootPhase.appDepsAuthService, info: "end")
 
         BootTimeline.shared.event(BootPhase.appDepsRepositories, info: "begin")
@@ -504,7 +530,8 @@ extension AppDependencies {
             discoveryClient: DiscoveryClient(appVersion: AppVersion.current),
             deviceIdStore: a11yAudit
                 ? InMemoryDeviceIdStore()
-                : KeychainDeviceIdStore(accessGroup: ICalKeyStore.privateAccessGroup())
+                : KeychainDeviceIdStore(accessGroup: ICalKeyStore.privateAccessGroup()),
+            appAttestKeyStore: attestKeys
         )
     }
 

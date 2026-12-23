@@ -41,6 +41,11 @@ public protocol AuthService: Actor {
     ///           cancels the browser flow).
     func authorize(organization: Organization) async throws -> OAuth2Tokens
 
+    /// The browser sign-in of a site with app-connect: the code exchange
+    /// names `device`, so the site connects it at once, and carries the
+    /// app's attestation when the site asks for one.
+    func authorize(organization: Organization, device: DeviceIdentity) async throws -> OAuth2Tokens
+
     /// Redeems a pairing code from the person's Stud.IP profile at the
     /// organisation's token endpoint and stores the resulting tokens – the
     /// one sign-in without the system browser. Only after the person
@@ -103,6 +108,12 @@ public protocol AuthService: Actor {
 }
 
 public extension AuthService {
+    /// Services without device binding (previews, test doubles) sign in
+    /// as before.
+    func authorize(organization: Organization, device _: DeviceIdentity) async throws -> OAuth2Tokens {
+        try await self.authorize(organization: organization)
+    }
+
     /// Services that do not track access refusals (previews, test doubles)
     /// ignore the handler and the report.
     func setAccessRefusedHandler(_: AccessRefusedHandler?) {}

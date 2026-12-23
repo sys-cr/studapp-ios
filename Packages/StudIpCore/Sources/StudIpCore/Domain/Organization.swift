@@ -134,6 +134,10 @@ public struct Organization: Hashable, Sendable, Codable, Identifiable {
     /// configured none, and for older org records. Additive, optional.
     public let disclaimer: OrganizationDisclaimer?
 
+    /// The app check the site announced (discovery `attestation`); `nil`
+    /// when it is off, and for older org records. Additive, optional.
+    public let attestation: OrganizationAttestation?
+
     // MARK: - Init
 
     /// Creates an organization record.
@@ -161,7 +165,8 @@ public struct Organization: Hashable, Sendable, Codable, Identifiable {
         oauth2RevocationUrl: URL? = nil,
         logoUrl: URL? = nil,
         backgroundSyncIntervalMinutes: Int? = nil,
-        disclaimer: OrganizationDisclaimer? = nil
+        disclaimer: OrganizationDisclaimer? = nil,
+        attestation: OrganizationAttestation? = nil
     ) {
         self.id = id
         self.title = title
@@ -187,6 +192,7 @@ public struct Organization: Hashable, Sendable, Codable, Identifiable {
         self.logoUrl = logoUrl
         self.backgroundSyncIntervalMinutes = backgroundSyncIntervalMinutes
         self.disclaimer = disclaimer
+        self.attestation = attestation
     }
 
     /// The institution's own host used as the allowlist anchor for external

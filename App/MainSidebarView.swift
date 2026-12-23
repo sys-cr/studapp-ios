@@ -24,6 +24,7 @@ import SwiftUI
 struct MainSidebarView: View {
     /// Currently selected section, owned by ``MainTabView``.
     @Binding var selection: AppTab
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         List {
@@ -31,9 +32,12 @@ struct MainSidebarView: View {
                 Button {
                     self.selection = tab
                 } label: {
-                    tab.sidebarLabel
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                    tab.sidebarLabel(
+                        accessibilitySize: self.dynamicTypeSize.isAccessibilitySize,
+                        isSelected: tab == self.selection
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .hoverEffect()

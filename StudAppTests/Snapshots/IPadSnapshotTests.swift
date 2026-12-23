@@ -74,6 +74,17 @@ final class IPadSnapshotTests: XCTestCase {
         }
     }
 
+    /// Long titles are hyphenated beside their icon, not under it.
+    func testSidebarLargestText() {
+        self.assertIPad("ipad_sidebar_largest_text") {
+            NavigationStack {
+                MainSidebarView(selection: .constant(.kurse))
+            }
+            .frame(width: 320)
+            .environment(\.dynamicTypeSize, .accessibility5)
+        }
+    }
+
     // MARK: - Helper
 
     private func assertIPad(

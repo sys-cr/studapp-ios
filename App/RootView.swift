@@ -143,7 +143,7 @@ enum AppTab: Int, Hashable, CaseIterable {
     /// the bar; at accessibility sizes the bar shows the label only enlarged
     /// on a long press, where the full word fits.
     func label(accessibilitySize: Bool) -> Label<Text, Image> {
-        let title: LocalizedStringKey = self == .kurse && accessibilitySize == false
+        let title: LocalizedStringResource = self == .kurse && accessibilitySize == false
             ? "tab.courses.short" : self.accessibilityTitle
         return Label { Text(title) } icon: { Image.studApp(self.symbol, pointSize: Self.iconSize) }
     }
@@ -158,17 +158,28 @@ enum AppTab: Int, Hashable, CaseIterable {
         }
     }
 
-    /// Label in the iPad sidebar, which has room for the full title.
-    var sidebarLabel: Label<Text, Image> {
-        Label {
-            Text(self.accessibilityTitle)
-        } icon: {
-            Image.studApp(self.symbol, pointSize: Self.iconSize)
+    /// Label in the sidebar, which has room for the full title. The largest
+    /// text sizes do not: there a long title is hyphenated beside the icon.
+    @ViewBuilder
+    func sidebarLabel(accessibilitySize: Bool, isSelected: Bool) -> some View {
+        let icon = Image.studApp(self.symbol, pointSize: Self.iconSize)
+        if accessibilitySize {
+            HStack(spacing: Spacing.m) {
+                icon.accessibilityHidden(true)
+                StudAppHyphenatedText(
+                    String(localized: self.accessibilityTitle),
+                    size: 17,
+                    weight: isSelected ? .semibold : .regular,
+                    relativeTo: .body
+                )
+            }
+        } else {
+            Label { Text(self.accessibilityTitle) } icon: { icon }
         }
     }
 
     /// Full tab name for VoiceOver; the bar may show a shortened one.
-    var accessibilityTitle: LocalizedStringKey {
+    var accessibilityTitle: LocalizedStringResource {
         switch self {
         case .home: "tab.home.title"
         case .termine: "tab.schedule.title"

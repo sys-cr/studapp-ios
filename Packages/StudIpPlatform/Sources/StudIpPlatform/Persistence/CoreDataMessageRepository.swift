@@ -160,6 +160,7 @@ public actor CoreDataMessageRepository: MessageRepository {
         // from Stud.IP each time a message is opened – see
         // `MessageSyncService.fetchFullMessage(id:orgId:)`.
         entity.setValue(m.senderId, forKey: "senderId")
+        entity.setValue(m.senderName, forKey: "senderName")
         entity.setValue(m.isRead, forKey: "isRead")
         entity.setValue(m.mkdate, forKey: "mkdate")
         entity.setValue(m.chdate, forKey: "chdate")
@@ -174,6 +175,7 @@ public actor CoreDataMessageRepository: MessageRepository {
             bodyHtml: "",
             bodyPlain: "",
             senderId: entity.value(forKey: "senderId") as? String,
+            senderName: entity.value(forKey: "senderName") as? String,
             isRead: entity.value(forKey: "isRead") as? Bool ?? false,
             mkdate: entity.value(forKey: "mkdate") as? Date ?? .distantPast,
             chdate: entity.value(forKey: "chdate") as? Date ?? .distantPast

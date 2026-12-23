@@ -321,6 +321,9 @@ public actor MessageSyncService {
         /// The outbox route answered 403/404. Tolerated – old installs lack
         /// it – but its rows were not seen, so a reconcile must keep them.
         var outboxAbsent = false
+        /// Display names of the senders, by user ID, from the pages'
+        /// `included` users (`?include=sender`).
+        var senderNames: [String: String] = [:]
     }
 
     /// Writes a batch. A complete full fetch replaces the org's rows;
@@ -335,7 +338,13 @@ public actor MessageSyncService {
         wasFullFetch: Bool,
         epoch: SessionEpoch.Token
     ) async -> Bool {
-        let domain = batch.resources.map { Message.from(resource: $0, orgId: orgId) }
+        let domain = batch.resources.map { resource in
+            Message.from(
+                resource: resource,
+                orgId: orgId,
+                senderName: resource.senderId.flatMap { batch.senderNames[$0] }
+            )
+        }
         do {
             // Signed out while the pull ran: these rows belong to the
             // previous account and must not outlive the wipe.
@@ -408,7 +417,8 @@ public actor MessageSyncService {
             resources: received.resources + sent.resources,
             failed: received.failed || sent.failed,
             stoppedEarly: received.stoppedEarly || sent.stoppedEarly,
-            outboxAbsent: sent.outboxAbsent
+            outboxAbsent: sent.outboxAbsent,
+            senderNames: received.senderNames.merging(sent.senderNames) { first, _ in first }
         )
     }
 
@@ -441,7 +451,7 @@ public actor MessageSyncService {
         // is a problem for the person.
         let hold = ServerProblemHold()
         do {
-            let (resources, stoppedEarly) = try await hold.during {
+            let (resources, senderNames, stoppedEarly) = try await hold.during {
                 try await Self.mailboxPages(
                     at: path, client: client, filters: filters, pageSize: attemptedPageSize, known: known, now: now
                 )
@@ -449,7 +459,9 @@ public actor MessageSyncService {
             Self.logger.info(
                 "Message sync branch: path=\(path, privacy: .private(mask: .hash)) count=\(resources.count, privacy: .public)"
             )
-            return BranchBatch(resources: resources, failed: false, stoppedEarly: stoppedEarly)
+            return BranchBatch(
+                resources: resources, failed: false, stoppedEarly: stoppedEarly, senderNames: senderNames
+            )
         } catch {
             // A 400 can come from the page size or from the `updated_since`
             // filter, and the status alone does not say which. So the larger
@@ -497,8 +509,9 @@ public actor MessageSyncService {
         }
     }
 
-    /// The rows of one mailbox route, newest pages first, and whether the
-    /// walk ended early because a page held nothing new.
+    /// The rows of one mailbox route, newest pages first, the senders'
+    /// display names by user ID, and whether the walk ended early because a
+    /// page held nothing new.
     private static func mailboxPages(
         at path: String,
         client: JsonApiClient,
@@ -506,9 +519,10 @@ public actor MessageSyncService {
         pageSize: Int,
         known: [String: Bool],
         now: Date
-    ) async throws -> (resources: [MessageResource], stoppedEarly: Bool) {
+    ) async throws -> (resources: [MessageResource], senderNames: [String: String], stoppedEarly: Bool) {
         try await RateLimitRetry.standard.run {
             var resources: [MessageResource] = []
+            var senderNames: [String: String] = [:]
             var stoppedEarly = false
             // Stud.IP rejects `filter[updated_since]` on the mailbox routes,
             // so a refresh would otherwise page the whole mailbox every time.
@@ -516,10 +530,13 @@ public actor MessageSyncService {
             // nothing newer here; with the usual newest-first order that ends
             // the run after one page. An unknown order just pages on as before.
             var newestFirst: Bool?
+            // The sender comes as a relationship; its name only arrives
+            // with `include=sender` in the compound document.
             try await client.walkPages(
-                MessageResource.self, at: path, filters: filters, pageSize: pageSize
-            ) { page in
+                MessageResource.self, at: path, filters: filters, includes: ["sender"], pageSize: pageSize
+            ) { page, included in
                 resources.append(contentsOf: page)
+                senderNames.merge(Self.userNames(in: included)) { first, _ in first }
                 // Only a newest-first route may end early: on an ascending
                 // one the first page is the oldest mail and would stop the
                 // run before the new messages. The first page shows which.
@@ -530,7 +547,18 @@ public actor MessageSyncService {
                     && Self.pageIsSettled(page, known: known, now: now)
                 return stoppedEarly == false
             }
-            return (resources, stoppedEarly)
+            return (resources, senderNames, stoppedEarly)
         }
+    }
+
+    /// `formatted-name` of every included `users` resource, by ID.
+    static func userNames(in included: [AnyJsonApiResource]) -> [String: String] {
+        var names: [String: String] = [:]
+        for resource in included where resource.type == "users" {
+            if case let .string(name)? = resource.rawAttributes["formatted-name"], name.isEmpty == false {
+                names[resource.id] = name
+            }
+        }
+        return names
     }
 }

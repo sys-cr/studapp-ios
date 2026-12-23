@@ -385,13 +385,29 @@ public actor JsonApiClient {
         pageSize: Int = 30,
         handle: ([R]) async -> Bool
     ) async throws {
+        try await self.walkPages(resource, at: path, filters: filters, pageSize: pageSize) { page, _ in
+            await handle(page)
+        }
+    }
+
+    /// Like ``walkPages(_:at:filters:pageSize:handle:)``, but asks for the
+    /// related resources in `includes` (`?include=…`) and hands each page's
+    /// `included` compound resources to `handle` along with the page.
+    public func walkPages<R: JsonApiResource>(
+        _ resource: R.Type,
+        at path: String,
+        filters: [String: String] = [:],
+        includes: [String] = [],
+        pageSize: Int = 30,
+        handle: ([R], [AnyJsonApiResource]) async -> Bool
+    ) async throws {
         var pages = PaginationGuard()
         var nextURL: URL? = try self.buildPaginationURL(
-            path: path, filters: filters, includes: [], pageSize: pageSize, sort: nil, fields: [:]
+            path: path, filters: filters, includes: includes, pageSize: pageSize, sort: nil, fields: [:]
         )
         while let url = nextURL, Task.isCancelled == false, pages.admit(url) {
             let doc = try await self.performRequest(resource, url: url, attemptedRefresh: false)
-            guard await handle(doc.data.items) else { return }
+            guard await handle(doc.data.items, doc.included) else { return }
             nextURL = doc.links?.next.flatMap { self.resolvePaginationLink($0) }
         }
     }

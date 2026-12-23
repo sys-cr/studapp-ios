@@ -80,7 +80,6 @@ private actor OrgSessionRepository: SessionStateRepository {
     }
 
     func loadCurrentSession() async throws -> SessionState? {
-        // swiftlint:disable force_unwrapping
         let organization = Organization(
             id: self.orgId,
             title: "Universität Musterstadt",
@@ -94,7 +93,6 @@ private actor OrgSessionRepository: SessionStateRepository {
             studipVersion: "6.2",
             features: [IcalKeyCapability.featureKey]
         )
-        // swiftlint:enable force_unwrapping
         return try SessionState(
             orgId: self.orgId,
             loggedInAt: Date(),

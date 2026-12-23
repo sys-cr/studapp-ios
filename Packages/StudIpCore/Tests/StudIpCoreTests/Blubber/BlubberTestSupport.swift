@@ -54,7 +54,6 @@ enum BlubberFixtures {
         features: Set<String> = ["courses", "messages"],
         pollIntervals: OrganizationPollIntervals? = nil
     ) -> Organization {
-        // swiftlint:disable force_unwrapping
         Organization(
             id: "demo",
             title: "Demo",
@@ -69,7 +68,6 @@ enum BlubberFixtures {
             features: features,
             pollIntervals: pollIntervals
         )
-        // swiftlint:enable force_unwrapping
     }
 
     static func outboxItem(

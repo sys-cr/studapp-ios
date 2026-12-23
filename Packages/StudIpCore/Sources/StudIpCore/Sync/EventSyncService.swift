@@ -255,7 +255,10 @@ public actor EventSyncService {
             client = try await self.clientProvider(orgId)
         } catch {
             Self.logger.error(
-                "Event aggregation failed (client): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                Event aggregation failed (client): orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return
         }
@@ -269,7 +272,10 @@ public actor EventSyncService {
             userId = try await client.currentUserId()
         } catch {
             Self.logger.error(
-                "Event aggregation failed (userId): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                Event aggregation failed (userId): orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return
         }
@@ -295,11 +301,13 @@ public actor EventSyncService {
             wasFullFetch = true
         }
 
-        // swiftlint:disable line_length
         Self.logger.info(
-            "Event aggregation done: orgId=\(orgId, privacy: .public) totalCount=\(result.events.count, privacy: .public) failed=\(result.failed, privacy: .public) full=\(wasFullFetch, privacy: .public)"
+            """
+            Event aggregation done: orgId=\(orgId, privacy: .public) \
+            totalCount=\(result.events.count, privacy: .public) failed=\(result.failed, privacy: .public) \
+            full=\(wasFullFetch, privacy: .public)
+            """
         )
-        // swiftlint:enable line_length
 
         await self.store(
             result, orgId: orgId, prior: prior, startedAt: runStartedAt, wasFullFetch: wasFullFetch, epoch: epoch
@@ -329,7 +337,10 @@ public actor EventSyncService {
             }
         } catch {
             Self.logger.error(
-                "Event aggregation store failed: orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                Event aggregation store failed: orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return
         }
@@ -391,7 +402,10 @@ public actor EventSyncService {
         let client = try await clientProvider(orgId)
         let path = "courses/\(courseId)/events"
         Self.logger.info(
-            "Event sync (single) starting: orgId=\(orgId, privacy: .public) path=\(path, privacy: .private(mask: .hash))"
+            """
+            Event sync (single) starting: orgId=\(orgId, privacy: .public) \
+            path=\(path, privacy: .private(mask: .hash))
+            """
         )
 
         var resources: [EventResource] = []
@@ -401,13 +415,19 @@ public actor EventSyncService {
             }
         } catch {
             Self.logger.error(
-                "Event sync (single) failed: path=\(path, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                Event sync (single) failed: path=\(path, privacy: .private(mask: .hash)) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             throw error
         }
 
         Self.logger.info(
-            "Event sync (single) returned: path=\(path, privacy: .private(mask: .hash)) count=\(resources.count, privacy: .public)"
+            """
+            Event sync (single) returned: path=\(path, privacy: .private(mask: .hash)) \
+            count=\(resources.count, privacy: .public)
+            """
         )
 
         let domain = resources.map {
@@ -434,7 +454,10 @@ public actor EventSyncService {
                 resources.append(resource)
             }
             Self.logger.info(
-                "Event aggregation branch: path=\(path, privacy: .private(mask: .hash)) count=\(resources.count, privacy: .public)"
+                """
+                Event aggregation branch: path=\(path, privacy: .private(mask: .hash)) \
+                count=\(resources.count, privacy: .public)
+                """
             )
             return BranchResult(
                 events: resources.map { Event.from(resource: $0, orgId: orgId, courseId: courseId) },
@@ -475,11 +498,17 @@ public actor EventSyncService {
             }
             courseIds = ids
             Self.logger.info(
-                "Event aggregation course list: orgId=\(orgId, privacy: .public) courseCount=\(courseIds.count, privacy: .public)"
+                """
+                Event aggregation course list: orgId=\(orgId, privacy: .public) \
+                courseCount=\(courseIds.count, privacy: .public)
+                """
             )
         } catch {
             Self.logger.error(
-                "Event aggregation course list failed: orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                Event aggregation course list failed: orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return BranchResult(events: [], failed: true)
         }
@@ -531,7 +560,10 @@ extension EventSyncService {
             client = try await self.clientProvider(orgId)
         } catch {
             Self.logger.error(
-                "Event user-feed failed (client): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                Event user-feed failed (client): orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return
         }
@@ -580,7 +612,10 @@ extension EventSyncService {
             self.lastUserFeedSuccessAt[orgId] = Date()
         } catch {
             Self.logger.error(
-                "Event user-feed upsert failed: orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                Event user-feed upsert failed: orgId=\(orgId, privacy: .public) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
         }
     }

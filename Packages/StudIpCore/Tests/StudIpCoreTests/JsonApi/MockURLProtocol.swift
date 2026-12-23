@@ -201,7 +201,6 @@ enum TransportFault: String, CaseIterable {
 
     /// The response – or the transport error – this fault produces.
     func reply(to request: URLRequest) throws -> (HTTPURLResponse, Data) {
-        // swiftlint:disable:next force_unwrapping
         let url = request.url!
         switch self {
         case .offline: throw URLError(.notConnectedToInternet)
@@ -243,7 +242,6 @@ enum TransportFault: String, CaseIterable {
     private static func html(_ url: URL, _ status: Int, headers: [String: String] = [:]) -> HTTPURLResponse {
         var all = ["Content-Type": "text/html; charset=UTF-8"]
         all.merge(headers) { _, new in new }
-        // swiftlint:disable:next force_unwrapping
         return HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: all)!
     }
 

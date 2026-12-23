@@ -155,11 +155,8 @@ final class DisclaimerGateTests: StudIpTestCase {
             id: "studip.example.org",
             title: "Universität Musterstadt",
             shortTitle: "UMS",
-            // swiftlint:disable:next force_unwrapping
             jsonApiBaseUrl: URL(string: "https://studip.example.org/jsonapi.php/v1/")!,
-            // swiftlint:disable:next force_unwrapping
             oauth2AuthorizeUrl: URL(string: "https://studip.example.org/dispatch.php/api/oauth2/authorize")!,
-            // swiftlint:disable:next force_unwrapping
             oauth2TokenUrl: URL(string: "https://studip.example.org/jsonapi.php/v1/app-connect/token")!,
             oauth2ClientId: "7",
             oauth2RedirectUri: "de.studapp2.open:/oauth2/callback",

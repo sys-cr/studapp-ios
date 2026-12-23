@@ -169,7 +169,10 @@
             do {
                 try self.scheduler.submit(request)
                 Self.logger.info(
-                    "BGAppRefreshTaskRequest submitted, earliestBeginDate=\(request.earliestBeginDate?.description ?? "nil", privacy: .public)"
+                    """
+                    BGAppRefreshTaskRequest submitted, \
+                    earliestBeginDate=\(request.earliestBeginDate?.description ?? "nil", privacy: .public)
+                    """
                 )
             } catch {
                 Self.logger.error(
@@ -250,11 +253,12 @@
             guard self.sessionEpoch.isCurrent(epoch) else { return false }
 
             guard let semesterId = await self.currentSemesterId(orgId: session.orgId) else {
-                // swiftlint:disable line_length
                 Self.logger.info(
-                    "BG cycle done – activity=\(activity.description, privacy: .public) enrolment=\(enrolment.description, privacy: .public), no semester to sync."
+                    """
+                    BG cycle done – activity=\(activity.description, privacy: .public) \
+                    enrolment=\(enrolment.description, privacy: .public), no semester to sync.
+                    """
                 )
-                // swiftlint:enable line_length
                 return Task.isCancelled == false
             }
             // Forced: the per-session skip belongs to a foreground process
@@ -271,11 +275,15 @@
                 self.settings.lastSyncAt = self.now()
             }
 
-            // swiftlint:disable line_length
             Self.logger.info(
-                "BG cycle done – activity=\(activity.description, privacy: .public) enrolment=\(enrolment.description, privacy: .public) newFiles=\(diff.newFileRefIds.count, privacy: .public) updatedFiles=\(diff.updatedFileRefIds.count, privacy: .public) firstRun=\(diff.isFirstRun, privacy: .public)"
+                """
+                BG cycle done – activity=\(activity.description, privacy: .public) \
+                enrolment=\(enrolment.description, privacy: .public) \
+                newFiles=\(diff.newFileRefIds.count, privacy: .public) \
+                updatedFiles=\(diff.updatedFileRefIds.count, privacy: .public) \
+                firstRun=\(diff.isFirstRun, privacy: .public)
+                """
             )
-            // swiftlint:enable line_length
             return completed
         }
 

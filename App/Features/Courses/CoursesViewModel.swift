@@ -452,8 +452,10 @@ final class CoursesViewModel {
         } catch {
             Self.logger
                 .error(
-                    // swiftlint:disable:next line_length
-                    "Color-Sync failed: userId=\(currentUserId, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                    """
+                    Color-Sync failed: userId=\(currentUserId, privacy: .private(mask: .hash)) \
+                    error=\(String(describing: error), privacy: .private(mask: .hash))
+                    """
                 )
             for _ in coursesToProbe {
                 tally.record(.failed)
@@ -461,10 +463,12 @@ final class CoursesViewModel {
         }
         Self.logger
             .info(
-                // The format string is one unit; breaking it up would split the
-                // log line without making anything clearer.
-                // swiftlint:disable:next line_length
-                "Color-Sync done: updated=\(tally.updated, privacy: .public) skippedNoOwn=\(tally.skippedNoOwn, privacy: .public) skippedSameGroup=\(tally.skippedSameGroup, privacy: .public) skippedChosen=\(tally.skippedChosen, privacy: .public) failed=\(tally.failed, privacy: .public)"
+                """
+                Color-Sync done: updated=\(tally.updated, privacy: .public) \
+                skippedNoOwn=\(tally.skippedNoOwn, privacy: .public) \
+                skippedSameGroup=\(tally.skippedSameGroup, privacy: .public) \
+                skippedChosen=\(tally.skippedChosen, privacy: .public) failed=\(tally.failed, privacy: .public)
+                """
             )
     }
 
@@ -618,7 +622,6 @@ private extension CoursesViewModel {
         course: Course,
         repository: any CourseRepository
     ) async -> ColorSyncOutcome {
-        // swiftlint:disable line_length
         guard let own else {
             Self.logger.debug("Color-Sync no-own: course=\(course.id, privacy: .public)")
             return .skippedNoOwn
@@ -630,13 +633,19 @@ private extension CoursesViewModel {
         guard own.group != course.colorGroup else {
             Self.logger
                 .debug(
-                    "Color-Sync same-group: course=\(course.id, privacy: .public) group=\(own.group, privacy: .public) permission=\(own.permission, privacy: .public)"
+                    """
+                    Color-Sync same-group: course=\(course.id, privacy: .public) \
+                    group=\(own.group, privacy: .public) permission=\(own.permission, privacy: .public)
+                    """
                 )
             return .skippedSameGroup
         }
         Self.logger
             .info(
-                "Color-Sync update: course=\(course.id, privacy: .public) newGroup=\(own.group, privacy: .public) prevGroup=\(course.colorGroup.map(String.init) ?? "unknown", privacy: .public)"
+                """
+                Color-Sync update: course=\(course.id, privacy: .public) newGroup=\(own.group, privacy: .public) \
+                prevGroup=\(course.colorGroup.map(String.init) ?? "unknown", privacy: .public)
+                """
             )
         do {
             try await repository.updateColorGroup(own.group, id: course.id, orgId: course.orgId)
@@ -644,11 +653,13 @@ private extension CoursesViewModel {
         } catch {
             Self.logger
                 .error(
-                    "Color-Sync update failed: course=\(course.id, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                    """
+                    Color-Sync update failed: course=\(course.id, privacy: .public) \
+                    error=\(String(describing: error), privacy: .private(mask: .hash))
+                    """
                 )
             return .failed
         }
-        // swiftlint:enable line_length
     }
 }
 

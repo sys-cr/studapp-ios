@@ -80,6 +80,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   iPhones nicht antwortet.
 - Das Abbrechen der Anmeldung im Browser kann die App nicht mehr abstürzen
   lassen (AppAuth 3.1).
+- Hast du in den iOS-Einstellungen Englisch für die App gewählt und nutzt auch
+  Stud.IP auf Englisch, bleibt diese Wahl erhalten, wenn du „Sprache folgt
+  Stud.IP“ ausschaltest.
 
 ## [1.0.2] – 2026-11-08
 
@@ -319,6 +322,9 @@ project follows [Semantic Versioning](https://semver.org/).
   not answer.
 - Cancelling the sign-in in the browser can no longer crash the app
   (AppAuth 3.1).
+- If you chose English for the app in the iOS settings and use Stud.IP in
+  English too, that choice stays when you turn off following the Stud.IP
+  language.
 
 ### [1.0.2] – 2026-11-08
 

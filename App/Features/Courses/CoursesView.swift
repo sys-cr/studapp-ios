@@ -42,6 +42,10 @@ struct CoursesView: View {
     var onChangeColor: ((CourseListItem) -> Void)?
     /// Loads the courses' own pictures; `nil` leaves the monograms.
     var pictures: CoursePictureSource?
+    /// Lecturer names known so far; the search matches them too.
+    var lecturerNames = CourseLecturerNames()
+    /// Tells which text is searched in which courses (by ID).
+    var onSearch: ((String, [String]) -> Void)?
     nonisolated let onSelectSemester: @Sendable (String) async -> Void
     let onRetry: @Sendable () async -> Void
 
@@ -59,6 +63,22 @@ struct CoursesView: View {
             self.subBar
             self.content
         }
+        .onChange(of: self.searchScope, initial: true) { _, scope in
+            self.onSearch?(scope.query, scope.courseIds)
+        }
+    }
+
+    /// What the search currently covers; a change asks for missing names.
+    private struct SearchScope: Equatable {
+        let query: String
+        let courseIds: [String]
+    }
+
+    private var searchScope: SearchScope {
+        guard case let .loaded(courses) = self.state else {
+            return SearchScope(query: self.searchText, courseIds: [])
+        }
+        return SearchScope(query: self.searchText, courseIds: courses.map(\.id))
     }
 
     /// Sub bar – semester picker (pill) on top, always-visible inline
@@ -125,8 +145,12 @@ struct CoursesView: View {
             if courses.isEmpty {
                 self.emptyView(filtered: false)
             } else {
-                let filtered = self.locallyFiltered(courses, by: self.searchText)
-                if filtered.isEmpty {
+                let filtered = Self.filter(
+                    courses, by: self.searchText, lecturers: self.lecturerNames.byCourse
+                )
+                if filtered.isEmpty, self.lecturerNames.isLoading {
+                    StudAppLoadingIndicator(title: "feat.courses.search.lecturers.loading")
+                } else if filtered.isEmpty {
                     self.emptyView(filtered: true)
                 } else {
                     self.listView(filtered)
@@ -315,18 +339,22 @@ struct CoursesView: View {
     // MARK: - Local filtering
 
     /// Deliberately here in the view – a very thin filter without
-    /// business logic. The search runs on the loaded list only.
-    private func locallyFiltered(
+    /// business logic. The search runs on the loaded list and the
+    /// lecturers known for it.
+    nonisolated static func filter(
         _ courses: [CourseListItem],
-        by query: String
+        by query: String,
+        lecturers: [String: [String]] = [:]
     ) -> [CourseListItem] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.isEmpty == false else { return courses }
         let needle = trimmed.localizedLowercase
         return courses.filter { course in
             course.title.localizedLowercase.contains(needle)
+                || course.number?.localizedLowercase.contains(needle) == true
                 || course.lecturers.localizedLowercase.contains(needle)
                 || course.semesterLabel.localizedLowercase.contains(needle)
+                || lecturers[course.id, default: []].contains { $0.localizedLowercase.contains(needle) }
         }
     }
 }

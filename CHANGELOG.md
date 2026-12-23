@@ -79,6 +79,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Betreff, in der Nachricht selbst über der Uhrzeit. Bei deinen eigenen
   Nachrichten entfällt er, und die Suche findet Nachrichten auch nach dem
   Absender.
+- Die Suche in den Veranstaltungen findet auch die Veranstaltungsnummer und die
+  Lehrenden. Deren Namen fragt die App erst beim Suchen ab und speichert sie
+  nicht auf dem Gerät.
 
 ### Behoben
 
@@ -326,6 +329,9 @@ project follows [Semantic Versioning](https://semver.org/).
 - Messages show who sent them: the inbox names the sender under the subject,
   the message itself above the time. Your own messages leave it out, and the
   search finds messages by sender too.
+- The course search finds the course number and the lecturers too. The app asks
+  for the lecturers' names only when you search and does not store them on the
+  device.
 
 #### Fixed
 

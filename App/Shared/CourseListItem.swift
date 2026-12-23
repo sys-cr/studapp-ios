@@ -62,4 +62,8 @@ struct CourseListItem: Identifiable, Hashable {
 
     /// The picture the course set in Stud.IP; `nil` shows the monogram.
     var avatarURL: URL?
+
+    /// The institution's course number, e.g. "INF26.042"; the search finds
+    /// it, the row does not show it.
+    var number: String?
 }

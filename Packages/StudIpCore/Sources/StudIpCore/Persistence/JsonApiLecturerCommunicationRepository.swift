@@ -355,7 +355,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
 
     /// Builds `userId → display name` from the included `users` resources.
     /// Prefers `formatted-name`; falls back to `given-name family-name`.
-    private static func userNameIndex(from included: [AnyJsonApiResource]) -> [String: String] {
+    static func userNameIndex(from included: [AnyJsonApiResource]) -> [String: String] {
         var index: [String: String] = [:]
         for resource in included where resource.type == "users" {
             let formatted = Self.stringAttribute(resource, "formatted-name")
@@ -387,7 +387,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
 
     /// Resolves the best available display name: included user's name →
     /// membership `label` → `fallback` (the opaque id, last resort).
-    private static func resolveName(
+    static func resolveName(
         resource: CourseMembershipResource,
         nameByUserId: [String: String],
         fallback: String

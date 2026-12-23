@@ -50,6 +50,7 @@
     public struct SafeHtmlBodyView: View {
         private let html: String
         private let linkHandler: (@MainActor (URL) -> Bool)?
+        private let onLoaded: (@MainActor () -> Void)?
 
         /// Initializes the view with an already-sanitized HTML body.
         ///
@@ -61,14 +62,21 @@
         ///     `true` when it handled the link itself. Links it leaves
         ///     alone follow the default: web links open in the browser,
         ///     everything else is dropped.
-        public init(html: String, linkHandler: (@MainActor (URL) -> Bool)? = nil) {
+        ///   - onLoaded: Called each time the web view has laid out a
+        ///     document and reported its height, or failed to load it.
+        public init(
+            html: String,
+            linkHandler: (@MainActor (URL) -> Bool)? = nil,
+            onLoaded: (@MainActor () -> Void)? = nil
+        ) {
             self.html = html
             self.linkHandler = linkHandler
+            self.onLoaded = onLoaded
         }
 
         /// The restricted web view rendering the HTML.
         public var body: some View {
-            SafeHtmlBodyRepresentable(html: self.html, linkHandler: self.linkHandler)
+            SafeHtmlBodyRepresentable(html: self.html, linkHandler: self.linkHandler, onLoaded: self.onLoaded)
         }
     }
 
@@ -77,6 +85,7 @@
     private struct SafeHtmlBodyRepresentable: UIViewRepresentable {
         let html: String
         let linkHandler: (@MainActor (URL) -> Bool)?
+        let onLoaded: (@MainActor () -> Void)?
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.openURL) private var openURL
 
@@ -110,6 +119,7 @@
 
         func updateUIView(_ webView: ContentSizingWebView, context: Context) {
             context.coordinator.linkHandler = self.linkHandler
+            context.coordinator.onLoaded = self.onLoaded
             let wrapped = Self.wrappedHtml(self.html, scheme: self.colorScheme)
             // SwiftUI calls this on every parent update; reloading unchanged
             // content would reset the measured height and flicker.
@@ -265,6 +275,8 @@
             private let openURL: OpenURLAction
             /// Claims links before the default handling.
             var linkHandler: (@MainActor (URL) -> Bool)?
+            /// Told when a document is laid out or failed to load.
+            var onLoaded: (@MainActor () -> Void)?
             private var heightObservation: NSKeyValueObservation?
             /// The document last handed to the web view.
             var loadedHtml: String?
@@ -295,6 +307,31 @@
             func stopObserving() {
                 self.heightObservation?.invalidate()
                 self.heightObservation = nil
+            }
+
+            func webView(_ webView: WKWebView, didFinish navigation: WKNavigation?) {
+                self.reportLoaded()
+            }
+
+            func webView(_ webView: WKWebView, didFail navigation: WKNavigation?, withError error: Error) {
+                self.reportLoaded()
+            }
+
+            func webView(
+                _ webView: WKWebView,
+                didFailProvisionalNavigation navigation: WKNavigation?,
+                withError error: Error
+            ) {
+                self.reportLoaded()
+            }
+
+            /// The height arrives through KVO right after the load finishes;
+            /// a short wait lets SwiftUI take it before the caller is told.
+            private func reportLoaded() {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(50))
+                    self.onLoaded?()
+                }
             }
 
             /// Initial load is allowed; all further clicks are intercepted
@@ -363,8 +400,13 @@
     /// Non-UIKit stub that shows the HTML source as plain text.
     public struct SafeHtmlBodyView: View {
         private let html: String
-        /// Creates the stub view with the HTML string; links are not shown.
-        public init(html: String, linkHandler: (@MainActor (URL) -> Bool)? = nil) {
+        /// Creates the stub view with the HTML string; links are not shown,
+        /// and nothing is ever reported as loaded.
+        public init(
+            html: String,
+            linkHandler: (@MainActor (URL) -> Bool)? = nil,
+            onLoaded: (@MainActor () -> Void)? = nil
+        ) {
             self.html = html
         }
 

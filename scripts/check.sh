@@ -13,7 +13,8 @@
 #   ./scripts/check.sh            full run
 #   ./scripts/check.sh --guards   structural guards only (seconds)
 #
-#   DESTINATION='platform=iOS Simulator,name=iPhone 17 Pro' to pick a simulator.
+#   DESTINATION='platform=iOS Simulator,id=<udid>' to pick a simulator. It has to
+#   run an iOS version the snapshot references fit (SnapshotMatrix.swift).
 #
 # Portable on purpose (bash 3.2 on macOS): no `xargs -d`, no `grep -P`.
 
@@ -212,13 +213,10 @@ run_tests() {
         check_log "swift test $pkg" "$log"
     done
 
-    local destination="${DESTINATION:-}"
-    if [ -z "$destination" ]; then
-        local udid
-        udid="$(xcrun simctl list devices available | grep -m1 -E 'iPhone .*\(Booted\)' | grep -oE '[0-9A-F-]{36}' || true)"
-        [ -z "$udid" ] && udid="$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}' || true)"
-        destination="platform=iOS Simulator,id=$udid"
-    fi
+    # The same simulator as the Makefile and CI: the snapshot references fit
+    # only some iOS versions, so neither a booted simulator nor the first one
+    # in the list will do.
+    local destination="${DESTINATION:-platform=iOS Simulator,name=iPhone 16 Pro,OS=latest}"
 
     # The package tests again, on the simulator: `swift test` above builds for
     # macOS, where every `#if os(iOS)` test – the Core Data repositories, the

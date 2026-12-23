@@ -118,7 +118,10 @@ struct CoursewareRichTextView: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.coursewareActions) private var actions
+    @Environment(\.coursewareTextSettling) private var settling
     @State private var sources: [String: String] = [:]
+    /// Ticket of the page settling while this text waits for its height.
+    @State private var settlingTicket: UUID?
 
     var body: some View {
         SafeHtmlBodyView(
@@ -132,10 +135,19 @@ struct CoursewareRichTextView: View {
                 guard let request = CoursewareFileLinkIcons.request(for: url) else { return false }
                 self.actions.openFile(request)
                 return true
-            }
+            },
+            onLoaded: { self.endSettling() }
         )
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: self.text.images) { await self.load() }
+        .onAppear { self.settlingTicket = self.settling?.begin() }
+        .onDisappear { self.endSettling() }
+    }
+
+    private func endSettling() {
+        guard let ticket = self.settlingTicket else { return }
+        self.settlingTicket = nil
+        self.settling?.end(ticket)
     }
 
     /// Loads every picture, then hands them to the web view in one go:

@@ -21,6 +21,16 @@ import XCTest
 
 @MainActor
 final class CoursewareSnapshotTests: XCTestCase {
+    override func setUp() async throws {
+        try await super.setUp()
+        CoursewareTextSettling.coversPages = false
+    }
+
+    override func tearDown() async throws {
+        CoursewareTextSettling.coversPages = true
+        try await super.tearDown()
+    }
+
     func testUnitList() {
         assertSnapshotMatrix("courseware_units") {
             CoursewareUnitListView(

@@ -76,23 +76,40 @@ struct CoursewareReaderView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.studIpWebLogin) private var webLogin
     @State private var showingContents = false
+    @State private var settling = CoursewareTextSettling()
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Spacing.l) {
                     self.header.id(CoursewareReaderView.topId)
-                    self.pageBody
-                    self.subPages
-                    self.pager
+                    Group {
+                        self.pageBody
+                        self.subPages
+                        self.pager
+                    }
+                    .opacity(self.settling.isSettled ? 1 : 0)
+                    .accessibilityHidden(self.settling.isSettled == false)
                 }
                 .padding(.horizontal, Spacing.l)
                 .padding(.vertical, Spacing.l)
             }
             .scrollContentBackground(.hidden)
+            .overlay(alignment: .top) {
+                if self.settling.isSettled == false {
+                    StudAppLoadingIndicator(
+                        title: "feat.courseware.loading.message",
+                        a11yLabel: "feat.courseware.loading.a11y_label"
+                    )
+                    .padding(.top, 120)
+                    .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: self.settling.isSettled)
             .onChange(of: self.model.currentId) { _, _ in
                 proxy.scrollTo(CoursewareReaderView.topId, anchor: .top)
             }
+            .task(id: self.loadedPageId) { if self.loadedPageId != nil { await self.settling.settle() } }
         }
         .background(StudAppColor.background.ignoresSafeArea())
         .studAppUnifiedNavBar(
@@ -114,9 +131,16 @@ struct CoursewareReaderView: View {
             }
         }
         .environment(\.coursewareActions, self.actions)
+        .environment(\.coursewareTextSettling, self.settling)
     }
 
     private static let topId = "courseware.top"
+
+    /// The page on screen once it is loaded; a new value covers it until its texts are laid out.
+    private var loadedPageId: String? {
+        if case .loaded = self.model.pageState { return self.model.currentId }
+        return nil
+    }
 
     private var actions: CoursewareActions {
         CoursewareActions(

@@ -445,6 +445,10 @@ struct MainTabView: View {
                 self.pendingEventForScheduleTab = event
                 self.selectedTab = .termine
             },
+            coursePictures: CoursePictureSource(
+                loader: self.dependencies.remoteImageLoader,
+                allowedHost: self.shell.blubberMediaHost
+            ),
             mensaProvider: self.shell.mensaProvider,
             mensaDataProvider: self.dependencies.mensaDataProvider.provider(orgScope: self.shell.currentOrgId ?? ""),
             mensaAccountScope: self.shell.currentOrgId ?? "",

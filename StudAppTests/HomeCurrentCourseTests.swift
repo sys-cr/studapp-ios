@@ -35,8 +35,14 @@ final class HomeCurrentCourseTests: XCTestCase {
         XCTAssertNil(HomeCoverViewModel.currentCourse(upcoming: events, currentCourses: []))
     }
 
-    private static func course(_ id: String, _ title: String) -> Course {
-        Course(id: id, orgId: "org", title: title)
+    func test_theTileCarriesTheCoursesPicture() throws {
+        let picture = try XCTUnwrap(URL(string: "https://studip.example.org/pictures/course/a_medium.png"))
+        let course = Self.course("a", "Analysis", picture: picture)
+        XCTAssertEqual(HomeCoverViewModel.currentCourse(upcoming: [], currentCourses: [course])?.avatarURL, picture)
+    }
+
+    private static func course(_ id: String, _ title: String, picture: URL? = nil) -> Course {
+        Course(id: id, orgId: "org", title: title, avatarURL: picture)
     }
 
     private static func event(_ id: String, courseId: String, in seconds: TimeInterval) -> Event {

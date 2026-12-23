@@ -40,6 +40,8 @@ struct CoursesRootView: View {
     @Bindable var viewModel: CoursesViewModel
     @Binding var path: [CoursesNavTarget]
     let dependencies: AppDependencies
+    /// Host course pictures may come from (the Stud.IP instance).
+    let pictureHost: String
 
     /// Active sub-tab. Default `.enrolled` so the user lands on their
     /// own courses – the catalogue is the secondary path.
@@ -58,11 +60,13 @@ struct CoursesRootView: View {
     init(
         viewModel: CoursesViewModel,
         path: Binding<[CoursesNavTarget]>,
-        dependencies: AppDependencies
+        dependencies: AppDependencies,
+        pictureHost: String
     ) {
         self.viewModel = viewModel
         self._path = path
         self.dependencies = dependencies
+        self.pictureHost = pictureHost
         self._rootModel = State(initialValue: CoursesRootModel(dependencies: dependencies))
         self._filePreview = State(initialValue: FilePreviewResolver(
             sessionStateRepository: dependencies.sessionStateRepository
@@ -148,6 +152,10 @@ struct CoursesRootView: View {
                     self.path.append(.detail(courseId: item.id))
                 },
                 onChangeColor: { self.colorItem = $0 },
+                pictures: CoursePictureSource(
+                    loader: self.dependencies.remoteImageLoader,
+                    allowedHost: self.pictureHost
+                ),
                 onSelectSemester: { id in
                     await self.viewModel.selectSemester(id)
                 },

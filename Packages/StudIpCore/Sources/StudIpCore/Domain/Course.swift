@@ -76,6 +76,9 @@ public struct Course: Hashable, Sendable, Codable, Identifiable {
     /// apart from regular courses and are not bound to a semester.
     public let isStudyGroup: Bool
 
+    /// Picture the course set in Stud.IP; `nil` when it shows the default.
+    public let avatarURL: URL?
+
     /// Creates a course.
     public init(
         id: String,
@@ -89,7 +92,8 @@ public struct Course: Hashable, Sendable, Codable, Identifiable {
         location: String? = nil,
         courseType: Int = 0,
         colorGroup: Int? = nil,
-        isStudyGroup: Bool = false
+        isStudyGroup: Bool = false,
+        avatarURL: URL? = nil
     ) {
         self.id = id
         self.orgId = orgId
@@ -103,6 +107,7 @@ public struct Course: Hashable, Sendable, Codable, Identifiable {
         self.courseType = courseType
         self.colorGroup = colorGroup.flatMap { Self.colorGroupRange.contains($0) ? $0 : nil }
         self.isStudyGroup = isStudyGroup
+        self.avatarURL = avatarURL
     }
 
     // MARK: - Convenience
@@ -123,7 +128,8 @@ public struct Course: Hashable, Sendable, Codable, Identifiable {
             location: self.location,
             courseType: self.courseType,
             colorGroup: value,
-            isStudyGroup: self.isStudyGroup
+            isStudyGroup: self.isStudyGroup,
+            avatarURL: self.avatarURL
         )
     }
 
@@ -208,7 +214,8 @@ public extension Course {
             location: resource.location,
             courseType: resource.courseType,
             colorGroup: colorGroup,
-            isStudyGroup: resource.isStudyGroup
+            isStudyGroup: resource.isStudyGroup,
+            avatarURL: resource.avatarURL
         )
     }
 }

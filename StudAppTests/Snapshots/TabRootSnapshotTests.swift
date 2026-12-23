@@ -9,6 +9,7 @@
 
 @testable import StudApp
 import StudIpCore
+import StudIpPlatform
 import StudIpUI
 import SwiftUI
 import XCTest
@@ -37,6 +38,44 @@ final class TabRootSnapshotTests: XCTestCase {
                 semesters: [SnapshotFixtures.semester],
                 selectedSemesterId: SnapshotFixtures.semester.id,
                 onSelect: { _ in },
+                onSelectSemester: { _ in },
+                onRetry: {}
+            )
+        }
+    }
+
+    /// A course picture stands in for the monogram. The loader serves a plain
+    /// tone and has it in memory before the render, so nothing is fetched;
+    /// the second picture cannot be loaded and leaves the monogram.
+    func testCoursesWithPictures() async throws {
+        let host = "studip.example.org"
+        let picture = try XCTUnwrap(URL(string: "https://\(host)/pictures/course/c1_medium.png"))
+        let broken = try XCTUnwrap(URL(string: "https://\(host)/pictures/course/c2_medium.png"))
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).pngData { context in
+            UIColor(red: 0.18, green: 0.49, blue: 0.42, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+        }
+        let loader = RemoteImageLoader { url in
+            let response = HTTPURLResponse(
+                url: url, statusCode: url == picture ? 200 : 404, httpVersion: nil,
+                headerFields: ["Content-Type": "image/png"]
+            )
+            return (png, response ?? URLResponse())
+        }
+        // The list row's 40 points at the scale of the rendered device.
+        _ = try await loader.image(at: picture, maxPixel: 120, allowedHost: host)
+        var courses = SnapshotFixtures.courses
+        courses[0].avatarURL = picture
+        courses[1].avatarURL = broken
+
+        assertSnapshotMatrix("courses_pictures") {
+            CoursesView(
+                state: .loaded(courses),
+                searchText: .constant(""),
+                semesters: [SnapshotFixtures.semester],
+                selectedSemesterId: SnapshotFixtures.semester.id,
+                onSelect: { _ in },
+                pictures: CoursePictureSource(loader: loader, allowedHost: host),
                 onSelectSemester: { _ in },
                 onRetry: {}
             )

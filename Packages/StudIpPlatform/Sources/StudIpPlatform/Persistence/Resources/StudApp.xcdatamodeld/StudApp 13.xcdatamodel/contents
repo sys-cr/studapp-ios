@@ -174,6 +174,7 @@
         <attribute name="status" optional="YES" attributeType="String"/>
         <attribute name="colorGroup" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="isStudyGroup" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="avatarURL" optional="YES" attributeType="String"/>
         <attribute name="mkdate" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="chdate" attributeType="Date" usesScalarValueType="NO"/>
         <uniquenessConstraints>

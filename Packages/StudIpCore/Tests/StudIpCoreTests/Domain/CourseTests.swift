@@ -222,6 +222,60 @@ final class CourseTests: StudIpTestCase {
         XCTAssertTrue(course.withColorGroup(3).isStudyGroup)
     }
 
+    // MARK: - Course picture
+
+    /// Decodes a course whose `meta.avatar` is `avatar` and maps it.
+    private func courseWithAvatar(_ avatar: String) throws -> Course {
+        let json = #"{"id": "c1", "title": "Analysis", "meta-avatar": \#(avatar)}"#
+        let resource = try JSONDecoder().decode(CourseResource.self, from: Data(json.utf8))
+        return Course.from(resource: resource, orgId: "org")
+    }
+
+    func test_avatar_takesTheMediumPictureFirst() throws {
+        let course = try self.courseWithAvatar("""
+        {"customized": true,
+         "small": "https://studip.example/pictures/course/c1_small.webp",
+         "medium": "https://studip.example/pictures/course/c1_medium.webp",
+         "normal": "https://studip.example/pictures/course/c1_normal.webp"}
+        """)
+
+        XCTAssertEqual(course.avatarURL?.absoluteString, "https://studip.example/pictures/course/c1_medium.webp")
+    }
+
+    func test_avatar_fallsBackToTheOtherSizes() throws {
+        let normal = try self.courseWithAvatar("""
+        {"medium": " ", "normal": "https://studip.example/n.png", "small": "https://studip.example/s.png"}
+        """)
+        let small = try self.courseWithAvatar(#"{"medium": 7, "small": "https://studip.example/s.png"}"#)
+
+        XCTAssertEqual(normal.avatarURL?.absoluteString, "https://studip.example/n.png")
+        XCTAssertEqual(small.avatarURL?.absoluteString, "https://studip.example/s.png")
+    }
+
+    func test_avatar_defaultPicturesAreNone() throws {
+        for name in ["nobody", "studygroup"] {
+            let course = try self.courseWithAvatar("""
+            {"customized": false,
+             "small": "https://studip.example/assets/images/avatars/course/\(name)_small.webp",
+             "medium": "https://studip.example/assets/images/avatars/course/\(name)_medium.webp"}
+            """)
+            XCTAssertNil(course.avatarURL, name)
+        }
+    }
+
+    func test_avatar_missingOrMalformedGivesNone() throws {
+        for avatar in ["null", "\"x\"", "{}", #"{"medium": " "}"#] {
+            XCTAssertNil(try self.courseWithAvatar(avatar).avatarURL, avatar)
+        }
+    }
+
+    func test_withColorGroup_keepsThePicture() throws {
+        let course = try self.courseWithAvatar(#"{"medium": "https://studip.example/m.png"}"#)
+
+        XCTAssertEqual(course.withColorGroup(3).avatarURL, course.avatarURL)
+        XCTAssertNotNil(course.avatarURL)
+    }
+
     // MARK: - Color group update
 
     func test_withColorGroup_returnsCopyWithNewColor() {

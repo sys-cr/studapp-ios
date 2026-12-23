@@ -61,6 +61,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   sich im Forum ausblenden wie in Blubber und bei Nachrichten, Beiträge melden.
 - Die Datenauskunft und der Datenschutztext der App nennen die Forumsbeiträge,
   die auf dem Gerät gespeichert sind.
+- Die Veranstaltungsliste zeigt das Bild, das eine Veranstaltung in Stud.IP
+  hat. Ohne eigenes Bild stehen dort wie bisher die Initialen auf der Kursfarbe.
 
 ### Geändert
 
@@ -307,6 +309,8 @@ project follows [Semantic Versioning](https://semver.org/).
   hidden in the forum as in Blubber and in messages, and posts reported.
 - The data export and the app's privacy text name the forum posts stored on
   the device.
+- The course list shows the picture a course has in Stud.IP. Without one of its
+  own, the initials on the course colour stand there as before.
 
 #### Changed
 

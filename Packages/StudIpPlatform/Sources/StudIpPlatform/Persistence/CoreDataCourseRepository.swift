@@ -283,6 +283,7 @@ public actor CoreDataCourseRepository: CourseRepository {
             entity.setValue(Self.unknownColorGroup, forKey: "colorGroup")
         }
         entity.setValue(course.isStudyGroup, forKey: "isStudyGroup")
+        entity.setValue(course.avatarURL?.absoluteString, forKey: "avatarURL")
 
         // `mkdate`/`chdate` are mandatory `Date` fields in the schema, but
         // Stud.IP's course schema does not currently expose them (see Course.php).
@@ -315,7 +316,8 @@ public actor CoreDataCourseRepository: CourseRepository {
             location: entity.value(forKey: "location") as? String,
             courseType: typeInt,
             colorGroup: Self.storedColorGroup(of: entity),
-            isStudyGroup: entity.value(forKey: "isStudyGroup") as? Bool ?? false
+            isStudyGroup: entity.value(forKey: "isStudyGroup") as? Bool ?? false,
+            avatarURL: (entity.value(forKey: "avatarURL") as? String).flatMap(URL.init(string:))
         )
     }
 }

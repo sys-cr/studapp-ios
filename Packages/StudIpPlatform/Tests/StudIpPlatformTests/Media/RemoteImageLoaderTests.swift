@@ -117,6 +117,17 @@ final class RemoteImageLoaderTests: XCTestCase {
         XCTAssertEqual(fetches, 2)
     }
 
+    func test_cachedImage_isThereOnlyAfterLoading_andOnlyForTheAllowedHost() async throws {
+        let body = try Self.png(width: 64, height: 64)
+        let loader = RemoteImageLoader { url in (body, Self.response(url, mime: "image/png")) }
+        XCTAssertNil(loader.cachedImage(at: self.url, maxPixel: 32, allowedHost: self.host))
+        _ = try await loader.image(at: self.url, maxPixel: 32, allowedHost: self.host)
+        XCTAssertNotNil(loader.cachedImage(at: self.url, maxPixel: 32, allowedHost: self.host))
+        XCTAssertNil(loader.cachedImage(at: self.url, maxPixel: 32, allowedHost: "other.example.org"))
+        await loader.clear()
+        XCTAssertNil(loader.cachedImage(at: self.url, maxPixel: 32, allowedHost: self.host))
+    }
+
     func test_concurrentRequests_shareOneFetch() async throws {
         let body = try Self.png(width: 64, height: 64)
         let counter = Counter()

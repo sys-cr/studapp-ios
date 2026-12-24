@@ -82,7 +82,8 @@ public extension JsonApiClient {
     /// Collects every page of `path`. A rate-limited request restarts the
     /// collection after a backoff; callers must tolerate a repeated page
     /// (the sync services upsert idempotently, view models replace their list).
-    /// `limit` stops the collection once that many items arrived.
+    /// `limit` stops the collection once that many items arrived; the page
+    /// after that is never requested.
     func collectPages<R: JsonApiResource>(
         _ resource: R.Type,
         at path: String,
@@ -94,10 +95,25 @@ public extension JsonApiClient {
     ) async throws -> [R] {
         try await retry.run {
             var items: [R] = []
-            let pages = self.paginate(resource, at: path, filters: filters, includes: includes, pageSize: pageSize)
-            for try await item in pages {
-                items.append(item)
-                if let limit, items.count >= limit { break }
+            guard let limit else {
+                let pages = self.paginate(resource, at: path, filters: filters, includes: includes, pageSize: pageSize)
+                for try await item in pages {
+                    items.append(item)
+                }
+                return items
+            }
+            do {
+                // `paginate` runs ahead of its consumer and may already have
+                // sent the next request when the limit is reached.
+                try await self.walkPages(
+                    resource, at: path, filters: filters, includes: includes, pageSize: pageSize
+                ) { page, _ in
+                    items.append(contentsOf: page.prefix(max(limit - items.count, 0)))
+                    return items.count < limit
+                }
+            } catch is CancellationError where Task.isCancelled {
+                // A cancelled collection ends with what arrived so far, the
+                // same as the stream does without a limit.
             }
             return items
         }

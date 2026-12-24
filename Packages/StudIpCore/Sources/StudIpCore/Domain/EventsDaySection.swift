@@ -53,6 +53,9 @@ public struct EventsDaySection: Identifiable, Equatable, Sendable {
     ) -> [EventsDaySection] {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
+        // `day` is midnight in the calendar's zone; in GMT it would name the
+        // day before.
+        formatter.timeZone = calendar.timeZone
 
         let groups = Dictionary(grouping: events) { event in
             calendar.startOfDay(for: event.start)

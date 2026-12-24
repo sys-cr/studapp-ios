@@ -98,9 +98,12 @@ public enum OpenMensaDecoder {
     // MARK: - Date formatting
 
     /// Formats a day as OpenMensa expects it in the path: `YYYY-MM-DD`,
-    /// interpreted in the given calendar (default: current).
+    /// in the time zone of the given calendar (default: current). The year is
+    /// always Gregorian, whatever calendar the device is set to.
     public static func dayPathComponent(for date: Date, calendar: Calendar = .current) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let c = gregorian.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 

@@ -76,6 +76,10 @@ final class CourseCatalogueViewModel {
     /// the breadcrumb / back affordance. Empty = root level.
     private(set) var browseStack: [StudyAreaNode] = []
 
+    /// Counts browse loads. A load publishes only while its number is the
+    /// latest, so a slow answer never replaces another level or semester.
+    private var browseGeneration = 0
+
     /// Outcome of a catalogue search run.
     enum SearchState: Equatable {
         /// No query yet – view renders the marketing banner.
@@ -207,10 +211,14 @@ final class CourseCatalogueViewModel {
     func selectSemester(_ id: String) async {
         guard self.availableSemesters.contains(where: { $0.id == id }) else { return }
         self.selectedSemesterId = id
+        // A browse load for the previous semester ends here, not only once
+        // the search below is through.
+        self.browseGeneration += 1
+        self.browseStack.removeAll()
+        self.browseState = .loading
         if self.canSearch(text: self.searchText) {
             await self.runSearchImmediate(query: self.searchText)
         }
-        self.browseStack.removeAll()
         await self.loadBrowseLevel()
     }
 
@@ -269,7 +277,8 @@ final class CourseCatalogueViewModel {
             "q": query,
             "fields": "title_lecturer_number"
         ]
-        if let semesterId = self.selectedSemesterId {
+        let semesterId = self.selectedSemesterId
+        if let semesterId {
             filters["semester"] = semesterId
         }
 
@@ -284,11 +293,13 @@ final class CourseCatalogueViewModel {
             )
         } catch {
             Self.logger.error("catalogue: search failed: \(String(describing: error), privacy: .private(mask: .hash))")
+            guard Task.isCancelled == false, semesterId == self.selectedSemesterId else { return }
             self.searchState = .error(messageKey: "feat.courses.catalogue.search.error.network")
             return
         }
 
-        if Task.isCancelled { return }
+        // A newer query or semester runs its own search.
+        guard Task.isCancelled == false, semesterId == self.selectedSemesterId else { return }
 
         let collected = resources.map { CourseCatalogueResult(resource: $0, webHomeUrl: webHome) }
         if collected.isEmpty {
@@ -314,6 +325,8 @@ final class CourseCatalogueViewModel {
     /// level when `browseStack` is empty. Fires automatically when
     /// the view appears and the browse pane is still on `.idle`.
     func loadBrowseLevel() async {
+        self.browseGeneration += 1
+        let generation = self.browseGeneration
         // Guard breakdown for trace clarity: each missing piece gets
         // its own event so the next trace tells us exactly which
         // dependency hadn't arrived when the user tapped the tab.
@@ -335,7 +348,9 @@ final class CourseCatalogueViewModel {
             self.browseState = .loading
             return
         }
-        guard let orgId = await orgIdProvider() else {
+        let resolvedOrgId = await orgIdProvider()
+        guard generation == self.browseGeneration else { return }
+        guard let orgId = resolvedOrgId else {
             self.pendingAutoLoad = true
             BootTimeline.shared.event(
                 BootPhase.featCatalogueBrowse,
@@ -352,9 +367,13 @@ final class CourseCatalogueViewModel {
         } catch {
             Self.logger
                 .error("browse: client provider failed: \(String(describing: error), privacy: .private(mask: .hash))")
-            self.browseState = .error(messageKey: "feat.courses.catalogue.browse.error.network")
+            self.publishBrowse(
+                .error(messageKey: "feat.courses.catalogue.browse.error.network"),
+                generation: generation
+            )
             return
         }
+        guard generation == self.browseGeneration else { return }
 
         // Stud.IP-6.x routing.
         //
@@ -378,7 +397,8 @@ final class CourseCatalogueViewModel {
         if let current = self.currentBrowseNode, current.hasChildren == false {
             await self.loadCoursesForCurrentLeaf(
                 client: client,
-                treeNodeId: current.treeNodeId
+                treeNodeId: current.treeNodeId,
+                generation: generation
             )
         } else {
             let path = if let current = self.currentBrowseNode {
@@ -386,8 +406,23 @@ final class CourseCatalogueViewModel {
             } else {
                 "study-areas/root/children"
             }
-            await self.loadNodes(client: client, path: path)
+            await self.loadNodes(client: client, path: path, generation: generation)
         }
+    }
+
+    /// Shows the outcome of browse load `generation` unless a newer load has
+    /// started. A cancelled load has no usable outcome – its collection may
+    /// have ended early – so the pane returns to `.idle` and loads again on
+    /// the next appearance. Returns whether `state` is on screen.
+    @discardableResult
+    private func publishBrowse(_ state: BrowseState, generation: Int) -> Bool {
+        guard generation == self.browseGeneration else { return false }
+        guard Task.isCancelled == false else {
+            self.browseState = .idle
+            return false
+        }
+        self.browseState = state
+        return true
     }
 
     /// Drill down one level. Pushes `node` onto the stack and
@@ -404,14 +439,7 @@ final class CourseCatalogueViewModel {
         await self.loadBrowseLevel()
     }
 
-    /// Reset to root level. Used when the user closes the catalogue
-    /// tab or switches semesters from outside the tree.
-    func resetBrowse() {
-        self.browseStack.removeAll()
-        self.browseState = .idle
-    }
-
-    private func loadNodes(client: JsonApiClient, path: String) async {
+    private func loadNodes(client: JsonApiClient, path: String, generation: Int) async {
         let timelineToken = BootTimeline.shared.beginInterval(
             BootPhase.featCatalogueBrowse,
             info: "path=\(path) depth=\(self.browseStack.count)"
@@ -430,7 +458,10 @@ final class CourseCatalogueViewModel {
                 .error(
                     "browse: load nodes failed: path=\(path, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
                 )
-            self.browseState = .error(messageKey: "feat.courses.catalogue.browse.error.network")
+            self.publishBrowse(
+                .error(messageKey: "feat.courses.catalogue.browse.error.network"),
+                generation: generation
+            )
             return
         }
         let candidates = resources
@@ -449,13 +480,9 @@ final class CourseCatalogueViewModel {
         // The prune step is a politeness optimisation ("hide branches
         // that lead nowhere"), not a correctness gate, so it can run
         // in the background.
-        let candidateIds = candidates.map(\.id)
-        self.browseState = .nodes(candidates)
+        guard self.publishBrowse(.nodes(candidates), generation: generation) else { return }
 
-        // Background prune. Capture a stack-snapshot so we don't
-        // overwrite state if the user drilled into a different node
-        // while the probes were in flight.
-        let stackSnapshot = self.browseStack
+        // Background prune.
         let pruneStart = ContinuousClock().now
         let pruned = await self.prune(candidates: candidates, client: client)
         let pruneDur = Duration.seconds(0) + (ContinuousClock().now - pruneStart)
@@ -465,12 +492,9 @@ final class CourseCatalogueViewModel {
             info: "path=\(path) prune=done kept=\(pruned.count) dropped=\(dropped) dur=\(pruneDur)"
         )
 
-        // Only apply prune result if the user is still on this level
-        // and the candidate set hasn't been replaced by a fresh load.
-        guard self.browseStack == stackSnapshot,
-              case let .nodes(currentNodes) = self.browseState,
-              currentNodes.map(\.id) == candidateIds
-        else {
+        // Only apply the prune result while this level is on screen; the
+        // unpruned list stays when the load was cancelled meanwhile.
+        guard generation == self.browseGeneration, Task.isCancelled == false else {
             BootTimeline.shared.event(
                 BootPhase.featCatalogueBrowse,
                 info: "path=\(path) prune=skipped (user moved on)"
@@ -558,7 +582,8 @@ final class CourseCatalogueViewModel {
 
     private func loadCoursesForCurrentLeaf(
         client: JsonApiClient,
-        treeNodeId: String
+        treeNodeId: String,
+        generation: Int
     ) async {
         let webHome = await self.webHomeUrlProvider?()
         let path = "tree-node/\(treeNodeId)/courses"
@@ -584,13 +609,16 @@ final class CourseCatalogueViewModel {
                     error=\(String(describing: error), privacy: .private(mask: .hash))
                     """
                 )
-            self.browseState = .error(messageKey: "feat.courses.catalogue.browse.error.network")
+            self.publishBrowse(
+                .error(messageKey: "feat.courses.catalogue.browse.error.network"),
+                generation: generation
+            )
             return
         }
         let results = resources.map {
             CourseCatalogueResult(resource: $0, webHomeUrl: webHome)
         }
-        self.browseState = .courses(results)
+        self.publishBrowse(.courses(results), generation: generation)
     }
 
     // MARK: - Default-semester resolution

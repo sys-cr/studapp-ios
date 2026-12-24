@@ -14446,6 +14446,24 @@
         }
       }
     },
+    "feat.messages.composer.recipients.search_failed" : {
+      "comment" : "Recipient search got no answer from the server",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Suche hat nicht geklappt. Bitte prüfe deine Internet-Verbindung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search did not work. Please check your internet connection."
+          }
+        }
+      }
+    },
     "feat.messages.composer.recipients.searching" : {
       "comment" : "Notice while a recipient search is running",
       "extractionState" : "manual",

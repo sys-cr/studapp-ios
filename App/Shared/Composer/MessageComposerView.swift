@@ -160,6 +160,10 @@ struct MessageComposerView: View {
                 Text("feat.messages.composer.recipients.too_short")
                     .font(StudAppFont.footnote)
                     .foregroundStyle(StudAppColor.textSecondary)
+            } else if self.viewModel.searchFailed {
+                Text("feat.messages.composer.recipients.search_failed")
+                    .font(StudAppFont.footnote)
+                    .foregroundStyle(StudAppColor.textSecondary)
             } else if self.viewModel.searchResults.isEmpty,
                       !self.viewModel.searchQueryTooShort,
                       !self.viewModel.searchQuery.isEmpty {

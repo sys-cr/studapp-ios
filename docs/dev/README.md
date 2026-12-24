@@ -194,9 +194,7 @@ kompiliert jeden `#if os(iOS)`-Test weg).
 - **Abdeckung:** `scripts/coverage.sh` meldet die Zeilenabdeckung je Paket
   (`swift test --enable-code-coverage` + `llvm-cov`, `xccov` für den
   Simulatorlauf); der Prüflauf scheitert, wenn ein Wert unter
-  `scripts/coverage-minimum.txt` fällt (26.09.2026: StudIpCore 82 %,
-  StudIpPlatform 15 % und StudIpUI 3 % unter macOS-`swift test`; App 20 %,
-  StudIpUI 44 % im Simulator).
+  `scripts/coverage-minimum.txt` fällt.
 
 ## Continuous Integration
 
@@ -429,9 +427,7 @@ package tests on the simulator (`swift test` on macOS compiles every
 - **Coverage:** `scripts/coverage.sh` reports line coverage per package
   (`swift test --enable-code-coverage` + `llvm-cov`, and `xccov` for the
   simulator run); the check run fails when a value drops below
-  `scripts/coverage-minimum.txt` (2026-09-26: StudIpCore 82 %,
-  StudIpPlatform 15 % and StudIpUI 3 % under macOS `swift test`; app 20 %,
-  StudIpUI 44 % on the simulator).
+  `scripts/coverage-minimum.txt`.
 
 ### Continuous integration
 

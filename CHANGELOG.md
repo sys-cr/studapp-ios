@@ -120,6 +120,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Die nächsten Sitzungen auf der Startseite, die Zurück-Knöpfe und das Menü im
   Blubber-Chat lassen sich leichter treffen. VoiceOver liest jede Sitzung als
   ein Element vor.
+- Nach dem Anmelden erscheint die App sofort in den Farben der Hochschule,
+  nicht erst nach dem nächsten Start.
 
 ## [1.0.2] – 2026-11-08
 
@@ -395,6 +397,8 @@ project follows [Semantic Versioning](https://semver.org/).
   the title.
 - The next sessions on the home screen, the back buttons and the menu in a
   Blubber chat are easier to tap. VoiceOver reads each session as one element.
+- After signing in, the app shows the institution's colours right away, not
+  only after the next start.
 
 ### [1.0.2] – 2026-11-08
 

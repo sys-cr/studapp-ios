@@ -11,6 +11,7 @@
 //  overlay for the app-switcher snapshot.
 //
 
+import CoreSpotlight
 import StudIpCore
 import StudIpUI
 import SwiftUI
@@ -83,6 +84,14 @@ struct RootView: View {
         // Connect links (`de.studapp2.open:/connect?host=…`). The OAuth
         // callback never arrives here while the browser sign-in runs.
         .onOpenURL { url in self.session.handleOpenURL(url) }
+        // Spotlight results and the activity types the detail screens
+        // advertise for Handoff. Received here because the tabs do not exist
+        // yet when such an activity launches the app.
+        .onContinueUserActivity(CSSearchableItemActionType, perform: self.session.continueActivity)
+        .onContinueUserActivity(HandoffCategory.course.rawValue, perform: self.session.continueActivity)
+        .onContinueUserActivity(HandoffCategory.announcement.rawValue, perform: self.session.continueActivity)
+        .onContinueUserActivity(HandoffCategory.event.rawValue, perform: self.session.continueActivity)
+        .onContinueUserActivity(HandoffCategory.file.rawValue, perform: self.session.continueActivity)
         .alert(
             "connect.already_connected.title",
             isPresented: self.linkWhileSignedInBinding,
@@ -125,6 +134,8 @@ struct RootView: View {
         MainTabView(
             dependencies: self.dependencies,
             orgSnapshotRefreshToken: self.session.orgSnapshotRefreshToken,
+            continuedActivity: self.session.continuedActivity,
+            onContinuedActivityHandled: { self.session.continuedActivityHandled() },
             onLogout: { await self.session.logout() },
             onHardReset: { await self.session.hardReset() }
         )

@@ -120,13 +120,14 @@ enum CoursewareBlockDecoder {
     }
 
     private static func typewriter(_ payload: [String: Any], _: Context) -> CoursewareBlockContent {
-        let speed = CoursewareValue.double(payload["speed"]).map(Int.init) ?? 1
         let delays = CoursewareTypewriter.delays
+        // Clamped before converting: the author's value may exceed `Int`.
+        let speed = min(max(CoursewareValue.double(payload["speed"]) ?? 1, 0), Double(delays.count - 1))
         return .typewriter(CoursewareTypewriter(
             text: CoursewareValue.plain(payload["text"]),
             font: CoursewareTypewriter.Font(rawValue: (payload["font"] as? String) ?? "") ?? .standard,
             scale: CoursewareTypewriter.scales[(payload["size"] as? String) ?? ""] ?? 1,
-            characterDelay: delays[min(max(speed, 0), delays.count - 1)]
+            characterDelay: delays[Int(speed)]
         ))
     }
 

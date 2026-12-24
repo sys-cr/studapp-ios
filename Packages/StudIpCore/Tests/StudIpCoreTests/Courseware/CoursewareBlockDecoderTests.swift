@@ -244,6 +244,8 @@ final class CoursewareBlockDecoderTests: StudIpTestCase {
         XCTAssertEqual(try typewriter(["speed": "0", "size": "size-huge"])?.characterDelay, 200)
         XCTAssertEqual(try typewriter(["speed": 3, "size": "size-huge"])?.scale, 2)
         XCTAssertEqual(try typewriter(["speed": "9"])?.characterDelay, 25)
+        XCTAssertEqual(try typewriter(["speed": 1e300])?.characterDelay, 25, "beyond Int")
+        XCTAssertEqual(try typewriter(["speed": "-1e300"])?.characterDelay, 200)
         XCTAssertEqual(try typewriter(["font": "font-georgia"])?.font, .georgia)
         XCTAssertEqual(try typewriter(["font": "comic-sans"])?.font, .standard)
     }

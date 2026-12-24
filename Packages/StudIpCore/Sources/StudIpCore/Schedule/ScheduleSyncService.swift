@@ -40,29 +40,29 @@ public protocol ScheduleSyncing: Sendable {
 public actor ScheduleSyncService: ScheduleSyncing {
     private let clientProvider: @Sendable (String) async throws -> JsonApiClient
     private let scheduleSlotRepository: any ScheduleSlotRepository
-    private let onScheduleSynced: (@Sendable (_ orgId: String, _ slots: [ScheduleSlot]) async -> Void)?
+    /// Session generation; a sync started before a logout persists nothing.
+    private let sessionEpoch: SessionEpoch
 
     private static let logger = Logger(
         subsystem: "de.studapp2.open",
         category: "feat.schedule.sync"
     )
 
-    /// Creates the service; `onScheduleSynced` is called with the slots after each successful sync.
+    /// Creates the service with injected dependencies.
     public init(
         clientProvider: @Sendable @escaping (String) async throws -> JsonApiClient,
         scheduleSlotRepository: any ScheduleSlotRepository,
-        onScheduleSynced: (@Sendable (_ orgId: String, _ slots: [ScheduleSlot]) async -> Void)? = nil
+        sessionEpoch: SessionEpoch = .shared
     ) {
         self.clientProvider = clientProvider
         self.scheduleSlotRepository = scheduleSlotRepository
-        self.onScheduleSynced = onScheduleSynced
+        self.sessionEpoch = sessionEpoch
     }
 
     // MARK: - Schedule
 
-    /// Fetches the user's schedule of the **current** semester, persists it
-    /// atomically via ScheduleSlotRepository.replaceAll(forOrgId:with:) and
-    /// notifies `onScheduleSynced`.
+    /// Fetches the user's schedule of the **current** semester and persists it
+    /// atomically via ScheduleSlotRepository.replaceAll(forOrgId:with:).
     ///
     /// The cache only ever holds the current semester, so cold start and the
     /// widget always show it. Other semesters go through
@@ -87,20 +87,11 @@ public actor ScheduleSyncService: ScheduleSyncing {
         let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncSchedule, info: "orgId=\(orgId)")
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
+        let epoch = self.sessionEpoch.current
         let merged = try await self.fetchSchedule(forOrgId: orgId, userId: userId, semesterTimestamp: nil)
+        // Signed out while the request ran: nothing of it may be stored.
+        try self.sessionEpoch.check(epoch)
         try await self.scheduleSlotRepository.replaceAll(forOrgId: orgId, with: merged)
-
-        // Sink hook for the widget writeback bridge in the app target.
-        // StudIpCore itself knows neither WidgetKit nor UserDefaults app
-        // groups; the app layer wires a closure here that writes the next
-        // upcoming events into the app-group defaults bucket after each
-        // successful schedule sync and triggers a WidgetKit reload.
-        // The closure is optional – tests and sync without widget wiring
-        // keep working.
-        if let onScheduleSynced {
-            await onScheduleSynced(orgId, merged)
-        }
-
         return merged
     }
 

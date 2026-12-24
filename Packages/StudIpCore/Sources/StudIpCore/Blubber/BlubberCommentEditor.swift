@@ -23,20 +23,25 @@ public actor BlubberCommentEditor {
     private let clientProvider: @Sendable (String) async throws -> JsonApiClient
     private let commentRepository: any BlubberCommentRepository
     private let now: @Sendable () -> Date
+    /// Session generation; a change started before a logout restores nothing.
+    private let sessionEpoch: SessionEpoch
 
     /// Creates the editor.
     public init(
         clientProvider: @Sendable @escaping (String) async throws -> JsonApiClient,
         commentRepository: any BlubberCommentRepository,
-        now: @Sendable @escaping () -> Date = { Date() }
+        now: @Sendable @escaping () -> Date = { Date() },
+        sessionEpoch: SessionEpoch = .shared
     ) {
         self.clientProvider = clientProvider
         self.commentRepository = commentRepository
         self.now = now
+        self.sessionEpoch = sessionEpoch
     }
 
     /// Replaces the text of `comment`; on failure the previous text returns.
     public func edit(_ comment: BlubberComment, content: String) async throws {
+        let epoch = self.sessionEpoch.current
         let edited = Self.applying(content, to: comment, at: self.now())
         try await self.commentRepository.upsertAll([edited])
         do {
@@ -48,21 +53,29 @@ public actor BlubberCommentEditor {
                 at: "blubber-comments/\(comment.id)"
             )
         } catch {
-            try? await self.commentRepository.upsertAll([comment])
+            await self.restore(comment, epoch: epoch)
             throw Self.failure(error)
         }
     }
 
     /// Removes `comment`; on failure it reappears.
     public func delete(_ comment: BlubberComment) async throws {
+        let epoch = self.sessionEpoch.current
         try await self.commentRepository.delete(ids: [comment.id], orgId: comment.orgId)
         do {
             let client = try await self.clientProvider(comment.orgId)
             try await client.delete(at: "blubber-comments/\(comment.id)")
         } catch {
-            try? await self.commentRepository.upsertAll([comment])
+            await self.restore(comment, epoch: epoch)
             throw Self.failure(error)
         }
+    }
+
+    /// Puts the previous row back, unless the user signed out while the
+    /// request ran: a write after the wipe would outlive it.
+    private func restore(_ comment: BlubberComment, epoch: SessionEpoch.Token) async {
+        guard self.sessionEpoch.isCurrent(epoch) else { return }
+        try? await self.commentRepository.upsertAll([comment])
     }
 
     /// The comment with new text; the body is shown as plain text until the

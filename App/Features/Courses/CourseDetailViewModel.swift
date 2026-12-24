@@ -16,7 +16,7 @@
 //       persist, then display.
 //    4. Semester analogously: cache first, otherwise `GET /semesters/{id}`.
 //    5. Widget side-loads (parallel, best-effort): upcoming events
-//       (`/courses/{id}/events`) + top-level folders (`/courses/{id}/folders`).
+//       (`/courses/{id}/events`), announcements and teaching staff.
 //       Errors here do not block the detail display – the widgets just
 //       show their empty state.
 //
@@ -48,10 +48,6 @@ final class CourseDetailViewModel {
     /// the others preview the schedule plan. Empty if no sync has run
     /// or the course has no upcoming events.
     var upcomingEvents: [Event] = []
-
-    /// Top-level folders of the course (sorted alphabetically). The
-    /// user loads subfolders + files by drill-down.
-    var rootFolders: [Folder] = []
 
     /// Teaching staff of this course, split by role so the card can show
     /// "Dozent:innen" and "Tutor:innen" sub-sections. Loaded best-effort;
@@ -108,7 +104,6 @@ final class CourseDetailViewModel {
     private let semesterRepository: (any SemesterRepository)?
     private let eventRepository: (any EventRepository)?
     private let eventSyncService: EventSyncService?
-    private let folderRepository: (any FolderRepository)?
     private let factory: JsonApiClientFactory?
     private let sessionRepository: (any SessionStateRepository)?
     private let announcementRepository: (any AnnouncementRepository)?
@@ -126,7 +121,6 @@ final class CourseDetailViewModel {
         semesterRepository: any SemesterRepository,
         eventRepository: any EventRepository,
         eventSyncService: EventSyncService,
-        folderRepository: any FolderRepository,
         jsonApiClientFactory: JsonApiClientFactory,
         sessionStateRepository: any SessionStateRepository,
         announcementRepository: (any AnnouncementRepository)? = nil,
@@ -137,7 +131,6 @@ final class CourseDetailViewModel {
         self.semesterRepository = semesterRepository
         self.eventRepository = eventRepository
         self.eventSyncService = eventSyncService
-        self.folderRepository = folderRepository
         self.factory = jsonApiClientFactory
         self.sessionRepository = sessionStateRepository
         self.announcementRepository = announcementRepository
@@ -149,7 +142,6 @@ final class CourseDetailViewModel {
         courseId: String,
         initialState: CourseDetailViewState,
         upcomingEvents: [Event] = [],
-        rootFolders: [Folder] = [],
         dozenten: [UserSummary] = [],
         tutoren: [UserSummary] = [],
         announcements: [Announcement] = []
@@ -157,7 +149,6 @@ final class CourseDetailViewModel {
         self.courseId = courseId
         self.viewState = initialState
         self.upcomingEvents = upcomingEvents
-        self.rootFolders = rootFolders
         self.dozenten = dozenten
         self.tutoren = tutoren
         self.announcements = announcements
@@ -165,7 +156,6 @@ final class CourseDetailViewModel {
         self.semesterRepository = nil
         self.eventRepository = nil
         self.eventSyncService = nil
-        self.folderRepository = nil
         self.factory = nil
         self.sessionRepository = nil
         self.announcementRepository = nil
@@ -190,7 +180,7 @@ final class CourseDetailViewModel {
         activeLoadTask = nil
     }
 
-    /// Reloads the widget data (announcements, events, folders, teaching
+    /// Reloads the widget data (announcements, events, teaching
     /// staff) **without** the full-screen loading state – keeps the current
     /// content visible. Drives pull-to-refresh and the auto-refresh after a
     /// lecturer posts an announcement so it appears immediately.
@@ -286,18 +276,17 @@ final class CourseDetailViewModel {
 
     // MARK: - Widget loads
 
-    /// Loads the data for the events + files widgets below the course
+    /// Loads the data for the widgets below the course
     /// detail. Errors of individual widgets do not block the others –
     /// in the worst case the user sees an empty widget slot instead of
     /// an error banner (the detail view remains usable even if the
     /// widgets fail to load).
     private func loadWidgets(orgId: String) async {
         async let eventsTask: Void = self.loadUpcomingEvents(orgId: orgId)
-        async let foldersTask: Void = self.loadRootFolders(orgId: orgId)
         async let lecturersTask: Void = self.loadLecturers(orgId: orgId)
         async let announcementsTask: Void = self.loadRecentAnnouncements(orgId: orgId)
         async let roleTask: Void = self.loadLecturerRole(orgId: orgId)
-        _ = await (eventsTask, foldersTask, lecturersTask, announcementsTask, roleTask)
+        _ = await (eventsTask, lecturersTask, announcementsTask, roleTask)
         if self.isLecturer {
             await self.loadParticipantCount(orgId: orgId)
         }
@@ -527,29 +516,6 @@ final class CourseDetailViewModel {
         } catch {
             Self.logger.debug(
                 "course events sync skipped: \(error.localizedDescription, privacy: .public)"
-            )
-        }
-    }
-
-    private func loadRootFolders(orgId: String) async {
-        guard let folderRepository, let factory else { return }
-        if let cached = try? await folderRepository.roots(forRangeId: courseId, orgId: orgId) {
-            self.rootFolders = cached
-        }
-        do {
-            let client = try await factory.make(forOrgId: orgId)
-            let resources = try await client.collectPages(
-                FolderResource.self,
-                at: "courses/\(self.courseId)/folders"
-            )
-            let folders = resources.map { Folder.from(resource: $0, orgId: orgId) }
-            try await folderRepository.upsertAll(folders)
-            self.rootFolders = try await folderRepository.roots(forRangeId: self.courseId, orgId: orgId)
-        } catch is CancellationError {
-            return
-        } catch {
-            Self.logger.debug(
-                "course folders sync skipped: \(error.localizedDescription, privacy: .public)"
             )
         }
     }

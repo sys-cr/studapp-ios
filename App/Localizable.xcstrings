@@ -5928,160 +5928,6 @@
         }
       }
     },
-    "feat.courses.catalogue.preview.join.body" : {
-      "comment" : "The Stud.IP JSON:API has no POST membership endpoint, so self-enrollment goes through a deep link into the browser. Deliberately communicated transparently so the user is not disappointed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App öffnet die Anmeldeseite in Stud.IP – die Veranstaltung erscheint danach automatisch unter „Meine Veranstaltungen“. (Stud.IPs API hat keinen direkten Anmeldepfad; Kapazitätschecks, Wartelisten und Course-Sets bleiben so verlässlich.)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app opens the enrolment page in Stud.IP – the course shows up in \"My courses\" right after. (Stud.IP's API has no direct enrolment route; capacity checks, wait-lists and course-sets stay reliable this way.)"
-          }
-        }
-      }
-    },
-    "feat.courses.catalogue.preview.join.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anmeldung über Stud.IP"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enrol via Stud.IP"
-          }
-        }
-      }
-    },
-    "feat.courses.catalogue.preview.search.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veranstaltung oder Dozent:in tippen – Treffer aus dem ganzen Hochschulkatalog."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type a course or lecturer name – results from the entire institution catalogue."
-          }
-        }
-      }
-    },
-    "feat.courses.catalogue.preview.search.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volltextsuche"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full-text search"
-          }
-        }
-      }
-    },
-    "feat.courses.catalogue.preview.section_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was kommt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's coming"
-          }
-        }
-      }
-    },
-    "feat.courses.catalogue.preview.semester.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default ist das kommende Semester, sobald Stud.IP es freigegeben hat – sonst das aktuelle."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default is the upcoming semester as soon as Stud.IP has released it – current otherwise."
-          }
-        }
-      }
-    },
-    "feat.courses.catalogue.preview.semester.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semester wählen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a semester"
-          }
-        }
-      }
-    },
-    "feat.courses.catalogue.preview.tree.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fakultät → Institut → Lehrgebiet – wie im Stud.IP-Vorlesungsverzeichnis."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faculty → institute → field of study – same shape as Stud.IP's catalogue."
-          }
-        }
-      }
-    },
-    "feat.courses.catalogue.preview.tree.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Studienbereiche durchklicken"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Browse study areas"
-          }
-        }
-      }
-    },
     "feat.courses.catalogue.row.number %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7012,24 +6858,6 @@
         }
       }
     },
-    "feat.courses.detail.pin.a11y_hint" : {
-      "comment" : "VoiceOver hint for the pin button in the course detail header",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinnt die Veranstaltung in Aktuelles zum schnellen Zugriff"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pins the course to Latest for quick access"
-          }
-        }
-      }
-    },
     "feat.courses.detail.pin.pin.a11y_label" : {
       "comment" : "VoiceOver label of the pin button (not pinned → pin)",
       "extractionState" : "manual",
@@ -7366,42 +7194,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folders and files of this course."
-          }
-        }
-      }
-    },
-    "feat.courses.detail.widget.files.empty" : {
-      "comment" : "Empty state of the files widget section when the course has no top-level folders",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Ordner verfügbar"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No folders available"
-          }
-        }
-      }
-    },
-    "feat.courses.detail.widget.files.more %lld" : {
-      "comment" : "Additional notice in the files widget when more than 5 folders exist – argument is the number of folders not shown",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ %lld weitere"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ %lld more"
           }
         }
       }
@@ -7923,24 +7715,6 @@
         }
       }
     },
-    "feat.courses.lecturer_composer.announce.success" : {
-      "comment" : "Success confirmation after an announcement is published.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ankündigung veröffentlicht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Announcement published."
-          }
-        }
-      }
-    },
     "feat.courses.lecturer_composer.announce.title" : {
       "comment" : "Title of the announcement composer sheet.",
       "extractionState" : "manual",
@@ -8171,24 +7945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saving …"
-          }
-        }
-      }
-    },
-    "feat.courses.lecturer_composer.edit.success" : {
-      "comment" : "Confirmation after an edited announcement was saved",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ankündigung gespeichert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Announcement saved."
           }
         }
       }
@@ -8441,24 +8197,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Round-mail subject"
-          }
-        }
-      }
-    },
-    "feat.courses.lecturer_composer.massmail.success_format" : {
-      "comment" : "Success confirmation after a circular mail was sent. %d = number of recipients.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rundmail an %d Teilnehmende gesendet."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Round-mail sent to %d participants."
           }
         }
       }
@@ -9451,24 +9189,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back to the course"
-          }
-        }
-      }
-    },
-    "feat.courseware.back.title" : {
-      "comment" : "Back button in Courseware",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zurück"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back"
           }
         }
       }

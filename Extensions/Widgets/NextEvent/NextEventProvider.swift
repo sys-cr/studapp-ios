@@ -67,8 +67,9 @@ struct NextEventProvider: TimelineProvider {
     // MARK: - Helpers
 
     /// Entry dates within `[now, now + horizon)`: `now`, every full hour
-    /// offset from it, and each event's start and end, sorted and without
-    /// duplicates.
+    /// offset from it, and each event's start and end plus one hour before
+    /// its start, where the lock screen changes to a ticking countdown.
+    /// Sorted and without duplicates.
     static func entryDates(
         now: Date,
         events: [WidgetEventSnapshot],
@@ -83,7 +84,8 @@ struct NextEventProvider: TimelineProvider {
             hourOffset += 1
         }
         for event in events {
-            for boundary in [event.startDate, event.endDate] where boundary > now && boundary < end {
+            let hourBeforeStart = event.startDate.addingTimeInterval(-3_600)
+            for boundary in [hourBeforeStart, event.startDate, event.endDate] where boundary > now && boundary < end {
                 dates.insert(boundary)
             }
         }

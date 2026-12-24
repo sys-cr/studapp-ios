@@ -35,6 +35,12 @@ struct NextEventSmallView: View {
             VStack(alignment: .leading, spacing: 6) {
                 self.courseLabel(next)
                 Spacer(minLength: 0)
+                if let day = self.entry.dayLabelUnlessToday(next.startDate) {
+                    Text(verbatim: day)
+                        .font(.caption.weight(.medium))
+                        .widgetSecondaryText()
+                        .lineLimit(1)
+                }
                 Text(verbatim: self.timeRange(for: next))
                     .font(.system(.headline, design: .rounded).weight(.semibold))
                     .lineLimit(1)
@@ -103,12 +109,12 @@ struct NextEventSmallView: View {
 
     private func a11yLabel(for event: WidgetEventSnapshot) -> String {
         let start = StudAppTimeFormat.clock(event.startDate)
-        if let location = event.location, location.isEmpty == false {
-            return String(
-                localized: "widget.next_event.a11y.next_at_location \(event.courseTitle) \(start) \(location)"
-            )
+        let label = if let location = event.location, location.isEmpty == false {
+            String(localized: "widget.next_event.a11y.next_at_location \(event.courseTitle) \(start) \(location)")
+        } else {
+            String(localized: "widget.next_event.a11y.next \(event.courseTitle) \(start)")
         }
-        return String(localized: "widget.next_event.a11y.next \(event.courseTitle) \(start)")
+        return [label, self.entry.dayLabelUnlessToday(event.startDate)].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
@@ -130,8 +136,7 @@ struct NextEventMediumView: View {
                 if self.entry.upcomingEvents.count > 1 {
                     Divider().opacity(0.5)
                     VStack(alignment: .leading, spacing: 4) {
-                        ForEach(self.entry.upcomingEvents.dropFirst().prefix(2).indices, id: \.self) { index in
-                            let event = self.entry.upcomingEvents[index + 1]
+                        ForEach(Array(self.entry.followUpEvents(limit: 2).enumerated()), id: \.offset) { _, event in
                             self.laterEventRow(event)
                         }
                     }
@@ -155,8 +160,9 @@ struct NextEventMediumView: View {
                 Spacer()
             }
             HStack(spacing: 8) {
-                Text(verbatim: StudAppTimeFormat.clock(event.startDate))
+                Text(verbatim: self.entry.withDay(StudAppTimeFormat.clock(event.startDate), of: event.startDate))
                     .font(.system(.subheadline, design: .rounded).weight(.medium))
+                    .lineLimit(1)
                 if let location = event.location, location.isEmpty == false {
                     Text(verbatim: "·")
                         .foregroundStyle(.tertiary)
@@ -173,10 +179,12 @@ struct NextEventMediumView: View {
 
     private func laterEventRow(_ event: WidgetEventSnapshot) -> some View {
         HStack(spacing: 6) {
-            Text(verbatim: StudAppTimeFormat.clock(event.startDate))
+            Text(verbatim: self.entry.withDay(StudAppTimeFormat.clock(event.startDate), of: event.startDate))
                 .font(.system(.caption, design: .rounded).monospacedDigit())
                 .widgetSecondaryText()
-                .frame(width: 56, alignment: .leading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: 104, alignment: .leading)
             Circle()
                 .fill(WidgetPrivacy.colorDot(for: event.colorGroup))
                 .frame(width: 6, height: 6)

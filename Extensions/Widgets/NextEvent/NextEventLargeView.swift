@@ -67,7 +67,7 @@ struct NextEventLargeView: View {
                 Spacer(minLength: 0)
             }
             HStack(spacing: 8) {
-                Text(verbatim: self.dayLabel(event.startDate))
+                Text(verbatim: self.entry.dayLabel(event.startDate))
                     .font(.subheadline.weight(.medium))
                     .widgetSecondaryText()
                 Text(verbatim: "·")
@@ -94,8 +94,7 @@ struct NextEventLargeView: View {
                 .font(.caption2.weight(.semibold))
                 .widgetSecondaryText()
                 .textCase(.uppercase)
-            ForEach(self.entry.upcomingEvents.dropFirst().prefix(4).indices, id: \.self) { index in
-                let event = self.entry.upcomingEvents[index + 1]
+            ForEach(Array(self.entry.followUpEvents(limit: 4).enumerated()), id: \.offset) { _, event in
                 HStack(spacing: 8) {
                     Text(verbatim: self.dayTimeLabel(event.startDate))
                         .font(.system(.caption, design: .rounded).monospacedDigit())
@@ -155,20 +154,6 @@ struct NextEventLargeView: View {
 
     private func timeRange(_ event: WidgetEventSnapshot) -> String {
         StudAppTimeFormat.clockRange(from: event.startDate, to: event.endDate)
-    }
-
-    /// "Heute" / "Morgen" / weekday – same heuristic as the home cover.
-    private func dayLabel(_ date: Date) -> String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(date) {
-            return String(localized: "widget.next_event.day.today")
-        }
-        if calendar.isDateInTomorrow(date) {
-            return String(localized: "widget.next_event.day.tomorrow")
-        }
-        let formatter = DateFormatter()
-        formatter.setLocalizedDateFormatFromTemplate("EEEdM")
-        return formatter.string(from: date)
     }
 
     /// Compact "Mo 27 · 10:15" – packs date hint + start time into a

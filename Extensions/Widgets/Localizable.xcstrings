@@ -1,68 +1,6 @@
 {
   "sourceLanguage": "de",
   "strings": {
-    "widget.next_event.a11y.in_minutes %@ %lld": {
-      "comment": "VoiceOver label of the circular lock-screen accessory: course title plus minutes until it starts",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ beginnt in %#@minutes@"
-          },
-          "substitutions": {
-            "minutes": {
-              "argNum": 2,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg Minute"
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg Minuten"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ starts in %#@minutes@"
-          },
-          "substitutions": {
-            "minutes": {
-              "argNum": 2,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg minute"
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg minutes"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "widget.next_event.a11y.next %@ %@": {
       "comment": "VoiceOver label of the small/medium widget: course title and start time",
       "extractionState": "manual",

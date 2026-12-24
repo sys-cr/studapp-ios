@@ -9,7 +9,7 @@
 // Lock-Screen / Accessory views for the
 // NextEventWidget. Three families:
 //   - `.accessoryInline` – single line below the clock
-//   - `.accessoryCircular` – small icon + minutes-to-start
+//   - `.accessoryCircular` – small icon + time to start
 //   - `.accessoryRectangular` – three-line course / time / location
 //
 // Privacy: same constraints as Small / Medium – only course title,
@@ -31,41 +31,53 @@ struct NextEventAccessoryInlineView: View {
     let entry: NextEventEntry
 
     var body: some View {
-        if let next = entry.nextEvent {
-            Text(verbatim: "\(next.courseTitle) · \(StudAppTimeFormat.clock(next.startDate))")
-                .accessibilityLabel(Text(self.a11yLabel(next)))
-                .privacySensitive()
-        } else if self.entry.isStale {
+        if self.entry.isStale {
             Text("widget.next_event.stale")
+        } else if let next = entry.nextEvent {
+            Text(verbatim: "\(next.courseTitle) · \(self.time(next))")
+                .accessibilityLabel(Text(verbatim: "\(next.courseTitle), \(self.time(next))"))
+                .privacySensitive()
         } else {
             Text("widget.next_event.inline.empty")
         }
     }
 
-    private func a11yLabel(_ event: WidgetEventSnapshot) -> String {
-        "\(event.courseTitle), \(StudAppTimeFormat.clock(event.startDate))"
+    private func time(_ event: WidgetEventSnapshot) -> String {
+        self.entry.withDay(StudAppTimeFormat.clock(event.startDate), of: event.startDate)
     }
 }
 
 // MARK: - Circular
 
-/// Circular complication for the lock-screen. Shows the minutes
+/// Circular complication for the lock-screen. Shows the time left
 /// until the next event in the center, with a calendar glyph
-/// behind it.
+/// above it.
 struct NextEventAccessoryCircularView: View {
     let entry: NextEventEntry
 
     var body: some View {
-        if let next = entry.nextEvent {
+        if self.entry.isStale {
+            ZStack {
+                AccessoryWidgetBackground()
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .studAppSymbolFont(size: 16, weight: .semibold, relativeTo: .callout)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityLabel(Text("widget.next_event.stale.a11y"))
+        } else if let next = entry.nextEvent {
             ZStack {
                 AccessoryWidgetBackground()
                 VStack(spacing: 0) {
                     Image(systemName: "calendar")
                         .studAppSymbolFont(size: 11, weight: .semibold, relativeTo: .caption2)
                         .foregroundStyle(.secondary)
-                    Text(verbatim: self.minutesUntil(next.startDate))
+                    self.countdown(to: next.startDate)
                         .font(.system(.callout, design: .rounded).weight(.bold))
                         .monospacedDigit()
+                        .multilineTextAlignment(.center)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.horizontal, 4)
                 }
             }
             .accessibilityLabel(Text(self.a11yLabel(next)))
@@ -80,30 +92,33 @@ struct NextEventAccessoryCircularView: View {
         }
     }
 
-    /// "12m" / "1h" / "23h" depending on the distance. Returns "now"
-    /// when the event has already started but not yet ended.
-    private func minutesUntil(_ date: Date) -> String {
-        let interval = date.timeIntervalSinceNow
-        if interval <= 0 {
-            return String(localized: "widget.next_event.now")
+    /// A ticking countdown in the last hour, "5h" on the same day, the
+    /// weekday beyond that, "now" while the event runs.
+    @ViewBuilder
+    private func countdown(to start: Date) -> some View {
+        switch self.entry.countdown(to: start) {
+        case .running:
+            Text("widget.next_event.now")
+        case let .minutes(start):
+            Text(timerInterval: self.entry.date ... start, countsDown: true, showsHours: false)
+        case let .hours(hours):
+            Text(verbatim: "\(hours)h")
+        case let .day(start):
+            Text(start, format: .dateTime.weekday(.abbreviated))
         }
-        let minutes = Int(interval / 60)
-        if minutes < 60 {
-            return "\(minutes)m"
-        }
-        let hours = minutes / 60
-        return "\(hours)h"
     }
 
+    /// Names the start time rather than the distance, which would be out of
+    /// date before the next timeline entry.
     private func a11yLabel(_ event: WidgetEventSnapshot) -> String {
-        let interval = event.startDate.timeIntervalSinceNow
-        if interval <= 0 {
+        if self.entry.countdown(to: event.startDate) == .running {
             return String(localized: "widget.next_event.a11y.starts_now \(event.courseTitle)")
         }
-        let minutes = Int(interval / 60)
-        return String(
-            localized: "widget.next_event.a11y.in_minutes \(event.courseTitle) \(minutes)"
-        )
+        let start = StudAppTimeFormat.clock(event.startDate)
+        return [
+            String(localized: "widget.next_event.a11y.next \(event.courseTitle) \(start)"),
+            self.entry.dayLabelUnlessToday(event.startDate)
+        ].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
@@ -118,7 +133,11 @@ struct NextEventAccessoryRectangularView: View {
     let entry: NextEventEntry
 
     var body: some View {
-        if let next = entry.nextEvent {
+        if self.entry.isStale {
+            Label("widget.next_event.stale", systemImage: "arrow.triangle.2.circlepath")
+                .font(.subheadline)
+                .accessibilityLabel(Text("widget.next_event.stale.a11y"))
+        } else if let next = entry.nextEvent {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: next.courseTitle)
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
@@ -127,6 +146,8 @@ struct NextEventAccessoryRectangularView: View {
                 Text(verbatim: self.timeRange(next))
                     .font(.system(.caption, design: .rounded).weight(.medium))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 if let location = next.location, location.isEmpty == false {
                     Label(location, systemImage: "mappin")
                         .font(.caption2)
@@ -139,10 +160,6 @@ struct NextEventAccessoryRectangularView: View {
             .accessibilityLabel(Text(self.a11yLabel(next)))
             // The combined label repeats course and room.
             .privacySensitive()
-        } else if self.entry.isStale {
-            Label("widget.next_event.stale", systemImage: "arrow.triangle.2.circlepath")
-                .font(.subheadline)
-                .accessibilityLabel(Text("widget.next_event.stale.a11y"))
         } else {
             Label("widget.next_event.empty", systemImage: "calendar.badge.checkmark")
                 .font(.subheadline)
@@ -151,7 +168,10 @@ struct NextEventAccessoryRectangularView: View {
     }
 
     private func timeRange(_ event: WidgetEventSnapshot) -> String {
-        StudAppTimeFormat.clockRange(from: event.startDate, to: event.endDate)
+        self.entry.withDay(
+            StudAppTimeFormat.clockRange(from: event.startDate, to: event.endDate),
+            of: event.startDate
+        )
     }
 
     private func a11yLabel(_ event: WidgetEventSnapshot) -> String {

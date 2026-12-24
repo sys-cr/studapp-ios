@@ -90,7 +90,13 @@ struct CoursewareChartView: View {
     }
 
     private var maximum: Double {
-        self.chart.entries.map { abs($0.value) }.max() ?? 1
+        self.chart.entries.map { abs($0.value) }.max() ?? 0
+    }
+
+    /// Radius of a polar-area sector relative to the largest one. Small and
+    /// zero values, also a chart of only zeros, keep a visible sliver.
+    static func polarRadius(of value: Double, maximum: Double) -> Double {
+        maximum > 0 ? max(0.05, abs(value) / maximum) : 0.05
     }
 
     @ViewBuilder
@@ -127,7 +133,7 @@ struct CoursewareChartView: View {
             Chart(entries, id: \.offset) { _, entry in
                 SectorMark(
                     angle: .value("share", 1),
-                    outerRadius: .ratio(max(0.05, abs(entry.value) / self.maximum)),
+                    outerRadius: .ratio(Self.polarRadius(of: entry.value, maximum: self.maximum)),
                     angularInset: 1
                 )
                 .foregroundStyle(self.fill(entry))

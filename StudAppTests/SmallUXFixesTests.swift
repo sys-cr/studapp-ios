@@ -121,6 +121,14 @@ final class SmallUXFixesTests: XCTestCase {
         }
     }
 
+    // MARK: - Polar area chart
+
+    func test_polarAreaChart_ofZeros_hasFiniteRadii() {
+        XCTAssertEqual(CoursewareChartView.polarRadius(of: 0, maximum: 0), 0.05)
+        XCTAssertEqual(CoursewareChartView.polarRadius(of: -5, maximum: 10), 0.5)
+        XCTAssertEqual(CoursewareChartView.polarRadius(of: 10, maximum: 10), 1)
+    }
+
     // MARK: - App-switcher cover
 
     func test_cover_sitsAboveSheetsAndAlerts() throws {

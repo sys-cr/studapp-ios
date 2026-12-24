@@ -16,6 +16,7 @@
 //      printers) including preview and page selection.
 //
 
+import StudIpUI
 import UIKit
 
 enum SchedulePrintService {
@@ -49,8 +50,47 @@ enum SchedulePrintService {
         controller.showsNumberOfCopies = true
         controller.showsPaperSelectionForLoadedPapers = true
 
-        controller.present(animated: true) { _, didPrint, _ in
+        let onFinish: UIPrintInteractionController.CompletionHandler = { _, didPrint, _ in
             completion?(didPrint)
         }
+        let isPresented: Bool
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // On iPad the dialog is a popover and needs an anchor: the top
+            // trailing corner, where the tab's action menu sits.
+            guard let window = self.keyWindow else {
+                completion?(false)
+                return
+            }
+            isPresented = controller.present(
+                from: self.menuAnchor(in: window),
+                in: window,
+                animated: true,
+                completionHandler: onFinish
+            )
+        } else {
+            isPresented = controller.present(animated: true, completionHandler: onFinish)
+        }
+        if isPresented == false { completion?(false) }
+    }
+
+    /// Window of the scene the person is using.
+    @MainActor
+    private static var keyWindow: UIWindow? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let active = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        return active?.keyWindow
+    }
+
+    @MainActor
+    private static func menuAnchor(in window: UIWindow) -> CGRect {
+        let size = HitTarget.minimum
+        let area = window.bounds.inset(by: window.safeAreaInsets)
+        let isRightToLeft = window.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        return CGRect(
+            x: isRightToLeft ? area.minX : area.maxX - size,
+            y: area.minY,
+            width: size,
+            height: size
+        )
     }
 }

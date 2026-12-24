@@ -56,22 +56,12 @@ extension ScheduleWeekView {
     }
 
     func errorPlaceholder(messageKey: String) -> some View {
-        VStack(spacing: Spacing.s) {
-            Spacer()
-            Image(systemName: "exclamationmark.triangle")
-                .studAppSymbolFont(size: 32, weight: .light, relativeTo: .title)
-                .foregroundStyle(StudAppColor.dangerOnSurface)
-                .accessibilityHidden(true)
-            Text("feat.schedule.week.error.title")
-                .font(StudAppFont.headline)
-            Text(LocalizedStringKey(messageKey))
-                .font(StudAppFont.subheadline)
-                .foregroundStyle(StudAppColor.textSecondary)
-                .multilineTextAlignment(.center)
-            Spacer()
-        }
-        .padding(.horizontal, Spacing.l)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityElement(children: .combine)
+        StudAppErrorState(
+            title: "feat.schedule.week.error.title",
+            message: LocalizedStringResource(String.LocalizationValue(messageKey)),
+            retry: .init("feat.events.error.retry") { [onRetry] in
+                await onRetry()
+            }
+        )
     }
 }

@@ -62,11 +62,11 @@ struct EventsRootView: View {
     /// Counter from the Termine-tab header menu – fires the
     /// subscribe-sheet for the personal calendar feed.
     var subscribeTrigger: Int = 0
-    /// Counter from the Termine-tab header menu – fires the PDF
-    /// share sheet of the schedule.
+    /// Counter from the Termine-tab header menu – switches to the
+    /// timetable and opens its PDF share sheet.
     var savePDFTrigger: Int = 0
-    /// Counter from the Termine-tab header menu – fires the print
-    /// dialog of the schedule.
+    /// Counter from the Termine-tab header menu – switches to the
+    /// timetable and opens its print dialog.
     var printTrigger: Int = 0
     /// Counter from the Termine-tab header menu – scrolls the list to today.
     var jumpTodayTrigger: Int = 0
@@ -83,6 +83,9 @@ struct EventsRootView: View {
     /// Active display mode (list vs. timetable). Default: `.list`.
     @State private var viewMode: TermineViewMode = .list
 
+    /// Save or print waiting for the timetable to load.
+    @State private var pendingScheduleOutput: ScheduleOutput?
+
     /// Sheet state for the "subscribe personal calendar" flow. The
     /// button lives in the calendar/list view because it semantically
     /// fits the list (events calendar, not timetable).
@@ -90,6 +93,9 @@ struct EventsRootView: View {
 
     /// Non-nil while the calendar-export share sheet is up.
     @State private var calendarExportItem: SchedulePDFShareItem?
+
+    /// The list shows no events, so there is nothing to export.
+    @State private var showNothingToExport = false
 
     var body: some View {
         NavigationStack {
@@ -126,7 +132,10 @@ struct EventsRootView: View {
         }
         // When switching to the timetable: load if not already loaded.
         .onChange(of: self.viewMode) { _, newMode in
-            guard newMode == .week else { return }
+            guard newMode == .week else {
+                self.pendingScheduleOutput = nil
+                return
+            }
             Task { await self.scheduleWeek?.refresh() }
         }
         // Header-menu trigger: "Kalender abonnieren". The dispatch
@@ -134,6 +143,16 @@ struct EventsRootView: View {
         // monotonic counter.
         .onChange(of: self.subscribeTrigger) { _, _ in
             self.triggerSubscribeSheet()
+        }
+        // Header-menu triggers: only the timetable can be saved and printed,
+        // so both switch to it first.
+        .onChange(of: self.savePDFTrigger) { _, _ in
+            self.viewMode = .week
+            self.pendingScheduleOutput = .savePDF
+        }
+        .onChange(of: self.printTrigger) { _, _ in
+            self.viewMode = .week
+            self.pendingScheduleOutput = .print
         }
         // Header-menu trigger: a one-off calendar file of the listed events.
         // The subscription above is the live path; this is the snapshot, for
@@ -143,6 +162,9 @@ struct EventsRootView: View {
         }
         .sheet(item: self.$calendarExportItem) { item in
             FileShareSheet(url: item.url, subject: item.subject)
+        }
+        .alert("feat.events.empty.title", isPresented: self.$showNothingToExport) {
+            Button("common.ok", role: .cancel) {}
         }
         // Subscribe sheet from the list view (see `content` `.list`
         // path). Lives at the NavigationStack level so the VM bind
@@ -206,8 +228,7 @@ struct EventsRootView: View {
                 // both schedule modes.
                 scheduleWeek.makeScene(
                     { courseId in self.handleScheduleSlotTap(courseId: courseId) },
-                    self.savePDFTrigger,
-                    self.printTrigger
+                    self.$pendingScheduleOutput
                 )
             } else {
                 Color(UIColor.systemBackground).ignoresSafeArea()
@@ -245,18 +266,18 @@ struct EventsRootView: View {
 
     // MARK: - Calendar subscribe
 
-    // Binds the subscribe VM to the active org and opens the sheet.
-    // The bind call is idempotent: reloads the keychain state if the
-    // user deleted the key since the last open.
-    // Binds the subscribe view model and opens the sheet.
-
     /// Writes the listed events to a calendar file and offers it for sharing.
     ///
     /// Exports what the list shows rather than everything cached: the user
     /// picked a semester, and handing them dates they did not ask for would be
     /// a surprise in their calendar, which is the worst place for one.
     private func exportEventsAsCalendar() {
-        guard case let .loaded(events) = self.viewModel.viewState, events.isEmpty == false else { return }
+        guard case let .loaded(loaded) = self.viewModel.viewState else { return }
+        let events = EventsView.exportedEvents(loaded, showPast: self.showPastBinding?.wrappedValue ?? false)
+        guard events.isEmpty == false else {
+            self.showNothingToExport = true
+            return
+        }
         let ics = ICalendarDocument.build(events: events) { code in
             String(localized: "feat.events.export.course_number \(code)")
         }
@@ -274,6 +295,9 @@ struct EventsRootView: View {
         }
     }
 
+    /// Binds the subscribe view model to the active org and opens the sheet.
+    /// The bind call is idempotent: it reloads the keychain state if the
+    /// user deleted the key since the last open.
     private func triggerSubscribeSheet() {
         guard let calendarSubscribe,
               let orgId = currentOrgId

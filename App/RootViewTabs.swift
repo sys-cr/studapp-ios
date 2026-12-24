@@ -191,7 +191,8 @@ struct ScheduleTab: View {
                 self.eventsVM = EventsViewModel(
                     repository: self.dependencies.eventRepository,
                     eventSyncService: self.dependencies.eventSyncService,
-                    sessionStateRepository: self.dependencies.sessionStateRepository
+                    sessionStateRepository: self.dependencies.sessionStateRepository,
+                    courseRepository: self.dependencies.courseRepository
                 )
             }
             if self.scheduleWeekVM == nil {
@@ -227,12 +228,11 @@ struct ScheduleTab: View {
     private static func embedding(for viewModel: ScheduleWeekViewModel) -> ScheduleWeekEmbedding {
         ScheduleWeekEmbedding(
             refresh: { await viewModel.refresh() },
-            makeScene: { onSelectCourse, savePDFTrigger, printTrigger in
+            makeScene: { onSelectCourse, pendingOutput in
                 AnyView(ScheduleScene(
                     viewModel: viewModel,
                     onSelectCourse: onSelectCourse,
-                    savePDFTrigger: savePDFTrigger,
-                    printTrigger: printTrigger
+                    pendingOutput: pendingOutput
                 ))
             }
         )

@@ -111,6 +111,9 @@ struct ScheduleWeekView: View {
     /// of that course. `nil` (and personal entries) show no menu.
     var onChangeColor: ((ScheduleWeekRenderModel.Block) -> Void)?
 
+    /// "Try again" in the error state.
+    var onRetry: @Sendable () async -> Void = {}
+
     /// PDF render mode for `SchedulePDFRenderer`. When `true`:
     ///   - No `ScrollView` (in `ImageRenderer` it would only render the
     ///     visible viewport and clip events).

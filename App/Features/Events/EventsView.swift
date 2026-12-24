@@ -109,6 +109,43 @@ struct EventsView: View {
         return result
     }
 
+    /// The day sections on screen, and whether past events exist at all.
+    /// Past days follow the upcoming ones when the user asked for them.
+    private static func displayedSections(
+        _ allSections: [EventsDaySection],
+        showPast: Bool,
+        now: Date
+    ) -> (sections: [EventsDaySection], hasPast: Bool) {
+        let buckets = EventsDaySection.splitByTime(allSections, now: now)
+        return (showPast ? buckets.future + buckets.past : buckets.future, buckets.past.isEmpty == false)
+    }
+
+    /// What a calendar file of the list contains: the events on screen, in
+    /// that order. A cancelled session says so in its title, as its row does.
+    static func exportedEvents(_ events: [Event], showPast: Bool, now: Date = Date()) -> [Event] {
+        let sections = EventsDaySection.grouping(self.deduplicated(events))
+        return self.displayedSections(sections, showPast: showPast, now: now).sections
+            .flatMap(\.events)
+            .map { event in
+                guard event.isCancelled else { return event }
+                return Event(
+                    id: event.id,
+                    orgId: event.orgId,
+                    courseId: event.courseId,
+                    title: "\(event.title) (\(CancelledSessionMark.spokenPrefix))",
+                    descriptionHtml: event.descriptionHtml,
+                    descriptionPlain: event.descriptionPlain,
+                    location: event.location,
+                    categories: event.categories,
+                    start: event.start,
+                    end: event.end,
+                    mkdate: event.mkdate,
+                    chdate: event.chdate,
+                    isCancelled: true
+                )
+            }
+    }
+
     // MARK: - Subviews
 
     private var emptyView: some View {
@@ -129,11 +166,11 @@ struct EventsView: View {
         // upcoming event is always at the top – and the lower part
         // renders past blocks reverse-chronologically when the user opts
         // in via the toggle row.
-        let buckets = EventsDaySection.splitByTime(allSections, now: self.pinnedNow ?? Date())
-        let hasPastEvents = buckets.past.isEmpty == false
-        let displayed = self.showPastEvents.wrappedValue
-            ? buckets.future + buckets.past
-            : buckets.future
+        let (displayed, hasPastEvents) = Self.displayedSections(
+            allSections,
+            showPast: self.showPastEvents.wrappedValue,
+            now: self.pinnedNow ?? Date()
+        )
 
         return ScrollViewReader { proxy in
             List {

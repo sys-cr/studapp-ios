@@ -56,7 +56,7 @@ Die logische Schichtung ist **zyklenfrei**; Pfeile bedeuten „hängt ab von“:
    (`de.studapp2.open:/connect?host=…[&path=…]&p=…`) oder gibt die Adresse ein.
    Liegt Stud.IP unter einem Pfad seines Hosts (`https://example.org/studip/`),
    tragen QR-Code und Link diesen Basispfad mit (Regeln im Vertrag
-   `contract/connect-link.md` von `app-connect`, Abschnitt 3), und jede
+   [`contract/connect-link.md`](https://github.com/sys-cr/app-connect/blob/main/contract/connect-link.md) von `app-connect`, Abschnitt 3), und jede
    Adresse, die die App baut, beginnt mit `<Schema>://<Host><Basispfad>`. Die
    App lädt die Discovery von `app-connect`
    `GET <Basispfad>/jsonapi.php/v1/app-connect/discovery` (ohne Anmeldung, nur
@@ -209,7 +209,7 @@ The logical layering has **no cycles**; arrows mean "depends on":
    (`de.studapp2.open:/connect?host=…[&path=…]&p=…`) or types the address.
    When Stud.IP is installed below a path of its host
    (`https://example.org/studip/`), QR code and link carry that base path (rules
-   in the contract `contract/connect-link.md` of `app-connect`, section 3), and
+   in the contract [`contract/connect-link.md`](https://github.com/sys-cr/app-connect/blob/main/contract/connect-link.md) of `app-connect`, section 3), and
    every address the app builds starts with `<scheme>://<host><base path>`. The
    app fetches the `app-connect` Discovery
    `GET <base path>/jsonapi.php/v1/app-connect/discovery` (unauthenticated,

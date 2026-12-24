@@ -20,7 +20,8 @@ AppAuth for iOS (AppAuth-iOS)
   Version:  3.1.x (Swift Package Manager, ".upToNextMinor(from: 3.1.0)",
             declared in Packages/StudIpPlatform/Package.swift)
   Source:   https://github.com/openid/AppAuth-iOS
-  License:  Apache License 2.0 (Apache-2.0)
+  License:  Apache License 2.0 (Apache-2.0); full text in
+            legal/Apache-2.0.txt.
   Use:      OAuth 2.0 authorization code flow with PKCE.
 
 KaTeX (typesets the formulas of Courseware texts)
@@ -32,7 +33,8 @@ KaTeX (typesets the formulas of Courseware texts)
   License:  MIT; copyright (c) 2013-2020 Khan Academy and other
             contributors. Full text below and in legal/KaTeX-LICENSE.txt.
             The mhchem extension is based on mhchemParser and MathJax's
-            mhchem.js, Apache License 2.0 (Apache-2.0).
+            mhchem.js, Apache License 2.0 (Apache-2.0); full text in
+            legal/Apache-2.0.txt.
             The KaTeX_* fonts are under the SIL Open Font License 1.1
             (OFL-1.1); full text in legal/KaTeX-fonts-OFL.txt.
   Note:     Unmodified. Runs on the device only; nothing is downloaded at

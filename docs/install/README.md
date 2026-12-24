@@ -6,7 +6,7 @@
 > Quelltext bauen und im Simulator starten wollen.
 
 Die App Stud.App ist ein nativer iOS-Client
-(Swift 5.9, pure SwiftUI, iOS 17+). Der Quellbaum baut mit Xcode und dem Swift
+(Swift, SwiftUI, ab iOS 17). Der Quellbaum baut mit Xcode und dem Swift
 Package Manager.
 
 ---
@@ -15,9 +15,10 @@ Package Manager.
 
 | Voraussetzung | Hinweis |
 |---|---|
-| macOS | aktuelle Version, kompatibel mit Xcode 16. |
-| **Xcode 16** | liefert die Swift-5.9-Toolchain und die iOS-17-SDK. |
-| iOS-17-Simulator | installierbar über „Einstellungen → Plattformen“ in Xcode. |
+| macOS | aktuelle Version, kompatibel mit der verwendeten Xcode-Version. |
+| **Xcode 26 oder neuer** | geprüft mit Xcode 27. Der Code nutzt Schnittstellen aus dem SDK von iOS 26 und baut im Sprachmodus Swift 5. |
+| Git LFS | für die Referenzbilder der Snapshot-Tests: `git lfs install && git lfs pull`. |
+| Simulator ab iOS 17 | installierbar über „Einstellungen → Plattformen“ in Xcode. |
 | Apple-Developer-Konto | nur für echte Geräte nötig; für den Simulator nicht erforderlich. |
 
 ---
@@ -110,7 +111,7 @@ Weiterlesen: [`../dev/README.md`](../dev/README.md),
 > run it in the simulator.
 
 The app Stud.App is a native iOS client
-(Swift 5.9, pure SwiftUI, iOS 17+). The source tree builds with Xcode and the
+(Swift, SwiftUI, iOS 17 or later). The source tree builds with Xcode and the
 Swift Package Manager.
 
 ---
@@ -119,9 +120,10 @@ Swift Package Manager.
 
 | Requirement | Note |
 |---|---|
-| macOS | recent version, compatible with Xcode 16. |
-| **Xcode 16** | provides the Swift 5.9 toolchain and the iOS 17 SDK. |
-| iOS 17 simulator | installable via "Settings → Platforms" in Xcode. |
+| macOS | recent version, compatible with the Xcode version you use. |
+| **Xcode 26 or later** | tested with Xcode 27. The code uses interfaces of the iOS 26 SDK and builds in Swift 5 language mode. |
+| Git LFS | for the reference images of the snapshot tests: `git lfs install && git lfs pull`. |
+| Simulator with iOS 17 or later | installable via "Settings → Platforms" in Xcode. |
 | Apple developer account | only needed to install on real devices; not required for the simulator. |
 
 ---

@@ -21,7 +21,8 @@ entscheidet die jeweilige Hochschule.
 
 ## Voraussetzungen
 
-- Xcode 16 (Swift 5.9), iOS 17 oder neuer
+- Xcode 26 oder neuer (geprüft mit Xcode 27)
+- Simulator oder Gerät mit iOS 17 oder neuer
 - Eine Stud.IP-Instanz (6.0 oder neuer) mit aktiviertem `app-connect`
 
 ## Bauen und testen
@@ -47,7 +48,7 @@ Packages/
 Extensions/     Widgets, File-Provider
 Config/         Info.plist-Dateien und Entitlements
 docs/           Anwender-, Installations-, Entwickler- und Betreiberdokumentation
-legal/          Schriftlizenz
+legal/          Lizenztexte eingebundener Komponenten
 ```
 
 ## Dokumentation
@@ -121,7 +122,8 @@ system search. The set of features depends on what your university enables.
 
 ### Requirements
 
-- Xcode 16 (Swift 5.9), iOS 17 or later
+- Xcode 26 or later (tested with Xcode 27)
+- Simulator or device with iOS 17 or later
 - A Stud.IP instance (6.0 or later) with `app-connect` enabled
 
 ### Build and test
@@ -146,7 +148,7 @@ Packages/
 Extensions/     widgets, file provider
 Config/         Info.plist files and entitlements
 docs/           user, install, developer and administrator documentation
-legal/          font license
+legal/          license texts of bundled components
 ```
 
 ### Documentation

@@ -4,7 +4,8 @@
 # Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 #
 # The one command a change has to pass before it counts as done. Runs
-# every gate CI runs – including the simulator test plan,
+# lint, the package tests and the simulator test plan (CI adds the Release
+# build, the DocC build and the accessibility audit),
 # because `swift test` on macOS skips every `#if os(iOS)` test (the whole
 # persistence layer) – plus structural guards, and fails loudly: a step that
 # cannot run, a skipped test or a run of zero tests is a failure, never a
@@ -213,7 +214,7 @@ run_tests() {
         check_log "swift test $pkg" "$log"
     done
 
-    # The same simulator as the Makefile and CI: the snapshot references fit
+    # The same simulator as CI: the snapshot references fit
     # only some iOS versions, so neither a booted simulator nor the first one
     # in the list will do.
     local destination="${DESTINATION:-platform=iOS Simulator,name=iPhone 16 Pro,OS=latest}"

@@ -50,6 +50,9 @@ final class ParticipantsSectionViewModel {
 
     private(set) var roleResolved = false
     private(set) var isLecturer = false
+    /// Error text key when the role could not be determined; without it the
+    /// page would stay blank. `nil` otherwise.
+    private(set) var failureKey: String?
     private(set) var sectionState: ParticipantsSectionState = .loading
     private(set) var orgId = ""
     private(set) var courseTitle = ""
@@ -81,14 +84,26 @@ final class ParticipantsSectionViewModel {
         Self.logger.info("participants load begin – courseId=\(self.courseId, privacy: .public)")
         // Everything below is org-scoped.
         guard let orgId = await self.loaders.currentOrgId() else {
-            Self.logger.error("participants – no current session; hiding section")
-            self.roleResolved = true
+            Self.logger.error("participants – no current session")
+            self.failureKey = "feat.courses.detail.error.no_session"
             return
         }
         self.orgId = orgId
         self.courseTitle = await self.loaders.courseTitle(self.courseId, orgId) ?? self.courseId
 
-        let lecturer = await self.resolveLecturerRole()
+        let lecturer: Bool
+        do {
+            let memberships = try await self.loaders.memberships(self.orgId)
+            lecturer = Self.isLecturer(ofCourse: self.courseId, memberships: memberships)
+        } catch {
+            guard Task.isCancelled == false else { return }
+            Self.logger.error(
+                "participants – role lookup failed: \(String(describing: error), privacy: .private(mask: .hash))"
+            )
+            self.failureKey = "feat.courses.participants.error.message"
+            return
+        }
+        self.failureKey = nil
         self.isLecturer = lecturer
         self.roleResolved = true
         Self.logger.info(
@@ -112,15 +127,6 @@ final class ParticipantsSectionViewModel {
                     "participants – member load failed: \(String(describing: error), privacy: .private(mask: .hash))"
                 )
             self.sectionState = .error
-        }
-    }
-
-    private func resolveLecturerRole() async -> Bool {
-        do {
-            let memberships = try await self.loaders.memberships(self.orgId)
-            return Self.isLecturer(ofCourse: self.courseId, memberships: memberships)
-        } catch {
-            return false
         }
     }
 

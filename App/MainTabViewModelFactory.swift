@@ -64,7 +64,8 @@ enum MainTabViewModelFactory {
             repository: deps.announcementRepository,
             syncService: deps.announcementSyncService,
             sessionStateRepository: deps.sessionStateRepository,
-            courseRepository: deps.courseRepository
+            courseRepository: deps.courseRepository,
+            syncOperationRepository: deps.syncOperationRepository
         )
     }
 

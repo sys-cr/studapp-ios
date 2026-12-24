@@ -13,6 +13,7 @@
 //
 
 import StudIpCore
+import StudIpUI
 import SwiftUI
 
 struct CourseParticipantsSectionHost: View {
@@ -38,6 +39,12 @@ struct CourseParticipantsSectionHost: View {
                     initiallyExpanded: self.initiallyExpanded,
                     onMessageMember: self.viewModel.messageMember,
                     onMessageAll: self.viewModel.messageAll
+                )
+            } else if let failureKey = self.viewModel.failureKey {
+                StudAppErrorState(
+                    title: "feat.courses.participants.error.title",
+                    message: LocalizedStringResource(String.LocalizationValue(failureKey)),
+                    retry: .init("feat.courses.participants.retry") { await self.viewModel.load() }
                 )
             } else {
                 Color.clear.frame(height: 0)

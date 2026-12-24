@@ -102,8 +102,10 @@ final class CourseSchedulePlanViewModel {
 
         // Cache-first: render whatever we have so the user sees the
         // plan immediately on push (post-login eager sync filled the
-        // cache in most cases).
-        if let cached = try? await eventRepository.forCourse(self.courseId, orgId: orgId) {
+        // cache in most cases). An empty cache says nothing about the
+        // plan until the sync below has answered.
+        if let cached = try? await eventRepository.forCourse(self.courseId, orgId: orgId),
+           cached.isEmpty == false {
             self.viewState = .loaded(Self.sortAscending(cached))
         }
 

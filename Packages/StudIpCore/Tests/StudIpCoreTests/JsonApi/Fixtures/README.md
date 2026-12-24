@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](#english)
 
-Echte JSON:API-Responses, die aus einer Stud.IP-Referenzinstanz generiert wurden und als Basis für Unit-Tests dienen.
+JSON:API-Antworten einer lokalen Stud.IP-Testinstanz als Basis für Unit-Tests. Personen, Veranstaltungen und Kennungen sind erfunden.
 
 ## Pflege
 
@@ -13,17 +13,17 @@ zum Beispiel:
 
 ```bash
 curl -s -u test_autor:testing -H 'Accept: application/vnd.api+json' \
-  http://localhost:8062/jsonapi.php/v1/users/me | jq --sort-keys . > users-me.json
+  http://localhost:8062/jsonapi.php/v1/blubber-threads | jq --sort-keys . > blubber-threads-collection.json
 ```
 
 ## Struktur
 
 Benennung nach Ressource und Szenario:
 
-- `users-me.json` – `GET /users/me`
-- `courses-collection.json` – `GET /users/{id}/courses`
-- `courses-single.json` – `GET /courses/{id}`
-- `file-refs-folder.json` – `GET /folders/{id}/file-refs`
+- `news-*.json` – `GET /studip/news`, `GET /courses/{id}/news`
+- `blubber-*.json` – `GET /blubber-threads`, `GET /blubber-threads/{id}/comments`
+- `courseware-*.json` – `GET /courses/{id}/courseware-units`,
+  `GET /courseware-structural-elements/{id}`, `GET /file-refs/{id}`
 - `activitystream-page.json` – `GET /users/{id}/activitystream`, erste Seite
   (`page[limit]=2`) mit `links.next`
 - `activitystream-mixed.json` – von Hand nach dem Stud.IP-6.2-Schema
@@ -35,7 +35,6 @@ Benennung nach Ressource und Szenario:
   Kennungen und Namen. Von Hand ergänzt: eine geschlossene, angeheftete
   Diskussion und zwei anonyme Beiträge, einer davon der eigene (den eigenen
   Namen liefert der Server auch dann mit)
-- ...
 
 ## Aktualisierung bei Schema-Drift
 
@@ -44,11 +43,11 @@ Wenn Stud.IP in einer neuen Minor-Version ein Feld umbenennt oder entfernt:
 1. Betroffene Responses neu abrufen
 2. Diff der Fixture-JSON-Dateien prüfen
 3. Dekoder-Code entsprechend anpassen
-4. Im Changelog unter `fix(json-api):` dokumentieren
+4. Im Changelog vermerken, wenn die Änderung in der App sichtbar ist
 
 ## English
 
-Real JSON:API responses generated from a Stud.IP reference instance that serve as the basis for unit tests.
+JSON:API responses of a local Stud.IP test instance as the basis for unit tests. People, courses and ids are made up.
 
 ### Maintenance
 
@@ -59,17 +58,17 @@ example:
 
 ```bash
 curl -s -u test_autor:testing -H 'Accept: application/vnd.api+json' \
-  http://localhost:8062/jsonapi.php/v1/users/me | jq --sort-keys . > users-me.json
+  http://localhost:8062/jsonapi.php/v1/blubber-threads | jq --sort-keys . > blubber-threads-collection.json
 ```
 
 ### Structure
 
 Named by resource and scenario:
 
-- `users-me.json` – `GET /users/me`
-- `courses-collection.json` – `GET /users/{id}/courses`
-- `courses-single.json` – `GET /courses/{id}`
-- `file-refs-folder.json` – `GET /folders/{id}/file-refs`
+- `news-*.json` – `GET /studip/news`, `GET /courses/{id}/news`
+- `blubber-*.json` – `GET /blubber-threads`, `GET /blubber-threads/{id}/comments`
+- `courseware-*.json` – `GET /courses/{id}/courseware-units`,
+  `GET /courseware-structural-elements/{id}`, `GET /file-refs/{id}`
 - `activitystream-page.json` – `GET /users/{id}/activitystream`, first page
   (`page[limit]=2`) with `links.next`
 - `activitystream-mixed.json` – built by hand following the Stud.IP 6.2 schema
@@ -81,7 +80,6 @@ Named by resource and scenario:
   replaced. Added by hand: a closed, pinned discussion and two anonymous
   postings, one of them the user's own (the server sends the user's own name
   even then)
-- ...
 
 ### Updating on schema drift
 
@@ -90,4 +88,4 @@ When Stud.IP renames or removes a field in a new minor version:
 1. Fetch the affected responses again
 2. Review the diff of the fixture JSON files
 3. Adjust the decoder code accordingly
-4. Document it in the changelog under `fix(json-api):`
+4. Record it in the changelog when the change is visible in the app

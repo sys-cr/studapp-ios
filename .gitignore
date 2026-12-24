@@ -68,7 +68,7 @@ logs.txt
 *.local
 .local/
 
-# Asset-Catalog Editor-Backup-Verzeichnisse (Affinity/Sketch/…)
+# Asset catalog backup folders of image editors
 **/*.imageset/.backup/
 **/*.imageset/.backup/**
 

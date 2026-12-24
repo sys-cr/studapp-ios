@@ -48,9 +48,7 @@ done
 
 # AppLogo.imageset (inline brand logo in the overview top bar) uses the
 # same centered Light variant as the Springboard AppIcon. Mirror it
-# explicitly here, otherwise the inline asset can drift behind an older
-# generator run – the top bar would then show the old (off-center) "S"
-# while the Springboard icon is already correctly centered.
+# here so both always show the same icon.
 APP_LOGO_OUT="$REPO_ROOT/App/Assets.xcassets/AppLogo.imageset/AppLogo.png"
 if [[ -d "$(dirname "$APP_LOGO_OUT")" ]]; then
   cp "$OUT_DIR/AppIcon-Light.png" "$APP_LOGO_OUT"

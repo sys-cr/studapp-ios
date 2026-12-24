@@ -3,7 +3,7 @@
 #   App/                – main app target source (StudAppApp, RootView, …)
 #                         plus App/Features/<Name>/ feature modules
 #   Packages/           – 3 SPM packages (StudIpCore, StudIpPlatform, StudIpUI)
-#   Extensions/         – FileProvider, Share, Widgets, …
+#   Extensions/         – FileProvider, Widgets
 #   StudAppUITests/     – UI tests (not linted)
 #
 # Complexity thresholds follow the project's simplicity rule.
@@ -35,8 +35,7 @@ disabled_rules:
   # `let _ = sideEffect()` is the SwiftUI idiom for running a side effect
   # inside a ViewBuilder: it is a declaration, so the builder ignores it.
   # Rewriting it to `_ = ...` turns it into an expression the builder then
-  # tries to render, which does not compile. The rule's autocorrect broke
-  # the app target; it is wrong for this codebase.
+  # tries to render, which does not compile.
   - redundant_discardable_let
 
 opt_in_rules:

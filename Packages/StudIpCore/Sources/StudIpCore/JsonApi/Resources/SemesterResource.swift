@@ -8,8 +8,7 @@
 //
 // JSON:API type `semesters`, incoming representation.
 //
-// Source: `GET /semesters` (unauthenticated possible, see internal
-// docs §Read-Routes).
+// Source: `GET /semesters`.
 //
 // Decoded by the JsonApiClient and immediately converted into the
 // domain via Semester/from(resource:orgId:).

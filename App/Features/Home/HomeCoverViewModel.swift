@@ -429,8 +429,8 @@ final class HomeCoverViewModel {
         await self.refreshRecentFiles(orgId: orgId, repo: fileRefRepository)
 
         // The file sync walks folders and files of every course in the
-        // semester: ~3 s on a demo account, 69 s on a real one with 24
-        // courses. Pull-to-refresh does not wait for it – it runs in the
+        // semester, which can take more than a minute with many courses.
+        // Pull-to-refresh does not wait for it – it runs in the
         // background and the widget re-reads the cache when it lands. The
         // cold-start path skips it, except once after a sign-in, see
         // `loadFilesAfterSignIn`; the first Files-Tab visit triggers the

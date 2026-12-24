@@ -66,7 +66,7 @@ public struct HelpTopic: Hashable, Identifiable, @unchecked Sendable {
     }
 }
 
-// MARK: - Predefined topics for the 2.0 surfaces
+// MARK: - Predefined topics
 
 public extension HelpTopic {
     /// Profile + Settings card. Surfaced from the settings screen.
@@ -94,7 +94,7 @@ public extension HelpTopic {
         systemImage: "rectangle.stack.person.crop"
     )
 
-    /// Announcements tab.
+    /// Announcements list.
     static let announcements = HelpTopic(
         id: "announcements",
         title: "help.announcements.title",

@@ -92,7 +92,7 @@ extension JsonApiClient {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let entries = root["data"] as? [[String: Any]]
         else {
-            throw JsonApiError(status: -1, code: "decode", title: "Aktivitäten nicht lesbar")
+            throw JsonApiError(status: -1, code: "decode", title: "Activities not readable")
         }
         let activities = entries.compactMap { Self.decodeActivity($0, excludingActor: ownUserId) }
         let next = (root["links"] as? [String: Any])?["next"] as? String

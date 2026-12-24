@@ -445,7 +445,7 @@ public actor OAuth2AuthService: AuthService {
         }
 
         guard let httpResponse = response as? HTTPURLResponse else {
-            throw AuthError.malformedResponse(reason: "Response ist keine HTTPURLResponse")
+            throw AuthError.malformedResponse(reason: "Response is not an HTTPURLResponse")
         }
 
         guard (200 ..< 300).contains(httpResponse.statusCode) else {

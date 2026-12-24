@@ -286,7 +286,7 @@ public actor JsonApiClient {
                 throw JsonApiError(
                     status: -1,
                     code: "no_user",
-                    title: "/users/me lieferte keine User-Resource"
+                    title: "/users/me returned no user resource"
                 )
             }
             id = first.id
@@ -625,8 +625,8 @@ public actor JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "invalid_filename",
-                title: "Slug-Header darf kein CR/LF enthalten",
-                detail: "Header-Injection-Schutz"
+                title: "Slug header must not contain CR/LF",
+                detail: "Header injection protection"
             )
         }
         let url = try Self.buildURL(base: self.baseURL, path: path, filters: [:], includes: [], pageSize: nil)

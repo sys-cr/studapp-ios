@@ -322,11 +322,11 @@ public actor FileDownloadService {
             throw CancellationError()
         } catch let urlError as URLError {
             self.logger.error(
-                "URLSession-Fehler – code=\(urlError.code.rawValue, privacy: .public) reason=\(urlError.localizedDescription, privacy: .public)"
+                "URLSession error – code=\(urlError.code.rawValue, privacy: .public) reason=\(urlError.localizedDescription, privacy: .public)"
             )
             throw FileDownloadError.transport(urlError.localizedDescription)
         } catch {
-            self.logger.error("Download-Transport-Fehler – \(error.localizedDescription, privacy: .public)")
+            self.logger.error("Download transport error – \(error.localizedDescription, privacy: .public)")
             throw FileDownloadError.transport(error.localizedDescription)
         }
     }
@@ -340,9 +340,9 @@ public actor FileDownloadService {
         else { return }
         let contentType = http.value(forHTTPHeaderField: "Content-Type") ?? "<missing>"
         self.logger.error(
-            "HTTP-Fehler – status=\(http.statusCode, privacy: .public) content-type=\(contentType, privacy: .public)"
+            "HTTP error – status=\(http.statusCode, privacy: .public) content-type=\(contentType, privacy: .public)"
         )
-        Self.logBodySnippet(at: tmp, prefix: "HTTP-Fehler-Body", logger: self.logger)
+        Self.logBodySnippet(at: tmp, prefix: "HTTP error body", logger: self.logger)
         try? self.fileManager.removeItem(at: tmp)
         throw FileDownloadError.httpError(status: http.statusCode)
     }
@@ -374,7 +374,7 @@ public actor FileDownloadService {
         try? self.fileManager.removeItem(at: tmp)
         let mime = fileRef.mimeType
         self.logger.error(
-            "Download lieferte HTML statt erwartetem MIME (\(mime, privacy: .public)) – vermutlich Auth-Redirect"
+            "Download returned HTML instead of the expected MIME type (\(mime, privacy: .public)) – probably an auth redirect"
         )
         throw FileDownloadError.notAuthenticated
     }
@@ -496,7 +496,7 @@ public actor FileDownloadService {
             try await fileRefRepository.markOpened(id: fileRef.id, orgId: fileRef.orgId)
         } catch {
             self.logger.debug(
-                "markOpened übersprungen – \(error.localizedDescription, privacy: .public)"
+                "markOpened skipped – \(error.localizedDescription, privacy: .public)"
             )
         }
     }
@@ -568,7 +568,7 @@ public actor FileDownloadService {
                 )
             } catch {
                 logger.error(
-                    "trimCache: delete fehlgeschlagen – \(error.localizedDescription, privacy: .public)"
+                    "trimCache: delete failed – \(error.localizedDescription, privacy: .public)"
                 )
             }
         }

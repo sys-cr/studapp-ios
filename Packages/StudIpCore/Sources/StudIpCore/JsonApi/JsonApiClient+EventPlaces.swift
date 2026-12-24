@@ -73,7 +73,7 @@ extension JsonApiClient {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let entries = root["data"] as? [[String: Any]]
         else {
-            throw JsonApiError(status: -1, code: "decode", title: "Orte nicht lesbar")
+            throw JsonApiError(status: -1, code: "decode", title: "Places not readable")
         }
         var result: [String: [EventPlace]] = [:]
         for entry in entries {

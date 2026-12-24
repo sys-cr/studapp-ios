@@ -50,7 +50,7 @@ extension JsonApiClient {
               let language = body["language"] as? String,
               language.isEmpty == false
         else {
-            throw JsonApiError(status: -1, code: "decode", title: "Sprache nicht lesbar")
+            throw JsonApiError(status: -1, code: "decode", title: "Language not readable")
         }
         return language
     }

@@ -136,7 +136,7 @@ public extension JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "decode",
-                title: "Schedule-Antwort hat kein `data[]`-Array"
+                title: "Schedule answer has no `data[]` array"
             )
         }
 

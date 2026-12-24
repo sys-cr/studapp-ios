@@ -387,6 +387,28 @@ final class LoginViewModelTests: XCTestCase {
         XCTAssertTrue(saved.isEmpty)
     }
 
+    /// Another link, the same link again or an unreadable one: each leaves the
+    /// held sign-in, so its tokens go.
+    func test_openingALinkAfterAFailedRegistration_signsOut() async throws {
+        for link in [
+            "de.studapp2.open:/connect?host=other.example.org",
+            Self.link(code: false),
+            "de.studapp2.open:/connect?host=192.168.1.42"
+        ] {
+            let auth = GatedAuthService(gated: false)
+            let viewModel = Self.makeViewModel(auth: auth, services: Self.services(registrationError: .unreachable))
+            try await viewModel.openLink(XCTUnwrap(URL(string: Self.link(code: false))))
+            await viewModel.connect()
+            guard case .registrationFailed = viewModel.step else { return XCTFail("\(viewModel.step)") }
+
+            try await viewModel.openLink(XCTUnwrap(URL(string: link)))
+            try await Task.sleep(for: .milliseconds(50))
+
+            let loggedOut = await auth.loggedOutOrgs
+            XCTAssertEqual(loggedOut, ["studip.example.org"], link)
+        }
+    }
+
     func test_cancel_dropsTheLateResult_andItsTokens() async throws {
         let auth = GatedAuthService()
         let sessions = RecordingSessionRepository()

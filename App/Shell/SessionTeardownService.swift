@@ -76,6 +76,12 @@ struct SessionTeardownService {
     /// theme, widget cache and the Files location. Idempotent;
     /// runs cleanly without tokens or session.
     func logout() async {
+        await self.endSession(erasing: false)
+    }
+
+    /// The teardown behind ``logout()`` and ``hardReset()``. The organisation
+    /// is read once, at the start: the wipe removes the session that names it.
+    private func endSession(erasing: Bool) async {
         let timeline = BootTimeline.shared.beginInterval(BootPhase.logout)
         let ops = self.operations
         await Self.step("sessionEpoch") { ops.endSession() }
@@ -86,6 +92,10 @@ struct SessionTeardownService {
         // After the credentials are gone, so no new run can start, and
         // before the wipe, so no cancelled run can still write into it.
         await Self.step("syncServices") { await ops.resetSyncServices() }
+        if erasing {
+            if let orgId { await self.purgeTenantCache(orgId: orgId) }
+            await ops.clearConfirmedNotices()
+        }
         if let orgId {
             await self.clearTenant(orgId: orgId)
         }
@@ -203,19 +213,11 @@ struct SessionTeardownService {
 
     // MARK: - Hard reset
 
-    /// Local-data erasure: purges the tenant cache, then runs the regular
-    /// logout. The security-event audit log is retained.
+    /// Local-data erasure: the regular logout, which also waits for the purge
+    /// of the tenant cache and forgets the confirmed notices. The
+    /// security-event audit log is retained.
     func hardReset() async {
-        // The purge wipes before the logout does, so the running syncs are
-        // stopped before it as well.
-        self.operations.endSession()
-        await self.operations.resetSyncServices()
-        // Read the org before the logout removes the session.
-        if let orgId = await self.operations.currentOrgId() {
-            await self.purgeTenantCache(orgId: orgId)
-        }
-        await self.operations.clearConfirmedNotices()
-        await self.logout()
+        await self.endSession(erasing: true)
     }
 
     private func purgeTenantCache(orgId: String) async {

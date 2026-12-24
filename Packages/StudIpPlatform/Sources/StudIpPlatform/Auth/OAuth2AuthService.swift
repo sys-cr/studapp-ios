@@ -300,14 +300,16 @@ public actor OAuth2AuthService: AuthService {
     }
 
     /// Runs `write` after every write issued before it has finished.
-    private func serializedWrite(_ write: @Sendable @escaping () async throws -> Void) async throws {
+    private func serializedWrite<Value: Sendable>(
+        _ write: @Sendable @escaping () async throws -> Value
+    ) async throws -> Value {
         let previous = self.lastWrite
         let task = Task {
             await previous.value
-            try await write()
+            return try await write()
         }
         self.lastWrite = Task { _ = try? await task.value }
-        try await task.value
+        return try await task.value
     }
 
     /// Sets the handler invoked when the session can no longer be refreshed.
@@ -334,31 +336,48 @@ public actor OAuth2AuthService: AuthService {
     /// Clears the stored tokens and, where the organisation supports it,
     /// revokes the refresh token server-side afterwards.
     ///
-    /// The clear comes first and is the only part the caller waits for:
-    /// the revoke needs the organisation's configuration, which the app
-    /// fetches from the directory over HTTP, and sign-out must not sit on
-    /// a network request. Stud.IP's core has no revocation endpoint; the
-    /// app-connect plugin announces one in the discovery, and the revoke
-    /// runs only where a site's discovery carries it.
+    /// The clear comes first and depends on nothing else. The revoke needs
+    /// the organisation's configuration, a local read from the stored
+    /// session; it is resolved before this returns, because the caller
+    /// deletes that session next. Only the request itself is not waited for:
+    /// sign-out must not sit on the network. Stud.IP's core has no revocation
+    /// endpoint; the app-connect plugin announces one in the discovery, and
+    /// the revoke runs only where a site's discovery carries it.
     public func logout(for orgId: String) async throws {
+        let configurationProvider = self.configurationProvider
+        try await self.logout(orgId: orgId) { try await configurationProvider(orgId) }
+    }
+
+    /// The same for a sign-in without a stored session: the endpoints come
+    /// from `organization` itself.
+    public func logout(organization: Organization) async throws {
+        try await self.logout(orgId: organization.id) { try OAuth2Configuration(organization: organization) }
+    }
+
+    private func logout(
+        orgId: String,
+        configuration: @Sendable () async throws -> OAuth2Configuration
+    ) async throws {
         // First, before any suspension point: a refresh in flight must find
         // its session ended when it comes back.
         self.generations[orgId, default: 0] += 1
         FreshSignIn.require()
         let storage = self.storage
-        let refreshToken = try? await storage.loadTokens(for: orgId)?.refreshToken
-        try await self.serializedWrite { try await storage.deleteTokens(for: orgId) }
-        guard let refreshToken else { return }
-        let configurationProvider = self.configurationProvider
+        let refreshToken = try await self.serializedWrite {
+            let stored = try? await storage.loadTokens(for: orgId)?.refreshToken
+            try await storage.deleteTokens(for: orgId)
+            return stored
+        }
+        guard
+            let refreshToken,
+            let config = try? await configuration(),
+            let revocationUrl = config.revocationUrl
+        else { return }
         let urlSession = self.urlSession
         let appVersion = self.appVersion
         // Utility, not background: the system may hold background work back
         // until the app is suspended, and the token would stay valid.
         Task.detached(priority: .utility) {
-            guard
-                let config = try? await configurationProvider(orgId),
-                let revocationUrl = config.revocationUrl
-            else { return }
             await Self.bestEffortRevoke(
                 refreshToken: refreshToken,
                 clientId: config.clientId,
@@ -386,13 +405,11 @@ public actor OAuth2AuthService: AuthService {
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.announceAppVersion(appVersion)
         request.timeoutInterval = 3
-        var components = URLComponents()
-        components.queryItems = [
-            URLQueryItem(name: "token", value: refreshToken),
-            URLQueryItem(name: "token_type_hint", value: "refresh_token"),
-            URLQueryItem(name: "client_id", value: clientId)
-        ]
-        request.httpBody = components.query?.data(using: .utf8)
+        request.httpBody = Data(FormEncoding.encode([
+            ("token", refreshToken),
+            ("token_type_hint", "refresh_token"),
+            ("client_id", clientId)
+        ]).utf8)
         _ = try? await urlSession.data(for: request)
     }
 

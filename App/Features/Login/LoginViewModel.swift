@@ -128,8 +128,7 @@ final class LoginViewModel {
         case let .failure(reason):
             // The reason only – the link may carry a code.
             Self.logger.info("Connect link rejected: \(reason.rawValue, privacy: .public)")
-            self.stop()
-            self.step = .address
+            self.back()
             self.message = .invalidLink
         }
     }
@@ -150,6 +149,7 @@ final class LoginViewModel {
 
     /// Fetches the discovery of `request` and asks for confirmation.
     func open(_ request: ConnectRequest) async {
+        let abandoned = self.takePendingRegistration()
         let attempt = self.begin()
         self.addressText = request.address.id
         self.message = nil
@@ -157,14 +157,19 @@ final class LoginViewModel {
         // another site, or the access may be back.
         if self.notice?.isAccessRefusal == true { self.notice = nil }
         self.step = .discovering(request.address)
-        await self.run { await self.discover(request, attempt: attempt) }
+        await self.run {
+            // Before the discovery: a new sign-in to the same site can only
+            // follow it, so this never removes the newer tokens.
+            if let abandoned { await self.discard(abandoned, stale: false) }
+            await self.discover(request, attempt: attempt)
+        }
     }
 
     /// Back to the address field.
     func back() {
         self.stop()
         self.message = nil
-        if case let .registrationFailed(candidate) = self.step { self.dropPendingRegistration(candidate) }
+        self.dropPendingRegistration()
         self.step = .address
     }
 
@@ -195,15 +200,21 @@ final class LoginViewModel {
     func abandonRegistration() {
         guard case let .registrationFailed(candidate) = self.step else { return }
         self.stop()
-        self.dropPendingRegistration(candidate)
+        self.dropPendingRegistration()
         self.step = .confirm(candidate.withoutCode())
     }
 
-    private func dropPendingRegistration(_ candidate: ConnectCandidate) {
-        guard self.pendingRegistration != nil else { return }
-        self.pendingRegistration = nil
-        let organization = candidate.organization
+    private func dropPendingRegistration() {
+        guard let organization = self.takePendingRegistration() else { return }
         Task { await self.discard(organization, stale: false) }
+    }
+
+    /// Ends the wait for a retry and returns the organisation whose tokens
+    /// are to be dropped; `nil` when no registration is pending.
+    private func takePendingRegistration() -> Organization? {
+        guard case let .registrationFailed(candidate) = self.step, self.pendingRegistration != nil else { return nil }
+        self.pendingRegistration = nil
+        return candidate.organization
     }
 
     // MARK: - Connect
@@ -419,7 +430,7 @@ final class LoginViewModel {
                 || self.isWaitingForConfirmation else { return }
         }
         if session { try? await self.sessionStateRepository?.clearCurrentSession() }
-        try? await self.authService.logout(for: organization.id)
+        try? await self.authService.logout(organization: organization)
     }
 
     // MARK: - Task bookkeeping

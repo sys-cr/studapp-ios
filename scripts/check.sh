@@ -51,6 +51,20 @@ guard_toolchain() {
     return $status
 }
 
+# ── Guard: signing team ──────────────────────────────────────────────────────
+# Choosing a team in Xcode writes its ID into the project file. The team
+# belongs into Config/Signing.local.xcconfig, which Git ignores.
+guard_signing_team() {
+    local hits
+    hits="$(grep -rnE '(DEVELOPMENT_TEAM|DevelopmentTeam)[^=]*= *"?[A-Z0-9]{10}' \
+        --include='*.pbxproj' --include='*.xcconfig' --include='*.xcscheme' \
+        --exclude='Signing.local.xcconfig' . | grep -v ABCDE12345 || true)"
+    if [ -n "$hits" ]; then
+        printf 'signing team in a tracked file – use Config/Signing.local.xcconfig:\n%s\n' "$(printf '%s' "$hits" | cut -d: -f1,2)"
+        return 1
+    fi
+}
+
 # ── Guard 2: web view navigation ─────────────────────────────────────────────
 # A `.other` navigation that is allowed unconditionally lets a
 # `<meta http-equiv="refresh">` that slipped through the sanitizer load a
@@ -168,6 +182,7 @@ run_guards() {
     if self_test_guards; then ok "guard self-test"; else fail "guard self-test: a guard does not react to its known samples"; fi
     if guard_toolchain; then ok "toolchain: CI uses the newest stable Xcode"; else fail "toolchain drift"; fi
     if guard_webview_navigation; then ok "web view navigation guard"; else fail "web view navigation guard"; fi
+    if guard_signing_team; then ok "signing team guard"; else fail "signing team guard"; fi
     if guard_log_privacy; then ok "log privacy guard"; else fail "log privacy guard (personal data .public in the unified log)"; fi
     if guard_license_headers; then ok "license headers (SPDX + section-7 pointer)"; else fail "license headers (SPDX + SUPPLEMENTAL-TERMS.txt pointer)"; fi
 }

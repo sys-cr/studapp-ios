@@ -55,7 +55,7 @@ struct RootView: View {
                 if let loginViewModel = self.session.loginViewModel {
                     LoginRootView(
                         viewModel: loginViewModel,
-                        onCompleteLogin: { self.session.completeLogin() },
+                        onCompleteLogin: { Task { await self.session.completeLogin() } },
                         logoLoader: self.dependencies.remoteImageLoader
                     )
                 } else {

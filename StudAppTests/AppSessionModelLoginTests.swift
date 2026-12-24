@@ -8,6 +8,9 @@
 //
 
 @testable import StudApp
+import StudIpCore
+import StudIpPlatform
+import StudIpUI
 import XCTest
 
 @MainActor
@@ -30,6 +33,35 @@ final class AppSessionModelLoginTests: XCTestCase {
         XCTAssertFalse(second.didCompleteLogin)
         XCTAssertNil(second.authorizing)
         XCTAssertEqual(model.state, .needsLogin)
+    }
+
+    /// The tabs open in the school's colours right after the sign-in, not
+    /// only after the next start of the app.
+    func test_completeLogin_appliesTheSchoolsColours() async throws {
+        let orgId = "colour-probe.example"
+        let deps = AppDependencies.makeDefault()
+        let base = try XCTUnwrap(URL(string: "https://\(orgId)/"))
+        let organization = Organization(
+            id: orgId, title: "Colour probe", shortTitle: "Colours",
+            jsonApiBaseUrl: base, oauth2AuthorizeUrl: base, oauth2TokenUrl: base,
+            oauth2ClientId: "probe", oauth2RedirectUri: "de.studapp2.open:/oauth2/callback",
+            oauth2Scopes: ["api"], studipVersion: "6.0", features: [],
+            accentColorHex: "#7A0000"
+        )
+        let now = Date()
+        try await deps.sessionStateRepository.save(SessionState(
+            orgId: orgId, loggedInAt: now, lastForegroundAt: now,
+            orgSnapshot: JSONEncoder().encode(organization)
+        ))
+        let model = AppSessionModel(dependencies: deps)
+        XCTAssertNil(deps.colorSchemeProvider.location)
+
+        await model.completeLogin()
+
+        XCTAssertEqual(model.state, .loggedIn)
+        XCTAssertEqual(deps.colorSchemeProvider.location, StudAppColorScheme.location(accentHex: "#7A0000"))
+        await model.logout()
+        XCTAssertNil(deps.colorSchemeProvider.location)
     }
 
     func test_hardReset_providesFreshLoginViewModel() async throws {

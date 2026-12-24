@@ -293,25 +293,35 @@ final class AppSessionModel {
 
     // MARK: - Login
 
-    func completeLogin() {
-        BootTimeline.shared.event(BootPhase.mainTabPresented, info: "post_login")
+    /// Binds the tenant's stores and colours, then shows the tabs, so the
+    /// first paint already has the school's colours.
+    func completeLogin() async {
         let epoch = SessionEpoch.shared.current
-        Task { await self.activateTenantStores(epoch: epoch) }
+        let session = await self.activateTenantStores(epoch: epoch)
+        BootTimeline.shared.event(BootPhase.mainTabPresented, info: "post_login")
         self.transition(to: .loggedIn)
         self.dependencies.backgroundSyncService.scheduleNext()
+        if let session {
+            // Must not delay the first paint, as on a cold start.
+            Task { await FileProviderAppGroupWriter.publish(session: session, epoch: epoch) }
+        }
     }
 
-    private func activateTenantStores(epoch: SessionEpoch.Token) async {
+    /// Returns the bound session; `nil` when there is none.
+    private func activateTenantStores(epoch: SessionEpoch.Token) async -> SessionState? {
         guard
             let session = await (try? self.dependencies.sessionStateRepository.loadCurrentSession()),
             // A sign-out that overtook the session read keeps the stores
             // of the signed-out account deactivated.
             SessionEpoch.shared.isCurrent(epoch)
-        else { return }
+        else { return nil }
         PinnedCoursesRepository.shared.activate(orgId: session.orgId)
         HomeLayoutRepository.shared.activate(orgId: session.orgId)
         CourseLayoutRepository.shared.activate(orgId: session.orgId)
-        await FileProviderAppGroupWriter.publish(session: session, epoch: epoch)
+        if let snapshot = session.decodeOrgSnapshot() {
+            self.dependencies.colorSchemeProvider.apply(from: snapshot)
+        }
+        return session
     }
 
     // MARK: - Teardown

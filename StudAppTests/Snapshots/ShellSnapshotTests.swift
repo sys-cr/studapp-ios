@@ -59,6 +59,55 @@ final class ShellSnapshotTests: XCTestCase {
         }
     }
 
+    /// The profile card with a picture, and below it one without. The loader
+    /// serves a plain tone and has it in memory before the render.
+    func testProfileCard() async throws {
+        let host = "studip.example.org"
+        let picture = try XCTUnwrap(URL(string: "https://\(host)/pictures/user/u1_medium.png"))
+        let loader = Self.solidPictureLoader(serving: picture)
+        for size in [UIContentSizeCategory.large, .accessibilityExtraExtraExtraLarge] {
+            let points = UIFontMetrics(forTextStyle: .headline).scaledValue(
+                for: 52, compatibleWith: UITraitCollection(preferredContentSizeCategory: size)
+            )
+            _ = try await loader.image(at: picture, maxPixel: Int((points * 3).rounded(.up)), allowedHost: host)
+        }
+
+        assertSnapshotMatrix("settings_profile_card") {
+            VStack(spacing: Spacing.l) {
+                ProfileCardView(viewModel: Self.profile(picture: picture), loader: loader, allowedHost: host)
+                ProfileCardView(viewModel: Self.profile(picture: nil), loader: loader, allowedHost: host)
+                Spacer()
+            }
+            .padding(Spacing.l)
+        }
+    }
+
+    private static func profile(picture: URL?) -> ProfileViewModel {
+        ProfileViewModel(initialState: .loaded(
+            UserProfile(
+                id: "u1", orgId: "org", username: "mmuster", formattedName: "Maxi Muster",
+                givenName: "Maxi", familyName: "Muster", namePrefix: nil, nameSuffix: nil,
+                role: .autor, email: "maxi@example.org", avatarURL: picture
+            ),
+            organizationTitle: "Universität Nordstadt"
+        ))
+    }
+
+    /// Serves one plain tone for `picture` and nothing for any other address.
+    private static func solidPictureLoader(serving picture: URL) -> RemoteImageLoader {
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).pngData { context in
+            UIColor(red: 0.18, green: 0.49, blue: 0.42, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+        }
+        return RemoteImageLoader { url in
+            let response = HTTPURLResponse(
+                url: url, statusCode: url == picture ? 200 : 404, httpVersion: nil,
+                headerFields: ["Content-Type": "image/png"]
+            )
+            return (png, response ?? URLResponse())
+        }
+    }
+
     /// The privacy page, with the way to the iOS Settings app below the
     /// permissions.
     func testPrivacy() {

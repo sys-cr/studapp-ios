@@ -324,10 +324,13 @@ struct EventsDaySectionHeader: View {
 ///     "Live" top-right (3-channel status signal: background color +
 ///     border color + text pill)
 ///
-/// Layout: time column (56 pt) | body (title + location + categories) |
-/// chevron
+/// Layout: time column | body (title + location + categories) | chevron.
+/// The time column is as wide as a time with two-digit hours, at least
+/// 56 pt; at accessibility type sizes the times stand above the body.
 struct EventListRow: View {
     let event: Event
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 0) {
@@ -339,43 +342,44 @@ struct EventListRow: View {
 
             // Content
             HStack(alignment: .top, spacing: Spacing.m) {
-                self.timeColumn
-                    .frame(width: 56, alignment: .leading)
+                self.bodyLayout {
+                    self.timeColumn
 
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: EventTitleCleaner.clean(self.event.title))
-                        .font(StudAppFont.body)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.primary)
-                        .lineLimit(2)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(verbatim: EventTitleCleaner.clean(self.event.title))
+                            .font(StudAppFont.body)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.primary)
+                            .lineLimit(2)
 
-                    if self.event.isCancelled {
-                        CancelledSessionMark()
-                    }
+                        if self.event.isCancelled {
+                            CancelledSessionMark()
+                        }
 
-                    if let location = event.location, location.isEmpty == false {
-                        HStack(spacing: Spacing.xxs) {
-                            Image(systemName: "mappin.and.ellipse")
-                                .imageScale(.small)
-                                .foregroundStyle(.tertiary)
-                                .accessibilityHidden(true)
-                            Text(verbatim: location)
-                                .font(StudAppFont.subheadline)
+                        if let location = event.location, location.isEmpty == false {
+                            HStack(spacing: Spacing.xxs) {
+                                Image(systemName: "mappin.and.ellipse")
+                                    .imageScale(.small)
+                                    .foregroundStyle(.tertiary)
+                                    .accessibilityHidden(true)
+                                Text(verbatim: location)
+                                    .font(StudAppFont.subheadline)
+                                    .foregroundStyle(StudAppColor.textSecondary)
+                                    .lineLimit(1)
+                            }
+                        }
+
+                        if !self.event.categories.isEmpty {
+                            Text(verbatim: self.event.categories.joined(separator: " · "))
+                                .font(StudAppFont.footnote)
                                 .foregroundStyle(StudAppColor.textSecondary)
                                 .lineLimit(1)
                         }
-                    }
 
-                    if !self.event.categories.isEmpty {
-                        Text(verbatim: self.event.categories.joined(separator: " · "))
-                            .font(StudAppFont.footnote)
-                            .foregroundStyle(StudAppColor.textSecondary)
-                            .lineLimit(1)
-                    }
-
-                    if self.isLive {
-                        self.nowPill
-                            .padding(.top, Spacing.xs)
+                        if self.isLive {
+                            self.nowPill
+                                .padding(.top, Spacing.xs)
+                        }
                     }
                 }
 
@@ -467,18 +471,38 @@ struct EventListRow: View {
         .background(StudAppColor.brand, in: Capsule())
     }
 
-    private var timeColumn: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: StudAppTimeFormat.clock(self.event.start))
-                .font(StudAppFont.footnote.weight(.semibold))
-                .foregroundStyle(.primary)
-                .monospacedDigit()
-            Text(verbatim: StudAppTimeFormat.clock(self.event.end))
-                .font(StudAppFont.footnote)
-                .foregroundStyle(StudAppColor.textSecondary)
-                .monospacedDigit()
-        }
+    /// Times beside the body, or above it where the type is so large that
+    /// both side by side leave neither enough room.
+    private var bodyLayout: AnyLayout {
+        self.dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.m))
     }
+
+    /// Start above end, each on one line. The hidden sample keeps the column
+    /// equally wide in every row, also with "AM" and "PM".
+    private var timeColumn: some View {
+        ZStack(alignment: .topLeading) {
+            Text(verbatim: StudAppTimeFormat.clock(Self.widestTime))
+                .font(StudAppFont.footnote.weight(.semibold))
+                .hidden()
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: StudAppTimeFormat.clock(self.event.start))
+                    .font(StudAppFont.footnote.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(verbatim: StudAppTimeFormat.clock(self.event.end))
+                    .font(StudAppFont.footnote)
+                    .foregroundStyle(StudAppColor.textSecondary)
+            }
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .fixedSize()
+        .frame(minWidth: 56, alignment: .leading)
+    }
+
+    /// 10:00 in the morning: two-digit hours in both clock formats.
+    private static let widestTime = Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: .now) ?? .now
 
     private var accessibilityTitle: String {
         let timeRange = "\(StudAppTimeFormat.clock(self.event.start))–\(StudAppTimeFormat.clock(self.event.end))"

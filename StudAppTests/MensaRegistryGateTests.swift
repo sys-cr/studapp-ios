@@ -72,4 +72,11 @@ final class MensaRegistryGateTests: XCTestCase {
         XCTAssertTrue(slots.contains(.blubber))
         XCTAssertFalse(slots.contains(.mensa))
     }
+
+    /// Going back to the default layout hides the chats and deletes their
+    /// local data, so it asks like the toggle does.
+    func test_resettingTheLayout_asksOnlyWhenChatsAreShown() {
+        XCTAssertTrue(HomeWidgetAddSheet.resetRemovesBlubber(from: [.today, .blubber]))
+        XCTAssertFalse(HomeWidgetAddSheet.resetRemovesBlubber(from: [.today]))
+    }
 }

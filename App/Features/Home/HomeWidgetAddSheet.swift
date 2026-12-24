@@ -24,6 +24,8 @@ struct HomeWidgetAddSheet: View {
     var onBlubberRemoved: (() -> Void)?
 
     @State private var confirmingBlubberRemoval = false
+    /// Whether the removal being confirmed came from the reset button.
+    @State private var removalResetsLayout = false
     @State private var visibleSlots: Set<HomeWidgetSlot> = HomeLayoutRepository.shared.visibleSlots()
 
     var body: some View {
@@ -42,6 +44,7 @@ struct HomeWidgetAddSheet: View {
                                 get: { self.visibleSlots.contains(slot) },
                                 set: { newValue in
                                     if slot == .blubber, newValue == false {
+                                        self.removalResetsLayout = false
                                         self.confirmingBlubberRemoval = true
                                         return
                                     }
@@ -59,8 +62,12 @@ struct HomeWidgetAddSheet: View {
 
                 Section {
                     Button(role: .destructive) {
-                        let defaults = HomeLayoutRepository.shared.resetToDefault()
-                        self.visibleSlots = defaults
+                        if Self.resetRemovesBlubber(from: self.visibleSlots) {
+                            self.removalResetsLayout = true
+                            self.confirmingBlubberRemoval = true
+                        } else {
+                            self.resetLayout()
+                        }
                     } label: {
                         Label("feat.home.widget_add.reset", systemImage: "arrow.uturn.backward")
                             .foregroundStyle(StudAppColor.dangerOnSurface)
@@ -76,7 +83,11 @@ struct HomeWidgetAddSheet: View {
             titleVisibility: .visible,
             actions: {
                 Button("feat.home.widget_add.blubber.remove.confirm", role: .destructive) {
-                    self.setVisible(.blubber, false)
+                    if self.removalResetsLayout {
+                        self.resetLayout()
+                    } else {
+                        self.setVisible(.blubber, false)
+                    }
                     self.onBlubberRemoved?()
                 }
                 Button("common.cancel", role: .cancel) {}
@@ -98,6 +109,17 @@ struct HomeWidgetAddSheet: View {
                 && (slot != .blubber || isBlubberAvailable)
                 && (slot != .mensa || isMensaAvailable)
         }
+    }
+
+    /// Whether going back to the default layout takes the chats away, which
+    /// deletes their local data and therefore needs the same confirmation as
+    /// the toggle.
+    static func resetRemovesBlubber(from visible: Set<HomeWidgetSlot>) -> Bool {
+        visible.contains(.blubber) && HomeWidgetSlot.defaultVisible().contains(.blubber) == false
+    }
+
+    private func resetLayout() {
+        self.visibleSlots = HomeLayoutRepository.shared.resetToDefault()
     }
 
     private func setVisible(_ slot: HomeWidgetSlot, _ visible: Bool) {

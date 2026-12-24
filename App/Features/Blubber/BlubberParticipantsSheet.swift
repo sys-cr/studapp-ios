@@ -48,6 +48,7 @@ struct BlubberParticipantsSheet: View {
         StudAppFormSheet(title: "feat.blubber.participants.title", onCancel: self.onClose) {
             Form {
                 Section {
+                    if self.model.loadFailed { self.loadFailure }
                     ForEach(self.model.people) { person in
                         StudAppListRow(
                             title: LocalizedStringKey(person.formattedName),
@@ -76,6 +77,7 @@ struct BlubberParticipantsSheet: View {
                             )
                         }
                         .buttonStyle(.plain)
+                        .disabled(self.model.isInviting)
                     }
                 } header: {
                     Text("feat.blubber.participants.invite")
@@ -113,6 +115,17 @@ struct BlubberParticipantsSheet: View {
             Button("common.ok", role: .cancel) {}
         }
     }
+
+    private var loadFailure: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("feat.courses.participants.error.message")
+                .foregroundStyle(StudAppColor.textSecondary)
+            Button("feat.courses.participants.retry") {
+                Task { await self.model.load() }
+            }
+            .frame(minHeight: HitTarget.minimum)
+        }
+    }
 }
 
 /// Participant list, invitations and leaving.
@@ -122,22 +135,48 @@ final class BlubberParticipantsModel {
     var query = ""
     var confirmingLeave = false
     var lastActionFailed = false
+    /// The participants could not be read; ``people`` keeps what was known.
+    private(set) var loadFailed = false
+    private(set) var isInviting = false
     private(set) var people: [UserSummary] = []
     private(set) var results: [UserSummary] = []
 
-    private let dependencies: AppDependencies
+    private let conversationService: BlubberConversationService
+    private let userSearchRepository: any UserSearchRepository
     private let threadId: String
     private let orgId: String
 
-    init(dependencies: AppDependencies, threadId: String, orgId: String) {
-        self.dependencies = dependencies
+    convenience init(dependencies: AppDependencies, threadId: String, orgId: String) {
+        self.init(
+            conversationService: dependencies.blubberConversationService,
+            userSearchRepository: dependencies.userSearchRepository,
+            threadId: threadId,
+            orgId: orgId
+        )
+    }
+
+    init(
+        conversationService: BlubberConversationService,
+        userSearchRepository: any UserSearchRepository,
+        threadId: String,
+        orgId: String
+    ) {
+        self.conversationService = conversationService
+        self.userSearchRepository = userSearchRepository
         self.threadId = threadId
         self.orgId = orgId
     }
 
     func load() async {
-        let service = self.dependencies.blubberConversationService
-        self.people = await (try? service.participants(threadId: self.threadId, orgId: self.orgId)) ?? []
+        do {
+            self.people = try await self.conversationService.participants(
+                threadId: self.threadId, orgId: self.orgId
+            )
+            self.loadFailed = false
+        } catch {
+            guard Task.isCancelled == false else { return }
+            self.loadFailed = true
+        }
     }
 
     func search() async {
@@ -148,16 +187,18 @@ final class BlubberParticipantsModel {
         }
         try? await Task.sleep(for: .milliseconds(300))
         guard Task.isCancelled == false else { return }
-        let repository = self.dependencies.userSearchRepository
-        let found = await (try? repository.search(query: term, orgId: self.orgId, limit: 20)) ?? []
+        let found = await (try? self.userSearchRepository.search(query: term, orgId: self.orgId, limit: 20)) ?? []
+        guard Task.isCancelled == false else { return }
         let known = Set(self.people.map(\.id))
         self.results = found.filter { known.contains($0.id) == false }
     }
 
     func invite(_ person: UserSummary) async {
-        let service = self.dependencies.blubberConversationService
+        guard self.isInviting == false else { return }
+        self.isInviting = true
+        defer { self.isInviting = false }
         do {
-            try await service.addParticipants([person.id], threadId: self.threadId, orgId: self.orgId)
+            try await self.conversationService.addParticipants([person.id], threadId: self.threadId, orgId: self.orgId)
             self.query = ""
             self.results = []
             await self.load()
@@ -167,9 +208,8 @@ final class BlubberParticipantsModel {
     }
 
     func leave(userId: String) async -> Bool {
-        let service = self.dependencies.blubberConversationService
         do {
-            try await service.leave(threadId: self.threadId, orgId: self.orgId, userId: userId)
+            try await self.conversationService.leave(threadId: self.threadId, orgId: self.orgId, userId: userId)
             return true
         } catch {
             self.lastActionFailed = true

@@ -6,35 +6,33 @@
 
 ---
 
-## Ankündigungen-Tab
+## Liste der Ankündigungen
 
-Im Tab **Ankündigungen** siehst du eine chronologische Liste aller News aus deinen Veranstaltungen und der Hochschul-Allgemein-Ankündigungen.
+Der Block **Ankündigungen** in **Aktuelles** öffnet die Liste mit den Ankündigungen deiner Veranstaltungen und deiner Hochschule.
 
-- **Ungelesene** werden mit einer Punkt-Markierung versehen.
-- Die Liste startet mit dem Filter **„Ungelesen"** – alle gelesenen Einträge sind ausgeblendet. Über das Aktionsmenü oben rechts kannst du auf „Alle" wechseln.
-- **Pull-to-Refresh** zieht den Server-Stand neu.
+- Ungelesene Ankündigungen sind markiert und stehen in jedem Abschnitt oben.
+- Das Suchfeld grenzt die Liste ein.
+- Ziehst du die Liste nach unten, lädt die App den aktuellen Stand.
 
-## Eintrag öffnen
+## Ankündigung öffnen
 
-Tipp auf einen Eintrag öffnet die Detail-Ansicht mit Titel, Veranstaltung, Autor, Datum, „Gültig bis …" (falls gesetzt) und dem vollen Text. HTML-formatierte Stud.IP-Ankündigungen werden sicher gerendert (keine Skripte, keine Tracker).
+Ein Tipp öffnet die Ankündigung mit Titel, Datum und vollem Text und markiert sie als gelesen. Formatierter Text erscheint ohne Skripte und ohne Tracker.
 
-## Massen-Aktionen
+## Mehrere als gelesen markieren
 
-Über das Aktionsmenü oben rechts:
+Das Aktionsmenü oben rechts bietet zwei Wege:
 
-- **„Alle als gelesen markieren"** – markiert alles, was aktuell sichtbar ist (also den gefilterten Filter respektierend).
-- **„Auswählen…"** – startet den Auswahl-Modus mit Checkboxen pro Zeile. Per Swipe nach links kannst du auch einzelne Einträge als gelesen markieren.
+- Alle Ankündigungen auf einmal als gelesen markieren.
+- Einzelne auswählen und die Auswahl als gelesen markieren.
 
-Beim Massen-Markieren mit ≥ 20 Einträgen kommt eine Bestätigungs-Abfrage; ab ≥ 10 Einträgen siehst du einen Fortschritts-Balken am unteren Rand.
+## In einer Veranstaltung
 
-## Auf einer Veranstaltungs-Seite
-
-Öffnest du eine Veranstaltung, siehst du im Kurs-Detail die Karte **„Ankündigungen"** mit den drei jüngsten News dieses Kurses. Tipp führt vorerst auf den globalen Ankündigungen-Tab – eine direkte Detail-Route folgt mit 2.1.
+Eine Veranstaltung zeigt ihre eigenen Ankündigungen. Ein Tipp öffnet sie dort.
 
 ## Datenschutz
 
-- Lese-Status für Ankündigungen wird **lokal** geführt (Stud.IP exponiert dafür aktuell keinen Server-Schalter).
-- Ankündigungs-Inhalte werden lokal gespiegelt und beim Logout gelöscht.
+- Welche Ankündigungen du gelesen hast, speichert die App nur auf deinem Gerät.
+- Die Inhalte liegen als Kopie auf dem Gerät und werden beim Abmelden gelöscht.
 
 ## English
 
@@ -42,32 +40,30 @@ Beim Massen-Markieren mit ≥ 20 Einträgen kommt eine Bestätigungs-Abfrage; ab
 
 ---
 
-### Announcements tab
+### List of announcements
 
-The **Announcements tab** lists every news entry from your courses and the university-wide announcements, in chronological order.
+The **Announcements** block in **Latest** opens the list with the announcements of your courses and your university.
 
-- **Unread** entries carry a dot marker.
-- The list opens with the **"Unread"** filter – read entries are hidden. Use the action menu (top right) to switch to "All".
-- **Pull-to-refresh** pulls a fresh server state.
+- Unread announcements are marked and are at the top of each section.
+- The search field narrows the list.
+- Pull the list down to load the current state.
 
-### Opening an entry
+### Opening an announcement
 
-Tap an entry to open the detail view with title, course, author, date, "Valid until …" (if set) and the full body. HTML-formatted Stud.IP announcements are rendered safely (no scripts, no trackers).
+A tap opens the announcement with its title, date and full text and marks it as read. Formatted text is shown without scripts and trackers.
 
-### Bulk actions
+### Marking several as read
 
-From the action menu (top right):
+The action menu at the top right offers two ways:
 
-- **"Mark all as read"** – marks everything currently visible (respecting the active filter).
-- **"Select…"** – enters select mode with per-row checkboxes. You can also swipe left on a single row to mark it read.
+- Mark all announcements as read at once.
+- Select individual ones and mark the selection as read.
 
-Marking ≥ 20 items shows a confirmation dialog; ≥ 10 items show a progress overlay at the bottom.
+### In a course
 
-### On a course page
-
-When you open a course, the course detail surfaces an **Announcements** card with the three most recent news entries for that course. Tap leads back to the global Announcements tab for now – a direct detail route lands with 2.1.
+A course shows its own announcements. A tap opens them there.
 
 ### Privacy
 
-- Read status for announcements lives **locally** (Stud.IP does not expose a server-side flag for this today).
-- Announcement bodies are mirrored locally and wiped at logout.
+- Which announcements you have read is stored on your device only.
+- The contents are kept as a copy on the device and deleted when you sign out.

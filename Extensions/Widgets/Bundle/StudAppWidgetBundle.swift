@@ -9,10 +9,6 @@
 // `@main` entry for the widget extension. Lists all
 // widgets exposed by the bundle.
 //
-// Important: a developer attaches this file to the `StudAppWidgets`
-// target when creating the widget extension target in Xcode (NOT in the
-// main-app target). See `README.md`.
-//
 
 import SwiftUI
 import WidgetKit
@@ -21,8 +17,5 @@ import WidgetKit
 struct StudAppWidgetBundle: WidgetBundle {
     var body: some Widget {
         NextEventWidget()
-        // Future widgets:
-        // WeeklyOverviewWidget – large, weekly overview
-        // NextEventLockScreenWidget – accessoryRectangular + accessoryCircular
     }
 }

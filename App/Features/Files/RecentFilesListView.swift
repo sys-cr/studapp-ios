@@ -24,9 +24,9 @@ import StudIpCore
 import StudIpUI
 import SwiftUI
 
-// `RecentFilesListViewModel` lebt in `RecentFilesListViewModel.swift`.
-// `personalSemesterId` + `personalGroupId` Konstanten liegen ebenfalls dort.
-// `#Preview`-Szenarien liegen in `RecentFilesListView+Previews.swift`.
+// `RecentFilesListViewModel` and the constants `personalSemesterId` and
+// `personalGroupId` live in `RecentFilesListViewModel.swift`, the previews
+// in `RecentFilesListView+Previews.swift`.
 
 // MARK: - View
 

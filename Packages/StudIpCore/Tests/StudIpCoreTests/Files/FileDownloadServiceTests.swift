@@ -382,6 +382,25 @@ final class FileDownloadServiceTests: StudIpTestCase {
         XCTAssertLessThanOrEqual(size, 2 * 1_024)
     }
 
+    /// A file above the limit on its own stays for the caller that opens it;
+    /// the next download evicts it.
+    func test_download_largerThanTheLimit_isNotEvictedAtOnce() async throws {
+        let service = self.makeService(maxCacheSize: 1_024)
+        let bigFile = self.makeFileRef(id: "big")
+        let nextFile = self.makeFileRef(id: "next")
+        MockURLProtocol.handler = { req in
+            let count = req.url!.path.contains("/big/") ? 4_096 : 512
+            return (Self.makeResponse(url: req.url!), Data(repeating: 0x41, count: count))
+        }
+
+        let bigUrl = try await service.download(bigFile, jsonApiBaseUrl: Self.jsonApiBaseUrl)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: bigUrl.path))
+
+        let nextUrl = try await service.download(nextFile, jsonApiBaseUrl: Self.jsonApiBaseUrl)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: bigUrl.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: nextUrl.path))
+    }
+
     /// Sets the access and modification date the LRU trim sorts by.
     private static func stampAccess(_ url: URL, _ date: Date) throws {
         var values = URLResourceValues()

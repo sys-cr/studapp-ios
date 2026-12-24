@@ -225,7 +225,7 @@ public actor OAuth2AuthService: AuthService {
 
                 // The site's proof of the device: an assertion with its key,
                 // or a key added under `observe`.
-                let proof = await attestor.refreshFields(
+                let proof = try await attestor.refreshFields(
                     orgId: orgId,
                     clientId: config.clientId,
                     refreshToken: refreshToken,
@@ -241,10 +241,9 @@ public actor OAuth2AuthService: AuthService {
                     using: urlSession,
                     preservingSubFrom: current
                 )
-                attestor.accepted(proof, orgId: orgId)
 
                 // Persist – unless the session ended while the request ran.
-                try await self.persistRefreshed(newTokens, for: orgId, generation: generation)
+                try await self.persistRefreshed(newTokens, proof: proof, for: orgId, generation: generation)
                 return newTokens
             }
         } catch AuthError.invalidGrant {
@@ -274,9 +273,16 @@ public actor OAuth2AuthService: AuthService {
     /// Stores refreshed tokens if the session they belong to is still the
     /// current one. Actor-isolated: the check and the enqueued write happen
     /// before a logout can bump the generation, and the storage serialises
-    /// that logout's delete behind this write.
-    private func persistRefreshed(_ tokens: OAuth2Tokens, for orgId: String, generation: Int) async throws {
+    /// that logout's delete behind this write. The key id of `proof` is kept
+    /// in the same write, so a sign-out never finds it stored afterwards.
+    private func persistRefreshed(
+        _ tokens: OAuth2Tokens,
+        proof: AttestationFields,
+        for orgId: String,
+        generation: Int
+    ) async throws {
         let storage = self.storage
+        let attestor = self.attestor
         try await self.serializedWrite {
             // Checked when the write is due, not when it was queued: a logout
             // or sign-in queued before has already run by then.
@@ -285,6 +291,7 @@ public actor OAuth2AuthService: AuthService {
                 throw AuthError.notAuthenticated
             }
             try await storage.saveTokens(tokens, for: orgId)
+            attestor.accepted(proof, orgId: orgId)
         }
     }
 

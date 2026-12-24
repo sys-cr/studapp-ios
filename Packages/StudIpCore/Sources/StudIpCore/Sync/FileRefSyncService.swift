@@ -539,8 +539,9 @@ public actor FileRefSyncService {
 
     /// `true` when no successful FileRef sync has ever completed for this
     /// org. Used for notification-spam protection: the first sync run is
-    /// semantically a bootstrap, not an update event.
-    private func isFirstRun(orgId: String) async -> Bool {
+    /// semantically a bootstrap, not an update event. The overview uses it to
+    /// fetch the files once after a sign-in.
+    public func isFirstRun(orgId: String) async -> Bool {
         let op = try? await syncOperationRepository.find(
             orgId: orgId,
             resource: .fileRefs

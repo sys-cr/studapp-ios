@@ -49,6 +49,9 @@ struct HomeCoverState: Equatable {
     /// `recentlyProvided` / `recentlyOpened` / `uploadedByMe`).
     var recentFiles: [HomeRecentFile] = []
 
+    /// `true` while the overview fetches files; an empty tile then says so.
+    var isLoadingFiles = false
+
     /// Top **3** unread inbox messages, sorted by `mkdate desc`.
     /// Source: local cache of the `MessageRepository`. Sent messages
     /// are excluded (filter via `senderId != currentUserId`, where
@@ -423,18 +426,43 @@ final class HomeCoverViewModel {
         // semester: ~3 s on a demo account, 69 s on a real one with 24
         // courses. Pull-to-refresh does not wait for it – it runs in the
         // background and the widget re-reads the cache when it lands. The
-        // cold-start path skips it entirely; the first Files-Tab visit
-        // triggers the same sync via `AllFilesByCourseViewModel.load`.
-        guard force, self.fileSyncTask == nil else { return }
+        // cold-start path skips it, except once after a sign-in, see
+        // `loadFilesAfterSignIn`; the first Files-Tab visit triggers the
+        // same sync via `AllFilesByCourseViewModel.load`.
+        guard force else { return }
+        self.startFileSync(orgId: orgId, force: true)
+    }
+
+    /// Fetches the files once in the background when none were ever fetched
+    /// for this institution, so the files tile is not empty until the first
+    /// visit of the files tab. Later cold starts show the cache. The sync
+    /// needs the course list, so it waits for `courses`.
+    func loadFilesAfterSignIn(courses: Task<Void, Never>) async {
+        guard let sessionRepository, let fileRefSyncService,
+              HomeLayoutRepository.shared.visibleSlots().contains(.recentFiles),
+              let session = try? await sessionRepository.loadCurrentSession(),
+              await fileRefSyncService.isFirstRun(orgId: session.orgId)
+        else { return }
+        self.startFileSync(orgId: session.orgId, force: false, after: courses)
+        await self.fileSyncTask?.value
+    }
+
+    private func startFileSync(orgId: String, force: Bool, after courses: Task<Void, Never>? = nil) {
+        guard self.fileSyncTask == nil else { return }
+        self.state.isLoadingFiles = true
         self.fileSyncTask = Task { [weak self] in
-            defer { self?.fileSyncTask = nil }
-            await self?.syncSemesterFiles(orgId: orgId)
+            defer {
+                self?.state.isLoadingFiles = false
+                self?.fileSyncTask = nil
+            }
+            await courses?.value
+            await self?.syncSemesterFiles(orgId: orgId, force: force)
         }
     }
 
     /// Pulls the current semester's files and refreshes the widget from the
-    /// cache afterwards. Runs detached from pull-to-refresh, see above.
-    private func syncSemesterFiles(orgId: String) async {
+    /// cache afterwards. Nobody waits for it, see above.
+    private func syncSemesterFiles(orgId: String, force: Bool) async {
         guard let fileRefRepository, let fileRefSyncService, let semesterRepository else { return }
         // The semester cache may be empty if the courses tab's semester sync
         // has not run yet. Hit the dedicated service first so the file sync
@@ -446,7 +474,7 @@ final class HomeCoverViewModel {
         }
         let current = semesters.first(where: { $0.isCurrent }) ?? semesters.last
         guard let semesterId = current?.id else { return }
-        _ = await fileRefSyncService.syncSemester(orgId: orgId, semesterId: semesterId, force: true)
+        _ = await fileRefSyncService.syncSemester(orgId: orgId, semesterId: semesterId, force: force)
         await self.refreshRecentFiles(orgId: orgId, repo: fileRefRepository)
     }
 

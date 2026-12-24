@@ -105,7 +105,7 @@ struct ParticipantListView: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.borderless)
-                            .accessibilityLabel(Text("feat.courses.participants.message.a11y"))
+                            .accessibilityLabel(Text("feat.courses.participants.message.a11y \(member.name)"))
                         }
                     }
                 }

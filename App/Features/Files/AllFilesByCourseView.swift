@@ -63,7 +63,7 @@ struct AllFilesByCourseView: View {
         }
         .background(StudAppColor.background.ignoresSafeArea())
         .task { await self.viewModel.load() }
-        .refreshable { await self.viewModel.load() }
+        .refreshable { await self.viewModel.load(force: true) }
         // No Scan-FAB on this overview – uploads only happen inside
         // a course's folder hierarchy (`FolderTreeView`) or the
         // personal-files view, so the affordance belongs there. A

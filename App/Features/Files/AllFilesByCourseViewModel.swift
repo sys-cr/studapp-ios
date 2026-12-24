@@ -128,7 +128,9 @@ final class AllFilesByCourseViewModel {
 
     // MARK: - Load path
 
-    func load() async {
+    /// Shows the cache, then syncs the selected semester. A semester is
+    /// pulled once per app session; `force` (pull-to-refresh) pulls again.
+    func load(force: Bool = false) async {
         guard
             let fileRefRepository,
             let folderRepository,
@@ -181,7 +183,8 @@ final class AllFilesByCourseViewModel {
             // – first caller wins, the rest are session-skip no-ops.
             _ = await fileRefSyncService.syncSemester(
                 orgId: orgId,
-                semesterId: semesterId
+                semesterId: semesterId,
+                force: force
             )
 
             // 3) Reload from the freshly populated cache.
@@ -223,8 +226,14 @@ final class AllFilesByCourseViewModel {
         self.fileToSemester = resolution.fileToSemester
         self.courseTitles = resolution.courseTitles
 
-        var semesters: [Semester] = Array(resolution.semestersById.values)
-        semesters.sort(by: Semester.chronological)
+        // The semesters of the user's courses, not only those with cached
+        // files: with an empty file cache there is still one to sync.
+        var semestersById = resolution.semestersById
+        let courses = await (try? courseRepository.all(forOrgId: orgId)) ?? []
+        for semesterId in Set(courses.compactMap(\.semesterId)) where semestersById[semesterId] == nil {
+            semestersById[semesterId] = try? await semesterRepository.find(id: semesterId, orgId: orgId)
+        }
+        let semesters = semestersById.values.sorted(by: Semester.chronological)
         self.availableSemesters = semesters
 
         if self.selectedSemesterId == nil {

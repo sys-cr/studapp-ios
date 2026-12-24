@@ -73,6 +73,10 @@ final class RecentFilesListViewModel {
     /// Currently selected semester (`nil` = "all semesters").
     var selectedSemesterId: String?
 
+    /// `true` once the user picked an entry, "all semesters" included; the
+    /// default pick then leaves the choice alone.
+    private var hasPickedSemester = false
+
     var isLoading = false
 
     private let fileRefRepository: (any FileRefRepository)?
@@ -196,6 +200,7 @@ final class RecentFilesListViewModel {
     /// Toggles the semester filter.
     func selectSemester(_ id: String?) {
         self.selectedSemesterId = id
+        self.hasPickedSemester = true
         self.applyFilter()
     }
 
@@ -263,30 +268,21 @@ final class RecentFilesListViewModel {
         }
         self.availableSemesters = options
 
-        // Default-pick the current semester on cold start (when
-        // the picker hasn't been touched yet). Mirrors
-        // `AllFilesByCourseViewModel.refreshFromCache` so both
-        // file views land on the same semester at first paint
-        // and the strict filter in `applyFilter()` has a value
-        // to work with (otherwise the list would render empty
-        // until the user manually opens the picker).
-        if self.selectedSemesterId == nil {
-            if let current = options.first(where: { $0.isCurrent }) {
-                self.selectedSemesterId = current.id
-            } else if let first = options.first(where: { $0.id != personalSemesterId }) {
-                self.selectedSemesterId = first.id
-            }
+        // Default-pick the current semester while the picker is
+        // untouched. Mirrors `AllFilesByCourseViewModel.refreshFromCache`
+        // so both file views land on the same semester at first paint.
+        // The personal bucket sorts last and is picked only when there
+        // is nothing else.
+        if self.selectedSemesterId == nil, self.hasPickedSemester == false {
+            self.selectedSemesterId = (options.first { $0.isCurrent } ?? options.first)?.id
         }
     }
 
     private func applyFilter() {
-        // Strict semester filter: no semester selected = nothing
-        // shown (instead of the cross-semester union). Same
-        // rationale as `AllFilesByCourseViewModel.groupedFiles` –
-        // we never want the user to see "all my files ever" just
-        // because the semester picker hasn't resolved yet.
+        // Runs only after the semester index is built, so no selection
+        // means the user's "all semesters", not an unresolved picker.
         guard let selectedSemesterId else {
-            self.visibleFiles = []
+            self.visibleFiles = self.loadedFiles
             return
         }
         self.visibleFiles = self.loadedFiles.filter { fileRef in

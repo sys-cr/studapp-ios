@@ -9,22 +9,40 @@
 //  Profile card.
 //
 //  Embedded as the first section in the ``SettingsView``: avatar
-//  (initials), display name, university title, role badge, visible
-//  mail. The logout button stays in a separate section of the
-//  ``SettingsView`` – this card is purely presentational, **no
-//  business logic**.
+//  (the Stud.IP profile picture, which is the Stud.IP default avatar for a
+//  profile without its own; initials until it is loaded or when it cannot
+//  be), display name, university title, role badge, visible mail. The
+//  logout button stays in a separate section of the ``SettingsView`` –
+//  this card is purely presentational, **no business logic**. Pictures
+//  load only from the institution's own host.
 //
 
 import StudIpCore
+import StudIpPlatform
 import StudIpUI
 import SwiftUI
 
 struct ProfileCardView: View {
     @Bindable var viewModel: ProfileViewModel
+    /// Loads the profile picture; without it the card shows the initials.
+    var loader: RemoteImageLoader?
+    /// Host the picture may come from (the Stud.IP instance).
+    var allowedHost: String?
 
     /// Grows with the text so the initials never outgrow their circle.
     @ScaledMetric(relativeTo: .headline) private var avatarSize: CGFloat = 52
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.displayScale) private var displayScale
+    /// The last picture with its request, so the card never shows the picture
+    /// of another profile.
+    @State private var loaded: (request: PictureRequest, image: LoadedImage)?
+
+    /// What is asked for; a change starts a new load.
+    private struct PictureRequest: Equatable {
+        let url: URL
+        let allowedHost: String
+        let maxPixel: Int
+    }
 
     var body: some View {
         Group {
@@ -38,6 +56,32 @@ struct ProfileCardView: View {
             }
         }
         .task { await self.viewModel.load() }
+        .task(id: self.pictureRequest) { await self.loadPicture() }
+    }
+
+    private var pictureRequest: PictureRequest? {
+        guard case let .loaded(profile, _) = self.viewModel.viewState,
+              let url = profile.avatarURL, let allowedHost
+        else { return nil }
+        let pixels = Int((self.avatarSize * self.displayScale).rounded(.up))
+        return PictureRequest(url: url, allowedHost: allowedHost, maxPixel: pixels)
+    }
+
+    private var picture: LoadedImage? {
+        guard let request = self.pictureRequest else { return nil }
+        if let loaded, loaded.request == request { return loaded.image }
+        return self.loader?.cachedImage(
+            at: request.url, maxPixel: request.maxPixel, allowedHost: request.allowedHost
+        )
+    }
+
+    private func loadPicture() async {
+        guard let request = self.pictureRequest, let loader,
+              let image = try? await loader.image(
+                  at: request.url, maxPixel: request.maxPixel, allowedHost: request.allowedHost
+              )
+        else { return }
+        self.loaded = (request, image)
     }
 
     // MARK: - Content
@@ -87,15 +131,26 @@ struct ProfileCardView: View {
         )))
     }
 
-    /// White on the accent fill – the colour schemes keep that pair
-    /// readable in every scheme.
+    /// The profile picture, or white initials on the accent fill – the
+    /// colour schemes keep that pair readable in every scheme.
     private func avatar(profile: UserProfile) -> some View {
-        Text(verbatim: profile.initials)
-            .font(StudAppFont.headline)
-            .foregroundStyle(.white)
-            .frame(width: self.avatarSize, height: self.avatarSize)
-            .background(StudAppColor.accent, in: Circle())
-            .accessibilityHidden(true)
+        Group {
+            if let picture {
+                Image(decorative: picture.cgImage, scale: self.displayScale)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: self.avatarSize, height: self.avatarSize)
+                    .clipShape(Circle())
+                    .overlay(Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+            } else {
+                Text(verbatim: profile.initials)
+                    .font(StudAppFont.headline)
+                    .foregroundStyle(.white)
+                    .frame(width: self.avatarSize, height: self.avatarSize)
+                    .background(StudAppColor.accent, in: Circle())
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private func roleBadge(role: GlobalRole) -> some View {

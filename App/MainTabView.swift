@@ -531,7 +531,13 @@ struct MainTabView: View {
                     Task { await self.dependencies.matomoClient.setEnabled(enabled) }
                 },
                 onSpotlightToggleChange: self.setSpotlight(enabled:),
-                profileCard: self.tabModels.profileVM.map { AnyView(ProfileCardView(viewModel: $0)) },
+                profileCard: self.tabModels.profileVM.map {
+                    AnyView(ProfileCardView(
+                        viewModel: $0,
+                        loader: self.dependencies.remoteImageLoader,
+                        allowedHost: self.shell.blubberMediaHost
+                    ))
+                },
                 dsgvoExporter: self.dependencies.dsgvoDataExporter,
                 currentOrgId: self.shell.currentOrgId,
                 hochschulLinks: self.shell.hochschulLinks,

@@ -8,7 +8,7 @@
 //
 //  Smoke tests for the unified SubBar vocabulary
 //  (`StudAppSegmented`, `StudAppPickerButton`, `StudAppSearchField`,
-//  `StudAppStepperButton`, `StudAppExpandRow`).
+//  `StudAppStepperButton`).
 //
 //  Same testing posture as `StudAppMainNavBarTests`: render each
 //  component in a `UIHostingController` to lock down API stability +
@@ -71,17 +71,6 @@
             XCTAssertNotNil(host.view, "StepperButton muss ohne Crash rendern")
             XCTAssertEqual(backward, 0, "Render darf onBackward nicht auslösen")
             XCTAssertEqual(forward, 0, "Render darf onForward nicht auslösen")
-        }
-
-        // MARK: - StudAppExpandRow
-
-        func test_expandRow_rendersWithoutCrash() {
-            var tapped = 0
-            let view = StudAppExpandRow("8 weitere anzeigen") { tapped += 1 }
-            let host = UIHostingController(rootView: view)
-            host.view.layoutIfNeeded()
-            XCTAssertNotNil(host.view, "ExpandRow muss ohne Crash rendern")
-            XCTAssertEqual(tapped, 0, "Render darf den Tap nicht auslösen")
         }
     }
 

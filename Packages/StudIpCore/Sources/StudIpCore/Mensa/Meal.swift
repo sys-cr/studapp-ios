@@ -54,11 +54,6 @@ public struct Meal: Hashable, Sendable, Identifiable, Codable {
         self.prices["students"]
     }
 
-    /// Employee price, if the feed supplies one.
-    public var employeePrice: Double? {
-        self.prices["employees"]
-    }
-
     /// The OpenMensa price tiers in display order: students, employees,
     /// pupils, others.
     public static let priceTiers = ["students", "employees", "pupils", "others"]

@@ -75,7 +75,7 @@ final class OrganizationPersonalizationTests: StudIpTestCase {
         """))
         XCTAssertEqual(org.mensaProvider?.kind, .openmensa)
         XCTAssertEqual(org.mensaProvider?.canteenIds, [6, 7, 8])
-        XCTAssertTrue(org.mensaProvider?.hasStructuredFeed ?? false)
+        XCTAssertTrue(org.mensaProvider?.isPresentable ?? false)
     }
 
     func test_org_decode_mensaProvider_link() throws {

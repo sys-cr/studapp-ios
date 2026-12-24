@@ -44,7 +44,6 @@ final class FolderAndFileRefTests: StudIpTestCase {
         XCTAssertEqual(folder.description, "Skripte und Folien")
         XCTAssertTrue(folder.isReadable)
         XCTAssertFalse(folder.isWritable)
-        XCTAssertTrue(folder.belongsToCourse)
         XCTAssertFalse(folder.isRoot)
     }
 

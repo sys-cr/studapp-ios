@@ -72,18 +72,6 @@ public struct FileRefSyncDiff: Equatable, Sendable {
             && self.removedFileRefIds.isEmpty
     }
 
-    /// `true` if there are real user-relevant changes that justify a
-    /// notification. Three conditions, all required:
-    /// 1. At least one new file (updates alone are rarely push-worthy).
-    /// 2. Not the first run (see isFirstRun).
-    /// 3. At least one course affected (the notification body needs the
-    ///    course name for human-readable phrasing).
-    public var warrantsNotification: Bool {
-        !self.isFirstRun
-            && !self.newFileRefIds.isEmpty
-            && !self.coursesAffectedByAddOrUpdate.isEmpty
-    }
-
     /// Union of two diffs (e.g. when sync runs per course and the service
     /// caller aggregates the per-course diffs).
     public func merged(with other: FileRefSyncDiff) -> FileRefSyncDiff {

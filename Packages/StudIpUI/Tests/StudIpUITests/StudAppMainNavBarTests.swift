@@ -28,7 +28,7 @@
         // MARK: - StudAppMainNavBarModifier
 
         /// The modifier can render without an environment config – falls
-        /// back to the empty `StudAppNavBar` with title (used for previews).
+        /// back to the bar with only its title (used for previews).
         func test_navBarModifier_rendersWithoutConfig() {
             let view = Color.clear.studAppMainNavBar(title: "tab.schedule.title")
             let host = UIHostingController(rootView: view)
@@ -49,31 +49,6 @@
             let host = UIHostingController(rootView: view)
             host.view.layoutIfNeeded()
             XCTAssertNotNil(host.view)
-        }
-
-        /// `StudAppMainToolbarConfig` clamps avatar initials to 2 characters
-        /// – guards against layout breakage with long strings (3+ chars
-        /// would overflow the 28-pt avatar). Verified via the
-        /// `TrailingSlot` construction the modifier uses internally.
-        func test_trailingSlot_truncatesInitialsToTwoChars() {
-            let slot = StudAppNavBar.TrailingSlot(
-                initials: "ABCDE",
-                a11yLabel: "Profil",
-                perform: {}
-            )
-            XCTAssertEqual(slot.initials.count, 2)
-            XCTAssertEqual(slot.initials, "AB")
-        }
-
-        /// Empty initials map to `?` so the avatar never looks
-        /// empty (status is never communicated via color alone).
-        func test_trailingSlot_emptyInitialsFallsBackToQuestionMark() {
-            let slot = StudAppNavBar.TrailingSlot(
-                initials: "",
-                a11yLabel: "Profil",
-                perform: {}
-            )
-            XCTAssertEqual(slot.initials, "?")
         }
 
         // MARK: - StudAppGlobalAppearance

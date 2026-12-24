@@ -67,12 +67,6 @@ public struct MensaProvider: Hashable, Sendable, Codable {
 
     // MARK: - Convenience
 
-    /// `true` when this provider yields a usable structured day card, i.e.
-    /// `openmensa` with at least one canteen ID.
-    public var hasStructuredFeed: Bool {
-        self.kind == .openmensa && !self.canteenIds.isEmpty
-    }
-
     /// `true` when this provider should surface *any* mensa UI at all.
     /// Gated additionally on ``MensaCapability``.
     /// `none` (or `openmensa` without canteens, or `link` without URL) → no UI.

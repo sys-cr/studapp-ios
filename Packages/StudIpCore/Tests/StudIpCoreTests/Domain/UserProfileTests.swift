@@ -164,14 +164,6 @@ final class UserProfileTests: StudIpTestCase {
         XCTAssertEqual(GlobalRole.from(rawPermission: ""), .user)
     }
 
-    func test_globalRole_hasAtLeast_respectsHierarchy() {
-        XCTAssertTrue(GlobalRole.dozent.hasAtLeast(.tutor))
-        XCTAssertTrue(GlobalRole.dozent.hasAtLeast(.dozent))
-        XCTAssertFalse(GlobalRole.tutor.hasAtLeast(.dozent))
-        XCTAssertTrue(GlobalRole.root.hasAtLeast(.user))
-        XCTAssertFalse(GlobalRole.user.hasAtLeast(.root))
-    }
-
     // MARK: - Codable
 
     func test_codableRoundtrip() throws {

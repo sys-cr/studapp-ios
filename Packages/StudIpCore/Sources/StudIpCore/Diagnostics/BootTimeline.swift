@@ -199,8 +199,6 @@ public enum BootPhase {
 
     // MARK: - Login / Auth
 
-    /// Fetch of the organization directory.
-    public static let orgDirectoryFetch = "org_directory.fetch"
     /// OAuth authorization flow.
     public static let oauthFlow = "oauth.flow"
     /// New session persisted after login.

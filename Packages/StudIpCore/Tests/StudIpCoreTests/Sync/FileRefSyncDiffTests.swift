@@ -26,53 +26,6 @@ final class FileRefSyncDiffTests: StudIpTestCase {
         XCTAssertFalse(FileRefSyncDiff(removedFileRefIds: ["f1"]).isEmpty)
     }
 
-    // MARK: - warrantsNotification
-
-    func test_SYNC_warrantsNotification_falseWhenFirstRun() {
-        let diff = FileRefSyncDiff(
-            newFileRefIds: ["f1"],
-            coursesAffectedByAddOrUpdate: ["c1"],
-            isFirstRun: true
-        )
-        XCTAssertFalse(
-            diff.warrantsNotification,
-            "Erster Sync-Lauf darf NIE eine User-sichtbare Notification produzieren – wäre Cold-Start-Spam."
-        )
-    }
-
-    func test_SYNC_warrantsNotification_falseWhenOnlyUpdates() {
-        let diff = FileRefSyncDiff(
-            updatedFileRefIds: ["f1", "f2"],
-            coursesAffectedByAddOrUpdate: ["c1"],
-            isFirstRun: false
-        )
-        XCTAssertFalse(
-            diff.warrantsNotification,
-            "Reine Updates (Umbenennung, Re-Upload) sind kein Push-Anlass – nur echte neue Dateien."
-        )
-    }
-
-    func test_SYNC_warrantsNotification_falseWhenNoCoursesAffected() {
-        let diff = FileRefSyncDiff(
-            newFileRefIds: ["f1"],
-            coursesAffectedByAddOrUpdate: [],
-            isFirstRun: false
-        )
-        XCTAssertFalse(
-            diff.warrantsNotification,
-            "Ohne Course-Kontext kann der Notification-Body nicht menschenlesbar formuliert werden."
-        )
-    }
-
-    func test_SYNC_warrantsNotification_trueOnNewFilesAfterFirstRun() {
-        let diff = FileRefSyncDiff(
-            newFileRefIds: ["f1", "f2"],
-            coursesAffectedByAddOrUpdate: ["c1"],
-            isFirstRun: false
-        )
-        XCTAssertTrue(diff.warrantsNotification)
-    }
-
     // MARK: - merged
 
     func test_SYNC_merged_unionsAllSets() {

@@ -8,6 +8,7 @@
 //
 
 @testable import StudApp
+import StudIpCore
 import StudIpPlatform
 import StudIpUI
 import SwiftUI
@@ -28,6 +29,30 @@ final class ShellSnapshotTests: XCTestCase {
         assertSnapshotMatrix("settings") {
             NavigationStack {
                 SettingsView(onLogoutCompleted: {}, performLogout: {})
+            }
+            .defaultAppStorage(store)
+            .environment(ColorSchemeProvider(defaults: store))
+        }
+    }
+
+    /// Quick access with everything an institution can offer: its support and
+    /// IT help first, then the app's help and support, then the other links.
+    /// The links arrive in another order on purpose.
+    func testSettingsQuickAccess() throws {
+        let store = Self.freshDefaults()
+        let links = try [
+            ExternalLink(type: .library, url: XCTUnwrap(URL(string: "https://bibliothek.example.edu"))),
+            ExternalLink(type: .itHelp, url: XCTUnwrap(URL(string: "https://it.example.edu"))),
+            ExternalLink(type: .homepage, url: XCTUnwrap(URL(string: "https://www.example.edu")))
+        ]
+        assertSnapshotMatrix("settings_quick_access") {
+            NavigationStack {
+                SettingsView(
+                    onLogoutCompleted: {},
+                    performLogout: {},
+                    hochschulLinks: links,
+                    orgSupportEmail: "support@example.edu"
+                )
             }
             .defaultAppStorage(store)
             .environment(ColorSchemeProvider(defaults: store))

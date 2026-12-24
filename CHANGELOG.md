@@ -80,6 +80,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 
 ### Geändert
 
+- Der Schnellzugriff in den Einstellungen nennt zuerst den Support und die
+  IT-Hilfe deiner Hochschule, dann die Hilfe und den Support von Stud.App.
 - Der Abgleich der Ankündigungen prüft mit einer einzigen Anfrage, ob das
   Stud.IP nur Änderungen liefern kann, statt mit einer je Veranstaltung. Das
   spart dem Server viele abgelehnte Anfragen.
@@ -354,6 +356,8 @@ project follows [Semantic Versioning](https://semver.org/).
 
 #### Changed
 
+- The quick access in the settings lists the support and the IT help of your
+  university first, then the help and the support of Stud.App.
 - The announcement sync checks with a single request whether the Stud.IP can
   deliver changes only, instead of one per course. This saves the server many
   refused requests.

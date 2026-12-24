@@ -6,8 +6,9 @@
 //  SPDX-FileCopyrightText: 2026 Bodo Steffen
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-//  The top of the settings: quick access to help and support – the app's
-//  help topics, the institution's service and its links – then the four
+//  The top of the settings: quick access to help and support – first the
+//  institution's service and IT help, then the app's help topics and the
+//  app's own support, then the institution's other links – and the four
 //  settings pages with a one-line summary each.
 //
 //  The institution's support address is remote input and is validated by
@@ -27,8 +28,9 @@ extension SettingsView {
             StudAppSectionHeading("feat.settings.quick.header")
                 .padding(.horizontal, Spacing.xs)
             StudAppTileGrid {
-                self.supportTiles
-                self.linkTiles
+                self.institutionTiles
+                self.appTiles
+                self.linkTiles(self.hochschulLinks.filter { $0.type != .itHelp })
             }
             Text("feat.settings.support.footer")
                 .font(StudAppFont.caption)
@@ -37,10 +39,9 @@ extension SettingsView {
         }
     }
 
-    @ViewBuilder private var supportTiles: some View {
-        self.quickTile("feat.settings.quick.help", symbol: .systemImage("questionmark.circle"), id: "help") {
-            self.showsHelpOverview = true
-        }
+    /// First row: who to ask about studies and IT – the institution's
+    /// support address and its IT help link.
+    @ViewBuilder private var institutionTiles: some View {
         if let orgSupportEmail {
             self.quickTile(
                 "feat.settings.quick.org_support",
@@ -52,6 +53,14 @@ extension SettingsView {
                     subject: String(localized: "feat.settings.support.hochschule.mail.subject")
                 )
             }
+        }
+        self.linkTiles(self.hochschulLinks.filter { $0.type == .itHelp })
+    }
+
+    /// Second row: the app's help topics and its own support.
+    @ViewBuilder private var appTiles: some View {
+        self.quickTile("feat.settings.quick.help", symbol: .systemImage("questionmark.circle"), id: "help") {
+            self.showsHelpOverview = true
         }
         // Questions about the app itself go to its maintainers, on every site.
         // VoiceOver reads the dot in "Stud.App" out loud; the label says
@@ -70,8 +79,8 @@ extension SettingsView {
     }
 
     /// The institution's own links (campus management, library …).
-    private var linkTiles: some View {
-        ForEach(self.hochschulLinks) { (link: ExternalLink) in
+    private func linkTiles(_ links: [ExternalLink]) -> some View {
+        ForEach(links) { (link: ExternalLink) in
             self.quickTile(
                 link.displayLabelKey,
                 symbol: StudAppIconTileSource.systemImage(link.icon ?? link.type.defaultSymbolName),

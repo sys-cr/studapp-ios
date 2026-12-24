@@ -69,6 +69,8 @@ final class BlubberChannelViewModel {
     /// Authors the user hid in this org; their comments are left out.
     private var hiddenAuthorIds: Set<String> = []
     private var isQueueing = false
+    /// Whether the channel is on screen; polling only runs while it is.
+    private var isOpen = false
     private var pollTask: Task<Void, Never>?
     private var consecutiveFailures = 0
 
@@ -172,17 +174,24 @@ final class BlubberChannelViewModel {
 
     // MARK: - Lifecycle
 
+    var isPolling: Bool {
+        self.pollTask != nil
+    }
+
     func open() async {
+        self.isOpen = true
         let stored = try? await self.threadRepository.find(id: self.thread.id, orgId: self.orgId)
         self.dividerMarker = stored?.localVisitedAt
         self.reportAddress = await ContentReport.supportAddress(from: self.sessionRepository)
         await self.refreshRows()
         await self.sync(.open)
         self.hasLoadedOnce = true
+        guard self.isOpen, self.isUnavailable == false else { return }
         self.startPolling()
     }
 
     func close() {
+        self.isOpen = false
         self.pollTask?.cancel()
         self.pollTask = nil
         let service = self.syncService
@@ -334,6 +343,7 @@ final class BlubberChannelViewModel {
         let results = await self.syncService.searchComments(
             threadId: self.thread.id, orgId: self.orgId, query: term
         )
+        guard Task.isCancelled == false else { return }
         self.searchResults = results.filter { self.isHidden($0) == false }
     }
 
@@ -411,6 +421,7 @@ final class BlubberChannelViewModel {
         case .unavailable:
             self.isUnavailable = true
             self.pollTask?.cancel()
+            self.pollTask = nil
         }
         await self.refreshRows()
     }

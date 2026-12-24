@@ -122,6 +122,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   ein Element vor.
 - Nach dem Anmelden erscheint die App sofort in den Farben der Hochschule,
   nicht erst nach dem nächsten Start.
+- Nach dem Anmelden füllt sich die Kachel „Neuste Dateien“ auf der Startseite
+  von selbst, nicht erst nach dem Öffnen des Dateibereichs. Bis dahin steht
+  dort, dass die Dateien geladen werden.
 
 ## [1.0.2] – 2026-11-08
 
@@ -399,6 +402,9 @@ project follows [Semantic Versioning](https://semver.org/).
   Blubber chat are easier to tap. VoiceOver reads each session as one element.
 - After signing in, the app shows the institution's colours right away, not
   only after the next start.
+- After signing in, the "Recent files" tile on the home screen fills on its
+  own, not only after the files section is opened. Until then it says that the
+  files are being loaded.
 
 ### [1.0.2] – 2026-11-08
 

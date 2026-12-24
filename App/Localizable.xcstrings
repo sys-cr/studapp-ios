@@ -13127,13 +13127,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine zuletzt geöffneten Dateien."
+            "value" : "Noch keine Dateien."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No recently opened files."
+            "value" : "No files yet."
+          }
+        }
+      }
+    },
+    "feat.home.recent_files.loading" : {
+      "comment" : "RecentFilesWidget while the first files are being fetched",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien werden geladen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading files…"
           }
         }
       }

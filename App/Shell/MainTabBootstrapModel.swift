@@ -62,7 +62,10 @@ final class MainTabBootstrapModel {
         shell.runColdStartFeedSync(self.dependencies)
         if shell.currentOrgId != nil {
             if let coursesVM {
-                Task { await coursesVM.loadCourses() }
+                let courses = Task { await coursesVM.loadCourses() }
+                if let homeVM {
+                    Task { await homeVM.loadFilesAfterSignIn(courses: courses) }
+                }
             }
             if let scheduleWeekVM {
                 Task { await scheduleWeekVM.refresh() }

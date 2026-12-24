@@ -593,6 +593,7 @@ struct HomeCoverView: View {
     private var recentFilesWidget: some View {
         RecentFilesWidget(
             files: self.viewModel.state.recentFiles,
+            isLoading: self.viewModel.state.isLoadingFiles,
             onTap: { self.onSelectTab(.recentFilesOverview) }
         )
     }

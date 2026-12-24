@@ -12,7 +12,7 @@
 //    - Header: `folder` icon + title "Recent files" + chevron
 //    - Content: 3 files with `ft-icon--sm` (28 x 28 rounded square,
 //      colored by MIME type) + title 15 Lato 600 + meta 12 secondary
-//    - Empty: subtle hint "No files"
+//    - Empty: subtle hint "No files yet", or that they are loading
 //
 
 import StudIpCore
@@ -21,6 +21,7 @@ import SwiftUI
 
 struct RecentFilesWidget: View {
     let files: [HomeRecentFile]
+    var isLoading = false
     let onTap: () -> Void
 
     var body: some View {
@@ -29,7 +30,7 @@ struct RecentFilesWidget: View {
             onTap: self.onTap
         ) {
             if self.files.isEmpty {
-                Text("feat.home.recent_files.empty")
+                Text(self.isLoading ? "feat.home.recent_files.loading" : "feat.home.recent_files.empty")
                     .font(StudAppFont.subheadline)
                     .foregroundStyle(StudAppColor.textSecondary)
                     .padding(.vertical, Spacing.xxs)

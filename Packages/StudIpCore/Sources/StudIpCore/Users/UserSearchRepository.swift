@@ -102,6 +102,8 @@ public actor JsonApiUserSearchRepository: UserSearchRepository {
                 }
                 if collected.count >= limit { break }
             }
+            // A cancelled consumer sees the stream end without an error.
+            try Task.checkCancellation()
         } catch is CancellationError {
             throw CancellationError()
         }

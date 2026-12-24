@@ -383,7 +383,11 @@ public actor FileRefSyncService {
             }
 
             // Only after both collections came through: a failed file-ref
-            // pull must not have deleted anything.
+            // pull must not have deleted anything. A run cancelled up to
+            // here deletes nothing either; past this point only local writes
+            // follow, and they run to the end so that `onFileRefsChanged`
+            // hears of every file they touched.
+            try Task.checkCancellation()
             var accumulator = FolderDiffAccumulator()
             try await self.pruneDeletedFolders(
                 courseId: courseId, orgId: orgId, keeping: folderIds, epoch: epoch, into: &accumulator

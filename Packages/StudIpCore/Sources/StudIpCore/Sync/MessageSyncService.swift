@@ -547,6 +547,9 @@ public actor MessageSyncService {
                     && Self.pageIsSettled(page, known: known, now: now)
                 return stoppedEarly == false
             }
+            // A cancelled walk ends between two pages without an error; the
+            // rows so far are not the whole mailbox.
+            try Task.checkCancellation()
             return (resources, senderNames, stoppedEarly)
         }
     }

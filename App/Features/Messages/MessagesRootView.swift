@@ -142,6 +142,11 @@ struct MessagesRootView: View {
         .onChange(of: self.markAllReadTrigger) { _, _ in
             Task { await self.viewModel.bulkMarkAllUnreadInFilter() }
         }
+        // The header menu ends edit mode as well, so the selection is
+        // dropped here rather than in the footer's buttons.
+        .onChange(of: self.editMode) { _, isEditing in
+            if isEditing == false { self.selectedMessageIds.removeAll() }
+        }
         // Header-menu trigger: "Neue Nachricht verfassen". The menu
         // feeds the `composerVM` slot that opens the composer.
         .onChange(of: self.composeTrigger) { _, _ in
@@ -169,14 +174,11 @@ struct MessagesRootView: View {
                     leadingEnabled: true,
                     leadingAction: {
                         self.editMode = false
-                        self.selectedMessageIds.removeAll()
                     },
                     primaryTitle: self.selectedMessageIds.isEmpty
                         ? "feat.messages.bulk.mark_all_unread"
                         : "feat.messages.bulk.mark_selected_unread",
-                    primaryEnabled: self.selectedMessageIds.isEmpty
-                        ? self.viewModel.unreadInboxCount > 0
-                        : self.selectedMessageIds.isEmpty == false,
+                    primaryEnabled: self.viewModel.canMarkAsRead(ids: self.selectedMessageIds),
                     primaryAction: {
                         let chosen = self.selectedMessageIds
                         Task {
@@ -186,7 +188,6 @@ struct MessagesRootView: View {
                                 await self.viewModel.bulkMarkAsRead(ids: chosen)
                             }
                         }
-                        self.selectedMessageIds.removeAll()
                         self.editMode = false
                     }
                 )

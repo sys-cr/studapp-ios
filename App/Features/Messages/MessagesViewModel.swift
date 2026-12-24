@@ -287,7 +287,10 @@ final class MessagesViewModel {
             self.currentUserId = me
         }
         do {
-            self.viewState = try await .loaded(repository.all(forOrgId: orgId))
+            let messages = try await repository.all(forOrgId: orgId)
+            self.viewState = messages.isEmpty && result.failed
+                ? .error("feat.messages.error.network")
+                : .loaded(messages)
         } catch {
             Self.logger.error("Cache read after sync failed: \(error.localizedDescription, privacy: .public)")
             self.showErrorUnlessLoaded()
@@ -322,6 +325,12 @@ final class MessagesViewModel {
     func isForeign(_ message: Message) -> Bool {
         guard let sender = message.senderId, sender.isEmpty == false else { return false }
         return sender != self.currentUserId
+    }
+
+    /// Whether `message` can be answered: it has a sender, and that is not
+    /// the user.
+    func canReply(to message: Message) -> Bool {
+        self.isForeign(message)
     }
 
     /// The report draft for `message`; `nil` until the recipient is loaded.

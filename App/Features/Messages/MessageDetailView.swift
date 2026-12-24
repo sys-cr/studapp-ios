@@ -75,11 +75,11 @@ struct MessageDetailView: View {
     @State private var confirmingHide = false
 
     /// `true` when the Reply FAB makes sense – the caller supplied an
-    /// `onReply` closure **and** the message has a sender (own sent
-    /// messages have `senderId == currentUserId`; replying to oneself
-    /// makes no semantic sense and we defensively block it here).
+    /// `onReply` closure **and** the message has a sender other than the
+    /// user; replying to oneself makes no semantic sense.
     private var canReply: Bool {
-        self.onReply != nil && (self.message.senderId?.isEmpty == false)
+        guard self.onReply != nil else { return false }
+        return self.viewModel?.canReply(to: self.message) ?? (self.message.senderId?.isEmpty == false)
     }
 
     /// `true` when the Forward FAB makes sense – only requires the
@@ -154,6 +154,7 @@ struct MessageDetailView: View {
 
     private func loadBodyIfNeeded() async {
         guard self.needsLiveBody, let viewModel else { return }
+        self.bodyLoadFailed = false
         if let full = await viewModel.fetchBody(for: self.message) {
             self.liveMessage = full
         } else {
@@ -262,11 +263,16 @@ struct MessageDetailView: View {
     private var bodySection: some View {
         if self.needsLiveBody {
             if self.bodyLoadFailed {
-                Text("feat.messages.detail.body.error")
-                    .font(StudAppFont.footnote)
-                    .foregroundStyle(StudAppColor.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, Spacing.m)
+                VStack(alignment: .leading, spacing: Spacing.m) {
+                    Text("feat.messages.detail.body.error")
+                        .font(StudAppFont.footnote)
+                        .foregroundStyle(StudAppColor.textSecondary)
+                    StudAppPrimaryButton("feat.messages.error.retry", icon: "arrow.clockwise", size: .compact) {
+                        await self.loadBodyIfNeeded()
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, Spacing.m)
             } else {
                 StudAppLoadingIndicator(
                     title: "feat.messages.detail.body.loading",
@@ -294,7 +300,10 @@ struct MessageDetailView: View {
     private var actionFABs: some View {
         VStack(alignment: .trailing, spacing: Spacing.s) {
             if self.canForward, let onForward {
+                // Without the body the forwarded mail would quote nothing.
                 self.forwardFAB { onForward(self.renderedMessage) }
+                    .disabled(self.needsLiveBody)
+                    .opacity(self.needsLiveBody ? 0.4 : 1)
             }
             if self.canReply, let onReply {
                 self.replyFAB(action: onReply)

@@ -64,6 +64,11 @@ final class MainTabBootstrapModel {
             if let coursesVM {
                 let courses = Task { await coursesVM.loadCourses() }
                 if let homeVM {
+                    // The overview reads the cache before the courses arrive.
+                    Task {
+                        await courses.value
+                        await homeVM.reloadCourseCatalogue()
+                    }
                     Task { await homeVM.loadFilesAfterSignIn(courses: courses) }
                 }
             }

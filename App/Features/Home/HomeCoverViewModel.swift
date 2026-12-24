@@ -268,10 +268,7 @@ final class HomeCoverViewModel {
 
         await self.loadCourseCatalogue(orgId: orgId)
         await self.loadUpcomingEvents(orgId: orgId, repo: eventRepository, force: force)
-        self.state.currentCourse = Self.currentCourse(
-            upcoming: self.state.todayEvents,
-            currentCourses: self.currentSemesterCourses
-        )
+        self.updateCurrentCourse()
         await self.loadAnnouncements(orgId: orgId, repo: announcementRepository, force: force)
         await self.loadRecentFiles(orgId: orgId, force: force)
         await self.loadUnreadMessages(orgId: orgId, session: session, force: force)
@@ -307,6 +304,13 @@ final class HomeCoverViewModel {
             currentCourses: currentCourses,
             allCourses: allCourses,
             pinnedIds: Set(PinnedCoursesRepository.shared.pinned())
+        )
+    }
+
+    private func updateCurrentCourse() {
+        self.state.currentCourse = Self.currentCourse(
+            upcoming: self.state.todayEvents,
+            currentCourses: self.currentSemesterCourses
         )
     }
 
@@ -354,12 +358,14 @@ final class HomeCoverViewModel {
             .map { HomePinnableCourse(id: $0.id, title: $0.displayTitle, isStudyGroup: $0.isStudyGroup) }
     }
 
-    /// Re-reads the course catalogue from the cache, e.g. when the pin
-    /// editor opens after a course sync finished in the background.
+    /// Re-reads the course catalogue and the "current course" tile from the
+    /// cache: when the first course sync after a sign-in finished, and when
+    /// the pin editor opens.
     func reloadCourseCatalogue() async {
         guard let sessionRepository,
               let session = try? await sessionRepository.loadCurrentSession() else { return }
         await self.loadCourseCatalogue(orgId: session.orgId)
+        self.updateCurrentCourse()
     }
 
     private func currentSemesterId(orgId: String) async -> String? {

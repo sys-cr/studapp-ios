@@ -21,10 +21,19 @@ struct ForumOverviewView: View {
     /// Opens a discussion.
     let onSelect: (ForumDiscussion) -> Void
 
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         StudAppContent(
             title: "feat.forum.list.title",
             kind: .sub,
+            leading: {
+                StudAppBackButton(
+                    title: "feat.courses.detail.back.title",
+                    a11yLabel: "feat.courses.detail.back.a11y_label",
+                    action: { self.dismiss() }
+                )
+            },
             subBar: { self.subBar }
         ) {
             self.content

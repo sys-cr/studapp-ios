@@ -60,14 +60,48 @@ final class BlubberOutboxWorkerTests: StudIpTestCase {
         super.tearDown()
     }
 
-    private func serveCreated() {
+    private func serveCreated(found: Bool = false) {
         let json = #"""
         {"data":{"type":"blubber-comments","id":"srv-1","attributes":{"content":"Hallo","content-html":"<div class=\"formatted-content\">Hallo</div>",
          "is-writable":true,"mkdate":"2026-09-19T12:00:00+02:00","chdate":"2026-09-19T12:00:00+02:00"},
          "relationships":{"author":{"data":{"type":"users","id":"user-me"}},"thread":{"data":{"type":"blubber-threads","id":"thread-1"}}}}}
         """#
-        MockURLProtocol
-            .handler = { req in (MockURLProtocol.jsonApiResponse(url: req.url!, status: 201), Data(json.utf8)) }
+        let known = found ? #"{"data":[\#(json.dropFirst(8).dropLast())]}"# : #"{"data":[]}"#
+        MockURLProtocol.handler = { req in
+            req.httpMethod == "GET"
+                ? (MockURLProtocol.jsonApiResponse(url: req.url!, status: 200), Data(known.utf8))
+                : (MockURLProtocol.jsonApiResponse(url: req.url!, status: 201), Data(json.utf8))
+        }
+    }
+
+    /// Queues "Hallo" as a message whose first attempt got no answer.
+    private func enqueueUnanswered() async throws {
+        var item = try await self.worker.enqueue(threadId: F.threadId, orgId: F.orgId, authorId: F.me, content: "Hallo")
+        item.attempt = 1
+        try await self.outbox.save(item)
+    }
+
+    /// The server took the message, only its answer was lost.
+    func test_retry_findsTheMessageOnTheServer_andDoesNotPostAgain() async throws {
+        self.serveCreated(found: true)
+        try await self.enqueueUnanswered()
+        await self.worker.drain(orgId: F.orgId)
+
+        XCTAssertEqual(MockURLProtocol.recordedRequests.map(\.httpMethod), ["GET"])
+        let remaining = try await self.outbox.all(forOrgId: F.orgId)
+        XCTAssertTrue(remaining.isEmpty)
+        let stored = try await self.comments.all(threadId: F.threadId, orgId: F.orgId)
+        XCTAssertEqual(stored.map(\.id), ["srv-1"])
+    }
+
+    func test_retry_withoutAnAnswerFromTheServer_waits() async throws {
+        MockURLProtocol.handler = { req in (MockURLProtocol.jsonApiResponse(url: req.url!, status: 503), Data()) }
+        try await self.enqueueUnanswered()
+        await self.worker.drain(orgId: F.orgId)
+
+        XCTAssertFalse(MockURLProtocol.recordedRequests.contains { $0.httpMethod == "POST" })
+        let items = try await self.outbox.all(forOrgId: F.orgId)
+        XCTAssertEqual(items.first?.attempt, 2)
     }
 
     func test_drain_postsAndReplacesTheItemWithTheServerComment() async throws {
@@ -159,6 +193,8 @@ final class BlubberOutboxWorkerTests: StudIpTestCase {
             second.state = .pending(nextAttemptAt: F.now.addingTimeInterval(60))
             try await self.outbox.save(second)
             await self.worker.drain(orgId: F.orgId)
+            let queued = try await self.outbox.all(forOrgId: F.orgId)
+            second = try XCTUnwrap(queued.first)
         } else {
             await self.worker.drain(orgId: F.orgId)
             second = try await enqueue()
@@ -172,9 +208,7 @@ final class BlubberOutboxWorkerTests: StudIpTestCase {
 
         await self.worker.drain(orgId: F.orgId)
 
-        XCTAssertEqual(
-            MockURLProtocol.recordedRequests.map(\.httpMethod), ["POST", "POST"]
-        )
+        XCTAssertEqual(MockURLProtocol.recordedRequests.map(\.httpMethod), ["POST", "GET", "POST"])
         let remaining = try await self.outbox.all(forOrgId: F.orgId)
         XCTAssertTrue(remaining.isEmpty)
     }
@@ -191,7 +225,7 @@ final class BlubberOutboxWorkerTests: StudIpTestCase {
 
         let remaining = try await self.outbox.all(forOrgId: F.orgId)
         XCTAssertTrue(remaining.isEmpty, "the interrupted item must be delivered on the next drain")
-        XCTAssertEqual(MockURLProtocol.recordedRequests.map(\.httpMethod), ["POST"])
+        XCTAssertEqual(MockURLProtocol.recordedRequests.map(\.httpMethod), ["GET", "POST"])
     }
 
     func test_retryAndDiscard_changeTheItemState() async throws {

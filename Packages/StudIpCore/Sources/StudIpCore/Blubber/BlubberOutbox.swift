@@ -45,6 +45,10 @@ public struct BlubberOutboxItem: Hashable, Sendable, Codable, Identifiable {
     public var attempt: Int
     /// Current delivery state.
     public var state: State
+    /// Ids of comments with the same author and text that are not this
+    /// message: they were in the channel when it was queued, or another
+    /// queued message became them.
+    public var foreignCommentIds: Set<String>
 
     /// Creates an outbox item.
     public init(
@@ -55,7 +59,8 @@ public struct BlubberOutboxItem: Hashable, Sendable, Codable, Identifiable {
         content: String,
         createdAt: Date,
         attempt: Int = 0,
-        state: State
+        state: State,
+        foreignCommentIds: Set<String> = []
     ) {
         self.id = id
         self.orgId = orgId
@@ -65,6 +70,7 @@ public struct BlubberOutboxItem: Hashable, Sendable, Codable, Identifiable {
         self.createdAt = createdAt
         self.attempt = attempt
         self.state = state
+        self.foreignCommentIds = foreignCommentIds
     }
 }
 
@@ -143,22 +149,19 @@ public enum BlubberOutboxPolicy {
     /// A comment the server already holds for this item, if any: same
     /// author, same text, created no earlier than the send time.
     ///
-    /// `excluded` holds the ids of comments that cannot be this item: they
-    /// were in the channel when it was queued, or belong to another item.
-    /// Without them a second, identical message would match the first one.
-    public static func duplicate(
-        of item: BlubberOutboxItem,
-        in comments: [BlubberComment],
-        excluding excluded: Set<String> = []
-    ) -> BlubberComment? {
+    /// `foreignCommentIds` of the item are left out; otherwise a second,
+    /// identical message would match the first one.
+    public static func duplicate(of item: BlubberOutboxItem, in comments: [BlubberComment]) -> BlubberComment? {
+        comments.first { item.foreignCommentIds.contains($0.id) == false && self.matches(item, $0) }
+    }
+
+    /// Whether `comment` could be the server's copy of `item`.
+    static func matches(_ item: BlubberOutboxItem, _ comment: BlubberComment) -> Bool {
         let needle = self.normalise(item.content)
         let notBefore = item.createdAt.addingTimeInterval(-self.clockSkew)
-        return comments.first { comment in
-            excluded.contains(comment.id) == false
-                && comment.authorId == item.authorId
-                && comment.mkdate >= notBefore
-                && (self.normalise(comment.contentRaw) == needle || self.normalise(comment.bodyPlain) == needle)
-        }
+        return comment.authorId == item.authorId
+            && comment.mkdate >= notBefore
+            && (self.normalise(comment.contentRaw) == needle || self.normalise(comment.bodyPlain) == needle)
     }
 
     private static func normalise(_ text: String) -> String {

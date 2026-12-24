@@ -101,9 +101,9 @@ final class BlubberResourceTests: StudIpTestCase {
         XCTAssertEqual(newest.content, "Bei mir läuft's so – vielleicht hilft euch das auch.")
 
         let names = BlubberComment.authorNames(from: result.included)
-        XCTAssertEqual(names[newest.authorId ?? ""], "Alfred Mitschke")
+        XCTAssertEqual(names[newest.authorId ?? ""], "Alex Muster")
         let comment = BlubberComment.from(newest, orgId: "demo", threadId: self.threadId, authorNames: names)
-        XCTAssertEqual(comment.authorName, "Alfred Mitschke")
+        XCTAssertEqual(comment.authorName, "Alex Muster")
         XCTAssertEqual(comment.bodyPlain, "Bei mir läuft's so – vielleicht hilft euch das auch.")
         XCTAssertFalse(comment.bodyHtml.contains("formatted-content"))
         XCTAssertEqual(comment.contentRaw, newest.content)

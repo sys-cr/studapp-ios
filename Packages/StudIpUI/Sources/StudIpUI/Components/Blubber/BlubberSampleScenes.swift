@@ -42,7 +42,7 @@
                             isLoading: false
                         ) {}
                         self.foreign(
-                            "Loretta Textor",
+                            "Lena Testfeld",
                             "Hat jemand die Folien von <strong>Kapitel 4</strong> schon?",
                             at: 180
                         )
@@ -71,18 +71,18 @@
         @ViewBuilder private static func unreadMessages() -> some View {
             BlubberUnreadDivider(text: "3 neue Nachrichten")
             self.foreign(
-                "Alfred Mitschke",
+                "Alex Muster",
                 "Danke! Übungsblatt 3, Aufgabe 2(b) ist kniffliger als gedacht:"
                     + "<ul><li>Induktion</li><li>Randfall n = 0</li></ul>",
                 at: 45
             )
             self.foreign(
-                "Traugott Loos",
+                "Timo Beispiel",
                 "Treffen wir uns Mittwoch im Lernraum? <a href=\"https://studip.example.org/\">Raumplan</a>",
                 at: 30
             )
             self.foreign(
-                "Alfred Mitschke",
+                "Alex Muster",
                 "Bei mir läuft's so – vielleicht hilft euch das auch.",
                 at: 5,
                 withImage: true

@@ -22124,24 +22124,6 @@
         }
       }
     },
-    "navbar.home.a11y_label" : {
-      "comment" : "VoiceOver label for the home button in the top bar – opens the home cover",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktuelles öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Latest"
-          }
-        }
-      }
-    },
     "navbar.profile.a11y" : {
       "comment" : "VoiceOver label of the profile picture at the top left in Aktuelles",
       "extractionState" : "manual",
@@ -22156,24 +22138,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profile and settings"
-          }
-        }
-      }
-    },
-    "navbar.sidebar.a11y_label" : {
-      "comment" : "VoiceOver label for the sidebar button in the home cover – opens the tab quick access",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tab-Übersicht öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open tab switcher"
           }
         }
       }

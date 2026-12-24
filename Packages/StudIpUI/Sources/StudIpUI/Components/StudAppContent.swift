@@ -179,10 +179,10 @@ public struct StudAppContent<Leading: View, Trailing: View, SubBar: View, Conten
             }
         ) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(verbatim: "ANSS26.174")
+                Text(verbatim: "KURS26.174")
                     .font(StudAppFont.lato(size: 13, weight: .semibold))
                     .foregroundStyle(StudAppColor.textSecondary)
-                Text(verbatim: "American Studies")
+                Text(verbatim: "Beispielseminar")
                     .font(StudAppFont.lato(size: 24, weight: .bold))
             }
             .frame(maxWidth: .infinity, alignment: .leading)

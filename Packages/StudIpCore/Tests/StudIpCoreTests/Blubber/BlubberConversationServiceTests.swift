@@ -44,7 +44,7 @@ final class BlubberConversationServiceTests: StudIpTestCase {
 
     // MARK: - Server doubles
 
-    private static func thread(_ id: String, name: String = "Loretta Textor, ich") -> String {
+    private static func thread(_ id: String, name: String = "Lena Testfeld, ich") -> String {
         """
         {"data":{"type":"blubber-threads","id":"\(id)","attributes":{"name":"\(name)","context-type":"private",
         "is-commentable":true,"is-writable":true,"is-followed":true,
@@ -187,15 +187,15 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         let json = """
         {"data":{"type":"blubber-threads","id":"t-1","attributes":{"name":"Chat","context-type":"private",
         "mkdate":"2026-09-20T09:00:00+02:00","chdate":"2026-09-20T09:00:00+02:00"}},
-        "included":[{"type":"users","id":"u-2","attributes":{"formatted-name":"Loretta Textor","username":"loretta"}},
-        {"type":"users","id":"u-1","attributes":{"formatted-name":"Alfred Mitschke","username":"alfred"}}]}
+        "included":[{"type":"users","id":"u-2","attributes":{"formatted-name":"Lena Testfeld","username":"lena"}},
+        {"type":"users","id":"u-1","attributes":{"formatted-name":"Alex Muster","username":"alex"}}]}
         """
         MockURLProtocol.handler = { req in (MockURLProtocol.jsonApiResponse(url: req.url!), Data(json.utf8)) }
 
         let people = try await self.service.participants(threadId: "t-1", orgId: F.orgId)
 
-        XCTAssertEqual(people.map(\.formattedName), ["Alfred Mitschke", "Loretta Textor"])
-        XCTAssertEqual(people.first?.username, "alfred")
+        XCTAssertEqual(people.map(\.formattedName), ["Alex Muster", "Lena Testfeld"])
+        XCTAssertEqual(people.first?.username, "alex")
     }
 
     func test_leave_removesOnlyTheOwnMembershipAndTheLocalRows() async throws {

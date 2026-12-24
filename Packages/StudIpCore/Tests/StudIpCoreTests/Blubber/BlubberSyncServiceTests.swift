@@ -58,7 +58,7 @@ final class BlubberSyncServiceTests: StudIpTestCase {
 
         let stored = try await self.comments.all(threadId: self.threadId, orgId: "demo")
         XCTAssertEqual(stored.count, 6)
-        XCTAssertEqual(stored.last?.authorName, "Alfred Mitschke")
+        XCTAssertEqual(stored.last?.authorName, "Alex Muster")
         let state = try await self.threads.syncState(forId: self.threadId, orgId: "demo")
         XCTAssertEqual(state?.historyExhausted, true)
         XCTAssertEqual(state?.ranges.ranges.count, 1)

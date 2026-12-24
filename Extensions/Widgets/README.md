@@ -65,7 +65,7 @@ Daten leeren beide Schlüssel.
 | small | Nächster Termin: Veranstaltung, Uhrzeit, Raum |
 | medium | Zusätzlich bis zu 2 weitere Termine |
 | large | Nächster Termin plus bis zu 4 weitere Termine |
-| accessoryInline / accessoryCircular | Sperrbildschirm: Veranstaltung und Uhrzeit oder Minuten bis zum Beginn |
+| accessoryInline / accessoryCircular | Sperrbildschirm: Veranstaltung und Uhrzeit oder die Zeit bis zum Beginn (in der letzten Stunde als Countdown, ab einem Tag Abstand als Wochentag) |
 | accessoryRectangular | Sperrbildschirm: Veranstaltung, Uhrzeit und Raum |
 
 Ein Tippen auf ein Widget öffnet die App.
@@ -143,7 +143,7 @@ instead of outdated events. Sign-out and the local-data wipe clear both keys.
 | small | Next event: course, time, room |
 | medium | Additionally up to 2 further events |
 | large | Next event plus up to 4 further events |
-| accessoryInline / accessoryCircular | Lock Screen: course and time, or minutes to the start |
+| accessoryInline / accessoryCircular | Lock Screen: course and time, or the time left until the start (within the last hour as a countdown, a day or more ahead as the weekday) |
 | accessoryRectangular | Lock Screen: course, time and room |
 
 Tapping a widget opens the app.

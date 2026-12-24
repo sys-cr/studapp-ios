@@ -136,6 +136,9 @@ final class EventsViewModel {
                     courseId: courseId,
                     orgId: orgId
                 )
+            } catch is CancellationError {
+                // The person left; that is no failure to show.
+                return
             } catch {
                 Self.logger.error(
                     "Events single-course sync failed: \(error.localizedDescription, privacy: .public)"

@@ -234,8 +234,8 @@ final class JsonApiClientTests: StudIpTestCase {
             return XCTFail("Expected single payload")
         }
         XCTAssertEqual(course.id, "524d319443940922d7847b5957b573ee")
-        XCTAssertEqual(course.title, "English Linguistics II")
-        XCTAssertEqual(course.courseNumber, "ANSS26.510")
+        XCTAssertEqual(course.title, "Beispielkunde II")
+        XCTAssertEqual(course.courseNumber, "KURS26.510")
         XCTAssertEqual(course.courseType, 1)
         XCTAssertEqual(
             course.startSemesterId,

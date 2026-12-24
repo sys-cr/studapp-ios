@@ -30,6 +30,11 @@ public actor BlubberOutboxWorker {
     private let sessionEpoch: SessionEpoch
     /// The running drain per organisation.
     private var drains: [String: Task<Void, Never>] = [:]
+    /// Per queued item the comments that cannot be its own copy: those
+    /// stored when it was queued and those other items turned into. Kept in
+    /// memory only; an item from an earlier launch is matched by author,
+    /// text and time alone.
+    private var foreignCommentIds: [String: Set<String>] = [:]
 
     /// Creates the worker; `jitter` supplies a uniform value in `0...1`.
     public init(
@@ -64,7 +69,17 @@ public actor BlubberOutboxWorker {
             createdAt: self.now(),
             state: .pending(nextAttemptAt: self.now())
         )
-        try await self.outboxRepository.save(item)
+        // Registered before the read, so a delivery that ends meanwhile is
+        // recorded for this item as well.
+        self.foreignCommentIds[item.id] = []
+        let stored = await (try? self.commentRepository.all(threadId: threadId, orgId: orgId)) ?? []
+        self.foreignCommentIds[item.id]?.formUnion(stored.map(\.id))
+        do {
+            try await self.outboxRepository.save(item)
+        } catch {
+            self.foreignCommentIds[item.id] = nil
+            throw error
+        }
         return item
     }
 
@@ -79,6 +94,15 @@ public actor BlubberOutboxWorker {
     /// Drops an item for good.
     public func discard(id: String, orgId: String) async throws {
         try await self.outboxRepository.remove(id: id, orgId: orgId)
+        self.foreignCommentIds[id] = nil
+    }
+
+    /// `item` became the comment `commentId`; no other item may match it.
+    private func settle(_ item: BlubberOutboxItem, as commentId: String) {
+        self.foreignCommentIds[item.id] = nil
+        for id in self.foreignCommentIds.keys {
+            self.foreignCommentIds[id]?.insert(commentId)
+        }
     }
 
     /// Sends every due item of `orgId`; concurrent calls for one org are skipped.
@@ -101,6 +125,7 @@ public actor BlubberOutboxWorker {
     public func reset() async {
         let running = Array(self.drains.values)
         self.drains.removeAll()
+        self.foreignCommentIds.removeAll()
         for task in running {
             task.cancel()
         }
@@ -135,8 +160,10 @@ public actor BlubberOutboxWorker {
         sending.state = .sending
         try? await self.outboxRepository.save(sending)
         if item.attempt > 0, let duplicate = await self.duplicate(of: item) {
+            guard self.sessionEpoch.isCurrent(epoch) else { return }
             try? await self.outboxRepository.remove(id: item.id, orgId: item.orgId)
             try? await self.commentRepository.upsertAll([duplicate])
+            self.settle(item, as: duplicate.id)
             return
         }
         do {
@@ -145,6 +172,7 @@ public actor BlubberOutboxWorker {
             // wiped, and a write after the wipe would outlive it.
             guard self.sessionEpoch.isCurrent(epoch) else { return }
             try await self.commentRepository.upsertAll([comment])
+            self.settle(item, as: comment.id)
             try await self.outboxRepository.remove(id: item.id, orgId: item.orgId)
         } catch where self.sessionEpoch.isCurrent(epoch) == false {
             return
@@ -158,7 +186,11 @@ public actor BlubberOutboxWorker {
     private func duplicate(of item: BlubberOutboxItem) async -> BlubberComment? {
         let comments = try? await self.commentRepository.all(threadId: item.threadId, orgId: item.orgId)
         guard let comments else { return nil }
-        return BlubberOutboxPolicy.duplicate(of: item, in: comments)
+        return BlubberOutboxPolicy.duplicate(
+            of: item,
+            in: comments,
+            excluding: self.foreignCommentIds[item.id] ?? []
+        )
     }
 
     private func post(_ item: BlubberOutboxItem, epoch: SessionEpoch.Token) async throws -> BlubberComment {

@@ -135,6 +135,50 @@ final class BlubberOutboxWorkerTests: StudIpTestCase {
         XCTAssertTrue(remaining.isEmpty)
     }
 
+    /// A delivered message is not the copy of an identical second one whose
+    /// first attempt failed: the retry must reach the server.
+    func test_retryOfAnIdenticalMessage_queuedAfterTheFirstArrived_isSent() async throws {
+        try await self.assertIdenticalSecondMessageIsSent(queuedBeforeDelivery: false)
+    }
+
+    func test_retryOfAnIdenticalMessage_queuedBeforeTheFirstArrived_isSent() async throws {
+        try await self.assertIdenticalSecondMessageIsSent(queuedBeforeDelivery: true)
+    }
+
+    private func assertIdenticalSecondMessageIsSent(queuedBeforeDelivery: Bool) async throws {
+        self.serveCreated()
+        func enqueue() async throws -> BlubberOutboxItem {
+            try await self.worker.enqueue(
+                threadId: F.threadId, orgId: F.orgId, authorId: F.me, content: "Hallo"
+            )
+        }
+        _ = try await enqueue()
+        var second: BlubberOutboxItem
+        if queuedBeforeDelivery {
+            second = try await enqueue()
+            second.state = .pending(nextAttemptAt: F.now.addingTimeInterval(60))
+            try await self.outbox.save(second)
+            await self.worker.drain(orgId: F.orgId)
+        } else {
+            await self.worker.drain(orgId: F.orgId)
+            second = try await enqueue()
+        }
+        // The first attempt of the second message failed.
+        second.attempt = 1
+        second.state = .pending(nextAttemptAt: F.now)
+        try await self.outbox.save(second)
+        // The server stamps the first message within the clock skew.
+        try await self.comments.upsertAll([F.comment("srv-1", mkdate: F.now, author: F.me, body: "Hallo")])
+
+        await self.worker.drain(orgId: F.orgId)
+
+        XCTAssertEqual(
+            MockURLProtocol.recordedRequests.map(\.httpMethod), ["POST", "POST"]
+        )
+        let remaining = try await self.outbox.all(forOrgId: F.orgId)
+        XCTAssertTrue(remaining.isEmpty)
+    }
+
     func test_drain_recoversAnItemLeftInSending() async throws {
         // App killed mid-POST: an item left in `.sending` is sent again
         // and does not block its channel for good.

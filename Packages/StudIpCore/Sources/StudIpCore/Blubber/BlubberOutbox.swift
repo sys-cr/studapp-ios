@@ -142,11 +142,20 @@ public enum BlubberOutboxPolicy {
 
     /// A comment the server already holds for this item, if any: same
     /// author, same text, created no earlier than the send time.
-    public static func duplicate(of item: BlubberOutboxItem, in comments: [BlubberComment]) -> BlubberComment? {
+    ///
+    /// `excluded` holds the ids of comments that cannot be this item: they
+    /// were in the channel when it was queued, or belong to another item.
+    /// Without them a second, identical message would match the first one.
+    public static func duplicate(
+        of item: BlubberOutboxItem,
+        in comments: [BlubberComment],
+        excluding excluded: Set<String> = []
+    ) -> BlubberComment? {
         let needle = self.normalise(item.content)
         let notBefore = item.createdAt.addingTimeInterval(-self.clockSkew)
         return comments.first { comment in
-            comment.authorId == item.authorId
+            excluded.contains(comment.id) == false
+                && comment.authorId == item.authorId
                 && comment.mkdate >= notBefore
                 && (self.normalise(comment.contentRaw) == needle || self.normalise(comment.bodyPlain) == needle)
         }

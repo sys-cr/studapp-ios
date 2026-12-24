@@ -124,12 +124,18 @@ final class CoursesViewModel {
     /// simultaneous `.task` + pull-to-refresh + scenePhase-comeback.
     private var activeLoadTask: Task<Void, Never>?
 
+    /// Bumped when the user picks another semester. A load publishes only
+    /// while the number it started with is current, so courses of the
+    /// previous semester never appear under the new label.
+    private var loadGeneration = 0
+
     /// Per-session memo of courseIds whose color-group we have already
     /// checked. The colour rarely changes, so once a course has been
     /// resolved we skip it – without this set, each cold-start and each
     /// course-list reload re-pulls the own-membership collection just to
-    /// confirm the same answer. Cleared on logout / hard-reset via the
-    /// public `resetColorSyncCache()` entry point.
+    /// confirm the same answer. It lives as long as this view model, which
+    /// the tab shell drops on sign-out; the persisted copy goes with
+    /// ``DeviceTraces/tenantKeyPrefixes``.
     ///
     /// On the **first** call to ``syncColorGroups(for:currentUserId:client:repository:)``
     /// after process start this set is hydrated from
@@ -145,13 +151,14 @@ final class CoursesViewModel {
             return
         }
 
+        let generation = self.loadGeneration
         let task = Task { [weak self] in
             guard let self else { return }
-            await self.performLoad()
+            await self.performLoad(generation: generation)
         }
         activeLoadTask = task
         await task.value
-        activeLoadTask = nil
+        if activeLoadTask == task { activeLoadTask = nil }
     }
 
     /// Changes a course's colour on this device, then redraws the list.
@@ -160,12 +167,14 @@ final class CoursesViewModel {
         guard let orgId = try await sessionRepository.loadCurrentSession()?.orgId else {
             throw CancellationError()
         }
+        let generation = self.loadGeneration
         try await CourseColorService.local(courseRepository: courseRepository)
             .setColorGroup(group, courseId: courseId, orgId: orgId)
         if let cached = try? await self.loadFromCache(
             orgId: orgId,
             courseRepository: courseRepository,
-            semesterRepository: semesterRepository
+            semesterRepository: semesterRepository,
+            generation: generation
         ) {
             self.viewState = .loaded(cached)
         }
@@ -173,16 +182,24 @@ final class CoursesViewModel {
 
     /// User selects a different semester in the picker. Sets the new
     /// target semester, switches to `.loading` for immediate feedback,
-    /// and triggers a fresh sync – the single-flight tracker
-    /// coordinates with a possibly running `loadCourses()` call.
+    /// and triggers a fresh sync. A load that still runs for the previous
+    /// semester is left to finish filling the cache, but shows nothing.
     func selectSemester(_ id: String) async {
         guard id != self.selectedSemesterId else { return }
         self.selectedSemesterId = id
         self.viewState = .loading
+        self.loadGeneration += 1
+        self.activeLoadTask = nil
         await self.loadCourses()
     }
 
-    private func performLoad() async {
+    /// Throws once the user picked another semester than the one the load
+    /// with `generation` was started for.
+    private func ensureCurrent(_ generation: Int) throws {
+        guard generation == self.loadGeneration else { throw CancellationError() }
+    }
+
+    private func performLoad(generation: Int) async {
         guard
             let courseRepository,
             let semesterRepository,
@@ -196,12 +213,17 @@ final class CoursesViewModel {
         // 1) Load active session
         let orgId: String
         do {
-            guard let session = try await sessionRepository.loadCurrentSession() else {
+            let session = try await sessionRepository.loadCurrentSession()
+            try self.ensureCurrent(generation)
+            guard let session else {
                 self.viewState = .error("feat.courses.error.no_session")
                 return
             }
             orgId = session.orgId
+        } catch is CancellationError {
+            return
         } catch {
+            guard generation == self.loadGeneration else { return }
             Self.logger.error("loadCurrentSession failed: \(error.localizedDescription, privacy: .public)")
             self.viewState = .error("feat.courses.error.network")
             return
@@ -211,7 +233,8 @@ final class CoursesViewModel {
         if let cached = try? await loadFromCache(
             orgId: orgId,
             courseRepository: courseRepository,
-            semesterRepository: semesterRepository
+            semesterRepository: semesterRepository,
+            generation: generation
         ),
             cached.isEmpty == false {
             self.viewState = .loaded(cached)
@@ -223,7 +246,8 @@ final class CoursesViewModel {
                 orgId: orgId,
                 courseRepository: courseRepository,
                 semesterRepository: semesterRepository,
-                factory: factory
+                factory: factory,
+                generation: generation
             )
             self.viewState = .loaded(synced)
         } catch is CancellationError {
@@ -231,6 +255,7 @@ final class CoursesViewModel {
             return
         } catch {
             Self.logger.error("courses sync failed: \(error.localizedDescription, privacy: .public)")
+            guard generation == self.loadGeneration else { return }
             // If the cache pass already delivered content, keep it.
             if case .loaded = self.viewState {
                 return
@@ -244,9 +269,11 @@ final class CoursesViewModel {
     private func loadFromCache(
         orgId: String,
         courseRepository: any CourseRepository,
-        semesterRepository: any SemesterRepository
+        semesterRepository: any SemesterRepository,
+        generation: Int
     ) async throws -> [CourseListItem] {
         let semesters = try await semesterRepository.all(forOrgId: orgId)
+        try self.ensureCurrent(generation)
         // Update picker list – show only visible semesters
         // (server `visible == false` hides them; server is authority).
         self.availableSemesters = semesters.filter(\.visible)
@@ -260,11 +287,13 @@ final class CoursesViewModel {
         } else {
             nil
         }
+        try self.ensureCurrent(generation)
         self.selectedSemesterId = activeId
 
-        let semesterById = Dictionary(uniqueKeysWithValues: semesters.map { ($0.id, $0) })
         guard let activeId else { return [] }
         let courses = try await courseRepository.forSemester(activeId, orgId: orgId)
+        try self.ensureCurrent(generation)
+        let semesterById = Self.byId(semesters)
         return courses.map { Self.makeListItem(from: $0, semesterById: semesterById) }
     }
 
@@ -272,13 +301,15 @@ final class CoursesViewModel {
         orgId: String,
         courseRepository: any CourseRepository,
         semesterRepository: any SemesterRepository,
-        factory: JsonApiClientFactory
+        factory: JsonApiClientFactory,
+        generation: Int
     ) async throws -> [CourseListItem] {
         let client = try await factory.make(forOrgId: orgId)
 
         let semesters = try await self.syncSemesters(
             orgId: orgId, client: client, semesterRepository: semesterRepository
         )
+        try self.ensureCurrent(generation)
 
         let activeId = self.resolveActiveSemesterId(from: semesters)
         self.selectedSemesterId = activeId
@@ -304,9 +335,15 @@ final class CoursesViewModel {
         )
 
         // 4) Reload from cache → guarantees ordering + fresh color values
-        let semesterById = Dictionary(uniqueKeysWithValues: semesters.map { ($0.id, $0) })
+        let semesterById = Self.byId(semesters)
         let refreshed = try await courseRepository.forSemester(activeId, orgId: orgId)
+        try self.ensureCurrent(generation)
         return refreshed.map { Self.makeListItem(from: $0, semesterById: semesterById) }
+    }
+
+    /// Semesters by id; should the server list one twice, the first counts.
+    private static func byId(_ semesters: [Semester]) -> [String: Semester] {
+        Dictionary(semesters.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// Step 3a – pull `/semesters` (auth-required in the default Stud.IP
@@ -392,10 +429,9 @@ final class CoursesViewModel {
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
         // Hydrate the in-memory set from disk on the first call after
-        // process start (or after `resetColorSyncCache()`). Without
-        // this, every cold-start re-pulls the own-membership list against
-        // the server even though the answer hasn't changed in 24 h, which
-        // can take several seconds.
+        // process start. Without this, every cold-start re-pulls the
+        // own-membership list against the server even though the answer
+        // hasn't changed in 24 h, which can take several seconds.
         if self.colorSyncedCourseIds.isEmpty, let orgId = courses.first?.orgId {
             self.colorSyncedCourseIds = Self.loadPersistedColorSyncCache(
                 orgId: orgId, userId: currentUserId
@@ -403,8 +439,7 @@ final class CoursesViewModel {
         }
 
         // Drop courses we already probed (either this session or
-        // persisted within the last 24 h). Set is cleared on logout so
-        // a re-login against a new account starts fresh.
+        // persisted within the last 24 h).
         let coursesToProbe = courses.filter { !self.colorSyncedCourseIds.contains($0.id) }
         let skippedFromCache = courses.count - coursesToProbe.count
 
@@ -472,24 +507,13 @@ final class CoursesViewModel {
             )
     }
 
-    /// Drops the per-session color-sync memo **and** the persistent
-    /// UserDefaults cache so a re-login (or a hard-reset) probes
-    /// every course again. Called from the logout / hard-reset path.
-    func resetColorSyncCache() {
-        self.colorSyncedCourseIds.removeAll()
-        Self.clearAllPersistedColorSyncCaches()
-    }
-
     // MARK: - Color-sync persistent cache
 
-    /// `UserDefaults` key family of the color-sync cache. A `prefix`-scan
-    /// on logout wipes every bucket of every version without us having
-    /// to remember which ones exist.
-    private static let colorSyncCacheKeyFamily = "colorSync."
-
-    /// Current bucket prefix, one bucket per `(orgId, userId)` so a second
+    /// `UserDefaults` key prefix of the current buckets, one bucket per `(orgId, userId)` so a second
     /// account on the same device starts fresh. `v2` ignores `v1` entries,
     /// which store group 0 for "not known yet", so those courses are probed.
+    /// Sign-out clears the whole `colorSync.` family, see
+    /// ``DeviceTraces/tenantKeyPrefixes``.
     private static let colorSyncCacheKeyPrefix = "colorSync.v2."
 
     /// TTL after which a persisted "already probed" entry expires and
@@ -548,20 +572,6 @@ final class CoursesViewModel {
         entries[courseId] = Date()
         if let data = try? JSONEncoder().encode(entries) {
             UserDefaults.standard.set(data, forKey: key)
-        }
-    }
-
-    /// Removes every persisted color-sync bucket (across all
-    /// `(orgId, userId)` combinations). Called from
-    /// ``resetColorSyncCache()`` so logout / hard-reset wipes the
-    /// cache for *every* account that ever signed in on this device
-    /// – without us having to remember the org/user tuples.
-    private static func clearAllPersistedColorSyncCaches() {
-        let defaults = UserDefaults.standard
-        let keys = defaults.dictionaryRepresentation().keys
-            .filter { $0.hasPrefix(self.colorSyncCacheKeyFamily) }
-        for key in keys {
-            defaults.removeObject(forKey: key)
         }
     }
 

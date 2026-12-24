@@ -191,6 +191,30 @@ final class FileUploadServiceTests: StudIpTestCase {
         XCTAssertEqual(upserted.first?.folderId, folder.id)
     }
 
+    /// Signed out while the upload ran: the file is on the server, but no
+    /// row of the previous account may appear locally.
+    func test_uploadFinishingAfterSignOut_storesNoRow() async throws {
+        let repo = SpyFileRefRepository()
+        let epoch = SessionEpoch()
+        let client = self.makeStubClient()
+        let answer = try XCTUnwrap(MockURLProtocol.handler)
+        MockURLProtocol.handler = { req in
+            epoch.advance()
+            return try answer(req)
+        }
+        let service = self.makeService(client: client, fileRefRepository: repo, sessionEpoch: epoch)
+        let fileURL = try writeTempFile(name: "Probe.pdf", bytes: 12)
+
+        _ = try await service.upload(
+            fileURL: fileURL,
+            to: self.makeFolder(isWritable: true),
+            mimeType: "application/pdf"
+        )
+
+        let upserted = await repo.upsertedRecords
+        XCTAssertTrue(upserted.isEmpty)
+    }
+
     func test_upload_mapsServerErrorToUploadError() async throws {
         let errorBody = #"""
         {"errors":[{"status":"422","code":"validation_failed","title":"Unprocessable Entity","detail":"file too large"}]}
@@ -224,13 +248,15 @@ final class FileUploadServiceTests: StudIpTestCase {
     private func makeService(
         client: JsonApiClient,
         fileRefRepository: (any FileRefRepository)? = nil,
-        maxFileSize: Int64 = FileUploadService.defaultMaxFileSize
+        maxFileSize: Int64 = FileUploadService.defaultMaxFileSize,
+        sessionEpoch: SessionEpoch = SessionEpoch()
     ) -> FileUploadService {
         FileUploadService(
             clientProvider: { _ in client },
             fileRefRepository: fileRefRepository,
             matomoClient: nil,
-            maxFileSize: maxFileSize
+            maxFileSize: maxFileSize,
+            sessionEpoch: sessionEpoch
         )
     }
 

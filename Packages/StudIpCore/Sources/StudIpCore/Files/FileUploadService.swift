@@ -84,6 +84,9 @@ public actor FileUploadService {
     private let matomoClient: (any MatomoClient)?
     private let maxFileSize: Int64
     private let fileManager: FileManager
+    /// Session generation; an upload finishing after a logout leaves no
+    /// local row.
+    private let sessionEpoch: SessionEpoch
     private let logger = Logger(
         subsystem: "de.studapp2.open",
         category: "files.upload"
@@ -102,18 +105,22 @@ public actor FileUploadService {
     ///     with a MIME bucket (no filename).
     ///   - maxFileSize: Hard client limit. Default 50 MB.
     ///   - fileManager: Defaults to `.default`. Tests inject as needed.
+    ///   - sessionEpoch: Session generation checked before the created file
+    ///     is stored locally.
     public init(
         clientProvider: @escaping @Sendable (_ orgId: String) async throws -> JsonApiClient,
         fileRefRepository: (any FileRefRepository)? = nil,
         matomoClient: (any MatomoClient)? = nil,
         maxFileSize: Int64 = FileUploadService.defaultMaxFileSize,
-        fileManager: FileManager = .default
+        fileManager: FileManager = .default,
+        sessionEpoch: SessionEpoch = .shared
     ) {
         self.clientProvider = clientProvider
         self.fileRefRepository = fileRefRepository
         self.matomoClient = matomoClient
         self.maxFileSize = maxFileSize
         self.fileManager = fileManager
+        self.sessionEpoch = sessionEpoch
     }
 
     /// Upload a local file to a Stud.IP folder.
@@ -142,6 +149,9 @@ public actor FileUploadService {
         let fileData = try Self.readFileBytes(fileURL)
         let safeName = PathSanitizer.sanitizeName(filename ?? fileURL.lastPathComponent)
 
+        // Captured before the request: a sign-out while it runs must keep
+        // the previous account's file out of the local store.
+        let epoch = self.sessionEpoch.current
         let document = try await self.performMultipartUpload(
             folder: folder,
             fileData: fileData,
@@ -150,7 +160,9 @@ public actor FileUploadService {
         )
         let fileRef = try Self.decodeUploaded(document: document, folder: folder)
 
-        await self.upsertLocally(fileRef)
+        if self.sessionEpoch.isCurrent(epoch) {
+            await self.upsertLocally(fileRef)
+        }
         await self.trackUpload(mimeType: mimeType)
         return fileRef
     }

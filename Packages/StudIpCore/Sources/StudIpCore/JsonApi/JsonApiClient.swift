@@ -101,6 +101,9 @@ public actor JsonApiClient {
     private var cachedMemberships: [CourseMembershipResource]?
     private var membershipsFetchedAt: Date?
     private var membershipsTask: Task<[CourseMembershipResource], Error>?
+    /// Number of the latest membership request; an older one that finishes
+    /// later must not replace its result.
+    private var membershipsRequest = 0
     private let now: @Sendable () -> Date
 
     /// How long the membership collection stays usable. Long enough to cover
@@ -297,18 +300,28 @@ public actor JsonApiClient {
     /// full collection – four times during a cold start.
     ///
     /// The rows are re-fetched once they are older than 15 minutes.
-    public func ownCourseMemberships() async throws -> [CourseMembershipResource] {
-        if let cachedMemberships, let membershipsFetchedAt,
-           self.now().timeIntervalSince(membershipsFetchedAt) < Self.membershipsLifetime {
-            return cachedMemberships
+    ///
+    /// - Parameter force: Asks the server in any case, e.g. after the person
+    ///   joined or left a course. Joins no request already in flight either –
+    ///   its answer may predate the change.
+    public func ownCourseMemberships(force: Bool = false) async throws -> [CourseMembershipResource] {
+        if force == false {
+            if let cachedMemberships, let membershipsFetchedAt,
+               self.now().timeIntervalSince(membershipsFetchedAt) < Self.membershipsLifetime {
+                return cachedMemberships
+            }
+            if let membershipsTask { return try await membershipsTask.value }
         }
-        if let membershipsTask { return try await membershipsTask.value }
+        self.membershipsRequest += 1
+        let request = self.membershipsRequest
         let task = Task { try await self.fetchOwnCourseMemberships() }
         self.membershipsTask = task
-        defer { self.membershipsTask = nil }
+        defer { if self.membershipsRequest == request { self.membershipsTask = nil } }
         let memberships = try await task.value
-        self.cachedMemberships = memberships
-        self.membershipsFetchedAt = self.now()
+        if self.membershipsRequest == request {
+            self.cachedMemberships = memberships
+            self.membershipsFetchedAt = self.now()
+        }
         return memberships
     }
 

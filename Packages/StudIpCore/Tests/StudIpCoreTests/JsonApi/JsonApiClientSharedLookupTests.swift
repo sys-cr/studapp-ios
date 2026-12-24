@@ -76,6 +76,17 @@ final class JsonApiClientSharedLookupTests: StudIpTestCase {
         XCTAssertEqual(Self.requestCount(suffix: "/course-memberships"), 2, "a stale copy is replaced")
     }
 
+    func test_forcedMembershipLookup_asksTheServer_andRenewsTheCopy() async throws {
+        let client = self.makeClient()
+
+        _ = try await client.ownCourseMemberships()
+        _ = try await client.ownCourseMemberships(force: true)
+        XCTAssertEqual(Self.requestCount(suffix: "/course-memberships"), 2)
+
+        _ = try await client.ownCourseMemberships()
+        XCTAssertEqual(Self.requestCount(suffix: "/course-memberships"), 2, "the renewed copy serves the next call")
+    }
+
     private static func requestCount(suffix: String) -> Int {
         MockURLProtocol.recordedRequests.filter { ($0.url?.path ?? "").hasSuffix(suffix) }.count
     }

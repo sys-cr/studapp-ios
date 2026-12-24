@@ -125,6 +125,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Nach dem Anmelden füllt sich die Kachel „Neuste Dateien“ auf der Startseite
   von selbst, nicht erst nach dem Öffnen des Dateibereichs. Bis dahin steht
   dort, dass die Dateien geladen werden.
+- Nach dem Anmelden erscheint die Kachel „Aktuelle Veranstaltung“ auf der
+  Startseite, sobald die Veranstaltungen geladen sind, nicht erst nach einem
+  Wechsel des Bereichs.
 
 ## [1.0.2] – 2026-11-08
 
@@ -405,6 +408,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - After signing in, the "Recent files" tile on the home screen fills on its
   own, not only after the files section is opened. Until then it says that the
   files are being loaded.
+- After signing in, the "Current course" tile on the home screen appears as
+  soon as the courses are loaded, not only after switching sections.
 
 ### [1.0.2] – 2026-11-08
 

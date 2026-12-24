@@ -1,13 +1,14 @@
 //
-//  HomeFilesAfterSignInTests.swift
+//  HomeAfterSignInTests.swift
 //  StudAppTests
 //
 //  SPDX-License-Identifier: GPL-3.0-or-later
 //  SPDX-FileCopyrightText: 2026 Bodo Steffen
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-//  The files tile of the overview fills once after a sign-in without a visit
-//  to the files tab; later cold starts cause no file requests.
+//  The overview fills after a sign-in without a visit to another tab: the
+//  files tile once, with no file requests on later cold starts, and the
+//  course tile as soon as the course list is there.
 //
 
 @testable import StudApp
@@ -16,7 +17,7 @@ import StudIpPlatform
 import XCTest
 
 @MainActor
-final class HomeFilesAfterSignInTests: XCTestCase {
+final class HomeAfterSignInTests: XCTestCase {
     private static let orgId = "home-files-probe.example"
     private let deps = AppDependencies.makeDefault()
 
@@ -69,6 +70,17 @@ final class HomeFilesAfterSignInTests: XCTestCase {
         XCTAssertEqual(next.state.recentFiles.map(\.title), ["Skript.pdf"])
     }
 
+    func test_courseTile_fillsOnceTheCoursesAreThere() async {
+        let viewModel = self.makeViewModel()
+        await viewModel.reloadCourseCatalogue()
+        XCTAssertNil(viewModel.state.currentCourse)
+
+        await self.storeCourses().value
+        await viewModel.reloadCourseCatalogue()
+
+        XCTAssertEqual(viewModel.state.currentCourse?.title, "Analysis")
+    }
+
     // MARK: - Wiring
 
     /// Stands for the course load of the cold start.
@@ -85,9 +97,9 @@ final class HomeFilesAfterSignInTests: XCTestCase {
                 endOfLectures: now,
                 isCurrent: true
             )])
-            try? await deps.courseRepository.upsert(
+            try? await deps.courseRepository.replaceAllForSemester("sem-1", orgId: Self.orgId, with: [
                 Course(id: "c-1", orgId: Self.orgId, semesterId: "sem-1", title: "Analysis")
-            )
+            ])
         }
     }
 
@@ -121,7 +133,8 @@ final class HomeFilesAfterSignInTests: XCTestCase {
                 fileRefRepository: self.deps.fileRefRepository,
                 syncOperationRepository: self.deps.syncOperationRepository
             ),
-            semesterRepository: self.deps.semesterRepository
+            semesterRepository: self.deps.semesterRepository,
+            courseRepository: self.deps.courseRepository
         )
     }
 }

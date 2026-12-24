@@ -563,7 +563,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2.fileprovider;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID).fileprovider";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
@@ -587,7 +587,7 @@
 				INFOPLIST_FILE = Config/Widgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID).widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
@@ -615,7 +615,7 @@
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2.uitests.accessibility;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID).uitests.accessibility";
 				PRODUCT_NAME = StudAppAccessibilityUITests;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
@@ -634,7 +634,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID).tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -804,7 +804,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID)";
 				PRODUCT_NAME = StudApp;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -852,7 +852,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID)";
 				PRODUCT_NAME = StudApp;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -890,7 +890,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2.fileprovider;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID).fileprovider";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
@@ -911,7 +911,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID).tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -939,7 +939,7 @@
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2.uitests.accessibility;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID).uitests.accessibility";
 				PRODUCT_NAME = StudAppAccessibilityUITests;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
@@ -960,7 +960,7 @@
 				INFOPLIST_FILE = Config/Widgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.studapp.ios2.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(STUDAPP_BUNDLE_ID).widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;

@@ -32,8 +32,8 @@ open Stud.App.xcodeproj         # Schema StudApp-Dev, Simulator ab iOS 17, ⌘R
 ./scripts/check.sh              # alle Prüfungen und Tests
 ```
 
-Für ein echtes Gerät wählst du in Xcode dein eigenes Entwicklerteam aus; das
-Projekt bringt keines mit. Einzelheiten:
+Für ein echtes Gerät trägst du dein Entwicklerteam und eigene Kennungen in eine
+lokale Datei ein; das Projekt bringt kein Team mit. Einzelheiten:
 [`docs/install`](docs/install/README.md).
 
 ## Aufbau
@@ -132,8 +132,8 @@ open Stud.App.xcodeproj         # scheme StudApp-Dev, iOS 17+ simulator, ⌘R
 ./scripts/check.sh              # every check and test
 ```
 
-For a real device, select your own development team in Xcode; the project
-ships without one. Details: [`docs/install`](docs/install/README.md#english).
+For a real device, put your development team and identifiers of your own into a
+local file; the project ships without a team. Details: [`docs/install`](docs/install/README.md#english).
 
 ### Structure
 

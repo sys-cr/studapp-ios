@@ -17,7 +17,7 @@
 //  `notAuthenticated`; the Files app then offers to open the app,
 //  whose next start renews the session.
 //
-//  Bundle ID: `de.studapp2.open.fileprovider`
+//  Bundle ID: `de.studapp.ios2.fileprovider`
 //
 
 import FileProvider

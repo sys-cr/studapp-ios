@@ -22,7 +22,9 @@ import StudIpCore
 
 /// Writes the widget-facing app-group state from the main app.
 enum WidgetAppGroupWriter {
-    private static let suite = "group.de.studapp2.open"
+    /// The app group of this build (`STUDAPP_APP_GROUP` in Config/Signing.xcconfig).
+    private static let suite = Bundle.main.object(forInfoDictionaryKey: "StudAppAppGroup") as? String
+        ?? "group.de.studapp2.open"
     private static let nextEventsKey = "widget.next_events"
     private static let lastWriteAtKey = "widget.last_write_at"
 

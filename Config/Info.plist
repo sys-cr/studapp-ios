@@ -53,6 +53,9 @@
 	<!-- Development-language fallback; translations live in App/InfoPlist.xcstrings. -->
 	<key>NSCameraUsageDescription</key>
 	<string>Die App nutzt die Kamera, um den QR-Code aus deinem Stud.IP-Profil zu lesen und um Dokumente zu scannen und ihren Text auf deinem Gerät zu erkennen.</string>
+	<!-- App group shared by the app, the widgets and the File Provider. -->
+	<key>StudAppAppGroup</key>
+	<string>$(STUDAPP_APP_GROUP)</string>
 	<!-- Keychain group shared with the File Provider extension (OAuth tokens). -->
 	<key>StudAppKeychainAccessGroup</key>
 	<string>$(AppIdentifierPrefix)de.studapp2.open</string>

@@ -16,7 +16,7 @@ import StudIpPlatform
 import StudIpUI
 import SwiftUI
 
-/// Main app. The bundle is `de.studapp2.open`.
+/// Main app. The bundle is `de.studapp.ios2`.
 @main
 struct StudAppApp: App {
     /// User's own accessibility mode, independent of the system switches.

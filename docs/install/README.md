@@ -42,9 +42,10 @@ open Stud.App.xcodeproj      # oder: xed .
 Die SPM-Pakete unter `Packages/` (`StudIpCore`, `StudIpUI`, `StudIpPlatform`)
 werden automatisch aufgelöst und gebaut.
 
-Für ein echtes Gerät die eigene Team-ID als `DEVELOPMENT_TEAM = …` in
-`Config/Signing.local.xcconfig` eintragen; das Projekt enthält kein Team, und
-Git ignoriert diese Datei.
+Für ein echtes Gerät stehen Team-ID, eigene Bundle-ID und eigene App Group in
+`Config/Signing.local.xcconfig`; das Projekt enthält kein Team, und Git
+ignoriert diese Datei. Die drei Zeilen und ihre Grenzen beschreibt das
+Entwickler-Handbuch [`../dev/README.md`](../dev/README.md).
 
 ---
 
@@ -64,7 +65,7 @@ Connect-Link testest du im Simulator so (für eine Instanz unter einem Pfad mit
 `&path=%2Fstudip`):
 
 ```bash
-xcrun simctl openurl booted 'de.studapp2.open:/connect?host=localhost%3A8032&p=<code>'
+xcrun simctl openurl booted 'de.studapp2.open:/connect?host=localhost%3A8062&p=<code>'
 ```
 
 ## Lokales Stud.IP
@@ -145,9 +146,11 @@ open Stud.App.xcodeproj      # or: xed .
 The SPM packages under `Packages/` (`StudIpCore`, `StudIpUI`, `StudIpPlatform`)
 are resolved and built automatically.
 
-For a real device, put your own team ID as `DEVELOPMENT_TEAM = …` into
-`Config/Signing.local.xcconfig`; the project ships without a team, and Git
-ignores that file.
+For a real device, put your team ID, a bundle ID and an app group of your own
+into `Config/Signing.local.xcconfig`; the project ships without a team, and Git
+ignores that file. The developer guide
+[`../dev/README.md`](../dev/README.md#english) lists the three lines and their
+limits.
 
 ---
 
@@ -165,7 +168,7 @@ the plugin provides everything site-specific. A connect link can be tested in
 the simulator (for an instance below a path add `&path=%2Fstudip`):
 
 ```bash
-xcrun simctl openurl booted 'de.studapp2.open:/connect?host=localhost%3A8032&p=<code>'
+xcrun simctl openurl booted 'de.studapp2.open:/connect?host=localhost%3A8062&p=<code>'
 ```
 
 ### Local Stud.IP

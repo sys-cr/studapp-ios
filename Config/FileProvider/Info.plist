@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Info.plist – File Provider extension
-  Bundle ID: de.studapp2.open.fileprovider
+  Bundle ID: $(STUDAPP_BUNDLE_ID).fileprovider
   Minimum iOS 17 (the app's minimum; the replicated API exists since iOS 16).
 -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -25,18 +25,21 @@
     <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
+    <!-- App group shared by the app, the widgets and the File Provider. -->
+    <key>StudAppAppGroup</key>
+    <string>$(STUDAPP_APP_GROUP)</string>
     <!-- Keychain group shared with the app (OAuth tokens, read only). -->
     <key>StudAppKeychainAccessGroup</key>
     <string>$(AppIdentifierPrefix)de.studapp2.open</string>
 
     <!-- Replicated File Provider, read-only.
-         NSExtensionFileProviderDocumentGroup MUSS innerhalb der NSExtension-Dict
-         liegen (Apple Replicated-FileProvider-Pflichtkey, App-Store-Validation
-         rejected sonst mit code 90360). -->
+         NSExtensionFileProviderDocumentGroup has to be inside the NSExtension
+         dictionary; App Store validation refuses the build otherwise
+         (code 90360). -->
     <key>NSExtension</key>
     <dict>
         <key>NSExtensionFileProviderDocumentGroup</key>
-        <string>group.de.studapp2.open</string>
+        <string>$(STUDAPP_APP_GROUP)</string>
         <key>NSExtensionFileProviderActions</key>
         <array/>
         <key>NSExtensionFileProviderSupportsEnumeration</key>

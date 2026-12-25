@@ -65,6 +65,54 @@ struct MessagesView: View {
     @State private var displayLimit: Int? = Self.initialDisplayLimit
 
     var body: some View {
+        VStack(spacing: 0) {
+            if case .loaded = self.state {
+                self.searchField
+                    .padding(.horizontal, Spacing.l)
+                    .padding(.vertical, Spacing.s)
+            }
+            self.content
+        }
+        .navigationTitle(Text("feat.messages.list.title"))
+        .navigationBarTitleDisplayMode(.large)
+    }
+
+    /// Always-visible inline search field, as in the courses list. It sits
+    /// outside the list, so it stays when the search has no match.
+    private var searchField: some View {
+        HStack(spacing: Spacing.s) {
+            Image(systemName: "magnifyingglass")
+                .imageScale(.small)
+                .foregroundStyle(StudAppColor.textSecondary)
+                .accessibilityHidden(true)
+            TextField(
+                "feat.messages.search.placeholder",
+                text: self.$searchText
+            )
+            .textFieldStyle(.plain)
+            .autocorrectionDisabled(true)
+            .submitLabel(.search)
+            if !self.searchText.isEmpty {
+                Button {
+                    self.searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .imageScale(.small)
+                        .foregroundStyle(.tertiary)
+                }
+                .accessibilityLabel(Text("feat.courses.search.clear.a11y_label"))
+            }
+        }
+        .padding(.horizontal, Spacing.m)
+        .padding(.vertical, Spacing.s)
+        .frame(minHeight: HitTarget.minimum)
+        .studAppMaterialBackground(.thin, in: Capsule())
+        .overlay(
+            Capsule().strokeBorder(.secondary.opacity(0.18), lineWidth: 0.5)
+        )
+    }
+
+    private var content: some View {
         Group {
             switch self.state {
             case .loading:
@@ -99,8 +147,6 @@ struct MessagesView: View {
                 )
             }
         }
-        .navigationTitle(Text("feat.messages.list.title"))
-        .navigationBarTitleDisplayMode(.large)
     }
 
     // MARK: - Subviews
@@ -199,12 +245,6 @@ struct MessagesView: View {
         // Make the system list transparent so the tab root's shared
         // StudAppColor.background shows through.
         .scrollContentBackground(.hidden)
-        .searchable(
-            text: self.$searchText,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: Text("feat.messages.search.placeholder")
-        )
-        .autocorrectionDisabled(true)
     }
 
     /// Liquid-glass card chrome – identical to AnnouncementsView /

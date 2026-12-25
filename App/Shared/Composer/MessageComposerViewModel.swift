@@ -111,9 +111,12 @@ final class MessageComposerViewModel: Identifiable {
     /// Current server hits of the recipient search (max 30).
     private(set) var searchResults: [UserSummary] = []
 
-    /// `true` while a server roundtrip is in flight. The UI shows a
+    /// `true` from the keystroke until the server answered. The UI shows a
     /// spinner in the picker.
     private(set) var searchInProgress: Bool = false
+
+    /// `true` when the last search got no answer, as opposed to no hits.
+    private(set) var searchFailed: Bool = false
 
     /// Current send state.
     private(set) var sendState: SendState = .editing
@@ -307,17 +310,22 @@ final class MessageComposerViewModel: Identifiable {
         ) else {
             // Fallback: at least set the orgId so the send path has
             // a consistent recipient object.
-            self.recipients = [
-                UserSummary(
-                    id: reply.senderId,
-                    orgId: orgId,
-                    username: "",
-                    formattedName: reply.senderId
-                )
-            ]
+            self.replaceRecipient(with: UserSummary(
+                id: reply.senderId,
+                orgId: orgId,
+                username: "",
+                formattedName: reply.senderId
+            ))
             return
         }
-        self.recipients = [enriched]
+        self.replaceRecipient(with: enriched)
+    }
+
+    /// Swaps the chip of the same person. Recipients added or removed while
+    /// the lookup ran stay as the user left them.
+    private func replaceRecipient(with user: UserSummary) {
+        guard let index = self.recipients.firstIndex(where: { $0.id == user.id }) else { return }
+        self.recipients[index] = user
     }
 
     // MARK: - Recipient search
@@ -329,6 +337,7 @@ final class MessageComposerViewModel: Identifiable {
         self.activeSearchTask?.cancel()
         let query = self.searchQuery
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.searchFailed = false
 
         if trimmed.count < 3 {
             self.searchResults = []
@@ -336,6 +345,7 @@ final class MessageComposerViewModel: Identifiable {
             return
         }
 
+        self.searchInProgress = true
         self.activeSearchTask = Task { [weak self] in
             // 300 ms debounce.
             try? await Task.sleep(nanoseconds: 300_000_000)
@@ -345,6 +355,8 @@ final class MessageComposerViewModel: Identifiable {
     }
 
     private func runSearch(query: String) async {
+        // A cancelled search leaves the state to the one that replaced it.
+        defer { if Task.isCancelled == false { self.searchInProgress = false } }
         guard
             let userSearchRepository,
             let sessionRepository
@@ -352,11 +364,11 @@ final class MessageComposerViewModel: Identifiable {
             return
         }
         guard let session = try? await sessionRepository.loadCurrentSession() else {
+            guard Task.isCancelled == false else { return }
+            self.searchResults = []
+            self.searchFailed = true
             return
         }
-
-        self.searchInProgress = true
-        defer { searchInProgress = false }
 
         do {
             let results = try await userSearchRepository.search(
@@ -364,17 +376,19 @@ final class MessageComposerViewModel: Identifiable {
                 orgId: session.orgId,
                 limit: 30
             )
+            guard Task.isCancelled == false else { return }
             // Filter recipients that are already selected out of the
             // suggestion list.
             let selectedIds = Set(recipients.map(\.id))
             self.searchResults = results.filter { selectedIds.contains($0.id) == false }
-        } catch is CancellationError {
-            // Silent cancel – the user keeps typing.
         } catch {
+            // Silent cancel – the user keeps typing.
+            guard Task.isCancelled == false else { return }
             Self.logger.error(
                 "User search failed: \(error.localizedDescription, privacy: .public)"
             )
             self.searchResults = []
+            self.searchFailed = true
         }
     }
 

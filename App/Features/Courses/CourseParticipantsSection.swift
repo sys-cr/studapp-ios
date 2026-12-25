@@ -186,7 +186,7 @@ struct CourseParticipantsSection: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("feat.courses.participants.message.a11y"))
+            .accessibilityLabel(Text("feat.courses.participants.message.a11y \(member.name)"))
         }
         .padding(.vertical, Spacing.xxs)
     }

@@ -8767,6 +8767,24 @@
         }
       }
     },
+    "feat.courses.participants.message.a11y %@" : {
+      "comment" : "VoiceOver label of the envelope button; argument: the person's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht an %@ schreiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a message to %@"
+          }
+        }
+      }
+    },
     "feat.courses.participants.message_all" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8780,23 +8798,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Message everyone"
-          }
-        }
-      }
-    },
-    "feat.courses.participants.message.a11y" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nachricht schreiben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Write message"
           }
         }
       }
@@ -14442,6 +14443,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name or username"
+          }
+        }
+      }
+    },
+    "feat.messages.composer.recipients.search_failed" : {
+      "comment" : "Recipient search got no answer from the server",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Suche hat nicht geklappt. Bitte prüfe deine Internet-Verbindung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search did not work. Please check your internet connection."
           }
         }
       }

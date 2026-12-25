@@ -94,6 +94,14 @@ extension MessagesViewModel {
         await self.bulkMarkAsRead(unread)
     }
 
+    /// Whether marking `ids` as read, or everything in the current filter
+    /// when `ids` is empty, would change a message.
+    func canMarkAsRead(ids: Set<String>) -> Bool {
+        guard case let .loaded(all) = self.viewState else { return false }
+        let messages = ids.isEmpty ? self.applyFilter(to: all) : all.filter { ids.contains($0.id) }
+        return self.bulkTargets(messages).isEmpty == false
+    }
+
     /// Id-based bulk-mark variant for the edit-mode "Auswahl als
     /// gelesen"-button. Resolves each id against the current
     /// `viewState.loaded` list, drops anything stale (e.g. messages

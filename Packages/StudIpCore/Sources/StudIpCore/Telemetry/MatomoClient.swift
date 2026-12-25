@@ -6,12 +6,9 @@
 // SPDX-FileCopyrightText: 2026 Bodo Steffen
 // Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-// Platform-neutral contract for the telemetry client. Implementations
-// live in `StudIpPlatform`:
-//   - MatomoMockClient – in-memory buffer + os_log, no network (wired
-//     in the app).
-//   - MatomoHttpClient – generic HTTP client for a Matomo tracker whose
-//     URL is supplied by the caller; no URL is compiled into the app.
+// Platform-neutral contract for the telemetry client. The app wires
+// `MatomoMockClient` from `StudIpPlatform`: an in-memory buffer and
+// os_log, no network.
 //
 // Privacy constraints:
 //   – no external tracking SDKs, no ad IDs;

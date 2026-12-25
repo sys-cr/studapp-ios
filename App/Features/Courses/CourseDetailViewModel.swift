@@ -202,38 +202,7 @@ final class CourseDetailViewModel {
 
         self.viewState = .loading
 
-        let orgId: String
-        do {
-            guard let session = try await sessionRepository.loadCurrentSession() else {
-                self.viewState = .error("feat.courses.detail.error.no_session")
-                return
-            }
-            orgId = session.orgId
-            // Cache the org's Stud.IP web root for the Tools-card
-            // deeplink. `studIpWebRoot` prefers the dedicated
-            // `studIpWebUrl` and falls back to `webHomeUrl` for older
-            // org records. `decodeOrgSnapshot()` returns nil on
-            // barely-configured dev orgs – in that case the
-            // deeplink button stays hidden, which is the right
-            // failure mode (don't link to a broken URL).
-            let organization = session.decodeOrgSnapshot()
-            self.studIpWebUrl = organization?.studIpWebRoot
-            self.studipVersion = organization?.studipVersion
-            // An org record without a feature list is an older one; it
-            // keeps every card rather than losing them to a list it never
-            // carried.
-            if let organization, organization.features.isEmpty == false {
-                self.hasAnnouncements = organization.hasFeature("announcements")
-                self.hasFiles = organization.hasFeature("files")
-            }
-            self.hasBlubber = organization.map(BlubberCapability.isEnabled(for:)) ?? false
-        } catch {
-            Self.logger.error(
-                "loadCurrentSession failed: \(error.localizedDescription, privacy: .public)"
-            )
-            self.viewState = .error("feat.courses.detail.error.network")
-            return
-        }
+        guard let orgId = await self.openSession(sessionRepository) else { return }
 
         // 1) Cache hit?
         if let cachedCourse = try? await courseRepository.find(id: courseId, orgId: orgId) {
@@ -272,6 +241,45 @@ final class CourseDetailViewModel {
             )
             self.viewState = .error("feat.courses.detail.error.network")
         }
+    }
+
+    /// Reads the signed-in org and what it offers; without a session it shows
+    /// the reason and returns `nil`.
+    private func openSession(_ sessionRepository: any SessionStateRepository) async -> String? {
+        do {
+            if let session = try await sessionRepository.loadCurrentSession() {
+                self.adopt(session.decodeOrgSnapshot())
+                return session.orgId
+            }
+            self.viewState = .error("feat.courses.detail.error.no_session")
+        } catch {
+            Self.logger.error(
+                "loadCurrentSession failed: \(error.localizedDescription, privacy: .public)"
+            )
+            self.viewState = .error("feat.courses.detail.error.network")
+        }
+        return nil
+    }
+
+    /// Takes over the web address and the features the institution offers.
+    private func adopt(_ organization: Organization?) {
+        // Cache the org's Stud.IP web root for the Tools-card
+        // deeplink. `studIpWebRoot` prefers the dedicated
+        // `studIpWebUrl` and falls back to `webHomeUrl` for older
+        // org records. `decodeOrgSnapshot()` returns nil on
+        // barely-configured dev orgs – in that case the
+        // deeplink button stays hidden, which is the right
+        // failure mode (don't link to a broken URL).
+        self.studIpWebUrl = organization?.studIpWebRoot
+        self.studipVersion = organization?.studipVersion
+        // An org record without a feature list is an older one; it
+        // keeps every card rather than losing them to a list it never
+        // carried.
+        if let organization, organization.features.isEmpty == false {
+            self.hasAnnouncements = organization.hasFeature("announcements")
+            self.hasFiles = organization.hasFeature("files")
+        }
+        self.hasBlubber = organization.map(BlubberCapability.isEnabled(for:)) ?? false
     }
 
     // MARK: - Widget loads

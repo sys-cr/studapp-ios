@@ -263,12 +263,7 @@ extension JsonApiClient {
             Self.mergeRelationshipLinkMeta(rels, into: &flat)
         }
         if let meta = dict["meta"] as? [String: Any] {
-            for (metaKey, metaValue) in meta {
-                let key = "meta-\(metaKey)"
-                if flat[key] == nil {
-                    flat[key] = metaValue
-                }
-            }
+            Self.mergeMeta(meta, prefix: "meta-", into: &flat)
         }
         return flat
     }
@@ -300,10 +295,14 @@ extension JsonApiClient {
                 let related = links["related"] as? [String: Any],
                 let meta = related["meta"] as? [String: Any]
             else { continue }
-            for (metaKey, metaValue) in meta {
-                let key = "\(relName)-meta-\(metaKey)"
-                if flat[key] == nil { flat[key] = metaValue }
-            }
+            Self.mergeMeta(meta, prefix: "\(relName)-meta-", into: &flat)
+        }
+    }
+
+    /// Adds `meta` under prefixed keys; a key already taken wins.
+    private static func mergeMeta(_ meta: [String: Any], prefix: String, into flat: inout [String: Any]) {
+        for (key, value) in meta where flat[prefix + key] == nil {
+            flat[prefix + key] = value
         }
     }
 

@@ -336,6 +336,22 @@ public actor FileRefSyncService {
 
     // MARK: - Internal
 
+    /// Refs whose `parent-id` points to a folder we don't know about (hidden /
+    /// permission-blocked root, or server omitted the relation) are dropped
+    /// from the diff – `syncFolder` only prunes folders we list, so we cannot
+    /// honour their server state safely.
+    private static func groupByFolder(
+        _ fileRefs: [FileRefResource],
+        knownFolderIds: Set<String>
+    ) -> [String: [FileRefResource]] {
+        var refsByFolder: [String: [FileRefResource]] = [:]
+        for resource in fileRefs {
+            guard let parentId = resource.parentId, knownFolderIds.contains(parentId) else { continue }
+            refsByFolder[parentId, default: []].append(resource)
+        }
+        return refsByFolder
+    }
+
     /// The actual per-course pull. Reads the known IDs per folder **before**
     /// persisting, writes + prunes, and compares – that is how the diff is
     /// produced. Without the prior snapshot we could not distinguish
@@ -368,19 +384,8 @@ public actor FileRefSyncService {
                 client: client
             )
 
-            // Bucket by parent folder. Refs whose `parent-id` points to
-            // a folder we don't know about (hidden / permission-blocked
-            // root, or server omitted the relation) are dropped from
-            // the diff – `syncFolder` only prunes folders we list, so
-            // we cannot honour their server state safely.
             let folderIds = Set(folders.map(\.id))
-            var refsByFolder: [String: [FileRefResource]] = [:]
-            for resource in allFileRefs {
-                guard let parentId = resource.parentId, folderIds.contains(parentId) else {
-                    continue
-                }
-                refsByFolder[parentId, default: []].append(resource)
-            }
+            let refsByFolder = Self.groupByFolder(allFileRefs, knownFolderIds: folderIds)
 
             // Only after both collections came through: a failed file-ref
             // pull must not have deleted anything. A run cancelled up to

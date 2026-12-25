@@ -162,37 +162,7 @@ final class RecentFilesListViewModel {
 
         let orgId = session.orgId
 
-        let files: [FileRef]
-        switch self.section {
-        case .opened:
-            files = await (try? fileRefRepository.recentlyOpened(orgId: orgId, limit: listLimit)) ?? []
-        case .provided:
-            files = await (try? fileRefRepository.recentlyProvided(orgId: orgId, limit: listLimit)) ?? []
-        case .uploadedByMe:
-            let userId = await resolveCurrentUserId(orgId: orgId)
-            if let userId {
-                files = await (try? fileRefRepository.uploadedByMe(
-                    userId: userId,
-                    orgId: orgId,
-                    limit: listLimit
-                )) ?? []
-            } else {
-                files = []
-            }
-        case .personal:
-            let userId = await resolveCurrentUserId(orgId: orgId)
-            if let userId {
-                files = await (try? fileRefRepository.personalFiles(
-                    userId: userId,
-                    orgId: orgId,
-                    limit: listLimit
-                )) ?? []
-            } else {
-                files = []
-            }
-        }
-
-        self.loadedFiles = files
+        self.loadedFiles = await self.files(orgId: orgId, from: fileRefRepository)
         await self.rebuildSemesterIndex(orgId: orgId)
         self.applyFilter()
     }
@@ -205,6 +175,33 @@ final class RecentFilesListViewModel {
     }
 
     // MARK: - Internals
+
+    /// The files of this section; an unreadable cache or an unknown person
+    /// leaves the list empty.
+    private func files(orgId: String, from repository: any FileRefRepository) async -> [FileRef] {
+        let limit = listLimit
+        let files: [FileRef]? = switch self.section {
+        case .opened:
+            try? await repository.recentlyOpened(orgId: orgId, limit: limit)
+        case .provided:
+            try? await repository.recentlyProvided(orgId: orgId, limit: limit)
+        case .uploadedByMe:
+            await self.ownFiles(orgId: orgId) {
+                try await repository.uploadedByMe(userId: $0, orgId: orgId, limit: limit)
+            }
+        case .personal:
+            await self.ownFiles(orgId: orgId) {
+                try await repository.personalFiles(userId: $0, orgId: orgId, limit: limit)
+            }
+        }
+        return files ?? []
+    }
+
+    /// Runs `query` with the id of the signed-in person, if it is known.
+    private func ownFiles(orgId: String, query: (String) async throws -> [FileRef]) async -> [FileRef]? {
+        guard let userId = await self.resolveCurrentUserId(orgId: orgId) else { return nil }
+        return try? await query(userId)
+    }
 
     private func resolveCurrentUserId(orgId: String) async -> String? {
         if let userProfileRepository,

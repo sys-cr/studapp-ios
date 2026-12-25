@@ -333,6 +333,7 @@ struct SettingsView: View {
         )
         let pendingEnrolments = self.pendingEnrolmentStore?.load(forOrgId: currentOrgId) ?? []
 
+        let epoch = SessionEpoch.shared.current
         do {
             let bundle = try await dsgvoExporter.exportBundle(
                 forOrgId: currentOrgId,
@@ -343,6 +344,7 @@ struct SettingsView: View {
                 bundle: bundle,
                 format: format,
                 orgId: currentOrgId,
+                epoch: epoch,
                 onProgress: { self.exportProgress = $0 }
             )
             self.dsgvoExportFile = ExportableFile(url: url)

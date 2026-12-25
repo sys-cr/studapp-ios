@@ -143,8 +143,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Ging nur die Antwort des Servers verloren, sendet die App eine
   Blubber-Nachricht nicht noch einmal, auch nicht nach einem Neustart. Zwei
   Nachrichten mit demselben Text kommen beide an.
-- Nach dem Abmelden schreibt ein noch laufender Abgleich keine Daten des
-  vorigen Kontos mehr auf das Gerät. Jeder Weg aus der App meldet das Gerät
+- Nach dem Abmelden schreibt eine noch laufende Anfrage keine Daten des
+  vorigen Kontos mehr auf das Gerät, auch nicht Profil, Ordner oder den
+  Kalenderschlüssel. Jeder Weg aus der App meldet das Gerät
   auch beim Server ab, ebenso eine abgebrochene oder ersetzte Anmeldung,
   auch wenn du die App mittendrin beendet hast.
 - Ein abgebrochener Abgleich gilt nicht mehr als vollständig und entfernt
@@ -468,8 +469,9 @@ project follows [Semantic Versioning](https://semver.org/).
 - When only the server’s answer was lost, the app does not send a Blubber
   message a second time, not even after a restart. Two messages with the same
   text both arrive.
-- After signing out, a sync that is still running no longer writes data of the
-  previous account to the device. Every way out of the app also signs the
+- After signing out, a request that is still running no longer writes data of
+  the previous account to the device, nor the profile, folders or the calendar
+  key. Every way out of the app also signs the
   device out at the server, and so does a cancelled or replaced sign-in,
   even if you quit the app half-way.
 - A cancelled sync no longer counts as complete and removes nothing from the

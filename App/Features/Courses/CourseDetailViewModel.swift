@@ -206,6 +206,7 @@ final class CourseDetailViewModel {
 
         self.viewState = .loading
 
+        let epoch = SessionEpoch.shared.current
         guard let orgId = await self.openSession(sessionRepository) else { return }
 
         // 1) Cache hit?
@@ -225,13 +226,15 @@ final class CourseDetailViewModel {
             let course = try await fetchCourseFromApi(
                 orgId: orgId,
                 factory: factory,
-                courseRepository: courseRepository
+                courseRepository: courseRepository,
+                epoch: epoch
             )
             let semester = try? await resolveSemester(
                 for: course,
                 orgId: orgId,
                 factory: factory,
-                semesterRepository: semesterRepository
+                semesterRepository: semesterRepository,
+                epoch: epoch
             )
             self.viewState = .loaded(course, semester)
             await self.loadWidgets(orgId: orgId)
@@ -550,7 +553,8 @@ final class CourseDetailViewModel {
     private func fetchCourseFromApi(
         orgId: String,
         factory: JsonApiClientFactory,
-        courseRepository: any CourseRepository
+        courseRepository: any CourseRepository,
+        epoch: SessionEpoch.Token
     ) async throws -> Course {
         let client = try await factory.make(forOrgId: orgId)
         let document = try await client.fetch(
@@ -560,6 +564,7 @@ final class CourseDetailViewModel {
         )
         let resource = try Self.singleResource(from: document)
         let course = Course.from(resource: resource, orgId: orgId)
+        try SessionEpoch.shared.check(epoch)
         try await courseRepository.upsert(course)
         return course
     }
@@ -568,7 +573,8 @@ final class CourseDetailViewModel {
         for course: Course,
         orgId: String,
         factory: JsonApiClientFactory,
-        semesterRepository: any SemesterRepository
+        semesterRepository: any SemesterRepository,
+        epoch: SessionEpoch.Token
     ) async throws -> Semester? {
         guard let semesterId = course.semesterId else { return nil }
 
@@ -584,6 +590,7 @@ final class CourseDetailViewModel {
             )
             let resource = try Self.singleResource(from: document)
             let semester = Semester.from(resource: resource, orgId: orgId)
+            try SessionEpoch.shared.check(epoch)
             try await semesterRepository.upsert(semester)
             return semester
         } catch is CancellationError {

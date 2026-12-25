@@ -508,7 +508,8 @@ struct HomeCoverView: View {
             MensaWidget(
                 provider: provider,
                 dataProvider: dataProvider,
-                accountScope: self.mensaAccountScope
+                accountScope: self.mensaAccountScope,
+                refreshCount: self.viewModel.refreshCount
             )
             // Rebuild the carousel when the canteen list changes (a background
             // org-snapshot refresh added locations); its `@State` model is

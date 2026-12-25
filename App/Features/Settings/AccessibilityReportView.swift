@@ -107,7 +107,10 @@ struct AccessibilityReportView: View {
     /// Mailto URL for accessibility reports with a prefilled subject,
     /// addressed to the app's support.
     private var reportMailtoURL: URL? {
-        SettingsView.mailtoURL(address: self.supportEmail, subject: "Barriere-Meldung zur App")
+        SettingsView.mailtoURL(
+            address: self.supportEmail,
+            subject: String(localized: "feat.settings.legal.accessibility.report.subject")
+        )
     }
 }
 

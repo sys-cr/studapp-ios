@@ -12,7 +12,6 @@
 
 import Foundation
 import Network
-import StudIpCore
 
 /// Watches the network path once started; reads are cheap and synchronous.
 final class CoursewareNetworkCost: @unchecked Sendable {
@@ -43,10 +42,5 @@ final class CoursewareNetworkCost: @unchecked Sendable {
             self.lock.unlock()
         }
         self.monitor.start(queue: DispatchQueue(label: "de.studapp2.open.courseware.network"))
-    }
-
-    /// Whether a file of `bytes` should ask before it loads.
-    func needsConfirmation(forBytes bytes: Int64) -> Bool {
-        bytes >= CoursewareLimits.confirmOnCellularBytes && self.isExpensive
     }
 }

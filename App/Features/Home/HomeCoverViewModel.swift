@@ -538,15 +538,20 @@ final class HomeCoverViewModel {
             .sorted { $0.mkdate > $1.mkdate }
     }
 
+    /// Runs the semester file sync outside pull-to-refresh; nil when idle.
+    private var fileSyncTask: Task<Void, Never>?
+
+    /// Counts pull-to-refreshes, so a widget that loads its own data (the
+    /// mensa) reloads along.
+    private(set) var refreshCount = 0
+
     /// Pull-to-refresh entry point. Passes `force: true` down the
     /// chain; the file-ref service clears its per-session slot for
     /// the affected semester, the announcement / event / message
     /// services skip their 60 s cooldown. Used by `.refreshable` on
     /// the home cover.
-    /// Runs the semester file sync outside pull-to-refresh; nil when idle.
-    private var fileSyncTask: Task<Void, Never>?
-
     func refresh() async {
+        self.refreshCount += 1
         await self.load(force: true)
     }
 

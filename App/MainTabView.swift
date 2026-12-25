@@ -12,7 +12,6 @@
 // ``View/studAppMainNavBar(title:leading:trailing:)``; the per-tab action
 // menu comes through the ``StudAppMainToolbarConfig`` environment.
 
-import CoreSpotlight
 import OSLog
 import StudIpCore
 import StudIpPlatform
@@ -35,6 +34,11 @@ struct MainTabView: View {
     /// reflects backend changes without a re-login.
     let orgSnapshotRefreshToken: Int
 
+    /// Spotlight result or Handoff activity to open; the root keeps it until
+    /// `onContinuedActivityHandled`.
+    let continuedActivity: ContinuedActivity?
+    let onContinuedActivityHandled: () -> Void
+
     /// Async logout closure from the root: clears tokens + SessionState and
     /// switches the bootstrap state back to `.needsLogin`.
     let onLogout: () async -> Void
@@ -46,11 +50,15 @@ struct MainTabView: View {
     init(
         dependencies: AppDependencies,
         orgSnapshotRefreshToken: Int,
+        continuedActivity: ContinuedActivity?,
+        onContinuedActivityHandled: @escaping () -> Void,
         onLogout: @escaping () async -> Void,
         onHardReset: @escaping () async -> Void
     ) {
         self.dependencies = dependencies
         self.orgSnapshotRefreshToken = orgSnapshotRefreshToken
+        self.continuedActivity = continuedActivity
+        self.onContinuedActivityHandled = onContinuedActivityHandled
         self.onLogout = onLogout
         self.onHardReset = onHardReset
         self._tabModels = State(initialValue: MainTabBootstrapModel(dependencies: dependencies))
@@ -810,22 +818,17 @@ struct MainTabView: View {
                 await SessionReminders.refresh(orgId: orgId, repository: eventRepository, epoch: epoch)
             }
         }
-        // Spotlight deep-link handler. Routes
-        // `course:<id>` / `announcement:<id>` / `file:<id>` taps from
-        // the system Spotlight search into the matching tab.
-        .onContinueUserActivity(CSSearchableItemActionType) { activity in
-            guard
-                let identifier = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
-                let link = SpotlightDeepLink.parse(identifier)
-            else { return }
-            self.handleSpotlightDeepLink(link)
+        // A Spotlight result (`course:<id>` / `announcement:<id>` /
+        // `file:<id>`) or a Handoff from another device opens the matching
+        // tab; `initial` covers the one that launched the app.
+        .onChange(of: self.continuedActivity, initial: true) { _, activity in
+            guard let activity else { return }
+            switch activity {
+            case let .spotlight(link): self.handleSpotlightDeepLink(link)
+            case let .handoff(category, id): self.continueHandoff(category, id: id)
+            }
+            self.onContinuedActivityHandled()
         }
-        // Handoff from another device: the four activity types the detail
-        // screens advertise land in the same tabs a Spotlight tap would.
-        .onContinueUserActivity(HandoffCategory.course.rawValue, perform: self.continueHandoff)
-        .onContinueUserActivity(HandoffCategory.announcement.rawValue, perform: self.continueHandoff)
-        .onContinueUserActivity(HandoffCategory.event.rawValue, perform: self.continueHandoff)
-        .onContinueUserActivity(HandoffCategory.file.rawValue, perform: self.continueHandoff)
         // Header action-menu sheet hosts. Sit on the
         // root so they survive a tab switch – picking "Dokument
         // scannen" from the files menu, switching to another tab,
@@ -896,11 +899,9 @@ struct MainTabView: View {
     /// - `.announcement` → open the announcements sheet (the user
     /// finds the entry there; the sheet does not scroll to it).
     /// - `.file` → switch to the files tab, without opening the file.
-    /// Routes a Handoff activity. The id travels in `userInfo`; an activity
-    /// without one still opens the matching tab.
-    private func continueHandoff(_ activity: NSUserActivity) {
-        guard let category = HandoffCategory(rawValue: activity.activityType) else { return }
-        let id = activity.userInfo?[HandoffUserInfoKey.id] as? String
+    /// Routes a Handoff activity; one without an id still opens the
+    /// matching tab.
+    private func continueHandoff(_ category: HandoffCategory, id: String?) {
         switch category {
         case .course:
             if let id { self.handleCrossTabCourseJump(id) } else { self.selectedTab = .kurse }

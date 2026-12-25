@@ -20,6 +20,7 @@
 //  link tile re-checks https before opening, defence in depth.
 //
 
+import Combine
 import StudIpCore
 import StudIpPlatform
 import StudIpUI
@@ -32,6 +33,8 @@ struct MensaWidget: View {
     let dataProvider: any MensaDataProviding
     /// Scope key for the favourite (per account / org).
     let accountScope: String
+    /// Changes with every pull-to-refresh of the home tab.
+    var refreshCount = 0
 
     var body: some View {
         switch self.provider.kind {
@@ -40,7 +43,8 @@ struct MensaWidget: View {
                 MensaCarousel(
                     canteenIds: self.provider.canteenIds,
                     dataProvider: self.dataProvider,
-                    accountScope: self.accountScope
+                    accountScope: self.accountScope,
+                    refreshCount: self.refreshCount
                 )
             }
         case .link:
@@ -62,11 +66,14 @@ private struct MensaCarousel: View {
     @State private var model: MensaWidgetModel
     @State private var showingWeek = false
     @Environment(\.studAppPrefersReducedMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     private let dataProvider: any MensaDataProviding
     private let canteenIds: [Int]
+    private let refreshCount: Int
 
-    init(canteenIds: [Int], dataProvider: any MensaDataProviding, accountScope: String) {
+    init(canteenIds: [Int], dataProvider: any MensaDataProviding, accountScope: String, refreshCount: Int) {
+        self.refreshCount = refreshCount
         self.dataProvider = dataProvider
         self.canteenIds = canteenIds
         _model = State(initialValue: MensaWidgetModel(
@@ -88,6 +95,18 @@ private struct MensaCarousel: View {
             MensaSourceNotice(staleAsOf: self.model.currentStaleAsOf)
         }
         .task { await self.model.loadIfNeeded() }
+        .onChange(of: self.refreshCount) { Task { await self.model.reload() } }
+        // A widget that stays on screen over midnight, or comes back from
+        // the background the next morning, moves on to that day's menu.
+        .onChange(of: self.scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+            Task { await self.model.loadIfNeeded() }
+        }
+        .onReceive(
+            NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)
+        ) { _ in
+            Task { await self.model.loadIfNeeded() }
+        }
         .sheet(isPresented: self.$showingWeek) {
             MensaWeekView(
                 dataProvider: self.dataProvider,

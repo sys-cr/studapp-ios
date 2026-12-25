@@ -50,6 +50,10 @@ final class AppSessionModel {
     /// in; drives the "already connected" alert.
     var linkWhileSignedIn: String?
 
+    /// Spotlight result or Handoff activity the tabs still have to open. It
+    /// can arrive while the session is being restored, before any tab exists.
+    private(set) var continuedActivity: ContinuedActivity?
+
     /// A connect link that arrived before the bootstrap decided the route.
     private var pendingLink: URL?
 
@@ -152,6 +156,7 @@ final class AppSessionModel {
 
     /// Routes to the connect screen, with a link that arrived meanwhile.
     private func showLogin() {
+        self.continuedActivity = nil
         self.state = .needsLogin
         if let link = self.pendingLink {
             self.pendingLink = nil
@@ -291,6 +296,24 @@ final class AppSessionModel {
         }
     }
 
+    // MARK: - Spotlight and Handoff
+
+    /// Keeps the activity until the tabs open it. Its content belongs to an
+    /// account, so without a session it leads nowhere.
+    func continueActivity(_ activity: NSUserActivity) {
+        switch self.state {
+        case .booting, .loggedIn:
+            guard let continued = ContinuedActivity(activity) else { return }
+            self.continuedActivity = continued
+        case .needsLogin, .storeUnavailable:
+            break
+        }
+    }
+
+    func continuedActivityHandled() {
+        self.continuedActivity = nil
+    }
+
     // MARK: - Login
 
     /// Binds the tenant's stores and colours, then shows the tabs, so the
@@ -386,6 +409,7 @@ final class AppSessionModel {
         let loginViewModel = self.makeLoginViewModel()
         loginViewModel.prepare(address: address, notice: notice)
         self.loginViewModel = loginViewModel
+        self.continuedActivity = nil
         self.transition(to: .needsLogin)
     }
 

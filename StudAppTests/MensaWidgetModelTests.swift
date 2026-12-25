@@ -25,14 +25,18 @@ final class MensaWidgetModelTests: XCTestCase {
         return cal
     }()
 
-    private func makeModel(_ provider: any MensaDataProviding) -> MensaWidgetModel {
+    private func makeModel(
+        _ provider: any MensaDataProviding,
+        now: @escaping () -> Date = Date.init
+    ) -> MensaWidgetModel {
         let defaults = UserDefaults(suiteName: "mensa-widget-model-tests")!
         defaults.removePersistentDomain(forName: "mensa-widget-model-tests")
         return MensaWidgetModel(
             provider: provider,
             canteenIds: [6, 7],
             accountScope: "test",
-            prefs: MensaPreferenceRepository(defaults: defaults)
+            prefs: MensaPreferenceRepository(defaults: defaults),
+            now: now
         )
     }
 
@@ -63,6 +67,43 @@ final class MensaWidgetModelTests: XCTestCase {
 
         XCTAssertEqual(model.pages.map(\.content), [.error, .error])
         XCTAssertNil(model.currentStaleAsOf)
+    }
+
+    // MARK: - Reload
+
+    func test_nextDay_loadsThatDaysMenu() async throws {
+        let provider = RecordingMensaProvider()
+        let monday = try XCTUnwrap(Calendar.current.date(from: DateComponents(
+            year: 2_026,
+            month: 9,
+            day: 28,
+            hour: 20
+        )))
+        let clock = Clock(monday)
+        let model = self.makeModel(provider, now: { clock.date })
+        await model.loadIfNeeded()
+        await model.loadIfNeeded()
+        let firstDays = await provider.days
+        XCTAssertEqual(firstDays.count, 2, "one request per canteen and day")
+
+        clock.date = monday.addingTimeInterval(12 * 3_600)
+        await model.loadIfNeeded()
+
+        let days = await provider.days
+        XCTAssertEqual(days.count, 4)
+        XCTAssertTrue(try Calendar.current.isDate(XCTUnwrap(days.last), inSameDayAs: clock.date))
+    }
+
+    func test_refresh_replacesAnOfflineError() async {
+        let provider = RecordingMensaProvider(isOffline: true)
+        let model = self.makeModel(provider)
+        await model.loadIfNeeded()
+        XCTAssertEqual(model.pages.map(\.content), [.error, .error])
+
+        await provider.goOnline()
+        await model.reload()
+
+        XCTAssertFalse(model.pages.contains { $0.content == .error })
     }
 
     // MARK: - Source notice
@@ -133,5 +174,39 @@ private struct StaleMensaProvider: MensaDataProviding {
 
     func canteen(canteenId: Int) async throws -> Canteen {
         try await self.base.canteen(canteenId: canteenId)
+    }
+}
+
+private final class Clock {
+    var date: Date
+
+    init(_ date: Date) {
+        self.date = date
+    }
+}
+
+/// Serves the Hannover sample, notes the days asked for and can be offline.
+private actor RecordingMensaProvider: MensaDataProviding {
+    private let base = MockMensaDataProvider.sampleHannover()
+    private var isOffline: Bool
+    private(set) var days: [Date] = []
+
+    init(isOffline: Bool = false) {
+        self.isOffline = isOffline
+    }
+
+    func goOnline() {
+        self.isOffline = false
+    }
+
+    func menus(canteenId: Int, on days: [Date]) async throws -> [Date: MensaDayMenu] {
+        self.days += days
+        if self.isOffline { throw URLError(.notConnectedToInternet) }
+        return try await self.base.menus(canteenId: canteenId, on: days)
+    }
+
+    func canteen(canteenId: Int) async throws -> Canteen {
+        if self.isOffline { throw URLError(.notConnectedToInternet) }
+        return try await self.base.canteen(canteenId: canteenId)
     }
 }

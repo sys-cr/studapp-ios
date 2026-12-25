@@ -19856,6 +19856,24 @@
         }
       }
     },
+    "feat.settings.legal.accessibility.report.subject" : {
+      "comment" : "Subject of the prefilled accessibility report mail",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barriere-Meldung zur App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility report for the app"
+          }
+        }
+      }
+    },
     "feat.settings.legal.accessibility.report.title" : {
       "comment" : "Report section, title",
       "extractionState" : "manual",

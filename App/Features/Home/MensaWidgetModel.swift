@@ -11,9 +11,8 @@
 //  Fetches each location's name + today's menu off the main actor, maps them
 //  onto presentational ``MensaCard/Content`` pages, and tracks the carousel
 //  position + favourite. Closed / no-plan are normal states, not errors. One
-//  fetch per widget lifetime (the widget is recreated when the home cover
-//  reappears) – no polling; the provider's on-device cache answers within
-//  the hour without a request.
+//  fetch per day and pull-to-refresh – no polling; the provider's on-device
+//  cache answers within the hour without a request.
 //
 
 import Foundation
@@ -49,21 +48,24 @@ final class MensaWidgetModel {
     /// Stored favourite, mirrored here so the star redraws when it changes
     /// (the defaults store is not observed).
     private var favoriteCanteenId: Int?
-    private let date: Date
-    private var didLoad = false
+    private let now: () -> Date
+    /// Start of the day the pages belong to; `nil` before the first load.
+    private var loadedDay: Date?
+    /// Counts loads; only the latest one fills the pages.
+    private var loadGeneration = 0
 
     init(
         provider: any MensaDataProviding,
         canteenIds: [Int],
         accountScope: String,
         prefs: MensaPreferenceRepository = MensaPreferenceRepository(),
-        date: Date = Date()
+        now: @escaping () -> Date = Date.init
     ) {
         self.provider = provider
         self.canteenIds = canteenIds
         self.accountScope = accountScope
         self.prefs = prefs
-        self.date = date
+        self.now = now
 
         // Loading placeholders, ordered with the favourite first so the
         // carousel opens on it.
@@ -88,12 +90,34 @@ final class MensaWidgetModel {
         self.currentCanteenId != nil && self.currentCanteenId == self.favoriteCanteenId
     }
 
-    /// Fetches every page once. Safe to call repeatedly (`onAppear`).
+    /// Fetches every page once a day. Safe to call repeatedly (`onAppear`).
     func loadIfNeeded() async {
-        guard !self.didLoad else { return }
-        self.didLoad = true
+        guard self.loadedDay != Calendar.current.startOfDay(for: self.now()) else { return }
+        await self.reload()
+    }
 
-        let resolved = await self.fetchAll()
+    /// Fetches every page again. The shown menus stay until the answer is
+    /// there, unless they belong to another day.
+    func reload() async {
+        let date = self.now()
+        let day = Calendar.current.startOfDay(for: date)
+        if self.loadedDay != day {
+            for index in self.pages.indices {
+                self.pages[index].content = .loading
+                self.pages[index].staleAsOf = nil
+            }
+        }
+        self.loadedDay = day
+        self.loadGeneration += 1
+        let generation = self.loadGeneration
+
+        let resolved = await self.fetchAll(date: date)
+        guard generation == self.loadGeneration else { return }
+        guard Task.isCancelled == false else {
+            // The widget left the screen; its next appearance loads.
+            self.loadedDay = nil
+            return
+        }
         // Re-map onto the existing order so the favourite start index holds.
         self.pages = self.canteenIds.map { id in
             resolved[id] ?? Page(canteenId: id, name: Self.fallbackName(id), content: .error)
@@ -122,13 +146,13 @@ final class MensaWidgetModel {
     /// parallel requests to trip the limit and leave cards empty.
     private static let fetchConcurrency = 3
 
-    private func fetchAll() async -> [Int: Page] {
+    private func fetchAll(date: Date) async -> [Int: Page] {
         await withTaskGroup(of: Page.self) { group in
             var iterator = self.canteenIds.makeIterator()
 
             func enqueueNext() {
                 guard let id = iterator.next() else { return }
-                group.addTask { [provider, date] in
+                group.addTask { [provider] in
                     await Self.fetchPage(id: id, provider: provider, date: date)
                 }
             }

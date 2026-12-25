@@ -53,9 +53,7 @@ struct AboutAttributionRows: View {
         self.externalLink(
             "feat.settings.about.website.label",
             display: self.attribution.websiteDisplay,
-            destination: self.attribution.websiteFromApp(
-                english: self.locale.language.languageCode?.identifier == "en"
-            ),
+            destination: self.attribution.websiteFromApp(in: self.locale),
             hint: "feat.settings.about.website.a11y_hint"
         )
 

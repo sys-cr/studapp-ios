@@ -62,8 +62,6 @@
 	<!-- Keychain group only the app holds: the iCal key, which the File Provider extension never needs. -->
 	<key>StudAppPrivateKeychainAccessGroup</key>
 	<string>$(AppIdentifierPrefix)de.studapp2.open.private</string>
-	<key>StudAppReleaseStage</key>
-	<string>$(STUDAPP_RELEASE_STAGE)</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Lato-Regular.ttf</string>

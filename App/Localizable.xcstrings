@@ -20490,6 +20490,42 @@
         }
       }
     },
+    "feat.settings.quick.app_website" : {
+      "comment" : "Settings quick access: tile that opens the website of the app",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud.App-Website"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud.App website"
+          }
+        }
+      }
+    },
+    "feat.settings.quick.app_website.a11y" : {
+      "comment" : "Settings quick access: VoiceOver label of the app website tile, with the app name as spoken",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud App Website"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud App website"
+          }
+        }
+      }
+    },
     "feat.settings.quick.header" : {
       "localizations" : {
         "de" : {

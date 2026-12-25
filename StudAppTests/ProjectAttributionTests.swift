@@ -15,6 +15,7 @@
 //
 
 @testable import StudApp
+import StudIpCore
 import XCTest
 
 @MainActor
@@ -36,6 +37,20 @@ final class ProjectAttributionTests: XCTestCase {
             "https://studapp2.de?from=app&lang=en"
         )
         XCTAssertEqual(self.attribution.website.absoluteString, "https://studapp2.de")
+    }
+
+    func test_websiteFromApp_followsTheAppLanguage() {
+        for (identifier, expected) in [("de_DE", "?from=app"), ("en_GB", "?from=app&lang=en")] {
+            let url = self.attribution.websiteFromApp(in: Locale(identifier: identifier))
+            XCTAssertEqual(url.absoluteString, "https://studapp2.de" + expected)
+        }
+    }
+
+    /// A type missing from the order would drop its tile without a trace.
+    func test_quickAccessOrder_namesEveryLinkTypeOnce() {
+        let order = ExternalLinkType.quickAccessBeforeSupport + ExternalLinkType.quickAccessAfterSupport
+        XCTAssertEqual(order.count, ExternalLinkType.allCases.count)
+        XCTAssertEqual(Set(order), Set(ExternalLinkType.allCases))
     }
 
     func test_constant_listsTheLicenseTextsAndTheThirdPartyNotices() {

@@ -97,6 +97,9 @@ struct SettingsView: View {
     /// in the system browser / in-app web bridge.
     @Environment(\.openURL) var openExternalURL
 
+    /// App language, for the website's donation prompt.
+    @Environment(\.locale) var locale
+
     /// When non-`nil`, the sheet shows the share UI with the temp
     /// file. `Identifiable` wrapper so `.sheet(item:)` re-triggers per
     /// export.
@@ -176,8 +179,8 @@ struct SettingsView: View {
                 if let profileCard {
                     profileCard
                 }
-                self.quickAccessSection
                 self.settingsLinksSection
+                self.quickAccessSection
                 self.legalSection
                 self.accountSection
                 self.aboutSection
@@ -354,12 +357,6 @@ struct SettingsView: View {
         let info = Bundle.main.infoDictionary
         let short = (info?["CFBundleShortVersionString"] as? String) ?? "0.0"
         let build = (info?["CFBundleVersion"] as? String) ?? "0"
-        // Optional stage tag (Debug: "Pre-Release") – read from
-        // the `StudAppReleaseStage` Info.plist key. Empty / missing for
-        // production releases.
-        if let stage = info?["StudAppReleaseStage"] as? String, !stage.isEmpty {
-            return "\(short) \(stage) (\(build))"
-        }
         return "\(short) (\(build))"
     }()
 }

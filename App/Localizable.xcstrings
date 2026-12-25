@@ -2201,13 +2201,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib die Adresse ohne Pfad ein, zum Beispiel studip.example.org."
+            "value" : "Das ist keine gültige Adresse. Gib sie so ein wie studip.example.org oder example.org/studip."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the address without a path, for example studip.example.org."
+            "value" : "That is not a valid address. Enter it like studip.example.org or example.org/studip."
           }
         }
       }

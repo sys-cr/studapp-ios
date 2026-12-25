@@ -56,9 +56,8 @@ guard_toolchain() {
 # belongs into Config/Signing.local.xcconfig, which Git ignores.
 guard_signing_team() {
     local hits
-    hits="$(grep -rnE '(DEVELOPMENT_TEAM|DevelopmentTeam)[^=]*= *"?[A-Z0-9]{10}' \
-        --include='*.pbxproj' --include='*.xcconfig' --include='*.xcscheme' \
-        --exclude='Signing.local.xcconfig' . | grep -v ABCDE12345 || true)"
+    hits="$(git grep -nE '(DEVELOPMENT_TEAM|DevelopmentTeam)[^=]*= *"?[A-Z0-9]{10}' \
+        -- '*.pbxproj' '*.xcconfig' '*.xcscheme' | grep -v ABCDE12345 || true)"
     if [ -n "$hits" ]; then
         printf 'signing team in a tracked file – use Config/Signing.local.xcconfig:\n%s\n' "$(printf '%s' "$hits" | cut -d: -f1,2)"
         return 1

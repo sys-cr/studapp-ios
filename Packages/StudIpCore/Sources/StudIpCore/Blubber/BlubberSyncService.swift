@@ -34,6 +34,10 @@ public actor BlubberSyncService {
     /// Session generation; a sync started before a logout persists nothing.
     private let sessionEpoch: SessionEpoch
     private var inFlight: [String: Task<Outcome, Never>] = [:]
+    /// Running retention passes per channel key. A pass and a sync of the
+    /// same channel never overlap: both read the loaded ranges, suspend and
+    /// write them back.
+    private var retentions: [String: Task<Void, Never>] = [:]
 
     private static let listPageSize = 100
     private static let windowLimit = BlubberChannelSyncEngine.windowLimit
@@ -64,9 +68,18 @@ public actor BlubberSyncService {
     @discardableResult
     public func syncChannel(threadId: String, orgId: String, trigger: BlubberSyncTrigger) async -> Outcome {
         let epoch = self.sessionEpoch.current
-        return await self.coalesced(key: "channel|\(orgId)|\(threadId)") { [self] in
+        let key = Self.channelKey(threadId: threadId, orgId: orgId)
+        // The pass clears its own entry before it ends.
+        while let retention = self.retentions[key] {
+            await retention.value
+        }
+        return await self.coalesced(key: key) { [self] in
             await self.runChannel(threadId: threadId, orgId: orgId, trigger: trigger, epoch: epoch)
         }
+    }
+
+    private static func channelKey(threadId: String, orgId: String) -> String {
+        "channel|\(orgId)|\(threadId)"
     }
 
     /// Marks the channel read up to its newest stored comment.
@@ -113,15 +126,33 @@ public actor BlubberSyncService {
         return false
     }
 
-    /// Applies the retention rule after the channel view goes away.
+    /// Applies the retention rule after the channel view goes away. Waits
+    /// for a running sync of the channel, so neither overwrites the ranges
+    /// the other one stored.
     public func closeChannel(threadId: String, orgId: String) async {
+        let epoch = self.sessionEpoch.current
+        let key = Self.channelKey(threadId: threadId, orgId: orgId)
+        while let running = self.inFlight[key] {
+            _ = await running.value
+            if self.inFlight[key] == running { self.inFlight[key] = nil }
+        }
+        if let running = self.retentions[key] { return await running.value }
+        let task = Task { [self] in
+            await self.applyRetention(threadId: threadId, orgId: orgId, epoch: epoch)
+            self.retentions[key] = nil
+        }
+        self.retentions[key] = task
+        await task.value
+    }
+
+    private func applyRetention(threadId: String, orgId: String, epoch: SessionEpoch.Token) async {
         guard
             let comments = try? await self.commentRepository.all(threadId: threadId, orgId: orgId),
             var state = try? await self.threadRepository.syncState(forId: threadId, orgId: orgId)
         else { return }
         let thread = try? await self.threadRepository.find(id: threadId, orgId: orgId)
         let stale = BlubberChannelSyncEngine.retain(comments, visitedAt: thread?.localVisitedAt, state: &state)
-        guard stale.isEmpty == false else { return }
+        guard stale.isEmpty == false, self.sessionEpoch.isCurrent(epoch) else { return }
         try? await self.commentRepository.delete(ids: stale, orgId: orgId)
         try? await self.threadRepository.setSyncState(state, forId: threadId, orgId: orgId)
     }
@@ -320,6 +351,9 @@ public actor BlubberSyncService {
         }
         for task in running {
             _ = await task.value
+        }
+        for task in Array(self.retentions.values) {
+            await task.value
         }
     }
 

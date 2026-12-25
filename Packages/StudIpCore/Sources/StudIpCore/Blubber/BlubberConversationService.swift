@@ -21,15 +21,24 @@ public struct BlubberPrivateChatDraft: Sendable, Equatable {
     public var threadId: String?
     /// Set once the invitations went through.
     public var invited: Bool
+    /// Set once the first message went out: the comment the server created.
+    public var postedMessage: BlubberComment?
     /// Who takes part besides the author.
     public var participantIds: [String]
     /// The first message; a chat without one is never created.
     public var message: String
 
     /// Creates a draft.
-    public init(threadId: String? = nil, invited: Bool = false, participantIds: [String], message: String) {
+    public init(
+        threadId: String? = nil,
+        invited: Bool = false,
+        postedMessage: BlubberComment? = nil,
+        participantIds: [String],
+        message: String
+    ) {
         self.threadId = threadId
         self.invited = invited
+        self.postedMessage = postedMessage
         self.participantIds = participantIds
         self.message = message
     }
@@ -48,16 +57,20 @@ public actor BlubberConversationService {
     private let clientProvider: @Sendable (String) async throws -> JsonApiClient
     private let threadRepository: any BlubberThreadRepository
     private let commentRepository: any BlubberCommentRepository
+    /// Session generation; a call started before a logout stores nothing.
+    private let sessionEpoch: SessionEpoch
 
     /// Creates the service.
     public init(
         clientProvider: @Sendable @escaping (String) async throws -> JsonApiClient,
         threadRepository: any BlubberThreadRepository,
-        commentRepository: any BlubberCommentRepository
+        commentRepository: any BlubberCommentRepository,
+        sessionEpoch: SessionEpoch = .shared
     ) {
         self.clientProvider = clientProvider
         self.threadRepository = threadRepository
         self.commentRepository = commentRepository
+        self.sessionEpoch = sessionEpoch
     }
 
     // MARK: - Private chat
@@ -66,6 +79,7 @@ public actor BlubberConversationService {
     /// unfinished ones. The thread is stored locally only once it carries
     /// its first message.
     public func startPrivateChat(_ draft: BlubberPrivateChatDraft, orgId: String) async -> StartResult {
+        let epoch = self.sessionEpoch.current
         var draft = draft
         guard let client = try? await self.clientProvider(orgId) else { return .incomplete(draft: draft, status: nil) }
         do {
@@ -78,10 +92,17 @@ public actor BlubberConversationService {
                 try await self.invite(draft.participantIds, to: threadId, client: client)
                 draft.invited = true
             }
-            let comment = try await self.postFirstMessage(
-                draft.message, threadId: threadId, orgId: orgId, client: client
-            )
-            let thread = try await self.storeThread(threadId, orgId: orgId, client: client)
+            let comment: BlubberComment
+            if let posted = draft.postedMessage {
+                comment = posted
+            } else {
+                comment = try await self.postFirstMessage(
+                    draft.message, threadId: threadId, orgId: orgId, client: client
+                )
+                draft.postedMessage = comment
+            }
+            let thread = try await self.storeThread(threadId, orgId: orgId, client: client, epoch: epoch)
+            try self.sessionEpoch.check(epoch)
             try await self.commentRepository.upsertAll([comment])
             return .created(thread)
         } catch {
@@ -177,6 +198,7 @@ public actor BlubberConversationService {
     /// Turns notifications for a channel on or off and stores the result.
     @discardableResult
     public func setFollowed(_ followed: Bool, threadId: String, orgId: String) async throws -> BlubberThread {
+        let epoch = self.sessionEpoch.current
         let client = try await self.clientProvider(orgId)
         let document = try await client.patch(
             BlubberThreadResource.self,
@@ -190,11 +212,17 @@ public actor BlubberConversationService {
         }
         let stored = try? await self.threadRepository.find(id: threadId, orgId: orgId)
         let thread = BlubberThread.from(resource, orgId: orgId, localVisitedAt: stored?.localVisitedAt)
+        try self.sessionEpoch.check(epoch)
         try await self.threadRepository.upsertAll([thread])
         return thread
     }
 
-    private func storeThread(_ threadId: String, orgId: String, client: JsonApiClient) async throws -> BlubberThread {
+    private func storeThread(
+        _ threadId: String,
+        orgId: String,
+        client: JsonApiClient,
+        epoch: SessionEpoch.Token
+    ) async throws -> BlubberThread {
         let document = try await client.fetch(
             BlubberThreadResource.self,
             at: "blubber-threads/\(threadId)",
@@ -204,6 +232,9 @@ public actor BlubberConversationService {
             throw JsonApiError(status: -1, code: "decode", title: "Unexpected collection", detail: nil)
         }
         let thread = BlubberThread.from(resource, orgId: orgId, localVisitedAt: nil)
+        // Signed out while the requests ran: the chat belongs to the previous
+        // account and must not outlive the wipe.
+        try self.sessionEpoch.check(epoch)
         try await self.threadRepository.upsertAll([thread])
         return thread
     }

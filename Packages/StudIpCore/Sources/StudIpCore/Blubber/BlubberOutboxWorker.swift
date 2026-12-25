@@ -55,7 +55,7 @@ public actor BlubberOutboxWorker {
         authorId: String,
         content: String
     ) async throws -> BlubberOutboxItem {
-        let item = BlubberOutboxItem(
+        var item = BlubberOutboxItem(
             id: UUID().uuidString,
             orgId: orgId,
             threadId: threadId,
@@ -64,6 +64,8 @@ public actor BlubberOutboxWorker {
             createdAt: self.now(),
             state: .pending(nextAttemptAt: self.now())
         )
+        let stored = await (try? self.commentRepository.all(threadId: threadId, orgId: orgId)) ?? []
+        item.foreignCommentIds = Set(stored.filter { BlubberOutboxPolicy.matches(item, $0) }.map(\.id))
         try await self.outboxRepository.save(item)
         return item
     }
@@ -79,6 +81,16 @@ public actor BlubberOutboxWorker {
     /// Drops an item for good.
     public func discard(id: String, orgId: String) async throws {
         try await self.outboxRepository.remove(id: id, orgId: orgId)
+    }
+
+    /// `item` became `comment`; no other item may match it.
+    private func settle(_ item: BlubberOutboxItem, as comment: BlubberComment) async {
+        let queued = await (try? self.outboxRepository.all(forOrgId: item.orgId)) ?? []
+        for var other in queued where other.id != item.id && other.threadId == item.threadId
+            && BlubberOutboxPolicy.matches(other, comment) {
+            other.foreignCommentIds.insert(comment.id)
+            try? await self.outboxRepository.save(other)
+        }
     }
 
     /// Sends every due item of `orgId`; concurrent calls for one org are skipped.
@@ -134,17 +146,20 @@ public actor BlubberOutboxWorker {
         var sending = item
         sending.state = .sending
         try? await self.outboxRepository.save(sending)
-        if item.attempt > 0, let duplicate = await self.duplicate(of: item) {
-            try? await self.outboxRepository.remove(id: item.id, orgId: item.orgId)
-            try? await self.commentRepository.upsertAll([duplicate])
-            return
-        }
         do {
+            if item.attempt > 0, let duplicate = try await self.duplicate(of: item, epoch: epoch) {
+                guard self.sessionEpoch.isCurrent(epoch) else { return }
+                await self.settle(item, as: duplicate)
+                try? await self.outboxRepository.remove(id: item.id, orgId: item.orgId)
+                try? await self.commentRepository.upsertAll([duplicate])
+                return
+            }
             let comment = try await self.post(item, epoch: epoch)
             // Signed out while the request ran: the rows are about to be
             // wiped, and a write after the wipe would outlive it.
             guard self.sessionEpoch.isCurrent(epoch) else { return }
             try await self.commentRepository.upsertAll([comment])
+            await self.settle(item, as: comment)
             try await self.outboxRepository.remove(id: item.id, orgId: item.orgId)
         } catch where self.sessionEpoch.isCurrent(epoch) == false {
             return
@@ -155,10 +170,38 @@ public actor BlubberOutboxWorker {
         }
     }
 
-    private func duplicate(of item: BlubberOutboxItem) async -> BlubberComment? {
-        let comments = try? await self.commentRepository.all(threadId: item.threadId, orgId: item.orgId)
-        guard let comments else { return nil }
-        return BlubberOutboxPolicy.duplicate(of: item, in: comments)
+    /// The comment an earlier attempt already created, if only its answer was
+    /// lost. Asks the server when the local copy does not know it; without an
+    /// answer this throws and the retry waits, because the API has no
+    /// idempotency key and would post the message twice.
+    private func duplicate(of item: BlubberOutboxItem, epoch: SessionEpoch.Token) async throws -> BlubberComment? {
+        let stored = await (try? self.commentRepository.all(threadId: item.threadId, orgId: item.orgId)) ?? []
+        if let known = BlubberOutboxPolicy.duplicate(of: item, in: stored) { return known }
+        let client = try await self.clientProvider(item.orgId)
+        try self.sessionEpoch.check(epoch)
+        let since = item.createdAt
+            .addingTimeInterval(-BlubberOutboxPolicy.clockSkew - BlubberChannelSyncEngine.overlap)
+        // Unsorted, as some servers refuse the sort field; every page is read.
+        let page = try await ServerProblemHold.silently {
+            try await client.fetchAllPages(
+                BlubberCommentResource.self,
+                at: "blubber-threads/\(item.threadId)/comments",
+                filters: ["since": JsonApiClient.iso8601NoFractional.string(from: since)],
+                includes: ["author"],
+                pageSize: BlubberChannelSyncEngine.windowLimit,
+                fields: [
+                    "blubber-comments": BlubberCommentResource.sparseFields,
+                    "users": BlubberCommentResource.authorFields
+                ]
+            )
+        }
+        let names = BlubberComment.authorNames(from: page.included)
+        let avatars = BlubberComment.authorAvatars(from: page.included)
+        return BlubberOutboxPolicy.duplicate(of: item, in: page.resources.map {
+            BlubberComment.from(
+                $0, orgId: item.orgId, threadId: item.threadId, authorNames: names, authorAvatars: avatars
+            )
+        })
     }
 
     private func post(_ item: BlubberOutboxItem, epoch: SessionEpoch.Token) async throws -> BlubberComment {

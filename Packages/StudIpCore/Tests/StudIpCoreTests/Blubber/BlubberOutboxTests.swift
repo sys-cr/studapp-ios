@@ -163,6 +163,16 @@ final class BlubberOutboxTests: StudIpTestCase {
         XCTAssertNil(Policy.duplicate(of: item, in: [beyond]))
     }
 
+    /// The first of two identical messages is not the copy of the second.
+    func test_duplicate_skipsExcludedComments() {
+        var item = F.outboxItem(content: "ok", createdAt: F.at(30), state: .sending)
+        let first = F.comment("srv-1", mkdate: F.at(40), author: F.me, body: "ok")
+        let second = F.comment("srv-2", mkdate: F.at(29), author: F.me, body: "ok")
+        item.foreignCommentIds = ["srv-1"]
+        XCTAssertNil(Policy.duplicate(of: item, in: [first]))
+        XCTAssertEqual(Policy.duplicate(of: item, in: [first, second])?.id, "srv-2")
+    }
+
     /// Either representation of the text may match: the raw markup the
     /// user typed or the plain text the server derived.
     func test_duplicate_matchesOnRawContentOrPlainTextAlone() {

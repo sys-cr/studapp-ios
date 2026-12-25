@@ -16,12 +16,14 @@ final class BlubberConversationServiceTests: StudIpTestCase {
     private var threads: InMemoryBlubberThreadRepository!
     private var comments: InMemoryBlubberCommentRepository!
     private var service: BlubberConversationService!
+    private var epoch: SessionEpoch!
 
     override func setUp() {
         super.setUp()
         MockURLProtocol.reset()
         self.threads = InMemoryBlubberThreadRepository()
         self.comments = InMemoryBlubberCommentRepository()
+        self.epoch = SessionEpoch()
         let base = self.baseURL
         self.service = BlubberConversationService(
             clientProvider: { _ in JsonApiClient(
@@ -30,7 +32,8 @@ final class BlubberConversationServiceTests: StudIpTestCase {
                 session: MockURLProtocol.makeSession()
             ) },
             threadRepository: self.threads,
-            commentRepository: self.comments
+            commentRepository: self.comments,
+            sessionEpoch: self.epoch
         )
     }
 
@@ -139,6 +142,43 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         guard case .created = second else { return XCTFail("retry should finish the chat") }
         let paths = MockURLProtocol.recordedRequests.map { $0.url?.lastPathComponent ?? "" }
         XCTAssertEqual(paths, ["comments", "t-1"], "only the missing steps run again")
+    }
+
+    /// The message is out, only reading the chat back failed: the retry must
+    /// not send it a second time.
+    func test_start_failingAfterTheFirstMessage_doesNotPostItAgain() async throws {
+        self.serveFlow(failAt: 4)
+        let first = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+
+        guard case let .incomplete(draft, _) = first else { return XCTFail("expected an unfinished draft") }
+        XCTAssertEqual(draft.postedMessage?.id, "c-1")
+
+        MockURLProtocol.reset()
+        self.serveFlow()
+        let second = await self.service.startPrivateChat(draft, orgId: F.orgId)
+
+        guard case .created = second else { return XCTFail("retry should finish the chat") }
+        XCTAssertEqual(MockURLProtocol.recordedRequests.map(\.httpMethod), ["GET"])
+        let stored = try await self.comments.all(threadId: "t-1", orgId: F.orgId)
+        XCTAssertEqual(stored.map(\.id), ["c-1"], "the first message is still stored")
+    }
+
+    func test_start_logoutDuringTheRequests_storesNothing() async throws {
+        self.serveFlow()
+        let flow = try XCTUnwrap(MockURLProtocol.handler)
+        let epoch = try XCTUnwrap(self.epoch)
+        MockURLProtocol.handler = { req in
+            if req.httpMethod == "GET" { epoch.advance() }
+            return try flow(req)
+        }
+
+        let result = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+
+        guard case .incomplete = result else { return XCTFail("a stale chat must not open") }
+        let threads = try await self.threads.all(forOrgId: F.orgId)
+        XCTAssertTrue(threads.isEmpty)
+        let comments = try await self.comments.all(threadId: "t-1", orgId: F.orgId)
+        XCTAssertTrue(comments.isEmpty)
     }
 
     // MARK: - Participants and following

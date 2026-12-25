@@ -26,7 +26,11 @@ public actor CoreDataBlubberOutboxRepository: BlubberOutboxRepository {
 
     /// Inserts or replaces an item.
     public func save(_ item: BlubberOutboxItem) async throws {
-        let stateJson = try JSONEncoder().encode(item.state).base64EncodedString()
+        let stateJson = try JSONEncoder().encode(StoredState(
+            state: item.state,
+            foreignCommentIds: item.foreignCommentIds
+        ))
+        .base64EncodedString()
         try await self.controller.perform { context in
             try PersistenceController.upsertAll(
                 [item],
@@ -71,6 +75,21 @@ public actor CoreDataBlubberOutboxRepository: BlubberOutboxRepository {
         }
     }
 
+    /// What the `stateJson` column holds.
+    private struct StoredState: Codable {
+        let state: BlubberOutboxItem.State
+        let foreignCommentIds: Set<String>
+
+        /// Reads the column; rows of earlier versions hold the bare state.
+        static func decode(_ data: Data) throws -> StoredState {
+            if let stored = try? JSONDecoder().decode(StoredState.self, from: data) { return stored }
+            return try StoredState(
+                state: JSONDecoder().decode(BlubberOutboxItem.State.self, from: data),
+                foreignCommentIds: []
+            )
+        }
+    }
+
     private static func apply(_ item: BlubberOutboxItem, stateJson: String, to entity: NSManagedObject) {
         entity.setValue(item.id, forKey: "id")
         entity.setValue(item.orgId, forKey: "orgId")
@@ -85,7 +104,7 @@ public actor CoreDataBlubberOutboxRepository: BlubberOutboxRepository {
     private static func toDomain(_ entity: NSManagedObject) throws -> BlubberOutboxItem {
         let stateJson = entity.value(forKey: "stateJson") as? String ?? ""
         let stateData = Data(base64Encoded: stateJson) ?? Data()
-        let state = try JSONDecoder().decode(BlubberOutboxItem.State.self, from: stateData)
+        let stored = try StoredState.decode(stateData)
         return BlubberOutboxItem(
             id: entity.value(forKey: "id") as? String ?? "",
             orgId: entity.value(forKey: "orgId") as? String ?? "",
@@ -94,7 +113,8 @@ public actor CoreDataBlubberOutboxRepository: BlubberOutboxRepository {
             content: entity.value(forKey: "content") as? String ?? "",
             createdAt: entity.value(forKey: "createdAt") as? Date ?? .distantPast,
             attempt: (entity.value(forKey: "attempt") as? NSNumber)?.intValue ?? 0,
-            state: state
+            state: stored.state,
+            foreignCommentIds: stored.foreignCommentIds
         )
     }
 }

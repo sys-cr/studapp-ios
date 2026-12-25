@@ -136,6 +136,40 @@ final class BlubberSyncServiceTests: StudIpTestCase {
         XCTAssertEqual(marker, Date(timeIntervalSince1970: 1_789_740_067))
     }
 
+    /// A poll that is still running when the channel closes must not write
+    /// back ranges that claim the history the retention just dropped.
+    func test_closeChannel_duringAPoll_leavesNoGapInTheRanges() async throws {
+        let gate = SyncGate()
+        let service = BlubberSyncService(
+            clientProvider: { _ in await gate.pass(); return EmptyServer.makeClient() },
+            threadRepository: self.threads,
+            commentRepository: self.comments,
+            now: { F.now },
+            sessionEpoch: SessionEpoch()
+        )
+        EmptyServer.install()
+        try await self.threads.upsertAll([self.thread(self.threadId)])
+        try await self.comments.upsertAll(F.series(80).map { self.rekey($0) })
+        var state = BlubberChannelSyncState()
+        state.ranges.insert(BlubberRange(from: F.at(80 * 60), to: F.at(60)))
+        try await self.threads.setSyncState(state, forId: self.threadId, orgId: "demo")
+
+        let threadId = self.threadId
+        let poll = Task { await service.syncChannel(threadId: threadId, orgId: "demo", trigger: .poll) }
+        await gate.reached()
+        let close = Task { await service.closeChannel(threadId: threadId, orgId: "demo") }
+        // Gives an unserialised close the time to finish ahead of the poll.
+        try await Task.sleep(for: .milliseconds(100))
+        await gate.open()
+        _ = await poll.value
+        await close.value
+
+        let stored = try await self.comments.all(threadId: self.threadId, orgId: "demo")
+        XCTAssertEqual(stored.count, BlubberChannelSyncEngine.windowLimit)
+        let after = try await self.threads.syncState(forId: self.threadId, orgId: "demo")
+        XCTAssertEqual(after?.ranges.oldest, stored.first?.mkdate)
+    }
+
     func test_closeChannel_appliesRetention() async throws {
         try await self.threads.upsertAll([self.thread(self.threadId)])
         try await self.comments.upsertAll(F.series(80).map { self.rekey($0) })

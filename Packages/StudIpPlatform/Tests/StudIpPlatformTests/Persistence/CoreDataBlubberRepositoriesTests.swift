@@ -16,6 +16,7 @@
 
 #if os(iOS)
 
+    import CoreData
     import StudIpCore
     @testable import StudIpPlatform
     import XCTest
@@ -264,6 +265,30 @@
     final class CoreDataBlubberOutboxRepositoryTests: XCTestCase {
         private func makeRepo() -> CoreDataBlubberOutboxRepository {
             CoreDataBlubberOutboxRepository(controller: PersistenceController(inMemory: true))
+        }
+
+        func test_foreignCommentIds_surviveTheStore() async throws {
+            let repo = self.makeRepo()
+            var item = Fixture.outboxItem("known", state: .sending)
+            item.foreignCommentIds = ["srv-1", "srv-2"]
+            try await repo.save(item)
+            let stored = try await repo.all(forOrgId: "dev")
+            XCTAssertEqual(stored, [item])
+        }
+
+        /// Rows of earlier versions hold the bare state.
+        func test_rowWithTheBareState_isRead() async throws {
+            let controller = PersistenceController(inMemory: true)
+            let repo = CoreDataBlubberOutboxRepository(controller: controller)
+            let item = Fixture.outboxItem("old", state: .pending(nextAttemptAt: Fixture.now))
+            try await repo.save(item)
+            let bare = try JSONEncoder().encode(item.state).base64EncodedString()
+            try await controller.perform { context in
+                let request = NSFetchRequest<NSManagedObject>(entityName: "CDBlubberOutboxItem")
+                try context.fetch(request).first?.setValue(bare, forKey: "stateJson")
+            }
+            let stored = try await repo.all(forOrgId: "dev")
+            XCTAssertEqual(stored, [item])
         }
 
         func test_save_thenAll_roundtripsEveryState() async throws {

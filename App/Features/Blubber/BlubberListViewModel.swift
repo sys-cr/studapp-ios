@@ -59,6 +59,8 @@ final class BlubberListViewModel {
     private let courseRepository: any CourseRepository
     private var pollTask: Task<Void, Never>?
     private var consecutiveFailures = 0
+    /// Whether the list is the visible surface; polling only runs while it is.
+    private var isVisible = false
 
     init(orgId: String, currentUserId: String, pollIntervals: BlubberPollIntervals, dependencies: AppDependencies) {
         self.orgId = orgId
@@ -70,8 +72,13 @@ final class BlubberListViewModel {
         self.courseRepository = dependencies.courseRepository
     }
 
+    var isPolling: Bool {
+        self.pollTask != nil
+    }
+
     /// Shows the cache, runs a full sync and starts polling.
     func start() async {
+        self.isVisible = true
         await self.load()
         await self.sync(full: true)
         self.startPolling()
@@ -80,12 +87,14 @@ final class BlubberListViewModel {
     /// Re-reads the local store and polls again – used when a channel
     /// closes and the list becomes the visible surface again.
     func resume() async {
+        self.isVisible = true
         await self.load()
         self.startPolling()
     }
 
     /// Stops polling; the cache stays.
     func stop() {
+        self.isVisible = false
         self.pollTask?.cancel()
         self.pollTask = nil
     }
@@ -106,6 +115,7 @@ final class BlubberListViewModel {
         guard Task.isCancelled == false else { return }
         let threads = await self.syncService.searchThreads(orgId: self.orgId, query: term)
         let colorGroups = await self.courseColorGroups()
+        guard Task.isCancelled == false else { return }
         self.searchResults = threads.map { thread in
             Item(
                 thread: thread,
@@ -196,8 +206,11 @@ final class BlubberListViewModel {
         }
     }
 
+    /// No-op once the list was left while a sync was still running.
     private func startPolling() {
         self.pollTask?.cancel()
+        self.pollTask = nil
+        guard self.isVisible else { return }
         self.pollTask = Task { [weak self] in
             while Task.isCancelled == false {
                 guard let self else { return }

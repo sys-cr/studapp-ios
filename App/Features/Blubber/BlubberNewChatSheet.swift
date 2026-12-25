@@ -9,7 +9,8 @@
 // Starting a private chat: pick people, write the first message, send.
 // The chat only exists on the server once that message is out, and a
 // failed attempt keeps its draft so a retry continues instead of
-// leaving a second empty conversation behind.
+// leaving a second empty conversation behind. What the server already has
+// is locked for the retry; everything else stays editable.
 //
 
 import StudIpCore
@@ -53,24 +54,27 @@ struct BlubberNewChatSheet: View {
         ) {
             Form {
                 Section {
-                    if self.model.selected.isEmpty == false { self.chips }
-                    StudAppSearchField(
-                        text: self.$model.query,
-                        placeholder: "feat.blubber.new_chat.search",
-                        clearA11yLabel: "feat.blubber.new_chat.search.clear"
-                    )
-                    ForEach(self.model.results) { person in
-                        Button {
-                            self.model.toggle(person)
-                        } label: {
-                            StudAppListRow(
-                                title: LocalizedStringKey(person.formattedName),
-                                isNavigable: false,
-                                isSelected: self.model.selected.contains(person)
-                            )
+                    Group {
+                        if self.model.selected.isEmpty == false { self.chips }
+                        StudAppSearchField(
+                            text: self.$model.query,
+                            placeholder: "feat.blubber.new_chat.search",
+                            clearA11yLabel: "feat.blubber.new_chat.search.clear"
+                        )
+                        ForEach(self.model.results) { person in
+                            Button {
+                                self.model.toggle(person)
+                            } label: {
+                                StudAppListRow(
+                                    title: LocalizedStringKey(person.formattedName),
+                                    isNavigable: false,
+                                    isSelected: self.model.selected.contains(person)
+                                )
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
+                    .disabled(self.model.canEditRecipients == false)
                 } header: {
                     Text("feat.blubber.new_chat.people")
                 }
@@ -78,6 +82,7 @@ struct BlubberNewChatSheet: View {
                 Section {
                     TextField("feat.blubber.new_chat.message", text: self.$model.message, axis: .vertical)
                         .lineLimit(3 ... 8)
+                        .disabled(self.model.canEditMessage == false)
                 } header: {
                     Text("feat.blubber.new_chat.message.header")
                 } footer: {
@@ -128,17 +133,43 @@ final class BlubberNewChatModel {
     private(set) var isSending = false
     private(set) var draft: BlubberPrivateChatDraft?
 
-    private let dependencies: AppDependencies
+    private let conversationService: BlubberConversationService
+    private let userSearchRepository: any UserSearchRepository
     private let orgId: String
 
-    init(dependencies: AppDependencies, orgId: String) {
-        self.dependencies = dependencies
+    convenience init(dependencies: AppDependencies, orgId: String) {
+        self.init(
+            conversationService: dependencies.blubberConversationService,
+            userSearchRepository: dependencies.userSearchRepository,
+            orgId: orgId
+        )
+    }
+
+    init(
+        conversationService: BlubberConversationService,
+        userSearchRepository: any UserSearchRepository,
+        orgId: String
+    ) {
+        self.conversationService = conversationService
+        self.userSearchRepository = userSearchRepository
         self.orgId = orgId
     }
 
     /// A previous attempt stopped halfway; sending continues it.
     var isRetry: Bool {
         self.draft != nil
+    }
+
+    /// People can change until the invitations went through; the API cannot
+    /// take one back.
+    var canEditRecipients: Bool {
+        self.isSending == false && self.draft?.invited != true
+    }
+
+    /// The text can change until the chat exists: Stud.IP stores the first
+    /// message with it, where the invited people can read it.
+    var canEditMessage: Bool {
+        self.isSending == false && self.draft?.threadId == nil
     }
 
     var canSend: Bool {
@@ -148,6 +179,7 @@ final class BlubberNewChatModel {
     }
 
     func toggle(_ person: UserSummary) {
+        guard self.canEditRecipients else { return }
         if let index = self.selected.firstIndex(of: person) {
             self.selected.remove(at: index)
         } else {
@@ -163,21 +195,23 @@ final class BlubberNewChatModel {
         }
         try? await Task.sleep(for: .milliseconds(300))
         guard Task.isCancelled == false else { return }
-        let repository = self.dependencies.userSearchRepository
-        let found = await (try? repository.search(query: term, orgId: self.orgId, limit: 20)) ?? []
+        let found = await (try? self.userSearchRepository.search(query: term, orgId: self.orgId, limit: 20)) ?? []
+        guard Task.isCancelled == false else { return }
         self.results = found
     }
 
-    /// Creates the chat, or keeps the draft when a step failed.
+    /// Creates the chat, or keeps the draft when a step failed. A retry takes
+    /// over what was edited since for the steps that are still to come.
     func send() async -> BlubberThread? {
         guard self.canSend else { return nil }
         self.isSending = true
         defer { self.isSending = false }
-        let draft = self.draft ?? BlubberPrivateChatDraft(
-            participantIds: self.selected.map(\.id),
-            message: self.message.trimmingCharacters(in: .whitespacesAndNewlines)
-        )
-        let result = await self.dependencies.blubberConversationService.startPrivateChat(draft, orgId: self.orgId)
+        let participantIds = self.selected.map(\.id)
+        let message = self.message.trimmingCharacters(in: .whitespacesAndNewlines)
+        var draft = self.draft ?? BlubberPrivateChatDraft(participantIds: participantIds, message: message)
+        if draft.invited == false { draft.participantIds = participantIds }
+        if draft.threadId == nil { draft.message = message }
+        let result = await self.conversationService.startPrivateChat(draft, orgId: self.orgId)
         switch result {
         case let .created(thread):
             self.draft = nil

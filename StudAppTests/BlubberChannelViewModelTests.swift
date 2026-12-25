@@ -62,6 +62,85 @@ final class BlubberChannelViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.lastEditFailed)
     }
 
+    // MARK: - Polling
+
+    func test_openChannel_polls_untilItIsClosed() async {
+        let viewModel = self.makeViewModel()
+        await viewModel.open()
+        XCTAssertTrue(viewModel.isPolling)
+        viewModel.close()
+        XCTAssertFalse(viewModel.isPolling)
+    }
+
+    func test_leavingDuringTheFirstSync_startsNoPolling() async {
+        let gate = Gate()
+        let entered = Gate()
+        let viewModel = self.makeViewModel(clientProvider: { _ in
+            await entered.open()
+            await gate.wait()
+            throw URLError(.notConnectedToInternet)
+        })
+        let open = Task { await viewModel.open() }
+        await entered.wait()
+
+        viewModel.close()
+        await gate.open()
+        await open.value
+
+        XCTAssertFalse(viewModel.isPolling)
+    }
+
+    func test_unavailableChannel_isNotPolled() async {
+        CannedServer.reset()
+        CannedServer.respond { _ in .init(status: 404, json: #"{"errors":[{"status":"404"}]}"#) }
+        let client = CannedServer.client()
+        let viewModel = self.makeViewModel(clientProvider: { _ in client })
+
+        await viewModel.open()
+
+        XCTAssertTrue(viewModel.isUnavailable)
+        XCTAssertFalse(viewModel.isPolling)
+    }
+
+    func test_leavingTheListDuringTheFirstSync_startsNoPolling() async {
+        let viewModel = BlubberListViewModel(
+            orgId: self.orgId, currentUserId: "me", pollIntervals: .defaults,
+            dependencies: AppDependencies.makeDefault()
+        )
+        var hasBegun = false
+        let start = Task {
+            hasBegun = true
+            await viewModel.start()
+        }
+        while hasBegun == false {
+            await Task.yield()
+        }
+
+        viewModel.stop()
+        await start.value
+
+        XCTAssertFalse(viewModel.isPolling)
+    }
+
+    // MARK: - Search
+
+    func test_clearedSearch_dropsTheLateAnswer() async {
+        CannedServer.reset()
+        CannedServer.hold("search")
+        let client = CannedServer.client()
+        let viewModel = self.makeViewModel(clientProvider: { _ in client })
+        viewModel.searchText = "Klausur"
+        let search = Task { await viewModel.search() }
+        await CannedServer.waitForRequest(containing: "search")
+
+        search.cancel()
+        viewModel.clearSearch()
+        CannedServer.release("search")
+        await search.value
+
+        XCTAssertNil(viewModel.searchResults)
+    }
+
     // MARK: - Rendering
 
     func test_rowsRefresh_preparesBodyAndImages() async throws {
@@ -135,13 +214,14 @@ final class BlubberChannelViewModelTests: XCTestCase {
 
     private func makeViewModel(
         outbox: InMemoryOutbox = InMemoryOutbox(),
-        comments: InMemoryComments = InMemoryComments()
+        comments: InMemoryComments = InMemoryComments(),
+        clientProvider: (@Sendable (String) async throws -> JsonApiClient)? = nil
     ) -> BlubberChannelViewModel {
         let threads = EmptyThreads()
         let offline: @Sendable (String) async throws -> JsonApiClient = { _ in throw URLError(.notConnectedToInternet) }
         let services = BlubberChannelViewModel.Services(
             syncService: BlubberSyncService(
-                clientProvider: offline, threadRepository: threads, commentRepository: comments
+                clientProvider: clientProvider ?? offline, threadRepository: threads, commentRepository: comments
             ),
             outboxWorker: BlubberOutboxWorker(
                 clientProvider: offline, outboxRepository: outbox, commentRepository: comments
@@ -211,7 +291,7 @@ private actor InMemoryOutbox: BlubberOutboxRepository {
     }
 }
 
-private actor InMemoryComments: BlubberCommentRepository {
+actor InMemoryComments: BlubberCommentRepository {
     private var comments: [String: BlubberComment] = [:]
 
     func upsertAll(_ comments: [BlubberComment]) async throws {
@@ -247,7 +327,7 @@ private actor InMemoryComments: BlubberCommentRepository {
     }
 }
 
-private actor EmptyThreads: BlubberThreadRepository {
+actor EmptyThreads: BlubberThreadRepository {
     func upsertAll(_ threads: [BlubberThread]) async throws {}
     func reconcileAll(_ threads: [BlubberThread], orgId: String) async throws {}
     func find(id: String, orgId: String) async throws -> BlubberThread? {

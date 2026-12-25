@@ -417,21 +417,28 @@ final class LoginViewModel {
         guard let sessionStateRepository else { return }
         let session = try SessionState.fresh(from: organization, subClaim: tokens.sub)
         try await sessionStateRepository.save(session)
-        UnfinishedSignIn.finish()
+        UnfinishedSignIn.finish(orgId: organization.id)
         BootTimeline.shared.event(BootPhase.sessionSaved)
     }
 
     /// Removes the tokens (and the session, if one was saved) of a flow
     /// that did not finish. For a left (`stale`) flow only while no newer
     /// flow for the same organisation runs or has finished – its tokens
-    /// are the new ones.
+    /// are the new ones. A newer flow for another one changes nothing.
     private func discard(_ organization: Organization, stale: Bool, session: Bool = false) async {
         if stale {
-            guard self.didCompleteLogin == false, self.currentCandidate?.organization.id != organization.id
+            guard self.currentCandidate?.organization.id != organization.id
                 || self.isWaitingForConfirmation else { return }
         }
-        if session { try? await self.sessionStateRepository?.clearCurrentSession() }
+        if session { await self.clearSession(of: organization) }
         try? await self.authService.logout(organization: organization)
+    }
+
+    private func clearSession(of organization: Organization) async {
+        guard let sessionStateRepository,
+              let stored = try? await sessionStateRepository.loadCurrentSession(),
+              stored.orgId == organization.id else { return }
+        try? await sessionStateRepository.clearCurrentSession()
     }
 
     // MARK: - Task bookkeeping

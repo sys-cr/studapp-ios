@@ -389,7 +389,7 @@ public actor OAuth2AuthService: AuthService {
             try await storage.deleteTokens(for: orgId)
             return stored
         }
-        UnfinishedSignIn.discard(orgId: orgId)
+        UnfinishedSignIn.finish(orgId: orgId)
         guard let refreshToken else { return }
         await self.revokeInBackground(refreshToken, config: try? configuration())
     }

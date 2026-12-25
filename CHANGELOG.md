@@ -149,7 +149,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   vorigen Kontos mehr auf das Gerät, auch nicht Profil, Ordner oder den
   Kalenderschlüssel. Jeder Weg aus der App meldet das Gerät
   auch beim Server ab, ebenso eine abgebrochene oder ersetzte Anmeldung,
-  auch wenn du die App mittendrin beendet hast.
+  auch wenn du die App mittendrin beendet oder dich gleich danach bei einer
+  anderen Hochschule angemeldet hast.
 - Ein abgebrochener Abgleich gilt nicht mehr als vollständig und entfernt
   nichts aus dem Zwischenspeicher.
 - Wechselst du das Semester, zeigen Veranstaltungen und Vorlesungsverzeichnis
@@ -478,7 +479,8 @@ project follows [Semantic Versioning](https://semver.org/).
   the previous account to the device, nor the profile, folders or the calendar
   key. Every way out of the app also signs the
   device out at the server, and so does a cancelled or replaced sign-in,
-  even if you quit the app half-way.
+  even if you quit the app half-way or signed in to another university right
+  after it.
 - A cancelled sync no longer counts as complete and removes nothing from the
   cache.
 - When you switch the semester, courses and the course catalogue no longer

@@ -125,9 +125,9 @@ final class AppSessionModel {
                 info: session == nil ? "no_session" : "session_found"
             )
             self.clearKeychainOfPreviousInstall(hasStoredSession: session != nil)
+            await self.discardUnfinishedSignIns(connectedOrgId: session?.orgId)
             guard let session else {
                 Self.logger.info("Bootstrap: no session → LoginRootView")
-                await self.discardUnfinishedSignIn()
                 BootTimeline.shared.event(BootPhase.loginUIPresented)
                 self.showLogin()
                 return
@@ -157,10 +157,16 @@ final class AppSessionModel {
 
     /// The app was quit between storing the tokens of a sign-in and its
     /// session: nobody uses those tokens, so they are deleted and revoked.
-    private func discardUnfinishedSignIn() async {
-        guard let organization = UnfinishedSignIn.organization() else { return }
-        Self.logger.info("Bootstrap: unfinished sign-in → tokens dropped")
-        try? await self.dependencies.authService.logout(organization: organization)
+    /// The tokens of the connected site belong to its session.
+    private func discardUnfinishedSignIns(connectedOrgId: String?) async {
+        for organization in UnfinishedSignIn.organizations() {
+            if organization.id == connectedOrgId {
+                UnfinishedSignIn.finish(orgId: organization.id)
+                continue
+            }
+            Self.logger.info("Bootstrap: unfinished sign-in → tokens dropped")
+            try? await self.dependencies.authService.logout(organization: organization)
+        }
     }
 
     /// Routes to the connect screen, with a link that arrived meanwhile.

@@ -102,18 +102,7 @@ final class EventsViewModel {
         // dropped when the user signs out while the sync runs.
         let epoch = SessionEpoch.shared.current
 
-        let orgId: String
-        do {
-            guard let session = try await sessionRepository.loadCurrentSession() else {
-                self.viewState = .error("feat.events.error.no_session")
-                return
-            }
-            orgId = session.orgId
-        } catch {
-            Self.logger.error("loadCurrentSession failed: \(error.localizedDescription, privacy: .public)")
-            self.viewState = .error("feat.events.error.network")
-            return
-        }
+        guard let orgId = await self.currentOrgId(sessionRepository) else { return }
 
         // Cache-first: only switch to `.loading` when the cache is
         // empty, so re-opening the tab shows existing events instantly.
@@ -130,26 +119,7 @@ final class EventsViewModel {
         // app-connect calendar route where the institution announces it.
         // Errors are handled best-effort inside the service; here we reload
         // from the cache and ask the service only when that stays empty.
-        if let courseId {
-            do {
-                try await eventSyncService.syncSingleCourse(
-                    courseId: courseId,
-                    orgId: orgId
-                )
-            } catch is CancellationError {
-                // The person left; that is no failure to show.
-                return
-            } catch {
-                Self.logger.error(
-                    "Events single-course sync failed: \(error.localizedDescription, privacy: .public)"
-                )
-                if case .loaded = self.viewState { return }
-                self.viewState = .error("feat.events.error.network")
-                return
-            }
-        } else {
-            await eventSyncService.syncAggregated(orgId: orgId, force: force)
-        }
+        guard await self.sync(with: eventSyncService, orgId: orgId, force: force) else { return }
         // Keep the home-screen widget and the reminders in step with what
         // the tab now shows.
         await WidgetAppGroupWriter.publishUpcomingEvents(
@@ -163,6 +133,49 @@ final class EventsViewModel {
         // must not wait for it.
         Task { await SessionReminders.refresh(orgId: orgId, repository: repository, epoch: epoch) }
 
+        await self.showSynced(orgId: orgId, repository: repository, eventSyncService: eventSyncService)
+    }
+
+    // MARK: - Private helpers
+
+    /// The signed-in org; without one it shows the reason and returns `nil`.
+    private func currentOrgId(_ sessionRepository: any SessionStateRepository) async -> String? {
+        do {
+            if let session = try await sessionRepository.loadCurrentSession() { return session.orgId }
+            self.viewState = .error("feat.events.error.no_session")
+        } catch {
+            Self.logger.error("loadCurrentSession failed: \(error.localizedDescription, privacy: .public)")
+            self.viewState = .error("feat.events.error.network")
+        }
+        return nil
+    }
+
+    /// Fetches the events of the course or of the whole account. Returns
+    /// `false` when the load ends here.
+    private func sync(with service: EventSyncService, orgId: String, force: Bool) async -> Bool {
+        guard let courseId else {
+            await service.syncAggregated(orgId: orgId, force: force)
+            return true
+        }
+        do {
+            try await service.syncSingleCourse(courseId: courseId, orgId: orgId)
+            return true
+        } catch is CancellationError {
+            // The person left; that is no failure to show.
+            return false
+        } catch {
+            Self.logger.error("Events single-course sync failed: \(error.localizedDescription, privacy: .public)")
+            self.showErrorUnlessLoaded()
+            return false
+        }
+    }
+
+    /// Shows what the cache holds after the sync.
+    private func showSynced(
+        orgId: String,
+        repository: any EventRepository,
+        eventSyncService: EventSyncService
+    ) async {
         do {
             let synced = try await loadFromCache(orgId: orgId, repository: repository)
             if synced.isEmpty, self.courseId == nil, await eventSyncService.lastRunFailed(orgId: orgId) {
@@ -172,12 +185,14 @@ final class EventsViewModel {
             self.viewState = .loaded(synced)
         } catch {
             Self.logger.error("Events cache reload failed: \(error.localizedDescription, privacy: .public)")
-            if case .loaded = self.viewState { return }
-            self.viewState = .error("feat.events.error.network")
+            self.showErrorUnlessLoaded()
         }
     }
 
-    // MARK: - Private helpers
+    private func showErrorUnlessLoaded() {
+        if case .loaded = self.viewState { return }
+        self.viewState = .error("feat.events.error.network")
+    }
 
     private func loadFromCache(
         orgId: String,

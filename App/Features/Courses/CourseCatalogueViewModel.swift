@@ -447,7 +447,7 @@ final class CourseCatalogueViewModel {
     private func loadNodes(client: JsonApiClient, path: String, generation: Int) async {
         let timelineToken = BootTimeline.shared.beginInterval(
             BootPhase.featCatalogueBrowse,
-            info: "path=\(path) depth=\(self.browseStack.count)"
+            info: "depth=\(self.browseStack.count)"
         )
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
@@ -457,7 +457,7 @@ final class CourseCatalogueViewModel {
         } catch {
             BootTimeline.shared.event(
                 BootPhase.featCatalogueBrowse,
-                info: "path=\(path) children=failed"
+                info: "children=failed"
             )
             Self.logger
                 .error(
@@ -475,7 +475,7 @@ final class CourseCatalogueViewModel {
             .sorted(by: StudyAreaNode.displayOrder)
         BootTimeline.shared.event(
             BootPhase.featCatalogueBrowse,
-            info: "path=\(path) children=\(candidates.count) – rendering candidates"
+            info: "children=\(candidates.count) – rendering candidates"
         )
 
         // Show candidates immediately. Without this the user stares at
@@ -494,7 +494,7 @@ final class CourseCatalogueViewModel {
         let dropped = candidates.count - pruned.count
         BootTimeline.shared.event(
             BootPhase.featCatalogueBrowse,
-            info: "path=\(path) prune=done kept=\(pruned.count) dropped=\(dropped) dur=\(pruneDur)"
+            info: "prune=done kept=\(pruned.count) dropped=\(dropped) dur=\(pruneDur)"
         )
 
         // Only apply the prune result while this level is on screen; the
@@ -502,7 +502,7 @@ final class CourseCatalogueViewModel {
         guard generation == self.browseGeneration, Task.isCancelled == false else {
             BootTimeline.shared.event(
                 BootPhase.featCatalogueBrowse,
-                info: "path=\(path) prune=skipped (user moved on)"
+                info: "prune=skipped (user moved on)"
             )
             return
         }
@@ -567,7 +567,7 @@ final class CourseCatalogueViewModel {
             } catch {
                 let reason = String(describing: error)
                 Self.logger.info(
-                    "browse: courseinfo failed for \(treeNodeId, privacy: .public): \(reason, privacy: .public)"
+                    "browse: courseinfo failed for \(treeNodeId, privacy: .private(mask: .hash)): \(reason, privacy: .private(mask: .hash))"
                 )
                 return (nodeId, nil)
             }

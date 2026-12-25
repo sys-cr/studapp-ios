@@ -79,10 +79,10 @@ guard_webview_navigation() {
 
 # ── Guard 3: personal data in the unified log ────────────────────────────────
 # `privacy: .public` puts a value into every sysdiagnose in clear text. User
-# IDs, JSON:API paths (they carry user, course and message IDs) and
+# and course IDs, JSON:API paths (they carry user, course and message IDs) and
 # `String(describing: error)` (it can carry server `detail` text) must be
 # logged `.private(mask: .hash)`: still correlatable, never readable.
-LOG_PRIVACY_PATTERN='\\\((String\(describing: *err[A-Za-z]*\)|[A-Za-z_.]*([Uu]ser_?[Ii][Dd]|[Pp]ath|[Dd]etail|messageId|msg\.id|message\.id)[A-Za-z_.]*), *privacy: *\.public *\)'
+LOG_PRIVACY_PATTERN='\\\((String\(describing: *err[A-Za-z]*\)|[A-Za-z_.]*([Uu]ser_?[Ii][Dd]|[Pp]ath|[Dd]etail|messageId|msg\.id|message\.id)[A-Za-z_.]*|[A-Za-z_.]*([Cc]ourse\.id|([Cc]ourse|[Ff]older|[Tt]hread|[Nn]ode)Id)), *privacy: *\.public *\)'
 
 guard_log_privacy() {
     local hits
@@ -148,7 +148,8 @@ self_test_guards() {
     fi
     local bad
     for bad in 'userId=\(userId, privacy: .public)' 'path=\(url.path, privacy: .public)' \
-        'error=\(String(describing: error), privacy: .public)' 'id=\(self.currentUserId, privacy: .public)'; do
+        'error=\(String(describing: error), privacy: .public)' 'id=\(self.currentUserId, privacy: .public)' \
+        'course=\(course.id, privacy: .public)' 'courseId=\(self.courseId, privacy: .public)'; do
         printf 'logger.error("%s")\n' "$bad" >"$tmp/App/Bad.swift"
         if (cd "$tmp" && guard_log_privacy >/dev/null); then
             echo "log privacy guard misses: $bad"

@@ -81,7 +81,7 @@ final class ParticipantsSectionViewModel {
     // MARK: - Load
 
     func load() async {
-        Self.logger.info("participants load begin – courseId=\(self.courseId, privacy: .public)")
+        Self.logger.info("participants load begin – courseId=\(self.courseId, privacy: .private(mask: .hash))")
         // Everything below is org-scoped.
         guard let orgId = await self.loaders.currentOrgId() else {
             Self.logger.error("participants – no current session")
@@ -107,7 +107,7 @@ final class ParticipantsSectionViewModel {
         self.isLecturer = lecturer
         self.roleResolved = true
         Self.logger.info(
-            "participants – isLecturer=\(lecturer, privacy: .public) courseId=\(self.courseId, privacy: .public)"
+            "participants – isLecturer=\(lecturer, privacy: .public) courseId=\(self.courseId, privacy: .private(mask: .hash))"
         )
         guard lecturer else { return }
         await self.loadMembers()

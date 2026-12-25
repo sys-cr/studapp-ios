@@ -279,9 +279,9 @@ final class FolderTreeViewModel {
     /// personal user-root.
     private func timelineSourceTag() -> String {
         switch self.source {
-        case let .courseRoot(courseId): "source=courseRoot courseId=\(courseId)"
-        case let .subfolder(folderId): "source=subfolder folderId=\(folderId)"
-        case let .userRoot(userId): "source=userRoot userId=\(userId)"
+        case .courseRoot: "source=courseRoot"
+        case .subfolder: "source=subfolder"
+        case .userRoot: "source=userRoot"
         }
     }
 

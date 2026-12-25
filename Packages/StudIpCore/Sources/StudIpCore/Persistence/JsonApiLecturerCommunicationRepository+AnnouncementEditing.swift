@@ -65,7 +65,7 @@ public extension JsonApiLecturerCommunicationRepository {
             guard case let .single(resource) = doc.data else {
                 throw LecturerCommunicationError.network(underlyingDescription: "empty PATCH answer")
             }
-            Self.logger.info("announcement updated in course \(update.courseId, privacy: .public)")
+            Self.logger.info("announcement updated in course \(update.courseId, privacy: .private(mask: .hash))")
             return resource
         } catch {
             throw Self.editFailure(error, operation: "PATCH", path: path)

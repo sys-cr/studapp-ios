@@ -417,6 +417,7 @@ final class LoginViewModel {
         guard let sessionStateRepository else { return }
         let session = try SessionState.fresh(from: organization, subClaim: tokens.sub)
         try await sessionStateRepository.save(session)
+        UnfinishedSignIn.finish()
         BootTimeline.shared.event(BootPhase.sessionSaved)
     }
 

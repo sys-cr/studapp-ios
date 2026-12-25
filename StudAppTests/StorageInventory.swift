@@ -204,6 +204,11 @@ enum StorageInventory {
             lifecycle: .retained(reason: "set by the logout itself so the next sign-in skips shared cookies")
         ),
         Location(
+            id: "unfinishedSignIn",
+            sources: ["Packages/StudIpPlatform/Sources/StudIpPlatform/Auth/UnfinishedSignIn.swift"],
+            lifecycle: .retained(reason: "names a site only while its sign-in runs; gone before a session exists")
+        ),
+        Location(
             id: "devicePreferences",
             sources: [
                 "App/StudAppApp.swift",

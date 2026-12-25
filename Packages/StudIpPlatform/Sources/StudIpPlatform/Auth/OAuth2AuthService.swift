@@ -196,6 +196,7 @@ public actor OAuth2AuthService: AuthService {
         let config = try? OAuth2Configuration(organization: organization)
         do {
             guard Task.isCancelled == false else { throw AuthError.userCancelled }
+            UnfinishedSignIn.begin(organization)
             let replaced = try await self.storeSignIn(tokens, for: organization.id)
             if replaced != tokens.refreshToken { self.revokeInBackground(replaced, config: config) }
         } catch {
@@ -388,6 +389,7 @@ public actor OAuth2AuthService: AuthService {
             try await storage.deleteTokens(for: orgId)
             return stored
         }
+        UnfinishedSignIn.discard(orgId: orgId)
         guard let refreshToken else { return }
         await self.revokeInBackground(refreshToken, config: try? configuration())
     }

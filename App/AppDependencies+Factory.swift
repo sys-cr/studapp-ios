@@ -398,13 +398,21 @@ extension AppDependencies {
         // stay.
         let sessionRepo = CoreDataSessionStateRepository(
             controller: persistenceController,
-            onAccountReplaced: { previousOrgId, newOrgId in
+            onAccountReplaced: { previous, newOrgId in
+                let previousOrgId = previous.orgId
                 try? await fileDownloadSvc.purgeCache(forOrgId: previousOrgId)
                 try? icalKeyStore.delete(forOrgId: previousOrgId)
                 await clientFactory.invalidate(orgId: previousOrgId)
                 await SyncCapabilityStore.shared.clear(orgId: previousOrgId)
                 guard previousOrgId != newOrgId else { return }
-                try? await authService.logout(for: previousOrgId)
+                // The stored session already names the new site, so the
+                // endpoint for the revocation comes from the replaced one.
+                if let organization = previous.decodeOrgSnapshot(),
+                   OrganizationURLPolicy.hasConsistentEndpoints(organization) {
+                    try? await authService.logout(organization: organization)
+                } else {
+                    try? await authService.logout(for: previousOrgId)
+                }
                 // `logout` asks for a private browser session next time; the
                 // sign-in that is completing right now already happened.
                 FreshSignIn.clear()

@@ -128,6 +128,7 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Nach dem Anmelden erscheint die Kachel „Aktuelle Veranstaltung“ auf der
   Startseite, sobald die Veranstaltungen geladen sind, nicht erst nach einem
   Wechsel des Bereichs.
+- Der Stundenplan lädt gleich nach dem Anmelden, nicht erst beim Öffnen.
 - Das Widget mit dem nächsten Termin stürzt nicht mehr ab, wenn mehrere
   Termine anstehen. Es nennt den Tag, wenn der Termin nicht heute ist. Auf dem
   Sperrbildschirm läuft in der letzten Stunde vor Beginn ein Countdown.
@@ -136,7 +137,7 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Nachrichten mit demselben Text kommen beide an.
 - Nach dem Abmelden schreibt ein noch laufender Abgleich keine Daten des
   vorigen Kontos mehr auf das Gerät. Jeder Weg aus der App meldet das Gerät
-  auch beim Server ab.
+  auch beim Server ab, ebenso eine abgebrochene oder ersetzte Anmeldung.
 - Ein abgebrochener Abgleich gilt nicht mehr als vollständig und entfernt
   nichts aus dem Zwischenspeicher.
 - Wechselst du das Semester, zeigen Veranstaltungen und Vorlesungsverzeichnis
@@ -444,6 +445,7 @@ project follows [Semantic Versioning](https://semver.org/).
   files are being loaded.
 - After signing in, the "Current course" tile on the home screen appears as
   soon as the courses are loaded, not only after switching sections.
+- The timetable loads right after signing in, not only when it is opened.
 - The widget with the next event no longer crashes when several events are
   ahead. It names the day when the event is not today. On the lock screen a
   countdown runs in the last hour before the start.
@@ -452,7 +454,7 @@ project follows [Semantic Versioning](https://semver.org/).
   text both arrive.
 - After signing out, a sync that is still running no longer writes data of the
   previous account to the device. Every way out of the app also signs the
-  device out at the server.
+  device out at the server, and so does a cancelled or replaced sign-in.
 - A cancelled sync no longer counts as complete and removes nothing from the
   cache.
 - When you switch the semester, courses and the course catalogue no longer

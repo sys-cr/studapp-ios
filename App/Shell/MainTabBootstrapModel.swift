@@ -73,7 +73,7 @@ final class MainTabBootstrapModel {
                 }
             }
             if let scheduleWeekVM {
-                Task { await scheduleWeekVM.refresh() }
+                Task { await self.warmSchedule(scheduleWeekVM, shell: shell) }
             }
         }
         try? await self.dependencies.sessionStateRepository
@@ -107,12 +107,19 @@ final class MainTabBootstrapModel {
         if self.scheduleWeekVM == nil {
             self.scheduleWeekVM = MainTabViewModelFactory.makeSchedule(self.dependencies)
         }
-        // Bind eagerly so the cold-start refresh has org and user; `bind`
-        // is idempotent.
+    }
+
+    /// Loads the timetable. Right after a sign-in the user id is only known
+    /// once the profile has arrived, so this waits for the profile first.
+    func warmSchedule(_ schedule: ScheduleWeekViewModel, shell: MainTabShellModel) async {
+        if await shell.resolveCurrentUserId(self.dependencies) == nil {
+            await self.profileVM?.load()
+        }
         if let orgId = shell.currentOrgId,
            let userId = await shell.resolveCurrentUserId(self.dependencies) {
-            self.scheduleWeekVM?.bind(orgId: orgId, userId: userId)
+            schedule.bind(orgId: orgId, userId: userId)
         }
+        await schedule.refresh()
     }
 
     // MARK: - Notifications

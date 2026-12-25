@@ -207,7 +207,9 @@
             let controller = PersistenceController(inMemory: true)
             let replaced = LockedBox<[String]>([])
             let repo = CoreDataSessionStateRepository(controller: controller) { previous, _ in
-                replaced.append(previous)
+                // The caller revokes the old sign-in at the site named here.
+                XCTAssertNotNil(previous.decodeOrgSnapshot())
+                replaced.append(previous.orgId)
             }
             let courses = CoreDataCourseRepository(controller: controller)
             try await repo.save(PersistenceTestFixtures.freshSession(subClaim: "user-a"))

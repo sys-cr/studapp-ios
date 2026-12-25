@@ -19,7 +19,7 @@ import StudIpCore
 /// Core Data implementation of SessionStateRepository holding the single active session.
 public actor CoreDataSessionStateRepository: SessionStateRepository {
     private let controller: PersistenceController
-    private let onAccountReplaced: (@Sendable (_ previousOrgId: String, _ newOrgId: String) async -> Void)?
+    private let onAccountReplaced: (@Sendable (_ previous: SessionState, _ newOrgId: String) async -> Void)?
 
     /// Creates a repository on top of the given persistence controller.
     ///
@@ -28,11 +28,12 @@ public actor CoreDataSessionStateRepository: SessionStateRepository {
     ///     written.
     ///   - onAccountReplaced: Called after a save replaced another
     ///     account's session – what that account left outside Core Data (file
-    ///     cache, calendar key, the tokens of another org) goes there. The
-    ///     new org is passed along: its tokens were just stored and must stay.
+    ///     cache, calendar key, the tokens of another org) goes there. It gets
+    ///     the replaced session, whose row is gone by then, and the new org,
+    ///     whose tokens were just stored and must stay.
     public init(
         controller: PersistenceController,
-        onAccountReplaced: (@Sendable (_ previousOrgId: String, _ newOrgId: String) async -> Void)? = nil
+        onAccountReplaced: (@Sendable (_ previous: SessionState, _ newOrgId: String) async -> Void)? = nil
     ) {
         self.controller = controller
         self.onAccountReplaced = onAccountReplaced
@@ -65,22 +66,20 @@ public actor CoreDataSessionStateRepository: SessionStateRepository {
     /// user's courses, messages and files.
     public func save(_ state: SessionState) async throws {
         let replaced = try await self.controller.perform { context in
-            try context.fetch(Self.newestFirst()).compactMap { row -> String? in
-                guard let orgId = row.value(forKey: "orgId") as? String else { return nil }
-                let sub = row.value(forKey: "subClaim") as? String
-                return Self.isAnotherAccount(orgId: orgId, sub: sub, than: state) ? orgId : nil
-            }
+            try context.fetch(Self.newestFirst())
+                .map(Self.toDomain)
+                .filter { Self.isAnotherAccount(orgId: $0.orgId, sub: $0.subClaim, than: state) }
         }
-        for orgId in Set(replaced) {
-            try await self.controller.deleteAllData(forOrgId: orgId)
+        for previous in replaced {
+            try await self.controller.deleteAllData(forOrgId: previous.orgId)
         }
         try await self.controller.perform { context in
             let entity = try Self.fetchOrCreate(orgId: state.orgId, in: context)
             Self.apply(state, to: entity)
         }
         if let onAccountReplaced {
-            for orgId in Set(replaced) {
-                await onAccountReplaced(orgId, state.orgId)
+            for previous in replaced {
+                await onAccountReplaced(previous, state.orgId)
             }
         }
     }

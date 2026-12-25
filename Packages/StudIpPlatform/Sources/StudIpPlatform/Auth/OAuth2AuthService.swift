@@ -142,10 +142,7 @@ public actor OAuth2AuthService: AuthService {
         } else {
             tokens = try await browserSession.authorize(configuration: config, scopes: organization.oauth2Scopes)
         }
-        // The user cancelled while the code exchange was still running: a
-        // sign-in nobody waits for any more must not leave tokens behind.
-        guard Task.isCancelled == false else { throw AuthError.userCancelled }
-        try await self.storeSignIn(tokens, for: organization.id)
+        try await self.keepSignIn(tokens, for: organization)
         self.attestor.accepted(sent.value, orgId: organization.id)
         return tokens
     }
@@ -187,20 +184,39 @@ public actor OAuth2AuthService: AuthService {
         } catch {
             throw PairingError.unreachable
         }
-        guard Task.isCancelled == false else { throw AuthError.userCancelled }
-        try await self.storeSignIn(tokens, for: organization.id)
+        try await self.keepSignIn(tokens, for: organization)
         self.attestor.accepted(attestation, orgId: organization.id)
         return PairingResult(tokens: tokens, confirmedNoticeVersion: PairingGrant.confirmedNoticeVersion(in: data))
     }
 
+    /// Stores the tokens of a new sign-in and revokes those it does not keep:
+    /// its own when the user cancelled while the request was still running or
+    /// they cannot be stored, otherwise the ones they replace.
+    private func keepSignIn(_ tokens: OAuth2Tokens, for organization: Organization) async throws {
+        let config = try? OAuth2Configuration(organization: organization)
+        do {
+            guard Task.isCancelled == false else { throw AuthError.userCancelled }
+            let replaced = try await self.storeSignIn(tokens, for: organization.id)
+            if replaced != tokens.refreshToken { self.revokeInBackground(replaced, config: config) }
+        } catch {
+            self.revokeInBackground(tokens.refreshToken, config: config)
+            throw error
+        }
+    }
+
     /// Persists the tokens of a new sign-in – the refresh path uses them
     /// from here on. A refresh of the previous session still in flight is
-    /// outdated now.
-    private func storeSignIn(_ tokens: OAuth2Tokens, for orgId: String) async throws {
+    /// outdated now. Returns the refresh token that was stored before.
+    private func storeSignIn(_ tokens: OAuth2Tokens, for orgId: String) async throws -> String? {
         self.generations[orgId, default: 0] += 1
         let storage = self.storage
-        try await self.serializedWrite { try await storage.saveTokens(tokens, for: orgId) }
+        let replaced = try await self.serializedWrite {
+            let previous = try? await storage.loadTokens(for: orgId)?.refreshToken
+            try await storage.saveTokens(tokens, for: orgId)
+            return previous
+        }
         FreshSignIn.clear()
+        return replaced
     }
 
     /// Refreshes the tokens for `orgId` via the refresh token and persists the result.
@@ -243,7 +259,7 @@ public actor OAuth2AuthService: AuthService {
                 )
 
                 // Persist – unless the session ended while the request ran.
-                try await self.persistRefreshed(newTokens, proof: proof, for: orgId, generation: generation)
+                try await self.persistRefreshed(newTokens, proof: proof, config: config, generation: generation)
                 return newTokens
             }
         } catch AuthError.invalidGrant {
@@ -275,12 +291,15 @@ public actor OAuth2AuthService: AuthService {
     /// before a logout can bump the generation, and the storage serialises
     /// that logout's delete behind this write. The key id of `proof` is kept
     /// in the same write, so a sign-out never finds it stored afterwards.
+    /// Tokens that come too late are revoked: the sign-out only knew the ones
+    /// they replaced.
     private func persistRefreshed(
         _ tokens: OAuth2Tokens,
         proof: AttestationFields,
-        for orgId: String,
+        config: OAuth2Configuration,
         generation: Int
     ) async throws {
+        let orgId = config.organizationId
         let storage = self.storage
         let attestor = self.attestor
         try await self.serializedWrite {
@@ -288,6 +307,7 @@ public actor OAuth2AuthService: AuthService {
             // or sign-in queued before has already run by then.
             guard await self.generation(of: orgId) == generation else {
                 Self.logger.info("Token refresh finished after the session ended – result discarded.")
+                await self.revokeInBackground(tokens.refreshToken, config: config)
                 throw AuthError.notAuthenticated
             }
             try await storage.saveTokens(tokens, for: orgId)
@@ -368,11 +388,16 @@ public actor OAuth2AuthService: AuthService {
             try await storage.deleteTokens(for: orgId)
             return stored
         }
-        guard
-            let refreshToken,
-            let config = try? await configuration(),
-            let revocationUrl = config.revocationUrl
-        else { return }
+        guard let refreshToken else { return }
+        await self.revokeInBackground(refreshToken, config: try? configuration())
+    }
+
+    // MARK: - Private
+
+    /// Revokes `refreshToken` where the site announces an endpoint, without
+    /// making the caller wait for the network.
+    private func revokeInBackground(_ refreshToken: String?, config: OAuth2Configuration?) {
+        guard let refreshToken, let config, let revocationUrl = config.revocationUrl else { return }
         let urlSession = self.urlSession
         let appVersion = self.appVersion
         // Utility, not background: the system may hold background work back
@@ -387,8 +412,6 @@ public actor OAuth2AuthService: AuthService {
             )
         }
     }
-
-    // MARK: - Private
 
     /// Best-effort RFC 7009 token revoke. Returns silently on any error
     /// (network down, 404 = no endpoint, 5xx = server bug). 3-second

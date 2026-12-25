@@ -54,6 +54,38 @@ final class CoursesViewModelSemesterTests: XCTestCase {
         XCTAssertEqual(self.courseIds(viewModel), ["course-s1"])
     }
 
+    /// The sign-out has emptied the stores by the time the answer arrives.
+    func test_signOutDuringALoad_storesNothingAfterwards() async throws {
+        CannedServer.respond(Self.server)
+        CannedServer.hold("filter[semester]=s1")
+        let courses = MemoryCourses()
+        let viewModel = self.makeViewModel(courses: courses)
+        let load = Task { await viewModel.loadCourses() }
+        await CannedServer.waitForRequest(containing: "filter[semester]=s1")
+
+        SessionEpoch.shared.advance()
+        CannedServer.release("filter[semester]=s1")
+        await load.value
+
+        let stored = try await courses.all(forOrgId: self.orgId)
+        XCTAssertTrue(stored.isEmpty)
+    }
+
+    func test_signOutDuringTheColourSync_remembersNoCourse() async {
+        CannedServer.respond(Self.server)
+        CannedServer.hold("/course-memberships")
+        let viewModel = self.makeViewModel()
+        let load = Task { await viewModel.loadCourses() }
+        await CannedServer.waitForRequest(containing: "/course-memberships")
+
+        SessionEpoch.shared.advance()
+        CannedServer.release("/course-memberships")
+        await load.value
+
+        let remembered = UserDefaults.standard.dictionaryRepresentation().keys.filter { $0.hasPrefix("colorSync.") }
+        XCTAssertEqual(remembered, [])
+    }
+
     // MARK: - Fixtures
 
     private nonisolated static func server(_ request: URLRequest) -> CannedServer.Reply {
@@ -90,9 +122,9 @@ final class CoursesViewModelSemesterTests: XCTestCase {
         return []
     }
 
-    private func makeViewModel() -> CoursesViewModel {
+    private func makeViewModel(courses: MemoryCourses = MemoryCourses()) -> CoursesViewModel {
         CoursesViewModel(
-            courseRepository: MemoryCourses(),
+            courseRepository: courses,
             semesterRepository: MemorySemesters(),
             jsonApiClientFactory: CannedClientFactory.make(orgId: self.orgId),
             sessionStateRepository: StubSession(orgId: self.orgId)

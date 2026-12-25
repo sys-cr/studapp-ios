@@ -129,6 +129,10 @@ final class CoursesViewModel {
     /// previous semester never appear under the new label.
     private var loadGeneration = 0
 
+    /// The session this list belongs to. Nothing is stored once it ended:
+    /// the sign-out has emptied the stores by then.
+    private let session = SessionEpoch.shared.current
+
     /// Per-session memo of courseIds whose color-group we have already
     /// checked. The colour rarely changes, so once a course has been
     /// resolved we skip it – without this set, each cold-start and each
@@ -355,6 +359,7 @@ final class CoursesViewModel {
     ) async throws -> [Semester] {
         let resources = try await fetchAll(SemesterResource.self, at: "semesters", client: client)
         let semesters = resources.map { Semester.from(resource: $0, orgId: orgId) }
+        try SessionEpoch.shared.check(self.session)
         try await semesterRepository.upsertAll(semesters)
         self.availableSemesters = semesters.filter(\.visible)
         return semesters
@@ -397,6 +402,7 @@ final class CoursesViewModel {
         let courses = resources.map {
             Course.from(resource: $0, orgId: orgId, semesterId: activeId)
         }
+        try SessionEpoch.shared.check(self.session)
         try await courseRepository.replaceAllForSemester(activeId, orgId: orgId, with: courses)
         return courses
     }
@@ -466,6 +472,7 @@ final class CoursesViewModel {
                 ownMemberships, userId: currentUserId
             )
             for course in coursesToProbe {
+                try SessionEpoch.shared.check(self.session)
                 // The fetch succeeded – mark the course probed regardless
                 // of which branch `applyOwnColorGroup` takes below.
                 self.colorSyncedCourseIds.insert(course.id)

@@ -50,8 +50,8 @@ struct ProjectAttribution: Equatable {
         self.website.host() ?? ""
     }
 
-    /// The website with the `from=app` marker, used when the About screen
-    /// opens it in the browser. An external browser gets no other signal
+    /// The website with the `from=app` marker, used when the settings
+    /// open it in the browser. An external browser gets no other signal
     /// that the visit came from the app, so the site reads this parameter
     /// to show its voluntary donation prompt. In English, `lang=en` is added
     /// so the site shows the English prompt; German is the site default and
@@ -65,6 +65,11 @@ struct ProjectAttribution: Equatable {
         if english { items.append(URLQueryItem(name: "lang", value: "en")) }
         components.queryItems = (components.queryItems ?? []) + items
         return components.url ?? self.website
+    }
+
+    /// ``websiteFromApp(english:)`` for the language the app is shown in.
+    func websiteFromApp(in locale: Locale) -> URL {
+        self.websiteFromApp(english: locale.language.languageCode?.identifier == "en")
     }
 }
 

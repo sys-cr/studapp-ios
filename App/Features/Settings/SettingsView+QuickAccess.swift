@@ -6,10 +6,9 @@
 //  SPDX-FileCopyrightText: 2026 Bodo Steffen
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-//  The top of the settings: quick access to help and support – first the
-//  institution's service and IT help, then the app's help topics and the
-//  app's own support, then the institution's other links – and the four
-//  settings pages with a one-line summary each.
+//  The four settings pages with a one-line summary each, and below them the
+//  quick access: first the institution's tiles, the ones needed most often
+//  at the top, then the app's help topics, support and website.
 //
 //  The institution's support address is remote input and is validated by
 //  `SupportEmailSanitizer` before it reaches the composer; its links are
@@ -30,7 +29,6 @@ extension SettingsView {
             StudAppTileGrid {
                 self.institutionTiles
                 self.appTiles
-                self.linkTiles(self.hochschulLinks.filter { $0.type != .itHelp })
             }
             Text("feat.settings.support.footer")
                 .font(StudAppFont.caption)
@@ -39,9 +37,10 @@ extension SettingsView {
         }
     }
 
-    /// First row: who to ask about studies and IT – the institution's
-    /// support address and its IT help link.
+    /// The institution's links and its support address, by how often they
+    /// are likely to be needed.
     @ViewBuilder private var institutionTiles: some View {
+        self.linkTiles(ExternalLinkType.quickAccessBeforeSupport)
         if let orgSupportEmail {
             self.quickTile(
                 "feat.settings.quick.org_support",
@@ -54,10 +53,10 @@ extension SettingsView {
                 )
             }
         }
-        self.linkTiles(self.hochschulLinks.filter { $0.type == .itHelp })
+        self.linkTiles(ExternalLinkType.quickAccessAfterSupport)
     }
 
-    /// Second row: the app's help topics and its own support.
+    /// The app's help topics, its own support and its website.
     @ViewBuilder private var appTiles: some View {
         self.quickTile("feat.settings.quick.help", symbol: .systemImage("questionmark.circle"), id: "help") {
             self.showsHelpOverview = true
@@ -76,11 +75,20 @@ extension SettingsView {
                 subject: String(localized: "feat.settings.support.app.mail.subject")
             )
         }
+        // Carries the marker that lets the site show its donation prompt.
+        self.quickTile(
+            "feat.settings.quick.app_website",
+            a11yLabel: "feat.settings.quick.app_website.a11y",
+            symbol: .systemImage("safari"),
+            id: "app_website"
+        ) {
+            self.openExternalURL(ProjectAttribution.current.websiteFromApp(in: self.locale))
+        }
     }
 
-    /// The institution's own links (campus management, library …).
-    private func linkTiles(_ links: [ExternalLink]) -> some View {
-        ForEach(links) { (link: ExternalLink) in
+    /// The institution's own links of these types, in the order of `types`.
+    private func linkTiles(_ types: [ExternalLinkType]) -> some View {
+        ForEach(types.flatMap { type in self.hochschulLinks.filter { $0.type == type } }) { (link: ExternalLink) in
             self.quickTile(
                 link.displayLabelKey,
                 symbol: StudAppIconTileSource.systemImage(link.icon ?? link.type.defaultSymbolName),
@@ -224,6 +232,13 @@ extension ExternalLink {
 }
 
 extension ExternalLinkType {
+    /// Quick-access tiles above the institution's support: what students
+    /// open throughout the semester.
+    static let quickAccessBeforeSupport: [Self] = [.campusManagement, .library, .mensa]
+
+    /// Quick-access tiles below the institution's support.
+    static let quickAccessAfterSupport: [Self] = [.itHelp, .homepage, .privacyPolicy, .other]
+
     /// Localized default label, used when the org record omits one.
     var defaultLabelKey: LocalizedStringKey {
         switch self {

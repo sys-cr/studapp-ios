@@ -15,13 +15,6 @@ Ganz oben stehen dein Name aus Stud.IP, deine Hochschule, deine Mail-Adresse (we
 deine **Rolle** (etwa Studierende:r oder Lehrende:r). Die Rolle entscheidet, welche Funktionen du
 siehst, zum Beispiel die Teilnehmendenliste für Lehrende.
 
-## Schnellzugriff
-
-- **Hilfe & Anleitungen** – alle kurzen Hilfetexte der App an einem Ort.
-- **Hochschul-Support** – die Stelle deiner Hochschule für Fragen zu Veranstaltungen, Anmeldungen
-  und deinem Stud.IP-Zugang (wenn deine Hochschule eine Adresse hinterlegt hat).
-- **Links deiner Hochschule** – etwa das Campus-Management oder die Webseite.
-
 ## Einstellungen
 
 - **Erscheinungsbild** – Hell, Dunkel oder wie das iPhone; das **Farbschema** (Standard ist das
@@ -36,6 +29,18 @@ siehst, zum Beispiel die Teilnehmendenliste für Lehrende.
   **Berechtigungen** (Mitteilungen, Kamera) und die Datenschutzerklärung. Im App-Umschalter zeigt
   Stud.App ihre Inhalte immer unscharf.
 - **App-Sprache** – wie das iPhone oder wie in deinem Stud.IP-Profil (gilt ab dem nächsten Start).
+
+## Schnellzugriff
+
+Zuerst kommen die Kacheln deiner Hochschule, dann die von Stud.App:
+
+- **Links deiner Hochschule** – Campus-Management, Bibliothek, Mensa, IT-Hilfe und Webseite, soweit
+  deine Hochschule sie hinterlegt hat.
+- **Hochschul-Support** – die Stelle deiner Hochschule für Fragen zu Veranstaltungen, Anmeldungen
+  und deinem Stud.IP-Zugang (wenn deine Hochschule eine Adresse hinterlegt hat).
+- **Hilfe & Anleitungen** – alle kurzen Hilfetexte der App an einem Ort.
+- **Stud.App-Support** – Fragen und Fehler zur App selbst, per E-Mail.
+- **Stud.App-Website** – öffnet studapp2.de im Browser.
 
 ## Nutzungsstatistik
 
@@ -88,13 +93,6 @@ At the top: your name from Stud.IP, your university, your email address (if shar
 **role** (such as student or lecturer). The role decides which features you see, for example the
 participant list for lecturers.
 
-### Quick access
-
-- **Help & guides** – every short help text of the app in one place.
-- **University support** – your university's contact for questions about courses, enrolment and
-  your Stud.IP account (if your university provides an address).
-- **Your university's links** – such as campus management or the website.
-
 ### Settings
 
 - **Appearance** – light, dark or like the iPhone; the **colour scheme** (your university's by
@@ -108,6 +106,18 @@ participant list for lecturers.
   Spotlight; off = the app removes its entries), the state of the **permissions** (notifications,
   camera) and the privacy policy. Stud.App always blurs its content in the app switcher.
 - **App language** – like the iPhone or like your Stud.IP profile (takes effect on the next start).
+
+### Quick access
+
+Your university's tiles come first, then those of Stud.App:
+
+- **Your university's links** – campus management, library, cafeteria, IT help and website, as far as
+  your university provides them.
+- **University support** – your university's contact for questions about courses, enrolment and
+  your Stud.IP account (if your university provides an address).
+- **Help & guides** – every short help text of the app in one place.
+- **Stud.App support** – questions and problems with the app itself, by email.
+- **Stud.App website** – opens studapp2.de in the browser.
 
 ### Usage statistics
 

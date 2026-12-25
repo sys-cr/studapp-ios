@@ -80,8 +80,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 
 ### Geändert
 
-- Der Schnellzugriff in den Einstellungen nennt zuerst den Support und die
-  IT-Hilfe deiner Hochschule, dann die Hilfe und den Support von Stud.App.
+- Die Einstellungen beginnen mit den Seiten für Erscheinungsbild, Mitteilungen,
+  Privatsphäre und Sprache; der Schnellzugriff folgt darunter. Er zeigt zuerst
+  die Kacheln deiner Hochschule, etwa Campus-Management, Bibliothek und Support,
+  dann Hilfe, Support und die neue Kachel zur Website von Stud.App.
 - Die Profilkarte in den Einstellungen zeigt dein Profilbild aus Stud.IP statt
   deiner Initialen. Ohne eigenes Bild erscheint der Standard-Avatar von Stud.IP.
 - Der Abgleich der Ankündigungen prüft mit einer einzigen Anfrage, ob das
@@ -401,8 +403,10 @@ project follows [Semantic Versioning](https://semver.org/).
 
 #### Changed
 
-- The quick access in the settings lists the support and the IT help of your
-  university first, then the help and the support of Stud.App.
+- The settings start with the pages for appearance, notifications, privacy and
+  language; the quick access follows below. It shows the tiles of your university
+  first, such as campus management, library and support, then help, support and
+  the new tile for the website of Stud.App.
 - The profile card in the settings shows your Stud.IP profile picture instead
   of your initials. Without a picture of your own it is the Stud.IP default avatar.
 - The announcement sync checks with a single request whether the Stud.IP can

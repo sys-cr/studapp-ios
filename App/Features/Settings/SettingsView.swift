@@ -97,6 +97,9 @@ struct SettingsView: View {
     /// in the system browser / in-app web bridge.
     @Environment(\.openURL) var openExternalURL
 
+    /// App language, for the website's donation prompt.
+    @Environment(\.locale) var locale
+
     /// When non-`nil`, the sheet shows the share UI with the temp
     /// file. `Identifiable` wrapper so `.sheet(item:)` re-triggers per
     /// export.
@@ -176,8 +179,8 @@ struct SettingsView: View {
                 if let profileCard {
                     profileCard
                 }
-                self.quickAccessSection
                 self.settingsLinksSection
+                self.quickAccessSection
                 self.legalSection
                 self.accountSection
                 self.aboutSection

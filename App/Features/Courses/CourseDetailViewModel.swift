@@ -465,13 +465,13 @@ final class CourseDetailViewModel {
         var tutorIds: [String] = []
         let path = "courses/\(self.courseId)/memberships"
         let dozenten = try await client.collectPages(
-            CourseMembershipResource.self, at: path, filters: ["permission": "dozent"]
+            CourseMembershipResource.self, at: path, filters: ["permission": "dozent"], allowsPartial: true
         )
         for uid in dozenten.compactMap(\.userId) where dozentIds.contains(uid) == false {
             dozentIds.append(uid)
         }
         let tutoren = try await client.collectPages(
-            CourseMembershipResource.self, at: path, filters: ["permission": "tutor"]
+            CourseMembershipResource.self, at: path, filters: ["permission": "tutor"], allowsPartial: true
         )
         for uid in tutoren.compactMap(\.userId)
             where dozentIds.contains(uid) == false && tutorIds.contains(uid) == false {

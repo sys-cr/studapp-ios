@@ -63,14 +63,14 @@ public extension JsonApiClient {
             let items = document.data.items
             collected.append(contentsOf: items)
             offset += items.count
-            guard items.isEmpty == false else { break }
+            guard items.isEmpty == false else { return collected }
             if let total = document.pageTotal {
-                guard offset < total else { break }
+                guard offset < total else { return collected }
             } else if items.count < UserEventsCapability.pageLimit {
-                break
+                return collected
             }
         }
-        return collected
+        throw JsonApiError.incompletePaging
     }
 }
 

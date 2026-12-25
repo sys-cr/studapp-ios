@@ -415,6 +415,9 @@ public actor JsonApiClient {
     /// Like ``walkPages(_:at:filters:pageSize:handle:)``, but asks for the
     /// related resources in `includes` (`?include=…`) and hands each page's
     /// `included` compound resources to `handle` along with the page.
+    ///
+    /// Throws ``JsonApiError/incompletePaging`` after the last page it could
+    /// fetch when the server names a further one that must not be fetched.
     public func walkPages<R: JsonApiResource>(
         _ resource: R.Type,
         at path: String,
@@ -423,33 +426,33 @@ public actor JsonApiClient {
         pageSize: Int = 30,
         handle: ([R], [AnyJsonApiResource]) async -> Bool
     ) async throws {
-        var pages = PaginationGuard()
-        var nextURL: URL? = try self.buildPaginationURL(
+        let firstURL = try self.buildPaginationURL(
             path: path, filters: filters, includes: includes, pageSize: pageSize, sort: nil, fields: [:]
         )
-        while let url = nextURL, Task.isCancelled == false, pages.admit(url) {
+        var pages = PaginationGuard(first: firstURL)
+        var nextURL: URL? = firstURL
+        while let url = nextURL, Task.isCancelled == false {
             let doc = try await self.performRequest(resource, url: url, attemptedRefresh: false)
             guard await handle(doc.data.items, doc.included) else { return }
-            nextURL = doc.links?.next.flatMap { self.resolvePaginationLink($0) }
+            nextURL = try self.nextPage(doc.links?.next, admittedBy: &pages)
         }
     }
 
     /// Fetches pages starting at `firstURL` and yields their primary
-    /// resources until `links.next` runs out, the task is cancelled, or the
-    /// ``PaginationGuard`` stops a runaway or cycling chain.
+    /// resources until `links.next` runs out or the task is cancelled.
     private func yieldPages<R: JsonApiResource>(
         _ resource: R.Type,
         from firstURL: URL,
         into continuation: AsyncThrowingStream<R, Error>.Continuation
     ) async throws {
-        var pages = PaginationGuard()
+        var pages = PaginationGuard(first: firstURL)
         var nextURL: URL? = firstURL
-        while let url = nextURL, Task.isCancelled == false, pages.admit(url) {
+        while let url = nextURL, Task.isCancelled == false {
             let doc = try await self.performRequest(resource, url: url, attemptedRefresh: false)
             for item in doc.data.items {
                 continuation.yield(item)
             }
-            nextURL = doc.links?.next.flatMap { self.resolvePaginationLink($0) }
+            nextURL = try self.nextPage(doc.links?.next, admittedBy: &pages)
         }
     }
 
@@ -459,8 +462,12 @@ public actor JsonApiClient {
     ///
     /// Use this instead of `paginate(_:at:filters:includes:pageSize:)` when
     /// you need the related data that streaming cannot surface – e.g. a
-    /// course-membership's `user` → display name. Bounded by the same hard
-    /// page cap as `paginate` so a hostile `links.next` cannot loop forever.
+    /// course-membership's `user` → display name.
+    ///
+    /// The result is the whole collection, so callers may replace or prune
+    /// cached rows with it; a chain that ends too soon throws
+    /// ``JsonApiError/incompletePaging``. With `allowsPartial` it returns the
+    /// pages before that instead; such a result is for display only.
     public func fetchAllPages<R: JsonApiResource>(
         _ resource: R.Type,
         at path: String,
@@ -468,13 +475,13 @@ public actor JsonApiClient {
         includes: [String] = [],
         pageSize: Int = 30,
         sort: String? = nil,
-        fields: [String: [String]] = [:]
+        fields: [String: [String]] = [:],
+        allowsPartial: Bool = false
     ) async throws -> (resources: [R], included: [AnyJsonApiResource]) {
         var resources: [R] = []
         var included: [AnyJsonApiResource] = []
         var includedSeen: Set<String> = []
-        var pages = PaginationGuard()
-        var nextURL: URL? = try self.buildPaginationURL(
+        let firstURL = try self.buildPaginationURL(
             path: path,
             filters: filters,
             includes: includes,
@@ -482,16 +489,21 @@ public actor JsonApiClient {
             sort: sort,
             fields: fields
         )
+        var pages = PaginationGuard(first: firstURL)
+        var nextURL: URL? = firstURL
 
         while let url = nextURL {
             if Task.isCancelled { throw CancellationError() }
-            guard pages.admit(url) else { break }
             let doc = try await self.performRequest(resource, url: url, attemptedRefresh: false)
             resources.append(contentsOf: doc.data.items)
             for inc in doc.included where includedSeen.insert("\(inc.type):\(inc.id)").inserted {
                 included.append(inc)
             }
-            nextURL = doc.links?.next.flatMap { self.resolvePaginationLink($0) }
+            do {
+                nextURL = try self.nextPage(doc.links?.next, admittedBy: &pages)
+            } catch JsonApiError.incompletePaging where allowsPartial {
+                break
+            }
         }
         return (resources, included)
     }
@@ -897,6 +909,18 @@ public actor JsonApiClient {
         )
     }
 
+    /// The page after the one that carried `next`, `nil` at the end of the
+    /// collection. Throws when `next` names a page that must not be fetched:
+    /// the pages so far are not the whole collection then.
+    func nextPage(_ next: String?, admittedBy pages: inout PaginationGuard) throws -> URL? {
+        guard let next else { return nil }
+        guard let url = self.resolvePaginationLink(next), pages.admit(url) else {
+            self.logger.error("Paging ended early: the next page is refused")
+            throw JsonApiError.incompletePaging
+        }
+        return url
+    }
+
     /// The address of the next page, or `nil` when `next` leaves the site.
     ///
     /// Every request carries the bearer token, so a server-supplied link has
@@ -919,12 +943,30 @@ struct PaginationGuard {
     /// Hard cap on pages fetched in one walk.
     static let maxPages = 500
 
-    private var visited: Set<String> = []
+    private var visited: Set<String>
+
+    /// Starts a walk at `first`.
+    init(first: URL) {
+        self.visited = [first.absoluteString]
+    }
 
     /// `true` when `url` may be fetched; records it as visited.
     mutating func admit(_ url: URL) -> Bool {
         guard self.visited.count < Self.maxPages else { return false }
         return self.visited.insert(url.absoluteString).inserted
+    }
+}
+
+extension JsonApiError {
+    /// The server named a next page that must not be fetched: outside the
+    /// site, fetched before, or beyond ``PaginationGuard/maxPages``.
+    static let incompletePaging = JsonApiError(
+        status: -1, code: "incomplete_paging", title: "Paging ended early"
+    )
+
+    /// Lets `catch` name an error by value.
+    static func ~= (pattern: JsonApiError, error: any Error) -> Bool {
+        (error as? JsonApiError) == pattern
     }
 }
 

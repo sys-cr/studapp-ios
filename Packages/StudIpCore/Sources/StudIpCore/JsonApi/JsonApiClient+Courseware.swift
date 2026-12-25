@@ -36,9 +36,10 @@ public enum CoursewareTreeFetch: Sendable {
 
 public extension JsonApiClient {
     /// Readable units of a course with their root pages, sorted by `position`.
+    /// For display only: a chain of pages that ends too soon is not reported.
     func coursewareUnits(courseId: String) async throws -> [CoursewareUnit] {
         guard CoursewareIds.isValidCourseId(courseId) else { throw Self.invalidCoursewareId() }
-        var url: URL? = try Self.buildURL(
+        let firstURL = try Self.buildURL(
             base: self.baseURL,
             path: "courses/\(courseId)/courseware-units",
             filters: [:],
@@ -47,14 +48,15 @@ public extension JsonApiClient {
         )
         var primary: [[String: Any]] = []
         var included: [[String: Any]] = []
-        var pages = PaginationGuard()
-        while let current = url, pages.admit(current) {
+        var pages = PaginationGuard(first: firstURL)
+        var url: URL? = firstURL
+        while let current = url {
             try Task.checkCancellation()
             let answer = try await self.coursewareGet(current)
             let document = try Self.coursewareDocument(answer.body)
             primary += document.primary
             included += document.included
-            url = document.next.flatMap { self.resolvePaginationLink($0) }
+            url = try? self.nextPage(document.next, admittedBy: &pages)
         }
         return CoursewareDecoder.units(primary: primary, included: included)
     }
@@ -63,7 +65,7 @@ public extension JsonApiClient {
     /// ``CoursewareTreeFetch/notModified`` without decoding anything.
     func coursewareDescendants(rootId: String, etag: String?) async throws -> CoursewareTreeFetch {
         guard CoursewareIds.isValidNumeric(rootId) else { throw Self.invalidCoursewareId() }
-        var url: URL? = try Self.buildURL(
+        let firstURL = try Self.buildURL(
             base: self.baseURL,
             path: "courseware-structural-elements/\(rootId)/descendants",
             filters: [:],
@@ -71,10 +73,12 @@ public extension JsonApiClient {
             pageSize: CoursewareLimits.treePageSize
         )
         var raw: [[String: Any]] = []
-        var pages = PaginationGuard()
+        var pages = PaginationGuard(first: firstURL)
+        var url: URL? = firstURL
+        var hasMore = false
         var firstEtag: String?
         var pageCount = 0
-        while let current = url, pages.admit(current), raw.count <= CoursewareLimits.maxTreeNodes {
+        while let current = url, raw.count <= CoursewareLimits.maxTreeNodes {
             try Task.checkCancellation()
             let headers = pageCount == 0 ? etag.map { ["If-None-Match": $0] } ?? [:] : [:]
             let answer = try await self.coursewareGet(current, headers: headers, acceptsNotModified: pageCount == 0)
@@ -83,9 +87,10 @@ public extension JsonApiClient {
             pageCount += 1
             let document = try Self.coursewareDocument(answer.body)
             raw += document.primary
-            url = document.next.flatMap { self.resolvePaginationLink($0) }
+            hasMore = document.next != nil
+            url = try? self.nextPage(document.next, admittedBy: &pages)
         }
-        let isTruncated = raw.count > CoursewareLimits.maxTreeNodes || url != nil
+        let isTruncated = raw.count > CoursewareLimits.maxTreeNodes || hasMore
         let nodes = CoursewareDecoder.nodes(Array(raw.prefix(CoursewareLimits.maxTreeNodes)))
         // A validator of the first page says nothing about the later ones.
         return .fresh(

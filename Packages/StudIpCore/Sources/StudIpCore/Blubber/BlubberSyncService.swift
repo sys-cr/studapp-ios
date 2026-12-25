@@ -310,7 +310,8 @@ public actor BlubberSyncService {
             at: "blubber-threads",
             filters: ["search": query],
             pageSize: Self.listPageSize,
-            fields: ["blubber-threads": BlubberThreadResource.sparseFields]
+            fields: ["blubber-threads": BlubberThreadResource.sparseFields],
+            allowsPartial: true
         )
         return (page?.resources ?? []).map { BlubberThread.from($0, orgId: orgId, localVisitedAt: nil) }
     }

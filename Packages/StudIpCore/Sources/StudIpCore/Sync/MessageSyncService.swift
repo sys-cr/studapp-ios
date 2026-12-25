@@ -517,8 +517,8 @@ public actor MessageSyncService {
     }
 
     /// The rows of one mailbox route, newest pages first, the senders'
-    /// display names by user ID, and whether the walk ended early because a
-    /// page held nothing new.
+    /// display names by user ID, and whether the walk ended before the end of
+    /// the mailbox.
     private static func mailboxPages(
         at path: String,
         client: JsonApiClient,
@@ -539,20 +539,26 @@ public actor MessageSyncService {
             var newestFirst: Bool?
             // The sender comes as a relationship; its name only arrives
             // with `include=sender` in the compound document.
-            try await client.walkPages(
-                MessageResource.self, at: path, filters: filters, includes: ["sender"], pageSize: pageSize
-            ) { page, included in
-                resources.append(contentsOf: page)
-                senderNames.merge(Self.userNames(in: included)) { first, _ in first }
-                // Only a newest-first route may end early: on an ascending
-                // one the first page is the oldest mail and would stop the
-                // run before the new messages. The first page shows which.
-                if newestFirst == nil, let first = page.first, let last = page.last {
-                    newestFirst = first.mkdate >= last.mkdate
+            do {
+                try await client.walkPages(
+                    MessageResource.self, at: path, filters: filters, includes: ["sender"], pageSize: pageSize
+                ) { page, included in
+                    resources.append(contentsOf: page)
+                    senderNames.merge(Self.userNames(in: included)) { first, _ in first }
+                    // Only a newest-first route may end early: on an ascending
+                    // one the first page is the oldest mail and would stop the
+                    // run before the new messages. The first page shows which.
+                    if newestFirst == nil, let first = page.first, let last = page.last {
+                        newestFirst = first.mkdate >= last.mkdate
+                    }
+                    stoppedEarly = page.isEmpty == false && newestFirst == true
+                        && Self.pageIsSettled(page, known: known, now: now)
+                    return stoppedEarly == false
                 }
-                stoppedEarly = page.isEmpty == false && newestFirst == true
-                    && Self.pageIsSettled(page, known: known, now: now)
-                return stoppedEarly == false
+            } catch JsonApiError.incompletePaging {
+                // The rows are new mail all the same, only not the whole
+                // mailbox.
+                stoppedEarly = true
             }
             // A cancelled walk ends between two pages without an error; the
             // rows so far are not the whole mailbox.

@@ -18,7 +18,8 @@ public extension JsonApiClient {
                 CourseMembershipResource.self,
                 at: "courses/\(courseId)/memberships",
                 filters: ["permission": "dozent"],
-                includes: ["user"]
+                includes: ["user"],
+                allowsPartial: true
             )
         }
         let nameByUserId = JsonApiLecturerCommunicationRepository.userNameIndex(from: included)

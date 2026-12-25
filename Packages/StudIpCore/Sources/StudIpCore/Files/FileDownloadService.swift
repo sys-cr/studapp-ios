@@ -187,7 +187,7 @@ public actor FileDownloadService {
 
         await self.touchOpened(fileRef)
         await self.trackDownload(fileRef)
-        try? self.trimCache(forOrgId: fileRef.orgId)
+        try? self.trimCache(forOrgId: fileRef.orgId, keeping: fileRef.id)
         return destination
     }
 
@@ -536,6 +536,12 @@ public actor FileDownloadService {
     /// Errors deleting individual files are logged but not propagated –
     /// other files can still be cleaned up.
     public func trimCache(forOrgId orgId: String) throws {
+        try self.trimCache(forOrgId: orgId, keeping: nil)
+    }
+
+    /// The trim after a download: the file just fetched stays even when it
+    /// exceeds the limit on its own, because the caller is about to open it.
+    private func trimCache(forOrgId orgId: String, keeping fileRefId: String?) throws {
         let orgDir = self.orgDirectory(for: orgId)
         guard self.fileManager.fileExists(atPath: orgDir.path) else { return }
 
@@ -547,7 +553,10 @@ public actor FileDownloadService {
 
         // Step 2 – LRU-sorted (oldest access first), delete until below
         // the limit.
-        let sorted = entries.sorted { $0.lastAccess < $1.lastAccess }
+        let keptEntry = fileRefId.map { PathSanitizer.sanitizeName($0) }
+        let sorted = entries
+            .filter { $0.url.deletingLastPathComponent().lastPathComponent != keptEntry }
+            .sorted { $0.lastAccess < $1.lastAccess }
         var remaining = totalSize
         for entry in sorted where remaining > self.maxCacheSize {
             do {

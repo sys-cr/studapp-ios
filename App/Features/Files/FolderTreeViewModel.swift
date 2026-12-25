@@ -128,7 +128,17 @@ final class FolderTreeViewModel {
         }
         activeLoadTask = task
         await task.value
-        activeLoadTask = nil
+        if self.activeLoadTask == task { self.activeLoadTask = nil }
+    }
+
+    /// Loads with a request sent after this call. ``load()`` alone would
+    /// join a running load, whose answer may predate the caller's change.
+    private func loadAfterRunningLoad() async {
+        if let running = self.activeLoadTask {
+            await running.value
+            if self.activeLoadTask == running { self.activeLoadTask = nil }
+        }
+        await self.load()
     }
 
     private func performLoad() async {
@@ -404,7 +414,7 @@ final class FolderTreeViewModel {
             )
             // Reload: pulls the newly inserted FileRef from the cache
             // and runs a background API sync (analogous to pull-to-refresh).
-            await self.load()
+            await self.loadAfterRunningLoad()
             return true
         } catch let error as FileUploadService.UploadError {
             uploadErrorKey = mapUploadError(error)

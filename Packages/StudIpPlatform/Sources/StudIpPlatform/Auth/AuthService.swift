@@ -98,13 +98,18 @@ public protocol AuthService: Actor {
     func reportAccessRefused(orgId: String, reason: AccessRefusal, epoch: SessionEpoch.Token) async
 
     /// Logout flow:
-    /// 1. (Best-effort) token revoke at the server (RFC 7009)
-    /// 2. Delete tokens from storage
+    /// 1. Delete tokens from storage
+    /// 2. (Best-effort) token revoke at the server (RFC 7009), with the
+    ///    endpoint of the stored session – so call this before deleting it
     ///
     /// Org-scoped data in Core Data is cleared
     /// by the respective subsystems (see
     /// `PersistenceController.clearOrgData`).
     func logout(for orgId: String) async throws
+
+    /// ``logout(for:)`` for a sign-in that never became a session: the
+    /// revocation endpoint comes from `organization`.
+    func logout(organization: Organization) async throws
 }
 
 public extension AuthService {
@@ -112,6 +117,11 @@ public extension AuthService {
     /// as before.
     func authorize(organization: Organization, device _: DeviceIdentity) async throws -> OAuth2Tokens {
         try await self.authorize(organization: organization)
+    }
+
+    /// Services that revoke nothing (previews, test doubles) only delete.
+    func logout(organization: Organization) async throws {
+        try await self.logout(for: organization.id)
     }
 
     /// Services that do not track access refusals (previews, test doubles)

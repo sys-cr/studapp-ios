@@ -48,7 +48,7 @@ enum DSGVOExportFileWriter {
     private nonisolated static func writeSync(_ data: Data, filename: String) throws -> URL {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent(filename, isDirectory: false)
-        try data.write(to: url, options: [.atomic])
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
         return url
     }
 }

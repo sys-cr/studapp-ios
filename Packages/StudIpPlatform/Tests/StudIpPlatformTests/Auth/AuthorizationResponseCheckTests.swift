@@ -49,6 +49,33 @@
             )
         }
 
+        // MARK: - Cancellation
+
+        /// A task cancelled before the sign-in starts gets its answer at
+        /// once instead of waiting for a browser sheet that never opens.
+        func test_authorizeInACancelledTask_endsAsCancelled() async throws {
+            let configuration = try OAuth2Configuration(
+                organizationId: "test-org",
+                authorizeUrl: Self.authorizeUrl,
+                tokenUrl: Self.tokenUrl,
+                clientId: "test-client",
+                redirectUri: XCTUnwrap(URL(string: "de.studapp2.open:/oauth2/callback")),
+                scopes: ["api"]
+            )
+            let ended = self.expectation(description: "authorize returned")
+            let flow = Task {
+                withUnsafeCurrentTask { $0?.cancel() }
+                defer { ended.fulfill() }
+                return try await AppAuthBrowserSession().authorize(configuration: configuration, scopes: ["api"])
+            }
+
+            await self.fulfillment(of: [ended], timeout: 5)
+            do {
+                _ = try await flow.value
+                XCTFail("expected a cancellation")
+            } catch AuthError.userCancelled {}
+        }
+
         // MARK: - Code
 
         /// A response with a code yields the token request for that code.

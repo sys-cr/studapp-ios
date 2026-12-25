@@ -431,14 +431,6 @@ func yesNo(_ value: Bool) -> String {
 
 // MARK: - Formatting Helpers
 
-let dateFormatter: DateFormatter = {
-    let f = DateFormatter()
-    f.locale = Locale.autoupdatingCurrent
-    f.dateStyle = .medium
-    f.timeStyle = .none
-    return f
-}()
-
 let dateTimeFormatter: DateFormatter = {
     let f = DateFormatter()
     f.locale = Locale.autoupdatingCurrent
@@ -447,20 +439,8 @@ let dateTimeFormatter: DateFormatter = {
     return f
 }()
 
-func dateString(_ d: Date) -> String {
-    dateFormatter.string(from: d)
-}
-
 func dateTimeString(_ d: Date) -> String {
     dateTimeFormatter.string(from: d)
-}
-
-extension String {
-    func truncated(to limit: Int) -> String {
-        guard count > limit else { return self }
-        let prefix = self.prefix(limit)
-        return prefix + "…"
-    }
 }
 
 // swiftlint:enable line_length

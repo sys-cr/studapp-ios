@@ -152,17 +152,13 @@ enum ConnectionRequest {
         components.scheme = "mailto"
         components.path = recipient
         components.queryItems = [
-            URLQueryItem(name: "subject", value: host.isEmpty ? "Anbindung gewünscht" : "Anbindung gewünscht: \(host)"),
-            URLQueryItem(name: "body", value: """
-            Hallo Stud.App-Team,
-
-            ich würde die Stud.App gern mit meiner Stud.IP-Installation nutzen.
-
-            Adresse: \(host)
-            Hochschule:
-
-            Viele Grüße
-            """)
+            URLQueryItem(
+                name: "subject",
+                value: host.isEmpty
+                    ? String(localized: "connect.request.mail.subject")
+                    : String(localized: "connect.request.mail.subject \(host)")
+            ),
+            URLQueryItem(name: "body", value: String(localized: "connect.request.mail.body \(host)"))
         ]
         return components.url
     }

@@ -2860,6 +2860,60 @@
         }
       }
     },
+    "connect.request.mail.body %@" : {
+      "comment" : "Text of the prepared mail asking for the connection of a site; argument: its address",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hallo Stud.App-Team,\n\nich würde die Stud.App gern mit meiner Stud.IP-Installation nutzen.\n\nAdresse: %@\nHochschule:\n\nViele Grüße"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello Stud.App team,\n\nI would like to use the Stud.App with my Stud.IP installation.\n\nAddress: %@\nUniversity:\n\nKind regards"
+          }
+        }
+      }
+    },
+    "connect.request.mail.subject" : {
+      "comment" : "Subject of the prepared mail asking for the connection of a site, address unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anbindung gewünscht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection requested"
+          }
+        }
+      }
+    },
+    "connect.request.mail.subject %@" : {
+      "comment" : "Subject of the prepared mail asking for the connection of a site; argument: its address",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anbindung gewünscht: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection requested: %@"
+          }
+        }
+      }
+    },
     "connect.request.title" : {
       "comment" : "Connect screen: heading of the hint to ask for the connection of an instance without app-connect",
       "extractionState" : "manual",

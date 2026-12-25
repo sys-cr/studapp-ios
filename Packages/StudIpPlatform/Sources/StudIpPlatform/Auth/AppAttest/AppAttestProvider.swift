@@ -18,10 +18,11 @@ import Foundation
 
 /// Why App Attest failed, as far as the app acts on it.
 public enum AppAttestFailure: Error, Equatable, Sendable {
-    /// Apple's server could not be reached; try again later with the same
-    /// key and the same client data hash.
+    /// Apple's server or the system service does not answer right now; the
+    /// key may be fine. Try again later with the same key and the same
+    /// client data hash.
     case serverUnavailable
-    /// Anything else: the key is unusable, drop it and create a new one.
+    /// The key is unusable, drop it and create a new one.
     case keyUnusable
 }
 
@@ -81,8 +82,13 @@ public protocol AppAttestProvider: Sendable {
             }
         }
 
-        private static func failure(_ error: Error) -> AppAttestFailure {
-            (error as? DCError)?.code == .serverUnavailable ? .serverUnavailable : .keyUnusable
+        /// Only an error about the key itself condemns it: `invalidKey` and
+        /// `invalidInput`, the answers for a key the device does not have.
+        static func failure(_ error: Error) -> AppAttestFailure {
+            switch (error as? DCError)?.code {
+            case .invalidKey, .invalidInput: .keyUnusable
+            default: .serverUnavailable
+            }
         }
     }
 #endif

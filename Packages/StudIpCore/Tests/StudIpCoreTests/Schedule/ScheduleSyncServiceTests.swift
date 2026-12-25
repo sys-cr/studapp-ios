@@ -124,6 +124,31 @@ final class ScheduleSyncServiceTests: StudIpTestCase {
         XCTAssertNil(stale)
     }
 
+    // MARK: - Session
+
+    /// The answer of a request still in the air at sign-out belongs to the
+    /// previous account and must not be written after the wipe.
+    func test_syncSchedule_logoutDuringRequest_persistsNothing() async throws {
+        let epoch = SessionEpoch()
+        MockURLProtocol.handler = { req in
+            epoch.advance()
+            return (
+                MockURLProtocol.jsonApiResponse(url: req.url!, status: 200),
+                Data(Self.heterogeneousScheduleJson.utf8)
+            )
+        }
+        let slotRepo = InMemoryScheduleSlotRepository()
+        let service = self.makeService(slotRepo: slotRepo, epoch: epoch)
+
+        do {
+            _ = try await service.syncSchedule(forOrgId: Self.orgId, userId: Self.userId)
+            XCTFail("a stale run must not return the previous account's schedule")
+        } catch is CancellationError {}
+
+        let stored = try await slotRepo.all(forOrgId: Self.orgId)
+        XCTAssertTrue(stored.isEmpty)
+    }
+
     // MARK: - Semester selection
 
     func test_syncSchedule_requestsCurrentSemesterWithoutTimestamp() async throws {
@@ -181,7 +206,10 @@ final class ScheduleSyncServiceTests: StudIpTestCase {
         XCTAssertEqual(stored.map(\.id), ["current-1"], "Another semester must not replace the cached one")
     }
 
-    private func makeService(slotRepo: InMemoryScheduleSlotRepository) -> ScheduleSyncService {
+    private func makeService(
+        slotRepo: InMemoryScheduleSlotRepository,
+        epoch: SessionEpoch = SessionEpoch()
+    ) -> ScheduleSyncService {
         ScheduleSyncService(
             clientProvider: { _ in
                 JsonApiClient(
@@ -190,7 +218,8 @@ final class ScheduleSyncServiceTests: StudIpTestCase {
                     session: MockURLProtocol.makeSession()
                 )
             },
-            scheduleSlotRepository: slotRepo
+            scheduleSlotRepository: slotRepo,
+            sessionEpoch: epoch
         )
     }
 

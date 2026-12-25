@@ -18,7 +18,10 @@
 //
 //  A site without the block gets nothing, so the app does not talk to
 //  Apple for it. Without App Attest (simulator, unsupported device) or when
-//  it fails, the request goes out without a proof and the site decides.
+//  it fails, the request goes out without a proof and the site decides. The
+//  exception is a refresh at a site that enforces the proof while App Attest
+//  is unavailable for the moment: it is not sent, because the refusal would
+//  end the session.
 //
 
 import CryptoKit
@@ -55,12 +58,15 @@ public protocol DeviceAttesting: Sendable {
     /// The attestation of a pairing or a code exchange.
     func attestationFields(orgId: String, attestation: OrganizationAttestation?) async -> AttestationFields
     /// The proof of a refresh with `refreshToken`.
+    ///
+    /// - Throws: `AuthError.networkUnavailable` when the site enforces the
+    ///   proof and App Attest cannot make it right now.
     func refreshFields(
         orgId: String,
         clientId: String,
         refreshToken: String,
         attestation: OrganizationAttestation?
-    ) async -> AttestationFields
+    ) async throws -> AttestationFields
     /// The token endpoint accepted the request that carried `fields`.
     func accepted(_ fields: AttestationFields, orgId: String)
     /// Forgets the key of a site, at sign-out.
@@ -108,7 +114,9 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
             guard let challengeBytes = Base64Url.decode(challenge) else { return .none }
             let clientDataHash = Data(SHA256.hash(data: challengeBytes))
             let keyId = try await self.provider.generateKey()
-            let object = try await self.attest(keyId, clientDataHash: clientDataHash)
+            let object = try await self.retrying {
+                try await self.provider.attestKey(keyId, clientDataHash: clientDataHash)
+            }
             return AttestationFields(fields: [
                 .init(name: "attestation_format", value: "apple-appattest"),
                 .init(name: "attestation_challenge", value: challenge),
@@ -130,21 +138,25 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
         clientId: String,
         refreshToken: String,
         attestation: OrganizationAttestation?
-    ) async -> AttestationFields {
+    ) async throws -> AttestationFields {
         guard let attestation, self.provider.isSupported else { return .none }
         if let keyId = self.keys.keyId(for: orgId) {
             let time = Int(self.now().timeIntervalSince1970)
             let message = RefreshProofMessage.message(clientId: clientId, refreshToken: refreshToken, time: time)
+            let clientDataHash = Data(SHA256.hash(data: message))
             do {
-                let assertion = try await self.provider.generateAssertion(
-                    keyId,
-                    clientDataHash: Data(SHA256.hash(data: message))
-                )
+                let assertion = try await self.retrying {
+                    try await self.provider.generateAssertion(keyId, clientDataHash: clientDataHash)
+                }
                 return AttestationFields(fields: [
                     .init(name: "device_proof_format", value: "apple-appattest"),
                     .init(name: "device_proof_time", value: String(time)),
                     .init(name: "device_proof", value: Base64Url.encode(assertion))
                 ], attestedKeyId: nil)
+            } catch AppAttestFailure.serverUnavailable {
+                Self.logger.info("App Attest assertion unavailable, key kept")
+                guard attestation.mode == .observe else { throw AuthError.networkUnavailable }
+                return .none
             } catch {
                 // A restored backup or a reset Secure Enclave: the key is gone.
                 Self.logger.info("App Attest assertion failed, key dropped")
@@ -166,13 +178,13 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
         try? self.keys.deleteKeyId(for: orgId)
     }
 
-    /// `attestKey`, again with the same key and hash while Apple's server is
+    /// Runs `call` again, with the same key and hash, while App Attest is
     /// unavailable, as Apple asks.
-    private func attest(_ keyId: String, clientDataHash: Data) async throws -> Data {
+    private func retrying(_ call: () async throws -> Data) async throws -> Data {
         var delays = Self.retryDelays[...]
         while true {
             do {
-                return try await self.provider.attestKey(keyId, clientDataHash: clientDataHash)
+                return try await call()
             } catch AppAttestFailure.serverUnavailable {
                 guard let delay = delays.popFirst() else { throw AppAttestFailure.serverUnavailable }
                 await self.sleep(delay)

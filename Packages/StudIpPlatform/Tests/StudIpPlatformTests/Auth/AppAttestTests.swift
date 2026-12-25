@@ -13,6 +13,9 @@
 //
 
 import CryptoKit
+#if canImport(DeviceCheck)
+    import DeviceCheck
+#endif
 import StudIpCore
 @testable import StudIpPlatform
 import XCTest
@@ -144,7 +147,7 @@ final class AppAttestTests: XCTestCase {
     func test_refresh_withAKey_signsTheRefreshMessage() async throws {
         try self.keys.save("key-9", for: Self.orgId)
 
-        let fields = await self.attestor().refreshFields(
+        let fields = try await self.attestor().refreshFields(
             orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: Self.enforce
         )
 
@@ -156,17 +159,17 @@ final class AppAttestTests: XCTestCase {
         XCTAssertEqual(self.provider.assertedHashes, [Data(SHA256.hash(data: message))])
     }
 
-    func test_refresh_withoutAKey_attestsUnderObserveOnly() async {
-        let observed = await self.attestor().refreshFields(
+    func test_refresh_withoutAKey_attestsUnderObserveOnly() async throws {
+        let observed = try await self.attestor().refreshFields(
             orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: Self.observe
         )
         XCTAssertEqual(observed.attestedKeyId, "key-1")
 
-        let enforced = await self.attestor().refreshFields(
+        let enforced = try await self.attestor().refreshFields(
             orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: Self.enforce
         )
         XCTAssertEqual(enforced, .none)
-        let none = await self.attestor().refreshFields(
+        let none = try await self.attestor().refreshFields(
             orgId: Self.orgId,
             clientId: "7",
             refreshToken: "rt",
@@ -177,15 +180,56 @@ final class AppAttestTests: XCTestCase {
 
     func test_refresh_aLostKeyIsDropped() async throws {
         try self.keys.save("key-9", for: Self.orgId)
-        self.provider.assertionFails = true
+        self.provider.assertionFailures = [.keyUnusable]
 
-        let fields = await self.attestor().refreshFields(
+        let fields = try await self.attestor().refreshFields(
             orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: Self.observe
         )
 
         XCTAssertNil(self.keys.keyId(for: Self.orgId))
         XCTAssertEqual(fields.attestedKeyId, "key-1", "observe: a new key is attested instead")
     }
+
+    func test_refresh_retriesATemporaryFailure_withTheSameKey() async throws {
+        try self.keys.save("key-9", for: Self.orgId)
+        self.provider.assertionFailures = [.serverUnavailable, .serverUnavailable]
+
+        let fields = try await self.attestor().refreshFields(
+            orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: Self.enforce
+        )
+
+        XCTAssertEqual(fields.pairs.last?.1, Base64Url.encode(Data("assertion-key-9".utf8)))
+        XCTAssertEqual(self.keys.keyId(for: Self.orgId), "key-9")
+    }
+
+    func test_refresh_lastingTemporaryFailure_keepsTheKey_andWaitsOnlyWhereEnforced() async throws {
+        try self.keys.save("key-9", for: Self.orgId)
+        self.provider.assertionFailures = Array(repeating: .serverUnavailable, count: 3)
+        do {
+            _ = try await self.attestor().refreshFields(
+                orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: Self.enforce
+            )
+            XCTFail("a site that enforces the proof must not be asked without one")
+        } catch AuthError.networkUnavailable {}
+
+        self.provider.assertionFailures = Array(repeating: .serverUnavailable, count: 3)
+        let observed = try await self.attestor().refreshFields(
+            orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: Self.observe
+        )
+        XCTAssertEqual(observed, .none)
+        XCTAssertEqual(self.keys.keyId(for: Self.orgId), "key-9")
+        XCTAssertEqual(self.provider.generatedKeys, 0)
+    }
+
+    #if canImport(DeviceCheck)
+        func test_onlyErrorsAboutTheKey_makeItUnusable() {
+            XCTAssertEqual(DCAppAttestProvider.failure(DCError(.invalidKey)), .keyUnusable)
+            XCTAssertEqual(DCAppAttestProvider.failure(DCError(.invalidInput)), .keyUnusable)
+            XCTAssertEqual(DCAppAttestProvider.failure(DCError(.serverUnavailable)), .serverUnavailable)
+            XCTAssertEqual(DCAppAttestProvider.failure(DCError(.unknownSystemFailure)), .serverUnavailable)
+            XCTAssertEqual(DCAppAttestProvider.failure(URLError(.timedOut)), .serverUnavailable)
+        }
+    #endif
 
     // MARK: - Refusals
 
@@ -237,6 +281,44 @@ final class AppAttestTests: XCTestCase {
         XCTAssertEqual(form["attestation_format"], "apple-appattest")
         XCTAssertEqual(form["attestation_key_id"], "key-1")
         XCTAssertEqual(self.keys.keyId(for: Self.orgId), "key-1")
+    }
+
+    /// Signed out while the token request ran: the key id the sign-out
+    /// removed must not come back with the late answer.
+    func test_refreshFinishingAfterSignOut_storesNoKey() async throws {
+        let storage = InMemoryTokenStorage()
+        try await storage.saveTokens(Self.tokens, for: Self.orgId)
+        let config = try Self.configuration(attestation: Self.observe)
+        let arrived = DispatchSemaphore(value: 0)
+        let gate = DispatchSemaphore(value: 0)
+        AttestStubURLProtocol.beforeAnswer = {
+            arrived.signal()
+            gate.wait()
+        }
+        let service = OAuth2AuthService(
+            storage: storage,
+            urlSession: AttestStubURLProtocol.makeSession(),
+            attestor: self.attestor(),
+            configurationProvider: { _ in config }
+        )
+        AttestStubURLProtocol.answer(
+            status: 200,
+            body: #"{"access_token":"a2","refresh_token":"r2","expires_in":3600}"#
+        )
+
+        let refresh = Task { try await service.refresh(for: Self.orgId) }
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global().async {
+                arrived.wait()
+                continuation.resume()
+            }
+        }
+        try await service.logout(for: Self.orgId)
+        gate.signal()
+
+        let result = await refresh.result
+        XCTAssertThrowsError(try result.get())
+        XCTAssertNil(self.keys.keyId(for: Self.orgId))
     }
 
     func test_refresh_refusedForTheAppCheck_endsTheSessionWithTheReason() async throws {
@@ -344,7 +426,7 @@ final class MockAppAttestProvider: AppAttestProvider, @unchecked Sendable {
     private let lock = NSLock()
     var supported = true
     var attestFailures: [AppAttestFailure] = []
-    var assertionFails = false
+    var assertionFailures: [AppAttestFailure] = []
     private(set) var generatedKeys = 0
     private(set) var attestedHashes: [Data] = []
     private(set) var assertedHashes: [Data] = []
@@ -372,7 +454,7 @@ final class MockAppAttestProvider: AppAttestProvider, @unchecked Sendable {
 
     func generateAssertion(_ keyId: String, clientDataHash: Data) async throws -> Data {
         try self.lock.withLock {
-            if self.assertionFails { throw AppAttestFailure.keyUnusable }
+            if self.assertionFailures.isEmpty == false { throw self.assertionFailures.removeFirst() }
             self.assertedHashes.append(clientDataHash)
             return Data("assertion-\(keyId)".utf8)
         }
@@ -401,8 +483,11 @@ private final class AttestStubURLProtocol: URLProtocol {
     nonisolated(unsafe) static var status = 200
     nonisolated(unsafe) static var body = ""
     nonisolated(unsafe) static var lastForm: [String: String]?
+    /// Runs before the answer goes out; blocks it while a test wants that.
+    nonisolated(unsafe) static var beforeAnswer: (@Sendable () -> Void)?
 
     static func reset() {
+        self.beforeAnswer = nil
         self.status = 200
         self.body = ""
         self.lastForm = nil
@@ -429,6 +514,7 @@ private final class AttestStubURLProtocol: URLProtocol {
 
     override func startLoading() {
         Self.lastForm = Self.form(of: self.request)
+        Self.beforeAnswer?()
         let response = HTTPURLResponse(
             url: self.request.url!, statusCode: Self.status, httpVersion: "HTTP/1.1",
             headerFields: ["Content-Type": "application/json"]

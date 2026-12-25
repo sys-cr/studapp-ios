@@ -57,11 +57,17 @@
         private let lock = NSLock()
         private var continuation: CheckedContinuation<OAuth2Tokens, Error>?
         private var finished = false
+        /// The result of a flow that ended before its continuation was
+        /// attached: a task cancelled before it started.
+        private var earlyResult: Result<OAuth2Tokens, Error>?
 
         func attach(_ continuation: CheckedContinuation<OAuth2Tokens, Error>) {
             self.lock.lock()
-            self.continuation = continuation
+            let result = self.earlyResult
+            self.earlyResult = nil
+            if result == nil { self.continuation = continuation }
             self.lock.unlock()
+            if let result { continuation.resume(with: result) }
         }
 
         /// `true` once the flow was resumed – by a result or by the caller's
@@ -75,21 +81,21 @@
         }
 
         func resume(throwing error: Error) {
-            self.lock.lock()
-            let cont = self.continuation
-            self.continuation = nil
-            self.finished = true
-            self.lock.unlock()
-            cont?.resume(throwing: error)
+            self.resume(with: .failure(error))
         }
 
         func resume(returning value: OAuth2Tokens) {
+            self.resume(with: .success(value))
+        }
+
+        private func resume(with result: Result<OAuth2Tokens, Error>) {
             self.lock.lock()
             let cont = self.continuation
             self.continuation = nil
+            if cont == nil, self.finished == false { self.earlyResult = result }
             self.finished = true
             self.lock.unlock()
-            cont?.resume(returning: value)
+            cont?.resume(with: result)
         }
     }
 

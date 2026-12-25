@@ -107,20 +107,21 @@ final class SessionTeardownServiceTests: XCTestCase {
         XCTAssertEqual(recorder.steps, Self.logoutSteps)
     }
 
-    func test_hardResetPurgesTenantCacheBeforeLogout() async {
+    /// The revoke reads its endpoint from the session, which goes with the
+    /// wipe: it runs before, and every later step keeps the organisation.
+    func test_hardReset_revokesBeforeTheWipe_andRunsEveryLogoutStep() async throws {
         let recorder = Recorder()
         await self.makeService(orgId: "org", recorder: recorder).hardReset()
-        XCTAssertEqual(recorder.steps, [
-            "endSession",
-            "resetSyncServices",
-            "currentOrgId",
+
+        let wipe = try XCTUnwrap(Self.logoutSteps.firstIndex(of: "wipeTenantStore:org"))
+        XCTAssertEqual(recorder.steps, Self.logoutSteps[..<wipe] + [
             "wipeTenantStore:org",
             "purgeFileCache:org",
             "deleteCalendarKey:org",
             "clearWidgetCache",
             // Only here: a sign-out keeps what the person confirmed.
             "clearConfirmedNotices"
-        ] + Self.logoutSteps)
+        ] + Self.logoutSteps[wipe...])
     }
 
     // MARK: - Unfinished purges

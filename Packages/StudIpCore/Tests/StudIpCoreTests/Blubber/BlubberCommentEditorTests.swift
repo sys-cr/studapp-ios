@@ -13,11 +13,13 @@ final class BlubberCommentEditorTests: StudIpTestCase {
     private let baseURL = URL(string: "https://hs.example/jsonapi.php/v1/")!
     private var comments: InMemoryBlubberCommentRepository!
     private var editor: BlubberCommentEditor!
+    private var epoch: SessionEpoch!
 
     override func setUp() {
         super.setUp()
         MockURLProtocol.reset()
         self.comments = InMemoryBlubberCommentRepository()
+        self.epoch = SessionEpoch()
         let base = self.baseURL
         self.editor = BlubberCommentEditor(
             clientProvider: { _ in JsonApiClient(
@@ -26,7 +28,8 @@ final class BlubberCommentEditorTests: StudIpTestCase {
                 session: MockURLProtocol.makeSession()
             ) },
             commentRepository: self.comments,
-            now: { F.now }
+            now: { F.now },
+            sessionEpoch: self.epoch
         )
     }
 
@@ -103,5 +106,26 @@ final class BlubberCommentEditorTests: StudIpTestCase {
         } catch {}
         let stored = try await self.comments.all(threadId: F.threadId, orgId: F.orgId)
         XCTAssertEqual(stored, [original])
+    }
+
+    /// A request that fails after the sign-out must not put the previous
+    /// account's comment back behind the wipe.
+    func test_editAndDelete_failingAfterLogout_restoreNothing() async throws {
+        let original = F.comment("c1", mkdate: F.at(600), author: F.me, body: "alt")
+        let comments = try XCTUnwrap(self.comments)
+        let epoch = try XCTUnwrap(self.epoch)
+        MockURLProtocol.handler = { req in
+            epoch.advance()
+            return (MockURLProtocol.jsonApiResponse(url: req.url!, status: 403), Data())
+        }
+
+        try await comments.upsertAll([original])
+        try? await self.editor.edit(original, content: "neu")
+        let afterEdit = try await comments.all(threadId: F.threadId, orgId: F.orgId)
+        XCTAssertEqual(afterEdit.map(\.bodyPlain), ["neu"], "the rollback must not write")
+
+        try? await self.editor.delete(original)
+        let afterDelete = try await comments.all(threadId: F.threadId, orgId: F.orgId)
+        XCTAssertTrue(afterDelete.isEmpty)
     }
 }

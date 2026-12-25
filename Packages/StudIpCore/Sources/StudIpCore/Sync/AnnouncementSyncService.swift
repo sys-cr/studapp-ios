@@ -498,7 +498,8 @@ public actor AnnouncementSyncService {
     ///   returns empty **without** flagging a failure, so a missing global
     ///   feed never blocks the delta watermark. Used for the optional
     ///   `studip/news` global branch, which not every Stud.IP install /
-    ///   permission level serves.
+    ///   permission level serves, and for the courses: one that refuses
+    ///   its news would refuse them on every run.
     private func pullAnnouncements(
         from path: String,
         seminarId: String?,
@@ -597,7 +598,8 @@ public actor AnnouncementSyncService {
                         seminarId: courseId,
                         client: client,
                         orgId: orgId,
-                        filters: filters
+                        filters: filters,
+                        toleratesAbsence: true
                     )
                 }
             }

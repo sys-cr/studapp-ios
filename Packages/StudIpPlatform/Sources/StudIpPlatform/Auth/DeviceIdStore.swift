@@ -28,30 +28,22 @@ public protocol DeviceIdStore: Sendable {
 /// account = site id, readable after the first unlock, never synced.
 public final class KeychainDeviceIdStore: DeviceIdStore, @unchecked Sendable {
     private static let service = "de.studapp2.open.device-id"
-    private let accessGroup: String?
+    private let item: KeychainOrgValue
     private let lock = NSLock()
 
     /// - Parameter accessGroup: the app-private group in production; `nil`
     ///   keeps the process's default group.
     public init(accessGroup: String? = nil) {
-        self.accessGroup = accessGroup
+        self.item = KeychainOrgValue(service: Self.service, accessGroup: accessGroup)
     }
 
     /// Reads the site's id, or creates and stores a new random one.
     public func deviceId(for orgId: String) throws -> String {
         self.lock.lock()
         defer { self.lock.unlock() }
-        if let existing = self.load(orgId) { return existing }
+        if let existing = self.item.load(orgId), UUID(uuidString: existing) != nil { return existing }
         let created = UUID().uuidString.lowercased()
-        var item = self.query(orgId)
-        item[kSecValueData as String] = Data(created.utf8)
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        var status = SecItemAdd(item as CFDictionary, nil)
-        if status == errSecMissingEntitlement, self.accessGroup != nil {
-            item[kSecAttrAccessGroup as String] = nil
-            status = SecItemAdd(item as CFDictionary, nil)
-        }
-        guard status == errSecSuccess else { throw DeviceIdStoreError.unhandledStatus(status) }
+        try self.item.add(created, for: orgId)
         return created
     }
 
@@ -59,39 +51,7 @@ public final class KeychainDeviceIdStore: DeviceIdStore, @unchecked Sendable {
     public func deleteDeviceId(for orgId: String) throws {
         self.lock.lock()
         defer { self.lock.unlock() }
-        var query = self.query(orgId)
-        query[kSecAttrAccessGroup as String] = nil
-        let status = SecItemDelete(query as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw DeviceIdStoreError.unhandledStatus(status)
-        }
-    }
-
-    private func load(_ orgId: String) -> String? {
-        var query = self.query(orgId)
-        // Any group the app can read, so a fallback write is found again.
-        query[kSecAttrAccessGroup as String] = nil
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data,
-              let value = String(data: data, encoding: .utf8),
-              UUID(uuidString: value) != nil
-        else { return nil }
-        return value
-    }
-
-    private func query(_ orgId: String) -> [String: Any] {
-        var query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: orgId
-        ]
-        if let accessGroup = self.accessGroup {
-            query[kSecAttrAccessGroup as String] = accessGroup
-        }
-        return query
+        try self.item.delete(orgId)
     }
 }
 

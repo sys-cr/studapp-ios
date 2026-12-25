@@ -222,7 +222,7 @@ final class AppDependencies {
     /// (no file name on the lock screen).
     let notificationDispatcher: NotificationDispatcher
 
-    /// `BGTaskScheduler` wiring for `StudIpSync`. Registered in
+    /// `BGTaskScheduler` wiring for the background sync. Registered in
     /// `StudAppApp.init`; the next refresh is submitted after sign-in and
     /// whenever the scene enters the background.
     let backgroundSyncService: BackgroundSyncService

@@ -7,7 +7,7 @@
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
 //  iOS `BGTaskScheduler` wiring + watchdog + notification pipeline for
-//  ``StudIpSync`` background refresh.
+//  background refresh.
 //
 //  Architecture:
 //    - No own server push – we use `BGAppRefreshTask`, which iOS

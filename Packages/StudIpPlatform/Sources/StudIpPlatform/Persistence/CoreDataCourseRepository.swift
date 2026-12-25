@@ -198,14 +198,7 @@ public actor CoreDataCourseRepository: CourseRepository {
         id: String,
         orgId: String
     ) -> NSFetchRequest<NSManagedObject> {
-        let request = NSFetchRequest<NSManagedObject>(entityName: "CDCourse")
-        request.predicate = NSPredicate(
-            format: "id == %@ AND orgId == %@",
-            id,
-            orgId
-        )
-        request.fetchLimit = 1
-        return request
+        PersistenceController.rowRequest("CDCourse", id: id, orgId: orgId)
     }
 
     private static func membershipRequest(
@@ -235,14 +228,7 @@ public actor CoreDataCourseRepository: CourseRepository {
         orgId: String,
         in context: NSManagedObjectContext
     ) throws -> NSManagedObject {
-        let request = self.fetchRequest(id: id, orgId: orgId)
-        if let existing = try context.fetch(request).first {
-            return existing
-        }
-        return NSEntityDescription.insertNewObject(
-            forEntityName: "CDCourse",
-            into: context
-        )
+        try PersistenceController.findOrCreate("CDCourse", id: id, orgId: orgId, in: context)
     }
 
     private static let titleAscending = NSSortDescriptor(

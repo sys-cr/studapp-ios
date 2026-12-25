@@ -107,13 +107,7 @@ public actor CoreDataFolderRepository: FolderRepository {
 
     /// Deletes all cached folders of the organization.
     public func deleteAll(forOrgId orgId: String) async throws {
-        try await self.controller.perform { context in
-            let request = NSFetchRequest<NSManagedObject>(entityName: "CDFolder")
-            request.predicate = NSPredicate(format: "orgId == %@", orgId)
-            for entity in try context.fetch(request) {
-                context.delete(entity)
-            }
-        }
+        try await self.controller.deleteRows("CDFolder", forOrgId: orgId)
     }
 
     /// Deletes the range's folders missing from `keepingIds` in one save
@@ -152,14 +146,7 @@ public actor CoreDataFolderRepository: FolderRepository {
         id: String,
         orgId: String
     ) -> NSFetchRequest<NSManagedObject> {
-        let request = NSFetchRequest<NSManagedObject>(entityName: "CDFolder")
-        request.predicate = NSPredicate(
-            format: "id == %@ AND orgId == %@",
-            id,
-            orgId
-        )
-        request.fetchLimit = 1
-        return request
+        PersistenceController.rowRequest("CDFolder", id: id, orgId: orgId)
     }
 
     private static func findOrCreate(
@@ -167,14 +154,7 @@ public actor CoreDataFolderRepository: FolderRepository {
         orgId: String,
         in context: NSManagedObjectContext
     ) throws -> NSManagedObject {
-        let request = self.fetchRequest(id: id, orgId: orgId)
-        if let existing = try context.fetch(request).first {
-            return existing
-        }
-        return NSEntityDescription.insertNewObject(
-            forEntityName: "CDFolder",
-            into: context
-        )
+        try PersistenceController.findOrCreate("CDFolder", id: id, orgId: orgId, in: context)
     }
 
     private static func apply(_ folder: Folder, to entity: NSManagedObject) {

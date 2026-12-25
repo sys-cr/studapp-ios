@@ -64,13 +64,7 @@ public actor CoreDataSyncOperationRepository: SyncOperationRepository {
 
     /// Deletes all sync states of the organization.
     public func deleteAll(forOrgId orgId: String) async throws {
-        try await self.controller.perform { context in
-            let request = NSFetchRequest<NSManagedObject>(entityName: "CDSyncOperation")
-            request.predicate = NSPredicate(format: "orgId == %@", orgId)
-            for entity in try context.fetch(request) {
-                context.delete(entity)
-            }
-        }
+        try await self.controller.deleteRows("CDSyncOperation", forOrgId: orgId)
     }
 
     // MARK: - Mapping

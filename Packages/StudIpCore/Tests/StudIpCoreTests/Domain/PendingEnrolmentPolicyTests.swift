@@ -93,7 +93,7 @@ final class PendingEnrolmentPolicyTests: StudIpTestCase {
         XCTAssertEqual(PendingEnrolmentPolicy.due(in: list, now: Self.now).map(\.courseId), ["a"])
     }
 
-    // MARK: - removing and marking
+    // MARK: - removing
 
     func test_removing_dropsOnlyTheNamedCourses() {
         let list = [self.enrolment("a"), self.enrolment("b"), self.enrolment("c")]
@@ -101,14 +101,5 @@ final class PendingEnrolmentPolicyTests: StudIpTestCase {
         let remaining = PendingEnrolmentPolicy.removing(courseIds: ["a", "c"], from: list)
 
         XCTAssertEqual(remaining.map(\.courseId), ["b"])
-    }
-
-    func test_marking_stampsOnlyTheNamedCourses() {
-        let list = [self.enrolment("a"), self.enrolment("b")]
-
-        let marked = PendingEnrolmentPolicy.marking(courseIds: ["a"], checkedAt: Self.now, in: list)
-
-        XCTAssertEqual(marked.first { $0.courseId == "a" }?.lastCheckedAt, Self.now)
-        XCTAssertNil(marked.first { $0.courseId == "b" }?.lastCheckedAt)
     }
 }

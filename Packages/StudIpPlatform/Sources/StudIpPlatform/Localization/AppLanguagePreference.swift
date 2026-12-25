@@ -84,7 +84,7 @@ public enum AppLanguagePreference {
 
     /// The opt-in toggle. `false` (default) ⇒ app respects the iOS
     /// system language; `true` ⇒ app uses
-    /// ``resolvedStudIpLanguage`` on next launch.
+    /// the language under ``resolvedKey`` on next launch.
     public static let followKey = "settings.followStudIpLanguage"
 
     /// Last-known Stud.IP `preferred-language` mapped to BCP-47
@@ -107,15 +107,6 @@ public enum AppLanguagePreference {
     public static var followStudIpLanguage: Bool {
         get { UserDefaults.standard.bool(forKey: self.followKey) }
         set { UserDefaults.standard.set(newValue, forKey: self.followKey) }
-    }
-
-    /// Last-known BCP-47 language stored for this Stud.IP account
-    /// (`de` / `en` / empty). Set by ``storeStudIpLanguage(_:)``
-    /// from the profile sync; read by `applyOnLaunch()` and by
-    /// `SettingsView` for the explanatory subtitle.
-    public static var resolvedStudIpLanguage: String? {
-        let value = UserDefaults.standard.string(forKey: self.resolvedKey) ?? ""
-        return value.isEmpty ? nil : value
     }
 
     /// Stores the Stud.IP locale (`de_DE`, `en_GB`, …) after mapping it

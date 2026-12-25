@@ -83,8 +83,8 @@ public struct Meal: Hashable, Sendable, Identifiable, Codable {
     /// false for cafe goods – bread rolls, cake, pastries, snacks.
     ///
     /// Decided on the serving counter the dish belongs to (``category``), not
-    /// on its price. One canteen runs its lunch over PASTA & FRIENDS,
-    /// FLEISCH & MEER, VEGGIE & VEGAN, EVERGREENS, QUERBEET and SÜSSE ECKE,
+    /// on its price. One canteen runs its lunch over PASTA & MEHR,
+    /// FISCH & FLEISCH, GRÜN & VEGAN, KLASSIKER, TAGESTELLER and SÜSSE ECKE,
     /// and its cafe goods over Brötchen, Kuchen und Gebäck, Snacks, Bagels,
     /// Laugengebäck and Croissants – the counter says what a thing is, the
     /// price only correlates.

@@ -40,7 +40,7 @@ final class OpenMensaDecoderTests: StudIpTestCase {
         // Real observation: `"pupils": null` at one canteen; `others`
         // absent entirely; integer price for `students`.
         let meals = try OpenMensaDecoder.decodeMeals(from: self.data("""
-        [{"id":1,"name":"Eintopf","category":"FRIENDS","notes":[],
+        [{"id":1,"name":"Eintopf","category":"MEHR","notes":[],
           "prices":{"students":2,"employees":3.8,"pupils":null}}]
         """))
         let prices = meals[0].prices
@@ -155,7 +155,7 @@ final class OpenMensaDecoderTests: StudIpTestCase {
 
     func test_openmensa_decode_canteen_emptyCity_isNil() throws {
         let canteen = try OpenMensaDecoder.decodeCanteen(from: self.data("""
-        {"id":7,"name":"Contine","city":""}
+        {"id":7,"name":"Mensa am Park","city":""}
         """))
         XCTAssertNil(canteen.city)
     }

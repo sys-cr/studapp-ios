@@ -49,15 +49,15 @@ final class ExternalLinkSanitizerTests: StudIpTestCase {
     // MARK: - Base safety (mensa link to a foreign Studierendenwerk page)
 
     func test_linkSanitizer_isSafe_allowsForeignHttpsForMensaLink() {
-        let url = URL.assert("https://www.studentenwerk-rostock.de/mensa")
+        let url = URL.assert("https://www.studierendenwerk.example.org/mensa")
         // A mensa link target legitimately lives on a foreign domain.
         XCTAssertTrue(ExternalLinkSanitizer.isSafe(url))
         XCTAssertFalse(ExternalLinkSanitizer.isAllowed(url, forOrgHost: self.orgHost))
     }
 
     func test_linkSanitizer_isSafe_rejectsHttpAndCredentials() {
-        XCTAssertFalse(ExternalLinkSanitizer.isSafe(URL.assert("http://studentenwerk-rostock.de/")))
-        XCTAssertFalse(ExternalLinkSanitizer.isSafe(URL.assert("https://u:p@studentenwerk-rostock.de/")))
+        XCTAssertFalse(ExternalLinkSanitizer.isSafe(URL.assert("http://studierendenwerk.example.org/")))
+        XCTAssertFalse(ExternalLinkSanitizer.isSafe(URL.assert("https://u:p@studierendenwerk.example.org/")))
     }
 
     // MARK: - Filtering + mensa suppression

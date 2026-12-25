@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   StudApp.entitlements – main app
-  Bundle ID: de.studapp2.open
+  Bundle ID: $(STUDAPP_BUNDLE_ID)
 
   Capability bindings:
     App Groups        shared with the widget and File Provider extensions
@@ -12,7 +12,7 @@
                       (build setting APP_ATTEST_ENVIRONMENT)
 
   Apple Developer Portal prerequisite:
-    - App Group `group.de.studapp2.open` provisioned
+    - App Group `$(STUDAPP_APP_GROUP)` (Config/Signing.xcconfig) provisioned
     - Keychain access group active in the provisioning profile
     - Capability App Attest for the App ID
 -->
@@ -25,7 +25,7 @@
          location (Application Support). -->
     <key>com.apple.security.application-groups</key>
     <array>
-        <string>group.de.studapp2.open</string>
+        <string>$(STUDAPP_APP_GROUP)</string>
     </array>
 
     <!-- Keychain sharing between targets. AppIdentifierPrefix is

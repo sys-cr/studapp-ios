@@ -87,8 +87,9 @@ Die App behandelt diese Werte als Eingabe, nicht als Wahrheit:
 
 ## Dokumentation
 
-Was Anwenderinnen und Anwender sehen, wird in `CHANGELOG.md` unter *Unreleased*
-vermerkt. Geänderte Funktionen ziehen das Anwender-Handbuch nach
+Was Anwenderinnen und Anwender sehen, wird in `CHANGELOG.md` oben unter der
+nächsten Version vermerkt; fehlt der Abschnitt, lege ihn als *Unveröffentlicht*
+an. Geänderte Funktionen ziehen das Anwender-Handbuch nach
 (`docs/user/`), geänderter Aufbau oder Build die Dateien unter
 `docs/dev/`. Der DocC-Build läuft ohne Warnungen – ein Link auf ein
 Symbol, das es nicht gibt, lässt ihn scheitern.
@@ -191,7 +192,8 @@ app treats those values as input, not as truth:
 
 ### Documentation
 
-User-visible changes are recorded in `CHANGELOG.md` under *Unreleased*. Changes
+User-visible changes are recorded at the top of `CHANGELOG.md` under the next
+version; if the section is missing, add it as *Unreleased*. Changes
 to features update the user guide (`docs/user/`); changes to
 setup, build or architecture update `docs/dev/`. The DocC build
 stays free of warnings – a link to a symbol that does not exist fails it.

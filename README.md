@@ -21,7 +21,8 @@ entscheidet die jeweilige Hochschule.
 
 ## Voraussetzungen
 
-- Xcode 16 (Swift 5.9), iOS 17 oder neuer
+- Xcode 26 oder neuer (geprüft mit Xcode 27)
+- Simulator oder Gerät mit iOS 17 oder neuer
 - Eine Stud.IP-Instanz (6.0 oder neuer) mit aktiviertem `app-connect`
 
 ## Bauen und testen
@@ -32,8 +33,8 @@ open Stud.App.xcodeproj         # Schema StudApp-Dev, Simulator ab iOS 17, ⌘R
 ./scripts/check.sh              # alle Prüfungen und Tests
 ```
 
-Für ein echtes Gerät wählst du in Xcode dein eigenes Entwicklerteam aus; das
-Projekt bringt keines mit. Einzelheiten:
+Für ein echtes Gerät trägst du dein Entwicklerteam und eigene Kennungen in eine
+lokale Datei ein; das Projekt bringt kein Team mit. Einzelheiten:
 [`docs/install`](docs/install/README.md).
 
 ## Aufbau
@@ -47,7 +48,7 @@ Packages/
 Extensions/     Widgets, File-Provider
 Config/         Info.plist-Dateien und Entitlements
 docs/           Anwender-, Installations-, Entwickler- und Betreiberdokumentation
-legal/          Schriftlizenz
+legal/          Lizenztexte eingebundener Komponenten
 ```
 
 ## Dokumentation
@@ -121,7 +122,8 @@ system search. The set of features depends on what your university enables.
 
 ### Requirements
 
-- Xcode 16 (Swift 5.9), iOS 17 or later
+- Xcode 26 or later (tested with Xcode 27)
+- Simulator or device with iOS 17 or later
 - A Stud.IP instance (6.0 or later) with `app-connect` enabled
 
 ### Build and test
@@ -132,8 +134,8 @@ open Stud.App.xcodeproj         # scheme StudApp-Dev, iOS 17+ simulator, ⌘R
 ./scripts/check.sh              # every check and test
 ```
 
-For a real device, select your own development team in Xcode; the project
-ships without one. Details: [`docs/install`](docs/install/README.md#english).
+For a real device, put your development team and identifiers of your own into a
+local file; the project ships without a team. Details: [`docs/install`](docs/install/README.md#english).
 
 ### Structure
 
@@ -146,7 +148,7 @@ Packages/
 Extensions/     widgets, file provider
 Config/         Info.plist files and entitlements
 docs/           user, install, developer and administrator documentation
-legal/          font license
+legal/          license texts of bundled components
 ```
 
 ### Documentation

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   StudAppFileProvider.entitlements – File Provider extension
-  Bundle ID: de.studapp2.open.fileprovider
+  Bundle ID: $(STUDAPP_BUNDLE_ID).fileprovider
 
   Shares the app group (session context published by the app) and the
   app's Keychain access group (the OAuth tokens it stores) with the main
@@ -12,7 +12,7 @@
 <dict>
     <key>com.apple.security.application-groups</key>
     <array>
-        <string>group.de.studapp2.open</string>
+        <string>$(STUDAPP_APP_GROUP)</string>
     </array>
     <key>keychain-access-groups</key>
     <array>

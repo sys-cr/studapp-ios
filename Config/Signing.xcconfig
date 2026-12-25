@@ -2,12 +2,20 @@
 // SPDX-FileCopyrightText: 2026 Bodo Steffen
 // Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-// Signing team for every target. The project ships without one; a device or
-// App Store build reads it from Signing.local.xcconfig next to this file,
-// which Git ignores:
+// Signing identity for every target. The project ships without a team, and
+// the bundle ID and the app group below belong to the published app. A build
+// for a device under another team sets its own values in
+// Signing.local.xcconfig next to this file, which Git ignores:
 //
 //     DEVELOPMENT_TEAM = ABCDE12345
+//     STUDAPP_BUNDLE_ID = org.example.studapp
+//     STUDAPP_APP_GROUP = group.org.example.studapp
+//
+// The widget and File Provider extensions append their suffix to the bundle
+// ID. The simulator needs none of this.
 
 DEVELOPMENT_TEAM =
+STUDAPP_BUNDLE_ID = de.studapp.ios2
+STUDAPP_APP_GROUP = group.de.studapp2.open
 
 #include? "Signing.local.xcconfig"

@@ -4,7 +4,8 @@
 # Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 #
 # The one command a change has to pass before it counts as done. Runs
-# every gate CI runs – including the simulator test plan,
+# lint, the package tests and the simulator test plan (CI adds the Release
+# build, the DocC build and the accessibility audit),
 # because `swift test` on macOS skips every `#if os(iOS)` test (the whole
 # persistence layer) – plus structural guards, and fails loudly: a step that
 # cannot run, a skipped test or a run of zero tests is a failure, never a
@@ -48,6 +49,19 @@ guard_toolchain() {
         status=1
     fi
     return $status
+}
+
+# ── Guard: signing team ──────────────────────────────────────────────────────
+# Choosing a team in Xcode writes its ID into the project file. The team
+# belongs into Config/Signing.local.xcconfig, which Git ignores.
+guard_signing_team() {
+    local hits
+    hits="$(git grep -nE '(DEVELOPMENT_TEAM|DevelopmentTeam)[^=]*= *"?[A-Z0-9]{10}' \
+        -- '*.pbxproj' '*.xcconfig' '*.xcscheme' | grep -v ABCDE12345 || true)"
+    if [ -n "$hits" ]; then
+        printf 'signing team in a tracked file – use Config/Signing.local.xcconfig:\n%s\n' "$(printf '%s' "$hits" | cut -d: -f1,2)"
+        return 1
+    fi
 }
 
 # ── Guard 2: web view navigation ─────────────────────────────────────────────
@@ -167,6 +181,7 @@ run_guards() {
     if self_test_guards; then ok "guard self-test"; else fail "guard self-test: a guard does not react to its known samples"; fi
     if guard_toolchain; then ok "toolchain: CI uses the newest stable Xcode"; else fail "toolchain drift"; fi
     if guard_webview_navigation; then ok "web view navigation guard"; else fail "web view navigation guard"; fi
+    if guard_signing_team; then ok "signing team guard"; else fail "signing team guard"; fi
     if guard_log_privacy; then ok "log privacy guard"; else fail "log privacy guard (personal data .public in the unified log)"; fi
     if guard_license_headers; then ok "license headers (SPDX + section-7 pointer)"; else fail "license headers (SPDX + SUPPLEMENTAL-TERMS.txt pointer)"; fi
 }
@@ -213,7 +228,7 @@ run_tests() {
         check_log "swift test $pkg" "$log"
     done
 
-    # The same simulator as the Makefile and CI: the snapshot references fit
+    # The same simulator as CI: the snapshot references fit
     # only some iOS versions, so neither a booted simulator nor the first one
     # in the list will do.
     local destination="${DESTINATION:-platform=iOS Simulator,name=iPhone 16 Pro,OS=latest}"

@@ -6,7 +6,7 @@
 > Quelltext bauen und im Simulator starten wollen.
 
 Die App Stud.App ist ein nativer iOS-Client
-(Swift 5.9, pure SwiftUI, iOS 17+). Der Quellbaum baut mit Xcode und dem Swift
+(Swift, SwiftUI, ab iOS 17). Der Quellbaum baut mit Xcode und dem Swift
 Package Manager.
 
 ---
@@ -15,9 +15,10 @@ Package Manager.
 
 | Voraussetzung | Hinweis |
 |---|---|
-| macOS | aktuelle Version, kompatibel mit Xcode 16. |
-| **Xcode 16** | liefert die Swift-5.9-Toolchain und die iOS-17-SDK. |
-| iOS-17-Simulator | installierbar über „Einstellungen → Plattformen“ in Xcode. |
+| macOS | aktuelle Version, kompatibel mit der verwendeten Xcode-Version. |
+| **Xcode 26 oder neuer** | geprüft mit Xcode 27. Der Code nutzt Schnittstellen aus dem SDK von iOS 26 und baut im Sprachmodus Swift 5. |
+| Git LFS | für die Referenzbilder der Snapshot-Tests: `git lfs install && git lfs pull`. |
+| Simulator ab iOS 17 | installierbar über „Einstellungen → Plattformen“ in Xcode. |
 | Apple-Developer-Konto | nur für echte Geräte nötig; für den Simulator nicht erforderlich. |
 
 ---
@@ -42,9 +43,10 @@ open Stud.App.xcodeproj      # oder: xed .
 Die SPM-Pakete unter `Packages/` (`StudIpCore`, `StudIpUI`, `StudIpPlatform`)
 werden automatisch aufgelöst und gebaut.
 
-Für ein echtes Gerät die eigene Team-ID als `DEVELOPMENT_TEAM = …` in
-`Config/Signing.local.xcconfig` eintragen; das Projekt enthält kein Team, und
-Git ignoriert diese Datei.
+Für ein echtes Gerät stehen Team-ID, eigene Bundle-ID und eigene App Group in
+`Config/Signing.local.xcconfig`; das Projekt enthält kein Team, und Git
+ignoriert diese Datei. Die drei Zeilen und ihre Grenzen beschreibt das
+Entwickler-Handbuch [`../dev/README.md`](../dev/README.md).
 
 ---
 
@@ -64,7 +66,7 @@ Connect-Link testest du im Simulator so (für eine Instanz unter einem Pfad mit
 `&path=%2Fstudip`):
 
 ```bash
-xcrun simctl openurl booted 'de.studapp2.open:/connect?host=localhost%3A8032&p=<code>'
+xcrun simctl openurl booted 'de.studapp2.open:/connect?host=localhost%3A8062&p=<code>'
 ```
 
 ## Lokales Stud.IP
@@ -109,7 +111,7 @@ Weiterlesen: [`../dev/README.md`](../dev/README.md),
 > run it in the simulator.
 
 The app Stud.App is a native iOS client
-(Swift 5.9, pure SwiftUI, iOS 17+). The source tree builds with Xcode and the
+(Swift, SwiftUI, iOS 17 or later). The source tree builds with Xcode and the
 Swift Package Manager.
 
 ---
@@ -118,9 +120,10 @@ Swift Package Manager.
 
 | Requirement | Note |
 |---|---|
-| macOS | recent version, compatible with Xcode 16. |
-| **Xcode 16** | provides the Swift 5.9 toolchain and the iOS 17 SDK. |
-| iOS 17 simulator | installable via "Settings → Platforms" in Xcode. |
+| macOS | recent version, compatible with the Xcode version you use. |
+| **Xcode 26 or later** | tested with Xcode 27. The code uses interfaces of the iOS 26 SDK and builds in Swift 5 language mode. |
+| Git LFS | for the reference images of the snapshot tests: `git lfs install && git lfs pull`. |
+| Simulator with iOS 17 or later | installable via "Settings → Platforms" in Xcode. |
 | Apple developer account | only needed to install on real devices; not required for the simulator. |
 
 ---
@@ -145,9 +148,11 @@ open Stud.App.xcodeproj      # or: xed .
 The SPM packages under `Packages/` (`StudIpCore`, `StudIpUI`, `StudIpPlatform`)
 are resolved and built automatically.
 
-For a real device, put your own team ID as `DEVELOPMENT_TEAM = …` into
-`Config/Signing.local.xcconfig`; the project ships without a team, and Git
-ignores that file.
+For a real device, put your team ID, a bundle ID and an app group of your own
+into `Config/Signing.local.xcconfig`; the project ships without a team, and Git
+ignores that file. The developer guide
+[`../dev/README.md`](../dev/README.md#english) lists the three lines and their
+limits.
 
 ---
 
@@ -165,7 +170,7 @@ the plugin provides everything site-specific. A connect link can be tested in
 the simulator (for an instance below a path add `&path=%2Fstudip`):
 
 ```bash
-xcrun simctl openurl booted 'de.studapp2.open:/connect?host=localhost%3A8032&p=<code>'
+xcrun simctl openurl booted 'de.studapp2.open:/connect?host=localhost%3A8062&p=<code>'
 ```
 
 ### Local Stud.IP

@@ -20,7 +20,9 @@ import Foundation
 /// App-group identifier. MUST be active as a capability in the
 /// entitlements of **both** targets (main app + widget extension).
 public enum WidgetAppGroup {
-    public static let suite = "group.de.studapp2.open"
+    /// The app group of this build (`STUDAPP_APP_GROUP` in Config/Signing.xcconfig).
+    public static let suite = Bundle.main.object(forInfoDictionaryKey: "StudAppAppGroup") as? String
+        ?? "group.de.studapp2.open"
     public static let nextEventsKey = "widget.next_events"
     /// When the main app last published events. Drives the stale state.
     public static let lastWriteAtKey = "widget.last_write_at"

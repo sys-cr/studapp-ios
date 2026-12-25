@@ -16,9 +16,8 @@ import Foundation
 
 /// Returns the institutions the app currently knows.
 ///
-/// Implementations are **`actor`-bound** (business logic lives in the
-/// service layer, not in views; and `Strict-Concurrency targeted` per
-/// §E3): concurrent reads + caching must be serialized.
+/// Implementations are actors: concurrent reads and caching have to be
+/// serialized.
 ///
 /// An app run holds exactly one `OrgDirectoryClient` instance; it is
 /// injected by the `AppDependencies` container.

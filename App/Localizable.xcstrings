@@ -21286,19 +21286,19 @@
       }
     },
     "help.announcements.body" : {
-      "comment" : "≤ 3 sentences. Unread filter, bulk mark.",
+      "comment" : "≤ 3 sentences. Unread first, refresh, bulk mark.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Liste startet auf „Ungelesen\". Pull-to-Refresh lädt frische Einträge nach. Über das Aktionsmenü oder per Wischen kannst du Einträge als gelesen markieren – Massen-Aktionen kommen mit einer Fortschritts-Anzeige und einer Bestätigung ab vielen Einträgen."
+            "value" : "Ungelesene Einträge stehen in jedem Abschnitt oben. Ziehe die Liste nach unten, um sie zu aktualisieren. Über das Aktionsmenü markierst du alle oder ausgewählte Einträge als gelesen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The list starts on \"Unread\". Pull-to-refresh fetches the latest. The action menu or a swipe marks entries as read – bulk actions come with a progress indicator and a confirmation prompt above a certain count."
+            "value" : "Unread entries are at the top of each section. Pull the list down to refresh it. The action menu marks all or selected entries as read."
           }
         }
       }
@@ -21550,19 +21550,19 @@
       }
     },
     "help.profile.body" : {
-      "comment" : "≤ 3 sentences. Profile card, role badge, license.",
+      "comment" : "≤ 3 sentences. Profile card, role badge, data export.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Profil-Karte oben zeigt Name, Hochschule und Rolle aus Stud.IP. Nach dem ersten Login nutzt du die App eine Zeit lang kostenlos; danach schaltet eine einmalige Lizenz sie dauerhaft frei. Über „Daten & Datenschutz\" kannst du jederzeit deine Daten exportieren oder alle lokalen App-Daten löschen."
+            "value" : "Deine Profil-Karte oben zeigt Name, Hochschule und Rolle aus Stud.IP. Über „Daten & Datenschutz\" kannst du jederzeit deine Daten exportieren oder alle lokalen App-Daten löschen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your profile card at the top shows the name, university and role from Stud.IP. After your first sign-in you can use the app for free for a while; a one-off licence then unlocks it for good. \"Data & privacy\" lets you export your data or wipe all local app data at any time."
+            "value" : "Your profile card at the top shows the name, university and role from Stud.IP. \"Data & privacy\" lets you export your data or wipe all local app data at any time."
           }
         }
       }

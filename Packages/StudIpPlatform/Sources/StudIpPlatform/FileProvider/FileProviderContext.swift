@@ -35,8 +35,11 @@ public struct FileProviderContext: Codable, Equatable, Sendable {
 /// Reads and writes the ``FileProviderContext`` and the access flag in the
 /// shared app-group defaults. The app writes, the extension reads.
 public struct FileProviderContextStore: @unchecked Sendable {
-    /// The app group shared by the app and the extension.
-    public static let appGroup = "group.de.studapp2.open"
+    /// The app group shared by the app and the extension. Read from the
+    /// `StudAppAppGroup` key of the running target, so a build under another
+    /// team can use a group of its own.
+    public static let appGroup = Bundle.main.object(forInfoDictionaryKey: "StudAppAppGroup") as? String
+        ?? "group.de.studapp2.open"
 
     private static let contextKey = "fileprovider.context"
 

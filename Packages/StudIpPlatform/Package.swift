@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Bodo Steffen
 // Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-// StudIpPlatform – iOS-only platform integrations, consolidates the former
-// packages `StudIpAuth`, `StudIpPersistence`, `StudIpSync`.
+// StudIpPlatform – iOS-only platform integrations: sign-in, persistence and
+// background sync.
 // Imports only `StudIpCore` as the platform-neutral domain layer +
 // AppAuth-iOS for OAuth2.
 //
@@ -49,7 +49,7 @@ let package = Package(
                 .product(name: "AppAuth", package: "AppAuth-iOS")
             ],
             resources: [
-                // Core Data schema v1. SPM invokes `momc` at build time to
+                // Core Data schema. SPM invokes `momc` at build time to
                 // compile `.xcdatamodeld` → `.momd`; locate at runtime via
                 // `Bundle.module.url(forResource:withExtension:)`.
                 .process("Persistence/Resources/StudApp.xcdatamodeld")

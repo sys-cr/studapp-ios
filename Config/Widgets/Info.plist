@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Info.plist – widget extension
-  Bundle-ID: de.studapp2.open.widgets
+  Bundle ID: $(STUDAPP_BUNDLE_ID).widgets
 
-  Die CFBundle*-Keys sind Pflicht: das Target baut mit
-  GENERATE_INFOPLIST_FILE = NO, Xcode ergänzt also nichts von selbst.
-  Ohne CFBundleIdentifier trägt die eingebettete Binary gar keine ID und
-  das Einbetten scheitert mit „Embedded binary's bundle identifier is not
-  prefixed with the parent app's bundle identifier".
+  The CFBundle* keys are required: the target builds with
+  GENERATE_INFOPLIST_FILE = NO, so Xcode adds none of them. Without
+  CFBundleIdentifier the embedded binary has no ID and embedding fails with
+  "Embedded binary's bundle identifier is not prefixed with the parent app's
+  bundle identifier".
 
-  WidgetKit braucht keine NSExtensionPrincipalClass – der Einstieg ist das
-  @main WidgetBundle in StudAppWidgetBundle.swift.
+  WidgetKit needs no NSExtensionPrincipalClass; the entry point is the @main
+  WidgetBundle in StudAppWidgetBundle.swift.
 -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -33,6 +33,9 @@
     <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
+    <!-- App group shared by the app, the widgets and the File Provider. -->
+    <key>StudAppAppGroup</key>
+    <string>$(STUDAPP_APP_GROUP)</string>
 
     <key>NSExtension</key>
     <dict>

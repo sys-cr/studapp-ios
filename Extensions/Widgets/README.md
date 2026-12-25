@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](#english)
 
-WidgetKit-Erweiterung `de.studapp2.open.widgets`. Das Target `StudAppWidgets`
+WidgetKit-Erweiterung `de.studapp.ios2.widgets`. Das Target `StudAppWidgets`
 baut die Quellen in diesem Ordner und bettet sie als
 `PlugIns/StudAppWidgets.appex` in die App ein.
 
@@ -37,8 +37,8 @@ Paket-Abhängigkeit: `StudIpUI`.
 
 Für Signieren und Ausführen auf einem Gerät muss die App-Gruppe
 `group.de.studapp2.open` im Apple-Developer-Portal für **beide** Bundle-IDs
-(`de.studapp2.open` und `de.studapp2.open.widgets`) im eigenen
-Entwicklungsteam eingerichtet sein (siehe Entwicklerhandbuch). Mit
+(`de.studapp.ios2` und `de.studapp.ios2.widgets`) im eigenen
+Entwicklungsteam eingerichtet sein; ein eigenes Team trägt dafür eigene Kennungen ein (siehe Entwicklerhandbuch). Mit
 automatischer Signierung ergänzt Xcode sie, sobald die Gruppe existiert. Ohne
 sie baut das Target trotzdem, der gemeinsame Speicher bleibt aber leer.
 
@@ -82,7 +82,7 @@ Ein Tippen auf ein Widget öffnet die App.
 
 ## English
 
-WidgetKit extension `de.studapp2.open.widgets`. The `StudAppWidgets` target
+WidgetKit extension `de.studapp.ios2.widgets`. The `StudAppWidgets` target
 builds the sources in this folder and embeds them in the app as
 `PlugIns/StudAppWidgets.appex`.
 
@@ -117,8 +117,8 @@ Package dependency: `StudIpUI`.
 
 Signing and running on a device requires the app group
 `group.de.studapp2.open` to be provisioned in the Apple Developer portal for
-**both** bundle IDs (`de.studapp2.open` and `de.studapp2.open.widgets`) under
-your own development team (see the developer guide). With
+**both** bundle IDs (`de.studapp.ios2` and `de.studapp.ios2.widgets`) under
+your own development team; another team sets identifiers of its own (see the developer guide). With
 automatic signing Xcode adds it once the group exists. Without it the target
 still builds, but the shared storage stays empty.
 

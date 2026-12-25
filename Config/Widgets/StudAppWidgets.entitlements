@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   StudAppWidgets.entitlements – Widget extension
-  Bundle ID: de.studapp2.open.widgets
+  Bundle ID: $(STUDAPP_BUNDLE_ID).widgets
 
   Referenced by the widget-extension target in Xcode under
   "Signing & Capabilities" → "App Groups".
 
   Capability bindings:
     App Groups   shared with the main app (StudAppWidgetBundle reads
-                 from UserDefaults(suiteName: "group.de.studapp2.open")).
+                 from the shared UserDefaults suite).
 
   Apple Developer Portal prerequisite:
-    - App Group `group.de.studapp2.open` provisioned (already in
+    - App Group `$(STUDAPP_APP_GROUP)` (Config/Signing.xcconfig) provisioned (already in
       place because the FileProvider extension uses it too).
 
   No Keychain, no iCloud – the widget only reads the app-group
@@ -22,7 +22,7 @@
 <dict>
     <key>com.apple.security.application-groups</key>
     <array>
-        <string>group.de.studapp2.open</string>
+        <string>$(STUDAPP_APP_GROUP)</string>
     </array>
 </dict>
 </plist>

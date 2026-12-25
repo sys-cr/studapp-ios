@@ -34,7 +34,7 @@ Die logische Schichtung ist **zyklenfrei**; Pfeile bedeuten „hängt ab von“:
 | Modul | Verantwortung | Plattform |
 |---|---|---|
 | **App-Target** (`de.studapp.ios2`) | App-Einstieg, Tab-Navigation, `App/Features/*`, Composition Root (`AppDependencies`) | iOS |
-| **Extensions** | Widgets (`de.studapp2.open.widgets`), File Provider (`de.studapp2.open.fileprovider`); gemeinsame Daten über die App Group `group.de.studapp2.open` | iOS |
+| **Extensions** | Widgets (`de.studapp.ios2.widgets`), File Provider (`de.studapp.ios2.fileprovider`); gemeinsame Daten über die App Group `group.de.studapp2.open` | iOS |
 | **StudIpUI** | Design-Tokens, Theme, Barrierearm-Modus, alle `StudApp*`-Komponenten, Leer-/Fehler-/Lade-Zustände | iOS; importiert nur `StudIpCore` |
 | **StudIpCore** | Domain-Entitäten, JSON:API-Client und Decoder, `OrgDirectoryClient`, Feature-Flags, Rollenauflösung, Repository-Protokolle, plattformneutrale Sync-Logik | plattformneutral |
 | **StudIpPlatform** | AuthService (AppAuth + Keychain), PersistenceController (Core Data), Hintergrund-Sync und lokale Mitteilungen, File-Provider-Unterstützung, Spotlight, OpenMensa, Telemetrie-Client | iOS; implementiert die Protokolle aus `StudIpCore` |
@@ -56,7 +56,7 @@ Die logische Schichtung ist **zyklenfrei**; Pfeile bedeuten „hängt ab von“:
    (`de.studapp2.open:/connect?host=…[&path=…]&p=…`) oder gibt die Adresse ein.
    Liegt Stud.IP unter einem Pfad seines Hosts (`https://example.org/studip/`),
    tragen QR-Code und Link diesen Basispfad mit (Regeln im Vertrag
-   `contract/connect-link.md` von `app-connect`, Abschnitt 3), und jede
+   [`contract/connect-link.md`](https://github.com/sys-cr/app-connect/blob/main/contract/connect-link.md) von `app-connect`, Abschnitt 3), und jede
    Adresse, die die App baut, beginnt mit `<Schema>://<Host><Basispfad>`. Die
    App lädt die Discovery von `app-connect`
    `GET <Basispfad>/jsonapi.php/v1/app-connect/discovery` (ohne Anmeldung, nur
@@ -188,7 +188,7 @@ The logical layering has **no cycles**; arrows mean "depends on":
 | Module | Responsibility | Platform |
 |---|---|---|
 | **App target** (`de.studapp.ios2`) | App entry, tab navigation, `App/Features/*`, composition root (`AppDependencies`) | iOS |
-| **Extensions** | Widgets (`de.studapp2.open.widgets`), File Provider (`de.studapp2.open.fileprovider`); shared data via the app group `group.de.studapp2.open` | iOS |
+| **Extensions** | Widgets (`de.studapp.ios2.widgets`), File Provider (`de.studapp.ios2.fileprovider`); shared data via the app group `group.de.studapp2.open` | iOS |
 | **StudIpUI** | Design tokens, theme, accessibility mode, all `StudApp*` components, empty/error/loading states | iOS; imports only `StudIpCore` |
 | **StudIpCore** | Domain entities, JSON:API client and decoder, `OrgDirectoryClient`, feature flags, role resolution, repository protocols, platform-neutral sync logic | platform-neutral |
 | **StudIpPlatform** | AuthService (AppAuth + Keychain), PersistenceController (Core Data), background sync and local notifications, File Provider support, Spotlight, OpenMensa, telemetry client | iOS; implements the protocols from `StudIpCore` |
@@ -209,7 +209,7 @@ The logical layering has **no cycles**; arrows mean "depends on":
    (`de.studapp2.open:/connect?host=…[&path=…]&p=…`) or types the address.
    When Stud.IP is installed below a path of its host
    (`https://example.org/studip/`), QR code and link carry that base path (rules
-   in the contract `contract/connect-link.md` of `app-connect`, section 3), and
+   in the contract [`contract/connect-link.md`](https://github.com/sys-cr/app-connect/blob/main/contract/connect-link.md) of `app-connect`, section 3), and
    every address the app builds starts with `<scheme>://<host><base path>`. The
    app fetches the `app-connect` Discovery
    `GET <base path>/jsonapi.php/v1/app-connect/discovery` (unauthenticated,

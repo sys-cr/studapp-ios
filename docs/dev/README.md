@@ -70,6 +70,23 @@ Team an die App und beide Extensions weiter. Wer das Team stattdessen in Xcode
 unter *Signing & Capabilities* wählt, ändert die Projektdatei und darf diese
 Änderung nicht committen.
 
+Bundle-ID und App Group gehören zur veröffentlichten App. Ein eigenes Team kann
+sie nicht verwenden und setzt deshalb in derselben Datei eigene Werte:
+
+```
+DEVELOPMENT_TEAM = ABCDE12345
+STUDAPP_BUNDLE_ID = org.example.studapp
+STUDAPP_APP_GROUP = group.org.example.studapp
+```
+
+App, Widgets, File Provider und deren Entitlements übernehmen die Werte. Das
+Team braucht die Capabilities App Groups, Keychain Sharing und App Attest. Der
+Simulator braucht nichts davon.
+
+Hochschulen, die den App-Nachweis von `app-connect` verlangen, lehnen selbst
+signierte Builds ab: Der Nachweis gilt nur für die App aus dem App Store. Zum
+Entwickeln dient eine eigene Testinstanz ohne diese Pflicht.
+
 Kennungen: App `de.studapp.ios2`, Widgets `de.studapp.ios2.widgets`, File
 Provider `de.studapp.ios2.fileprovider`, App Group `group.de.studapp2.open`,
 URL-Schema `de.studapp2.open`, OAuth2-Redirect-URI
@@ -82,10 +99,10 @@ installiertem `app-connect` verbindet sich die App über deren Discovery. Ohne
 Plugin wird auf der Instanz als `root` ein öffentlicher OAuth2-Client angelegt
 (ohne Secret, PKCE S256,
 Redirect-URI `de.studapp2.open:/oauth2/callback`, Scope `api`). Server und
-Client-ID stehen nicht im Code: Das Scheme, mit dem die App gestartet wird,
-setzt die Umgebungsvariablen `STUDIP_BASE_URL_DEV` (z. B.
-`http://localhost:8062`) und `OAUTH2_CLIENT_ID_DEV`; eigene Werte gehören in
-eine nicht geteilte Kopie des Schemes. Ohne beide Werte gibt es keinen lokalen
+Client-ID kommen aus den Umgebungsvariablen `STUDIP_BASE_URL_DEV` und
+`OAUTH2_CLIENT_ID_DEV` des Schemes, mit dem die App gestartet wird. Das geteilte
+Scheme `StudApp-Dev` setzt Beispielwerte für eine lokale Instanz
+(`http://localhost:8062`); eigene Werte gehören in eine nicht geteilte Kopie. Ohne beide Werte gibt es keinen lokalen
 Standort (nur DEBUG-Builds, siehe `App/Config/DevServerConfig.swift`).
 
 Unverschlüsseltes `http` ist nur für `localhost` und `127.0.0.1` zulässig,
@@ -177,9 +194,7 @@ kompiliert jeden `#if os(iOS)`-Test weg).
 - **Abdeckung:** `scripts/coverage.sh` meldet die Zeilenabdeckung je Paket
   (`swift test --enable-code-coverage` + `llvm-cov`, `xccov` für den
   Simulatorlauf); der Prüflauf scheitert, wenn ein Wert unter
-  `scripts/coverage-minimum.txt` fällt (26.09.2026: StudIpCore 82 %,
-  StudIpPlatform 15 % und StudIpUI 3 % unter macOS-`swift test`; App 20 %,
-  StudIpUI 44 % im Simulator).
+  `scripts/coverage-minimum.txt` fällt.
 
 ## Continuous Integration
 
@@ -292,6 +307,23 @@ Git ignores that file; `Config/Signing.xcconfig` includes it and hands the team
 to the app and both extensions. Choosing the team in Xcode under *Signing &
 Capabilities* instead changes the project file; do not commit that change.
 
+Bundle ID and app group belong to the published app. Another team cannot use
+them and sets its own values in the same file:
+
+```
+DEVELOPMENT_TEAM = ABCDE12345
+STUDAPP_BUNDLE_ID = org.example.studapp
+STUDAPP_APP_GROUP = group.org.example.studapp
+```
+
+The app, the widgets, the File Provider and their entitlements take the values
+over. The team needs the capabilities App Groups, Keychain Sharing and App
+Attest. The simulator needs none of this.
+
+Universities that require the app check of `app-connect` refuse builds you sign
+yourself: the check accepts only the app from the App Store. Use a test
+instance of your own without that requirement for development.
+
 Bundle identifiers: app `de.studapp.ios2`, widgets
 `de.studapp.ios2.widgets`, File Provider `de.studapp.ios2.fileprovider`, app
 group `group.de.studapp2.open`, URL scheme `de.studapp2.open`, OAuth2 redirect
@@ -303,11 +335,11 @@ Any Stud.IP test instance of your own (6.0 or later) works for development.
 With `app-connect` installed the app connects through its discovery. Without
 the plugin, register a public OAuth2 client on the instance as `root` (no
 secret, PKCE S256, redirect URI
-`de.studapp2.open:/oauth2/callback`, scope `api`). Server and client ID are
-not in the code: the scheme the app is started with sets the environment
-variables `STUDIP_BASE_URL_DEV` (e.g. `http://localhost:8062`) and
-`OAUTH2_CLIENT_ID_DEV`; put your own values into an unshared copy of the
-scheme. Without both values there is no local site (DEBUG builds only, see
+`de.studapp2.open:/oauth2/callback`, scope `api`). Server and client ID come
+from the environment variables `STUDIP_BASE_URL_DEV` and `OAUTH2_CLIENT_ID_DEV`
+of the scheme the app is started with. The shared scheme `StudApp-Dev` sets
+example values for a local instance (`http://localhost:8062`); put your own
+values into an unshared copy. Without both values there is no local site (DEBUG builds only, see
 `App/Config/DevServerConfig.swift`).
 
 Plain `http` is accepted only for `localhost` and `127.0.0.1`, i.e. in the
@@ -395,9 +427,7 @@ package tests on the simulator (`swift test` on macOS compiles every
 - **Coverage:** `scripts/coverage.sh` reports line coverage per package
   (`swift test --enable-code-coverage` + `llvm-cov`, and `xccov` for the
   simulator run); the check run fails when a value drops below
-  `scripts/coverage-minimum.txt` (2026-09-26: StudIpCore 82 %,
-  StudIpPlatform 15 % and StudIpUI 3 % under macOS `swift test`; app 20 %,
-  StudIpUI 44 % on the simulator).
+  `scripts/coverage-minimum.txt`.
 
 ### Continuous integration
 

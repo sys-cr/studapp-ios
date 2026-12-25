@@ -7,7 +7,7 @@
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
 //  Decode tests for the OpenMensa v2 wire format, against payload shapes
-//  captured from the live Hannover feed (verified 2026-06-10): partial/`null`
+//  captured from the live feed (verified 2026-06-10): partial/`null`
 //  price keys, free-form categories, mixed notes.
 //
 
@@ -37,7 +37,7 @@ final class OpenMensaDecoderTests: StudIpTestCase {
     }
 
     func test_openmensa_prices_optionalMap_handlesMissingAndNullKeys() throws {
-        // Real observation: `"pupils": null` at Hannover Hauptmensa; `others`
+        // Real observation: `"pupils": null` at one canteen; `others`
         // absent entirely; integer price for `students`.
         let meals = try OpenMensaDecoder.decodeMeals(from: self.data("""
         [{"id":1,"name":"Eintopf","category":"FRIENDS","notes":[],
@@ -146,11 +146,11 @@ final class OpenMensaDecoderTests: StudIpTestCase {
 
     func test_openmensa_decode_canteen_nameCity() throws {
         let canteen = try OpenMensaDecoder.decodeCanteen(from: self.data("""
-        {"id":6,"name":"Hannover Hauptmensa","city":"Hannover","address":"Callinstr."}
+        {"id":6,"name":"Hauptmensa Musterstadt","city":"Musterstadt","address":"Musterweg 1"}
         """))
         XCTAssertEqual(canteen.id, 6)
-        XCTAssertEqual(canteen.name, "Hannover Hauptmensa")
-        XCTAssertEqual(canteen.city, "Hannover")
+        XCTAssertEqual(canteen.name, "Hauptmensa Musterstadt")
+        XCTAssertEqual(canteen.city, "Musterstadt")
     }
 
     func test_openmensa_decode_canteen_emptyCity_isNil() throws {

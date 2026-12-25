@@ -53,7 +53,7 @@ final class MensaWidgetModelTests: XCTestCase {
     }
 
     func test_currentMenu_hasNoMarker() async {
-        let model = self.makeModel(MockMensaDataProvider.sampleHannover())
+        let model = self.makeModel(MockMensaDataProvider.sampleCity())
 
         await model.loadIfNeeded()
 
@@ -158,10 +158,10 @@ final class MensaWidgetModelTests: XCTestCase {
     }
 }
 
-/// Serves the Hannover sample, every day marked as an outdated copy.
+/// Serves the Musterstadt sample, every day marked as an outdated copy.
 private struct StaleMensaProvider: MensaDataProviding {
     let staleAsOf: Date
-    private let base = MockMensaDataProvider.sampleHannover()
+    private let base = MockMensaDataProvider.sampleCity()
 
     func menus(canteenId: Int, on days: [Date]) async throws -> [Date: MensaDayMenu] {
         try await self.base.menus(canteenId: canteenId, on: days).mapValues { menu in
@@ -185,9 +185,9 @@ private final class Clock {
     }
 }
 
-/// Serves the Hannover sample, notes the days asked for and can be offline.
+/// Serves the Musterstadt sample, notes the days asked for and can be offline.
 private actor RecordingMensaProvider: MensaDataProviding {
-    private let base = MockMensaDataProvider.sampleHannover()
+    private let base = MockMensaDataProvider.sampleCity()
     private var isOffline: Bool
     private(set) var days: [Date] = []
 

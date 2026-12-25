@@ -37,7 +37,7 @@ final class MensaDayMenuTests: StudIpTestCase {
 
     //
     // Decided on the serving counter, not the price. Category names below are
-    // the real ones: Hannover's own counters, and the shortened forms
+    // the real ones: one canteen's own counters, and the shortened forms
     // OpenMensa actually delivers for those containing an "&"
     // (PASTA & FRIENDS arrives as "FRIENDS").
 

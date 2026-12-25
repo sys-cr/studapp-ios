@@ -28,7 +28,7 @@ final class MensaWeekModelTests: XCTestCase {
 
     private func makeModel(
         today: Date,
-        provider: any MensaDataProviding = MockMensaDataProvider.sampleHannover()
+        provider: any MensaDataProviding = MockMensaDataProvider.sampleCity()
     ) -> MensaWeekModel {
         MensaWeekModel(
             provider: provider,
@@ -171,7 +171,7 @@ private actor RecordingMensaProvider: MensaDataProviding {
     private(set) var dayRequests: [Request] = []
     private(set) var calls = 0
 
-    init(base: MockMensaDataProvider = .sampleHannover(), staleAsOf: Date? = nil) {
+    init(base: MockMensaDataProvider = .sampleCity(), staleAsOf: Date? = nil) {
         self.base = base
         self.staleAsOf = staleAsOf
     }

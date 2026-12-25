@@ -97,9 +97,9 @@ public struct MockMensaDataProvider: MensaDataProviding {
         MensaDayMenu(canteenId: canteenId, date: date, closed: false, meals: [])
     }
 
-    /// A three-location Hannover provider (open / closed / no-plan) for
+    /// A three-location provider (open / closed / no-plan) for
     /// previews of the location carousel.
-    public static func sampleHannover() -> MockMensaDataProvider {
+    public static func sampleCity() -> MockMensaDataProvider {
         MockMensaDataProvider(
             menus: [
                 6: self.sampleOpen(canteenId: 6),
@@ -107,8 +107,8 @@ public struct MockMensaDataProvider: MensaDataProviding {
                 8: self.sampleNoPlan(canteenId: 8)
             ],
             canteens: [
-                6: Canteen(id: 6, name: "Hannover Hauptmensa", city: "Hannover"),
-                7: Canteen(id: 7, name: "Contine", city: "Hannover"),
+                6: Canteen(id: 6, name: "Hauptmensa Musterstadt", city: "Musterstadt"),
+                7: Canteen(id: 7, name: "Contine", city: "Musterstadt"),
                 8: Canteen(id: 8, name: "Mensa PZH Garbsen", city: "Garbsen")
             ]
         )

@@ -128,6 +128,7 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Nach dem Anmelden erscheint die Kachel „Aktuelle Veranstaltung“ auf der
   Startseite, sobald die Veranstaltungen geladen sind, nicht erst nach einem
   Wechsel des Bereichs.
+- Der Stundenplan lädt gleich nach dem Anmelden, nicht erst beim Öffnen.
 - Das Widget mit dem nächsten Termin stürzt nicht mehr ab, wenn mehrere
   Termine anstehen. Es nennt den Tag, wenn der Termin nicht heute ist. Auf dem
   Sperrbildschirm läuft in der letzten Stunde vor Beginn ein Countdown.
@@ -444,6 +445,7 @@ project follows [Semantic Versioning](https://semver.org/).
   files are being loaded.
 - After signing in, the "Current course" tile on the home screen appears as
   soon as the courses are loaded, not only after switching sections.
+- The timetable loads right after signing in, not only when it is opened.
 - The widget with the next event no longer crashes when several events are
   ahead. It names the day when the event is not today. On the lock screen a
   countdown runs in the last hour before the start.

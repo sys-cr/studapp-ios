@@ -159,6 +159,9 @@ final class AnnouncementsViewModel {
             }
             let synced = try await loadFromCache(orgId: orgId, repository: repository)
             self.viewState = .loaded(synced)
+        } catch is CancellationError {
+            // The person left; that is no failure to show.
+            return
         } catch {
             Self.logger.error("News sync failed: \(error.localizedDescription, privacy: .public)")
             // If we're already showing cache, keep it – otherwise show error.

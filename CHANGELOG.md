@@ -172,7 +172,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   löscht.
 - Ein Treffer aus der Spotlight-Suche oder eine Übergabe per Handoff öffnet
   ihr Ziel auch dann, wenn die App dafür erst startet.
-- Die Datei der Datenauskunft ist geschützt, solange das Gerät gesperrt ist.
+- Exportierte Dateien sind geschützt, solange das Gerät gesperrt ist: die
+  Datenauskunft, die Teilnehmerliste, der Stundenplan und die Termine.
 - Die Hilfen zu Profil und Ankündigungen beschreiben, was die App tatsächlich
   bietet.
 
@@ -497,7 +498,8 @@ project follows [Semantic Versioning](https://semver.org/).
   asks first, because this deletes the stored chats.
 - A Spotlight result or a Handoff opens its target even when the app has to
   start for it.
-- The data export file is protected while the device is locked.
+- Exported files are protected while the device is locked: the data export,
+  the list of participants, the timetable and the events.
 - The help on the profile and the announcements describes what the app really
   offers.
 

@@ -117,10 +117,8 @@ struct ScheduleScene: View {
         let filename = SchedulePDFRenderer.suggestedFilename(
             semesterName: self.viewModel.selectedSemester?.title
         )
-        let tmpURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent(filename, isDirectory: false)
         do {
-            try pdfData.write(to: tmpURL, options: [.atomic])
+            let tmpURL = try TemporaryExport.write(pdfData, filename: filename)
             self.pdfShareItem = SchedulePDFShareItem(url: tmpURL, subject: self.pdfTitle)
         } catch {
             // Silently swallow write errors here – on the simulator

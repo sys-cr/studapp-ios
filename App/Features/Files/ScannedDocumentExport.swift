@@ -69,18 +69,18 @@ nonisolated enum ScannedDocumentExport {
         _ result: DocumentScanResult,
         format: ScanOutputFormat,
         baseName: String,
-        directory: URL = FileManager.default.temporaryDirectory,
+        directory: URL = TemporaryExport.directory,
         date: Date = Date()
     ) throws -> URL {
-        let url = directory.appendingPathComponent(
-            Self.fileName(baseName: baseName, format: format, date: date)
-        )
         let data: Data = switch format {
         case .pdf: result.pdfData
         case .text: Data(result.concatenatedText.utf8)
         }
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
-        return url
+        return try TemporaryExport.write(
+            data,
+            filename: Self.fileName(baseName: baseName, format: format, date: date),
+            in: directory
+        )
     }
 
     /// `<baseName> 2026-09-18 14-05.pdf` – sortable, no path separators.

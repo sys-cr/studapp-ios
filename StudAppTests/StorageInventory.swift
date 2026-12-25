@@ -100,11 +100,7 @@ enum StorageInventory {
         Location(
             id: "tmpExports",
             sources: [
-                "App/Features/Settings/DSGVOExportFileWriter.swift",
-                "App/Features/Schedule/ScheduleScene.swift",
-                "App/Features/Files/ScannedDocumentExport.swift",
-                "App/Features/Events/EventsRootView.swift",
-                "App/Shared/Participants/ParticipantListViewModel.swift",
+                "App/Shared/TemporaryExport.swift",
                 "App/Shell/DeviceTraces.swift",
                 "Packages/StudIpCore/Sources/StudIpCore/JsonApi/URLSession+Portable.swift"
             ],

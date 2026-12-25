@@ -30,8 +30,8 @@ final class CoursesRootModel {
     /// is read, and for a site that does not switch it off.
     private(set) var isCatalogueAvailable = true
 
-    /// Whether the course list leads to the forums of all courses: not where
-    /// the site switched the forum off, nor before Stud.IP 6.1, where the app
+    /// Whether the course list leads to the forums of all courses: only
+    /// where the site switched the forum on, and not before Stud.IP 6.1, where the app
     /// cannot read any. `false` until the organisation is read.
     private(set) var isForumOverviewAvailable = false
 
@@ -98,10 +98,8 @@ final class CoursesRootModel {
 
     /// The course's forum on the Stud.IP website.
     func webForumURL(courseId: String) async -> URL? {
-        guard let organization = await self.organizationProvider(), let root = organization.studIpWebRoot else {
-            return nil
-        }
-        return ForumWebPage.url(courseId: courseId, below: root, studipVersion: organization.studipVersion)
+        guard let organization = await self.organizationProvider() else { return nil }
+        return ForumWebPage.url(courseId: courseId, of: organization)
     }
 
     /// Loads the global role. Errors leave the previous value untouched.
@@ -116,8 +114,7 @@ final class CoursesRootModel {
     func loadAvailability() async {
         guard let organization = await self.organizationProvider() else { return }
         self.isCatalogueAvailable = CourseCatalogueCapability.isAvailable(for: organization)
-        self.isForumOverviewAvailable = organization.switchedOffFeatures.contains("forum") == false
-            && ForumWebPage.hasRedesignedForum(organization.studipVersion)
+        self.isForumOverviewAvailable = ForumCapability.isOverviewAvailable(for: organization)
     }
 
     /// Wires the catalogue providers and the current semester list. Safe to

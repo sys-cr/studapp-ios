@@ -24,6 +24,12 @@ public enum ForumWebPage {
         SiteURLs.page("dispatch.php/course/\(self.path(studipVersion: studipVersion))?cid=\(courseId)", below: root)
     }
 
+    /// Address of the course's forum at `organization`; `nil` without a web root.
+    public static func url(courseId: String, of organization: Organization) -> URL? {
+        guard let root = organization.studIpWebRoot else { return nil }
+        return self.url(courseId: courseId, below: root, studipVersion: organization.studipVersion)
+    }
+
     /// The forum's start page, relative to `dispatch.php/course/`.
     public static func path(studipVersion: String?) -> String {
         self.hasRedesignedForum(studipVersion) ? "forum/topics" : "forum/index"
@@ -37,5 +43,26 @@ public enum ForumWebPage {
         guard let first = parts.first, let major = first else { return true }
         let minor = parts.count > 1 ? parts[1] ?? 0 : 0
         return (major, minor) >= (6, 1)
+    }
+}
+
+/// Whether an institution's forums exist in the app.
+public enum ForumCapability {
+    /// Feature key in the institution's directory record.
+    public static let featureKey = "forum"
+
+    /// `true` when the site announces the forum. A site that does not name it,
+    /// such as one with an older plugin, has not switched it on: the app then
+    /// shows nothing of the forum.
+    public static func isEnabled(for organization: Organization) -> Bool {
+        organization.hasFeature(self.featureKey)
+    }
+
+    /// Whether the app offers the forums of all courses: only where the site
+    /// switched the forum on, and not before Stud.IP 6.1, where the app cannot
+    /// read any.
+    public static func isOverviewAvailable(for organization: Organization) -> Bool {
+        self.isEnabled(for: organization)
+            && ForumWebPage.hasRedesignedForum(organization.studipVersion)
     }
 }

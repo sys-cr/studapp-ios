@@ -77,6 +77,9 @@ struct HomeTab: View {
     /// Constructed upstream where the JSON:API/session/user-search deps live.
     /// `nil` in previews → the envelope affordance is hidden.
     var makeContactComposer: ((CourseMember) -> MessageComposerViewModel)?
+    var forumModel: ForumOverviewViewModel?
+    var onOpenForums: (() -> Void)?
+    var onSelectDiscussion: ((ForumDiscussion) -> Void)?
     var onOpenBlubber: (() -> Void)?
     var blubberHasUnread = false
 
@@ -99,6 +102,9 @@ struct HomeTab: View {
                     lecturerCommunicationRepository: self.lecturerCommunicationRepository,
                     activeOrgId: self.activeOrgId,
                     makeContactComposer: self.makeContactComposer,
+                    forumModel: self.forumModel,
+                    onOpenForums: self.onOpenForums,
+                    onSelectDiscussion: self.onSelectDiscussion,
                     onOpenBlubber: self.onOpenBlubber,
                     blubberHasUnread: self.blubberHasUnread
                 )

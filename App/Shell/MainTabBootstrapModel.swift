@@ -27,11 +27,14 @@ final class MainTabBootstrapModel {
     var scheduleWeekVM: ScheduleWeekViewModel?
     var calendarSubscribeVM: CalendarSubscribeViewModel?
     var messagesVM: MessagesViewModel?
+    /// Feeds the forum widget on the home tab; it asks the server only once the widget shows.
+    let homeForumVM: ForumOverviewViewModel
 
     private let dependencies: AppDependencies
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
+        self.homeForumVM = ForumOverviewViewModel(source: ForumOverviewSource(dependencies: dependencies))
     }
 
     // MARK: - Cold start

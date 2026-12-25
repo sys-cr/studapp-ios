@@ -475,6 +475,9 @@ struct MainTabView: View {
                     presetRecipient: UserSummary(member: member, orgId: self.shell.currentOrgId ?? "")
                 )
             },
+            forumModel: self.shell.forumSite == nil ? nil : self.tabModels.homeForumVM,
+            onOpenForums: { self.openForums() },
+            onSelectDiscussion: { self.openForums(at: $0) },
             onOpenBlubber: self.shell.isBlubberAvailable ? { self.showingBlubber = true } : nil,
             blubberHasUnread: self.shell.blubberHasUnread
         )
@@ -841,6 +844,7 @@ struct MainTabView: View {
                 onDismiss: { self.showingWidgetAddSheet = false },
                 isBlubberAvailable: self.shell.isBlubberAvailable,
                 isMensaAvailable: self.shell.isMensaAvailable,
+                isForumAvailable: self.shell.forumSite != nil,
                 onBlubberRemoved: { self.deleteLocalBlubberData() }
             )
         }
@@ -876,6 +880,20 @@ struct MainTabView: View {
     /// via a tab switch).
     private func handleCrossTabCourseJump(_ courseId: String) {
         self.coursesPath = [.detail(courseId: courseId)]
+        self.selectedTab = .kurse
+    }
+
+    /// Home forum widget → courses tab with the forums of all courses, and
+    /// `discussion` on top of them when one was tapped.
+    private func openForums(at discussion: ForumDiscussion? = nil) {
+        var path: [CoursesNavTarget] = [.forumOverview]
+        if let discussion {
+            let webForumURL = self.shell.forumSite.flatMap {
+                ForumWebPage.url(courseId: discussion.courseId, of: $0)
+            }
+            path.append(.courseForumDiscussion(discussion: discussion, webForumURL: webForumURL))
+        }
+        self.coursesPath = path
         self.selectedTab = .kurse
     }
 

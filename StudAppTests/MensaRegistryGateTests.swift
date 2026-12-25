@@ -59,8 +59,12 @@ final class MensaRegistryGateTests: XCTestCase {
     // MARK: - Tile catalogue
 
     func test_catalogue_listsMensaOnlyWhenAvailable() {
-        let with = HomeWidgetAddSheet.offeredSlots(isBlubberAvailable: false, isMensaAvailable: true)
-        let without = HomeWidgetAddSheet.offeredSlots(isBlubberAvailable: false, isMensaAvailable: false)
+        let with = HomeWidgetAddSheet.offeredSlots(
+            isBlubberAvailable: false, isMensaAvailable: true, isForumAvailable: false
+        )
+        let without = HomeWidgetAddSheet.offeredSlots(
+            isBlubberAvailable: false, isMensaAvailable: false, isForumAvailable: false
+        )
 
         XCTAssertTrue(with.contains(.mensa))
         XCTAssertFalse(without.contains(.mensa))
@@ -68,9 +72,23 @@ final class MensaRegistryGateTests: XCTestCase {
     }
 
     func test_catalogue_keepsTheChatGateIndependent() {
-        let slots = HomeWidgetAddSheet.offeredSlots(isBlubberAvailable: true, isMensaAvailable: false)
+        let slots = HomeWidgetAddSheet.offeredSlots(
+            isBlubberAvailable: true, isMensaAvailable: false, isForumAvailable: false
+        )
         XCTAssertTrue(slots.contains(.blubber))
         XCTAssertFalse(slots.contains(.mensa))
+    }
+
+    func test_catalogue_listsForumOnlyWhereTheAppCanReadIt() {
+        let with = HomeWidgetAddSheet.offeredSlots(
+            isBlubberAvailable: false, isMensaAvailable: false, isForumAvailable: true
+        )
+        let without = HomeWidgetAddSheet.offeredSlots(
+            isBlubberAvailable: false, isMensaAvailable: false, isForumAvailable: false
+        )
+        XCTAssertEqual(with.filter { $0 != .forum }, without)
+        XCTAssertTrue(with.contains(.forum))
+        XCTAssertFalse(HomeWidgetSlot.defaultVisible().contains(.forum), "opt-in")
     }
 
     /// Going back to the default layout hides the chats and deletes their

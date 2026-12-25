@@ -81,6 +81,10 @@ final class CourseDetailViewModel {
     /// course has. `nil` until the session was read.
     var studipVersion: String?
 
+    /// Whether the institution switched the forum on for the app. Without it
+    /// the course page shows no way into the forum, not even a web link.
+    var hasForum = false
+
     /// Whether the institution announced announcements and files. A card
     /// for something the site does not offer is not part of the course
     /// page, and not of the sheet that arranges it either. Both default to
@@ -272,6 +276,7 @@ final class CourseDetailViewModel {
         // failure mode (don't link to a broken URL).
         self.studIpWebUrl = organization?.studIpWebRoot
         self.studipVersion = organization?.studipVersion
+        self.hasForum = organization.map(ForumCapability.isEnabled(for:)) ?? false
         // An org record without a feature list is an older one; it
         // keeps every card rather than losing them to a list it never
         // carried.

@@ -136,6 +136,12 @@ struct HomeCoverView: View {
     /// factory + session + user-search deps live, so this view stays free of
     /// platform imports. `nil` in previews → envelope affordance hidden.
     var makeContactComposer: ((CourseMember) -> MessageComposerViewModel)?
+    /// The forums of all current courses; `nil` hides the widget (the app cannot read them here).
+    var forumModel: ForumOverviewViewModel?
+    /// Opens the forums of all current courses.
+    var onOpenForums: (() -> Void)?
+    /// Opens one discussion.
+    var onSelectDiscussion: ((ForumDiscussion) -> Void)?
     /// Opens the Blubber chats; `nil` hides the widget (institution without Blubber).
     var onOpenBlubber: (() -> Void)?
     /// Local marker: at least one stored chat holds unread messages.
@@ -345,6 +351,9 @@ struct HomeCoverView: View {
             if slot == .mensa, self.mensaProvider?.isPresentable != true {
                 return false
             }
+            if slot == .forum, self.forumModel == nil {
+                return false
+            }
             return true
         }
     }
@@ -468,6 +477,7 @@ struct HomeCoverView: View {
         case .recentFiles: self.recentFilesWidget
         case .mensa: self.mensaWidget
         case .blubber: self.blubberWidget
+        case .forum: self.forumWidget
         case .profile:
             // Profile card lives in Settings – currently no separate
             // home-cover widget, but the slot is reserved so the user
@@ -499,6 +509,18 @@ struct HomeCoverView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.widget.blubber")
+        }
+    }
+
+    @ViewBuilder
+    private var forumWidget: some View {
+        if let forumModel {
+            ForumHomeWidget(
+                viewModel: forumModel,
+                refreshCount: self.viewModel.refreshCount,
+                onOpenForums: { self.onOpenForums?() },
+                onSelectDiscussion: { self.onSelectDiscussion?($0) }
+            )
         }
     }
 

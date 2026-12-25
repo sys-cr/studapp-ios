@@ -54,12 +54,16 @@ final class CoursesRootModelTests: XCTestCase {
         XCTAssertEqual(model.effectiveViewMode(.catalogue), .enrolled)
     }
 
-    func test_forumOverview_needsAForumTheAppCanRead() async {
+    func test_forumOverview_needsASiteThatSwitchedTheForumOn() async {
         let unread = self.model(organization: nil)
         await unread.loadAvailability()
         XCTAssertFalse(unread.isForumOverviewAvailable)
 
-        let on = self.model(organization: Self.organization(switchedOff: []))
+        let unnamed = self.model(organization: Self.organization(switchedOff: []))
+        await unnamed.loadAvailability()
+        XCTAssertFalse(unnamed.isForumOverviewAvailable, "an older plugin does not name the forum")
+
+        let on = self.model(organization: Self.organization(switchedOff: [], features: ["forum"]))
         await on.loadAvailability()
         XCTAssertTrue(on.isForumOverviewAvailable)
 
@@ -80,7 +84,7 @@ final class CoursesRootModelTests: XCTestCase {
         )
     }
 
-    private static func organization(switchedOff: Set<String>) -> Organization {
+    private static func organization(switchedOff: Set<String>, features: Set<String> = ["courses"]) -> Organization {
         Organization(
             id: "uni.example",
             title: "Uni",
@@ -92,7 +96,7 @@ final class CoursesRootModelTests: XCTestCase {
             oauth2RedirectUri: "de.studapp2.open:/oauth2/callback",
             oauth2Scopes: ["api"],
             studipVersion: "6.3",
-            features: ["courses"],
+            features: features,
             switchedOffFeatures: switchedOff
         )
     }

@@ -59,6 +59,8 @@ final class MainTabShellModel {
     private(set) var blubberPollIntervals: BlubberPollIntervals = .defaults
     /// Host profile, chat and course pictures may be loaded from (the institution's Stud.IP).
     private(set) var blubberMediaHost = ""
+    /// The institution while the app can read its forums, `nil` otherwise; gates the forum widget.
+    private(set) var forumSite: Organization?
     /// Local marker for the home tile; refreshed without any request.
     private(set) var blubberHasUnread = false
     /// The institution's logo for the settings, `nil` when the discovery
@@ -91,6 +93,7 @@ final class MainTabShellModel {
             self.privacyPolicyURL = presentation.privacyPolicyURL
             self.isBlubberAvailable = BlubberCapability.isEnabled(for: snapshot)
             self.blubberPollIntervals = BlubberPollIntervals(for: snapshot)
+            self.forumSite = ForumCapability.isOverviewAvailable(for: snapshot) ? snapshot : nil
             self.blubberMediaHost = snapshot.jsonApiBaseUrl.host ?? ""
             self.institutionLogo = InstitutionLogoSource(organization: snapshot)
             // The next background refresh is scheduled with the site's

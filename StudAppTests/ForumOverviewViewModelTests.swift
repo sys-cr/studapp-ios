@@ -124,6 +124,50 @@ final class ForumOverviewViewModelTests: XCTestCase {
         XCTAssertEqual(asked, ["b"])
     }
 
+    // MARK: - Home widget
+
+    func test_widget_asksAgainOnlyAfterAWhile() async {
+        let server = Server()
+        let viewModel = self.viewModel(server, [self.discussion("d", course: "b")])
+        await viewModel.appearAsWidget()
+        XCTAssertEqual(viewModel.visibleDiscussions.map(\.id), ["d"])
+        await server.forget()
+
+        await viewModel.appearAsWidget()
+        var asked = await server.asked
+        XCTAssertEqual(asked, [])
+
+        await viewModel.appearAsWidget(now: Date().addingTimeInterval(600))
+        asked = await server.asked
+        XCTAssertEqual(asked.sorted(), Self.courses)
+    }
+
+    func test_widget_asksTheCourseOfTheOpenedDiscussion() async {
+        let server = Server()
+        let discussion = self.discussion("d", course: "b")
+        let viewModel = self.viewModel(server, [discussion])
+        await viewModel.appearAsWidget()
+        await server.forget()
+
+        viewModel.willOpen(discussion)
+        await viewModel.appearAsWidget()
+
+        let asked = await server.asked
+        XCTAssertEqual(asked, ["b"])
+    }
+
+    func test_widget_asksAgainAtOnce_whenACourseDidNotAnswer() async {
+        let server = Server(status: ["a": 500])
+        let viewModel = self.viewModel(server, [self.discussion("d", course: "b")])
+        await viewModel.appearAsWidget()
+        await server.forget()
+
+        await viewModel.appearAsWidget()
+
+        let asked = await server.asked
+        XCTAssertEqual(asked.sorted(), Self.courses)
+    }
+
     // MARK: - Fixtures
 
     private static let courses = ["a", "b", "c", "d", "e", "f"]

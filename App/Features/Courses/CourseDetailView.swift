@@ -442,22 +442,8 @@ struct CourseDetailView: View {
     @ViewBuilder
     private func webToolTiles(course: Course) -> some View {
         if let root = self.viewModel.studIpWebUrl {
-            // From Stud.IP 6.1 on the forum opens the app's own page, which
-            // offers the web forum itself when the API denies the read
-            // route. Older versions have no such route, so the tile is a
-            // plain web link there.
-            if let onOpenForum, ForumWebPage.hasRedesignedForum(self.viewModel.studipVersion) {
-                self.tile("feat.courses.detail.tool.forum", symbol: .forum, badge: nil, id: "forum") {
-                    onOpenForum(course.displayTitle)
-                }
-            } else {
-                self.webTile(
-                    "feat.courses.detail.tool.forum",
-                    symbol: .forum,
-                    id: "forum",
-                    path: ForumWebPage.path(studipVersion: self.viewModel.studipVersion),
-                    root: root
-                )
+            if self.viewModel.hasForum {
+                self.forumTile(course: course, root: root)
             }
             self.webTile("feat.courses.detail.tool.wiki", symbol: .wiki, id: "wiki", path: "wiki/page", root: root)
             if !self.showsCoursewareCard {
@@ -469,6 +455,27 @@ struct CourseDetailView: View {
                     root: root
                 )
             }
+        }
+    }
+
+    /// The way into the course's forum. From Stud.IP 6.1 on it opens the
+    /// app's own page, which offers the web forum itself when the API denies
+    /// the read route. Older versions have no such route, so the tile is a
+    /// plain web link there.
+    @ViewBuilder
+    private func forumTile(course: Course, root: URL) -> some View {
+        if let onOpenForum, ForumWebPage.hasRedesignedForum(self.viewModel.studipVersion) {
+            self.tile("feat.courses.detail.tool.forum", symbol: .forum, badge: nil, id: "forum") {
+                onOpenForum(course.displayTitle)
+            }
+        } else {
+            self.webTile(
+                "feat.courses.detail.tool.forum",
+                symbol: .forum,
+                id: "forum",
+                path: ForumWebPage.path(studipVersion: self.viewModel.studipVersion),
+                root: root
+            )
         }
     }
 

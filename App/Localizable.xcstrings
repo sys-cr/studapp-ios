@@ -12553,6 +12553,74 @@
         }
       }
     },
+    "feat.home.forum.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Diskussionen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No discussions yet."
+          }
+        }
+      }
+    },
+    "feat.home.forum.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Forum ist gerade nicht erreichbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The forum cannot be reached right now."
+          }
+        }
+      }
+    },
+    "feat.home.forum.row.a11y_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltippen, um die Diskussion zu öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap to open the discussion"
+          }
+        }
+      }
+    },
+    "feat.home.forum.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues im Forum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in the forums"
+          }
+        }
+      }
+    },
     "feat.home.mensa.favorite.a11y" : {
       "comment" : "Accessibility label of the favorite star in the canteen widget",
       "extractionState" : "manual",
@@ -13214,6 +13282,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blubber chats"
+          }
+        }
+      }
+    },
+    "feat.home.widget_add.slot.forum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues im Forum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in the forums"
           }
         }
       }

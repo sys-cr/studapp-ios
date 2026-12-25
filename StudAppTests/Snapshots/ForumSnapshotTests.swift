@@ -86,6 +86,39 @@ final class ForumSnapshotTests: XCTestCase {
         self.assertOverview("forum_overview_web_only", ForumOverviewViewModel(state: .webOnly))
     }
 
+    /// The home widget: the three latest discussions, the unread one marked,
+    /// a long title and course cut short, and below it the widget without any
+    /// and without an answer.
+    func testHomeWidget() {
+        let models = [
+            ForumOverviewViewModel(
+                state: .loaded,
+                discussions: [
+                    Self.discussion("Frage zu Blatt 3", postings: 12, unread: 3, hours: 2),
+                    Self.discussion(
+                        "Wer sucht noch eine Lerngruppe für die Klausur im Februar?", courseId: "c2", hours: 30
+                    ),
+                    Self.discussion("Regeln für dieses Forum", hours: 400),
+                    Self.discussion("Die vierte bleibt weg", hours: 500)
+                ],
+                titles: ["c1": "Analysis II", "c2": "Einführung in die Literaturwissenschaft des Mittelalters"]
+            ),
+            ForumOverviewViewModel(state: .loaded),
+            ForumOverviewViewModel(state: .error)
+        ]
+        assertSnapshotMatrix("home_forum") {
+            // Scrolls like the home tab, so large text keeps its full height.
+            ScrollView {
+                VStack(spacing: Spacing.l) {
+                    ForEach(models.indices, id: \.self) { index in
+                        ForumHomeWidget(viewModel: models[index], onOpenForums: {}, onSelectDiscussion: { _ in })
+                    }
+                }
+                .padding(Spacing.l)
+            }
+        }
+    }
+
     private func assertOverview(_ name: String, _ viewModel: ForumOverviewViewModel) {
         assertSnapshotMatrix(name) {
             NavigationStack { ForumOverviewView(viewModel: viewModel, onSelect: { _ in }) }
@@ -116,6 +149,7 @@ final class ForumSnapshotTests: XCTestCase {
 
     private static func discussion(
         _ title: String,
+        courseId: String = "c1",
         sticky: Bool = false,
         closed: Bool = false,
         type: String? = nil,
@@ -126,7 +160,7 @@ final class ForumSnapshotTests: XCTestCase {
     ) -> ForumDiscussion {
         let date = SnapshotFixtures.pinnedNow.addingTimeInterval(-hours * 3_600)
         return ForumDiscussion(
-            id: title, orgId: SnapshotFixtures.orgId, courseId: "c1", topicId: nil, title: title, isSticky: sticky,
+            id: title, orgId: SnapshotFixtures.orgId, courseId: courseId, topicId: nil, title: title, isSticky: sticky,
             isClosed: closed, author: author.map { ForumAuthor(id: $0, name: $0) },
             discussionType: type.map { ForumDiscussionType(id: $0, name: $0) }, postingsCount: postings,
             unreadPostingsCount: unread, recentActivity: date, mkdate: date, chdate: date

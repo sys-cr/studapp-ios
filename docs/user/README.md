@@ -39,7 +39,7 @@ Hochschule (OAuth 2.0). Der Zugangs-Token liegt sicher in der iOS-Keychain.
 
 | Tab | Was du dort findest |
 |---|---|
-| **Aktuelles** | Deine nächsten Termine, der nächste hervorgehoben, darunter die Bereiche, die du wählst: Ankündigungen, Nachrichten, Dateien, Mensa, angepinnte Veranstaltungen. |
+| **Aktuelles** | Deine nächsten Termine, der nächste hervorgehoben, darunter die Bereiche, die du wählst: Ankündigungen, Nachrichten, Dateien, Forum, Mensa, angepinnte Veranstaltungen. |
 | **Veranstaltungen** | „Meine" eingeschriebenen Kurse und das „Verzeichnis" zum Stöbern und Beitreten. → [Kurse & Kursdetail](kurse-und-kursdetail.md) |
 | **Termine** | Stundenplan und Veranstaltungs­termine. → [Termine & Stundenplan](termine-und-stundenplan.md) |
 | **Nachrichten** | Deine Stud.IP-Postfach-Nachrichten (siehe unten). |
@@ -169,7 +169,7 @@ university (OAuth 2.0). The access token is kept securely in the iOS Keychain.
 
 | Tab | What you find there |
 |---|---|
-| **Latest** | Your upcoming sessions with the next one highlighted, followed by the areas you choose: announcements, messages, files, mensa, pinned courses. |
+| **Latest** | Your upcoming sessions with the next one highlighted, followed by the areas you choose: announcements, messages, files, forum, mensa, pinned courses. |
 | **Courses** | "My" enrolled courses and the "Directory" for browsing and joining. → [Courses & course detail](kurse-und-kursdetail.md#english) |
 | **Schedule** | Timetable and event dates. → [Events, schedule & schedule plan](termine-und-stundenplan.md#english) |
 | **Messages** | Your Stud.IP inbox messages (see below). |

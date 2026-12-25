@@ -38,6 +38,10 @@ public enum HomeWidgetSlot: String, CaseIterable, Hashable, Sendable, Codable {
     /// the chat sync; removing it deletes every local chat row.
     case blubber
 
+    /// Opt-in list of the latest forum discussions of all current courses
+    /// (default off). Only renders where the app can read the forums.
+    case forum
+
     /// Whether the "Add widget" sheet shows a toggle for this
     /// slot. A slot without a rendered widget (profile) stays out of the
     /// user-toggleable list – a toggle that has no visible effect erodes
@@ -57,6 +61,9 @@ public enum HomeWidgetSlot: String, CaseIterable, Hashable, Sendable, Codable {
         case .blubber:
             // Opt-in chat entry point; the add sheet hides it unless the
             // institution lists Blubber as a feature.
+            true
+        case .forum:
+            // Opt-in; the add sheet hides it where the app has no forums.
             true
         case .today, .announcements, .recentCourses, .recentFiles, .recentMessages, .pinnedCourses:
             true
@@ -208,7 +215,8 @@ public final class HomeLayoutRepository {
     /// Returns the user's chosen slot order. Returns the canonical
     /// `allCases` order on first access – the order, not the
     /// visibility, determines how the wiggle-mode drag stores its
-    /// result.
+    /// result. A slot the stored order does not know yet follows at the
+    /// end; without a place it could never be shown.
     public func slotOrder() -> [HomeWidgetSlot] {
         guard
             let key = self.orderKey,
@@ -216,7 +224,8 @@ public final class HomeLayoutRepository {
         else {
             return HomeWidgetSlot.allCases
         }
-        return raw.compactMap(HomeWidgetSlot.parseLegacyRawValue)
+        let stored = raw.compactMap(HomeWidgetSlot.parseLegacyRawValue)
+        return stored + HomeWidgetSlot.allCases.filter { stored.contains($0) == false }
     }
 
     /// Stores the slot order for the active organization.

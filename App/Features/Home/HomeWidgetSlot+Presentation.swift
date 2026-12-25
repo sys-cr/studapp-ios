@@ -21,6 +21,7 @@ extension HomeWidgetSlot {
         case .pinnedCourses: "feat.home.widget_add.slot.pinned_courses"
         case .mensa: "feat.home.widget_add.slot.mensa"
         case .blubber: "feat.home.widget_add.slot.blubber"
+        case .forum: "feat.home.widget_add.slot.forum"
         }
     }
 
@@ -36,6 +37,7 @@ extension HomeWidgetSlot {
         case .pinnedCourses: "pin.circle"
         case .mensa: "fork.knife"
         case .blubber: "bubble.left.and.bubble.right"
+        case .forum: "text.bubble"
         }
     }
 }

@@ -92,12 +92,17 @@ final class ForumOverviewViewModel {
     private var ownUserId: String?
     private var hiddenUserIds: Set<String> = []
     private var hiddenPostingCounts: [String: Int] = [:]
+    /// When every course answered last.
+    private var completedAt: Date?
     /// Course of the discussion opened last: reading it moved its counts.
     private var openedCourseId: String?
 
     /// Enough to be quick with a full timetable, few enough not to trip a
     /// site's request limit.
     private static let coursesAtOnce = 4
+
+    /// How long the home widget goes by the last answers.
+    private static let widgetFreshness: TimeInterval = 5 * 60
 
     init(source: ForumOverviewSource) {
         self.source = source
@@ -133,6 +138,18 @@ final class ForumOverviewViewModel {
         }
     }
 
+    /// Runs whenever the home widget appears. The home tab comes and goes far
+    /// more often than the page, so within a few minutes only what is stored
+    /// is read again; that includes what the forum pages fetched meanwhile.
+    func appearAsWidget(now: Date = Date()) async {
+        let isFresh = self.completedAt.map { now.timeIntervalSince($0) < Self.widgetFreshness } ?? false
+        if isFresh, self.openedCourseId == nil {
+            await self.readStore()
+        } else {
+            await self.appear()
+        }
+    }
+
     /// Notes that `discussion` is being opened.
     func willOpen(_ discussion: ForumDiscussion) {
         self.openedCourseId = discussion.courseId
@@ -144,6 +161,7 @@ final class ForumOverviewViewModel {
     }
 
     private func load(where isAsked: (ForumOverviewCourse) -> Bool) async {
+        let startedAt = Date()
         guard let source else { return }
         guard let orgId = await source.orgId() else {
             self.viewState = .error
@@ -162,6 +180,8 @@ final class ForumOverviewViewModel {
         self.answers = self.answers.merging(fresh) { _, new in new }.filter { self.titles[$0.key] != nil }
         await self.readStore()
         self.showAnswers()
+        let askedAll = courses.isEmpty == false && courses.allSatisfy(isAsked)
+        if askedAll, self.isStale == false { self.completedAt = startedAt }
     }
 
     private static func ask(

@@ -20,6 +20,8 @@ struct HomeWidgetAddSheet: View {
     /// Whether the institution offers a mensa (registry feature `mensa` and a
     /// usable `links.mensa`); hides the mensa toggle otherwise.
     var isMensaAvailable: Bool = false
+    /// Whether the app can read the institution's forums; hides the forum toggle otherwise.
+    var isForumAvailable: Bool = false
     /// Called after the chat widget was switched off: deletes the local chat data.
     var onBlubberRemoved: (() -> Void)?
 
@@ -97,17 +99,26 @@ struct HomeWidgetAddSheet: View {
     }
 
     private var offeredSlots: [HomeWidgetSlot] {
-        Self.offeredSlots(isBlubberAvailable: self.isBlubberAvailable, isMensaAvailable: self.isMensaAvailable)
+        Self.offeredSlots(
+            isBlubberAvailable: self.isBlubberAvailable,
+            isMensaAvailable: self.isMensaAvailable,
+            isForumAvailable: self.isForumAvailable
+        )
     }
 
     /// The tiles the catalogue lists: the user-toggleable ones, without the
-    /// chat and the mensa when the institution does not offer them. A stored
+    /// chat, the mensa and the forum when the institution does not offer them. A stored
     /// "on" for a tile left out stays harmless – the tile renders nothing.
-    static func offeredSlots(isBlubberAvailable: Bool, isMensaAvailable: Bool) -> [HomeWidgetSlot] {
+    static func offeredSlots(
+        isBlubberAvailable: Bool,
+        isMensaAvailable: Bool,
+        isForumAvailable: Bool
+    ) -> [HomeWidgetSlot] {
         HomeWidgetSlot.allCases.filter { slot in
             slot.isUserToggleable
                 && (slot != .blubber || isBlubberAvailable)
                 && (slot != .mensa || isMensaAvailable)
+                && (slot != .forum || isForumAvailable)
         }
     }
 

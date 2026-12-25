@@ -75,8 +75,13 @@ Diskussionen, in denen du geschrieben hast, auch anonym; **„Abonniert“** die
 selbst oder über ihr Thema abonniert hast. Bietet eine Veranstaltung ihr Forum nur im Web an, sagt
 die App das unter der Liste.
 
-Das Forum in der App braucht Stud.IP 6.1 oder neuer, und dein Stud.IP muss es für die App
-freigeben. Sonst bietet die App **„Forum im Web öffnen“** an.
+In **Aktuelles** kannst du über „Widget hinzufügen“ **„Neues im Forum“** einschalten. Es zeigt die
+drei Diskussionen mit den neuesten Beiträgen; ungelesene tragen einen Punkt, einen fetten Titel und
+die Zahl der ungelesenen Beiträge. Ein Tipp auf eine Diskussion öffnet sie, ein Tipp auf den Rest
+des Widgets die Diskussionen aller Veranstaltungen.
+
+Das Forum erscheint in der App nur, wenn deine Hochschule es dafür eingeschaltet hat. Lesen kannst
+du es dort ab Stud.IP 6.1, soweit dein Stud.IP es freigibt. Sonst bietet die App **„Forum im Web öffnen“** an.
 
 ## Karten verwalten
 
@@ -174,8 +179,13 @@ your study groups, the latest activity first. **"Mine"** shows only discussions 
 also anonymously; **"Subscribed"** those you subscribed to in Stud.IP, directly or through their
 topic. Where a course offers its forum on the web only, the app says so below the list.
 
-The forum in the app needs Stud.IP 6.1 or later, and your Stud.IP has to offer it to the app.
-Otherwise the app offers **"Open forum on the web"**.
+On the **Latest** tab, "Add widget" lets you switch on **"New in the forums"**. It shows the three
+discussions with the newest posts; unread ones carry a dot, a bold title and the number of unread
+posts. Tapping a discussion opens it, tapping the rest of the widget opens the discussions of all
+courses.
+
+The forum appears in the app only if your institution has switched it on. You can read it there from
+Stud.IP 6.1 on, as far as your Stud.IP offers it to the app. Otherwise the app offers **"Open forum on the web"**.
 
 ### Managing the cards
 

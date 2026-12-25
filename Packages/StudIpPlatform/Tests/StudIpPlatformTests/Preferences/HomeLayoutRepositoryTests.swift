@@ -47,7 +47,14 @@ final class HomeLayoutRepositoryTests: XCTestCase {
     func test_slotOrderRoundTrip() {
         let repository = self.makeActiveRepository()
         repository.setSlotOrder([.mensa, .today, .announcements])
-        XCTAssertEqual(repository.slotOrder(), [.mensa, .today, .announcements])
+        XCTAssertEqual(Array(repository.slotOrder().prefix(3)), [.mensa, .today, .announcements])
+    }
+
+    func test_slotsMissingFromAStoredOrder_followAtTheEnd() {
+        let repository = self.makeActiveRepository()
+        repository.setSlotOrder(HomeWidgetSlot.allCases.filter { $0 != .forum }.reversed())
+        XCTAssertEqual(repository.slotOrder().last, .forum)
+        XCTAssertEqual(Set(repository.slotOrder()), Set(HomeWidgetSlot.allCases))
     }
 
     func test_removedSlotRawValueIsDropped() {

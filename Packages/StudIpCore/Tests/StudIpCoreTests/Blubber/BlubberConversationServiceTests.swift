@@ -52,11 +52,15 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         """
     }
 
-    private static let comment = """
-    {"data":{"type":"blubber-comments","id":"c-1","attributes":{"content":"Hallo","content-html":"<div class=\\"formatted-content\\">Hallo</div>",
+    private static let commentResource = """
+    {"type":"blubber-comments","id":"c-1","attributes":{"content":"Hallo","content-html":"<div class=\\"formatted-content\\">Hallo</div>",
     "is-writable":true,"mkdate":"2026-09-20T09:04:11+02:00","chdate":"2026-09-20T09:04:11+02:00"},
-    "relationships":{"author":{"data":{"type":"users","id":"user-me"}},"thread":{"data":{"type":"blubber-threads","id":"t-1"}}}}}
+    "relationships":{"author":{"data":{"type":"users","id":"user-me"}},"thread":{"data":{"type":"blubber-threads","id":"t-1"}}}}
     """
+
+    private static let comment = #"{"data":\#(commentResource)}"#
+
+    private static let me = #"{"data":{"type":"users","id":"user-me","attributes":{"username":"me"}}}"#
 
     /// Answers each call of the private-chat flow; `failAt` refuses one step.
     private func serveFlow(failAt failingStep: Int? = nil) {
@@ -72,6 +76,12 @@ final class BlubberConversationServiceTests: StudIpTestCase {
             }
             if req.httpMethod == "POST", path.hasSuffix("/comments") {
                 return (MockURLProtocol.jsonApiResponse(url: req.url!, status: 201), Data(Self.comment.utf8))
+            }
+            if path.hasSuffix("/comments") {
+                return (MockURLProtocol.jsonApiResponse(url: req.url!), Data(#"{"data":[]}"#.utf8))
+            }
+            if path.hasSuffix("/users/me") {
+                return (MockURLProtocol.jsonApiResponse(url: req.url!), Data(Self.me.utf8))
             }
             return (MockURLProtocol.jsonApiResponse(url: req.url!, status: 200), Data(Self.thread("t-1").utf8))
         }
@@ -141,7 +151,11 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         let second = await self.service.startPrivateChat(draft, orgId: F.orgId)
         guard case .created = second else { return XCTFail("retry should finish the chat") }
         let paths = MockURLProtocol.recordedRequests.map { $0.url?.lastPathComponent ?? "" }
-        XCTAssertEqual(paths, ["comments", "t-1"], "only the missing steps run again")
+        XCTAssertEqual(paths, ["me", "comments", "comments", "t-1"], "only the missing steps run again")
+        XCTAssertEqual(
+            MockURLProtocol.recordedRequests.map(\.httpMethod), ["GET", "GET", "POST", "GET"],
+            "the message is looked for before it is sent again"
+        )
     }
 
     /// The message is out, only reading the chat back failed: the retry must
@@ -179,6 +193,147 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         XCTAssertTrue(threads.isEmpty)
         let comments = try await self.comments.all(threadId: "t-1", orgId: F.orgId)
         XCTAssertTrue(comments.isEmpty)
+    }
+
+    // MARK: - Lost answers
+
+    /// A chat as the list returns it; the defaults describe the one an
+    /// earlier attempt created. A real server names the current time as the
+    /// latest activity of a chat without comments.
+    private struct ListedChat {
+        var author = F.me
+        var content = "Hallo"
+        var hasComment = false
+        var participants = [F.me]
+
+        var resource: String {
+            """
+            {"type":"blubber-threads","id":"t-lost","attributes":{"name":"ich","context-type":"private",
+            "content":"\(self.content)","latest-activity":"2026-09-20T09:04:11+02:00",
+            "mkdate":"2026-09-20T09:00:00+02:00","chdate":"2026-09-20T09:00:00+02:00"},
+            "relationships":{"author":{"data":{"type":"users","id":"\(self.author)"}}}}
+            """
+        }
+
+        var withParticipants: String {
+            let users = self.participants.map { #"{"type":"users","id":"\#($0)","attributes":{}}"# }
+            return #"{"data":\#(self.resource),"included":[\#(users.joined(separator: ","))]}"#
+        }
+
+        var comments: String {
+            let resource = BlubberConversationServiceTests.commentResource
+            return self.hasComment ? #"{"data":[\#(resource)]}"# : #"{"data":[]}"#
+        }
+    }
+
+    /// The normal flow around a list with `chat`; requests in `lost` reach
+    /// the server, but their answers do not come back.
+    private func serve(listing chat: ListedChat, lost: String? = nil) throws {
+        self.serveFlow()
+        let flow = try XCTUnwrap(MockURLProtocol.handler)
+        MockURLProtocol.handler = { req in
+            let path = req.url?.path ?? ""
+            if let lost, req.httpMethod == "POST", path.hasSuffix(lost) { throw URLError(.timedOut) }
+            guard req.httpMethod == "GET" else { return try flow(req) }
+            let isParticipantQuery = req.url?.query?.contains("include=mentions") == true
+            let json: String? = switch true {
+            case path.hasSuffix("/blubber-threads"): #"{"data":[\#(chat.resource)]}"#
+            case path.hasSuffix("/t-lost/comments"): chat.comments
+            case isParticipantQuery: chat.withParticipants
+            default: nil
+            }
+            guard let json else { return try flow(req) }
+            return (MockURLProtocol.jsonApiResponse(url: req.url!), Data(json.utf8))
+        }
+    }
+
+    /// Two attempts; the server's answer to the first `lost` request is lost.
+    private func startTwice(listing chat: ListedChat, lost: String) async throws -> BlubberConversationService
+        .StartResult {
+        try self.serve(listing: chat, lost: lost)
+        let first = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+        guard case let .incomplete(draft, _) = first else {
+            XCTFail("expected an unfinished draft")
+            return first
+        }
+        try self.serve(listing: chat)
+        return await self.service.startPrivateChat(draft, orgId: F.orgId)
+    }
+
+    private func posts(to suffix: String) -> [String] {
+        MockURLProtocol.recordedRequests
+            .filter { $0.httpMethod == "POST" }
+            .compactMap { $0.url?.path }
+            .filter { $0.hasSuffix(suffix) }
+    }
+
+    func test_retry_afterALostCreateAnswer_continuesInTheCreatedChat() async throws {
+        let result = try await self.startTwice(listing: ListedChat(), lost: "/blubber-threads")
+
+        guard case .created = result else { return XCTFail("retry should finish the chat") }
+        XCTAssertEqual(self.posts(to: "/blubber-threads").count, 1, "no second chat")
+        XCTAssertTrue(self.posts(to: "/comments").first?.hasSuffix("blubber-threads/t-lost/comments") == true)
+    }
+
+    /// Inviting people into a chat with other content, history or members
+    /// would show them what is not meant for them.
+    func test_retry_neverContinuesInAChatThatCouldBeAnotherOne() async throws {
+        let others = [
+            ListedChat(author: F.other),
+            ListedChat(content: "Etwas anderes"),
+            ListedChat(hasComment: true),
+            ListedChat(participants: [F.me, F.other]),
+            ListedChat(participants: [])
+        ]
+        for chat in others {
+            MockURLProtocol.reset()
+            _ = try await self.startTwice(listing: chat, lost: "/blubber-threads")
+            XCTAssertEqual(self.posts(to: "/blubber-threads").count, 2, "\(chat)")
+        }
+    }
+
+    func test_retry_neverContinuesInAChatKnownBefore() async throws {
+        try await self.threads.upsertAll([BlubberThread(
+            id: "t-lost", orgId: F.orgId, contextType: .private, contextId: nil, name: "ich", bodyHtml: nil,
+            isCommentable: true, isWritable: true, isFollowed: true, latestActivity: nil, mkdate: F.now,
+            chdate: F.now, serverUnseenCount: nil, localVisitedAt: nil
+        )])
+        _ = try await self.startTwice(listing: ListedChat(), lost: "/blubber-threads")
+        XCTAssertEqual(self.posts(to: "/blubber-threads").count, 2)
+    }
+
+    func test_retry_withoutAnAnswerToTheSearch_createsNothing() async throws {
+        try self.serve(listing: ListedChat(), lost: "/blubber-threads")
+        let first = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+        guard case let .incomplete(draft, _) = first else { return XCTFail("expected an unfinished draft") }
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = { req in (MockURLProtocol.jsonApiResponse(url: req.url!, status: 503), Data()) }
+
+        let second = await self.service.startPrivateChat(draft, orgId: F.orgId)
+
+        XCTAssertEqual(second, .incomplete(draft: draft, status: 503))
+        XCTAssertTrue(self.posts(to: "").isEmpty)
+    }
+
+    func test_retry_afterALostMessageAnswer_doesNotPostItAgain() async throws {
+        try self.serve(listing: ListedChat(), lost: "/comments")
+        let first = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+        guard case let .incomplete(draft, _) = first else { return XCTFail("expected an unfinished draft") }
+        XCTAssertNil(draft.postedMessage)
+        self.serveFlow()
+        let flow = try XCTUnwrap(MockURLProtocol.handler)
+        MockURLProtocol.handler = { req in
+            guard req.httpMethod == "GET", req.url?.path.hasSuffix("/comments") == true else { return try flow(req) }
+            let list = #"{"data":[\#(Self.comment.dropFirst(8).dropLast())]}"#
+            return (MockURLProtocol.jsonApiResponse(url: req.url!), Data(list.utf8))
+        }
+
+        let second = await self.service.startPrivateChat(draft, orgId: F.orgId)
+
+        guard case .created = second else { return XCTFail("retry should finish the chat") }
+        XCTAssertEqual(self.posts(to: "/comments").count, 1)
+        let stored = try await self.comments.all(threadId: "t-1", orgId: F.orgId)
+        XCTAssertEqual(stored.map(\.id), ["c-1"])
     }
 
     // MARK: - Participants and following

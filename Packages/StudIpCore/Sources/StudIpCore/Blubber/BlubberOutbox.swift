@@ -39,7 +39,7 @@ public struct BlubberOutboxItem: Hashable, Sendable, Codable, Identifiable {
     public let authorId: String
     /// Raw text as typed.
     public let content: String
-    /// When the user hit send – the lower bound for the duplicate check.
+    /// When the user hit send, by the device clock.
     public let createdAt: Date
     /// Delivery attempts so far.
     public var attempt: Int
@@ -80,8 +80,8 @@ public enum BlubberOutboxPolicy {
     public static let baseDelay: TimeInterval = 2
     /// Upper bound of the backoff.
     public static let maxDelay: TimeInterval = 300
-    /// How far a server `mkdate` may precede the local send time and still
-    /// count as the same message (device/server clock skew).
+    /// How far a server `mkdate` may precede the send time and still count as
+    /// the same message; covers what the measured clock offset leaves over.
     public static let clockSkew: TimeInterval = 60
 
     /// Exponential backoff without jitter: 2 s, 4 s, 8 s … capped.
@@ -146,22 +146,40 @@ public enum BlubberOutboxPolicy {
             .min { $0.createdAt < $1.createdAt }
     }
 
+    /// The earliest server time the copy of `item` can carry. `clockOffset`
+    /// is how far the server clock is ahead of the device clock. A device
+    /// clock that was set back since the message was queued counts as well.
+    public static func earliestCopy(of item: BlubberOutboxItem, now: Date, clockOffset: TimeInterval) -> Date {
+        min(item.createdAt, now).addingTimeInterval(clockOffset - self.clockSkew)
+    }
+
     /// A comment the server already holds for this item, if any: same
-    /// author, same text, created no earlier than the send time.
+    /// author, same text, created no earlier than `notBefore` (server time).
     ///
     /// `foreignCommentIds` of the item are left out; otherwise a second,
     /// identical message would match the first one.
-    public static func duplicate(of item: BlubberOutboxItem, in comments: [BlubberComment]) -> BlubberComment? {
-        comments.first { item.foreignCommentIds.contains($0.id) == false && self.matches(item, $0) }
+    public static func duplicate(
+        of item: BlubberOutboxItem,
+        in comments: [BlubberComment],
+        notBefore: Date
+    ) -> BlubberComment? {
+        comments.first {
+            $0.mkdate >= notBefore
+                && item.foreignCommentIds.contains($0.id) == false
+                && self.matches(item, $0)
+        }
     }
 
-    /// Whether `comment` could be the server's copy of `item`.
+    /// Whether `comment` says the same as `item`, whenever it was written.
     static func matches(_ item: BlubberOutboxItem, _ comment: BlubberComment) -> Bool {
-        let needle = self.normalise(item.content)
-        let notBefore = item.createdAt.addingTimeInterval(-self.clockSkew)
-        return comment.authorId == item.authorId
-            && comment.mkdate >= notBefore
-            && (self.normalise(comment.contentRaw) == needle || self.normalise(comment.bodyPlain) == needle)
+        comment.authorId == item.authorId
+            && self.isSameText(item.content, raw: comment.contentRaw, plain: comment.bodyPlain)
+    }
+
+    /// Whether the server stored `text`, given as raw markup and plain text.
+    static func isSameText(_ text: String, raw: String, plain: String) -> Bool {
+        let needle = self.normalise(text)
+        return self.normalise(raw) == needle || self.normalise(plain) == needle
     }
 
     private static func normalise(_ text: String) -> String {

@@ -85,23 +85,45 @@ final class BlubberOutboxTests: StudIpTestCase {
 
     // MARK: - Duplicate check before retry
 
+    /// The check with device and server clock in step.
+    private func duplicate(of item: BlubberOutboxItem, in comments: [BlubberComment]) -> BlubberComment? {
+        Policy.duplicate(
+            of: item, in: comments, notBefore: Policy.earliestCopy(of: item, now: F.now, clockOffset: 0)
+        )
+    }
+
+    func test_earliestCopy_isServerTime() {
+        let item = F.outboxItem(createdAt: F.at(300), state: .sending)
+        XCTAssertEqual(
+            Policy.earliestCopy(of: item, now: F.now, clockOffset: -600),
+            F.at(900 + Policy.clockSkew)
+        )
+    }
+
+    /// The device clock ran ahead when the message was queued and was
+    /// corrected since.
+    func test_earliestCopy_isNeverLaterThanNow() {
+        let item = F.outboxItem(createdAt: F.now.addingTimeInterval(3_600), state: .sending)
+        XCTAssertEqual(Policy.earliestCopy(of: item, now: F.now, clockOffset: 0), F.at(Policy.clockSkew))
+    }
+
     func test_duplicate_findsOwnCommentWithSameContentAfterCreation() {
         let item = F.outboxItem(content: "Bis  morgen! ", createdAt: F.at(300), state: .sending)
         let match = F.comment("srv", mkdate: F.at(200), author: F.me, body: "Bis morgen!")
         let other = F.comment("x", mkdate: F.at(200), author: F.other, body: "Bis morgen!")
-        XCTAssertEqual(Policy.duplicate(of: item, in: [other, match])?.id, "srv")
+        XCTAssertEqual(self.duplicate(of: item, in: [other, match])?.id, "srv")
     }
 
     func test_duplicate_ignoresCommentsOlderThanTheAttempt() {
         let item = F.outboxItem(content: "Bis morgen!", createdAt: F.at(300), state: .sending)
         let stale = F.comment("srv", mkdate: F.at(400), author: F.me, body: "Bis morgen!")
-        XCTAssertNil(Policy.duplicate(of: item, in: [stale]))
+        XCTAssertNil(self.duplicate(of: item, in: [stale]))
     }
 
     func test_duplicate_ignoresDifferentContent() {
         let item = F.outboxItem(content: "Bis morgen!", createdAt: F.at(300), state: .sending)
         let different = F.comment("srv", mkdate: F.at(200), author: F.me, body: "Bis übermorgen!")
-        XCTAssertNil(Policy.duplicate(of: item, in: [different]))
+        XCTAssertNil(self.duplicate(of: item, in: [different]))
     }
 
     func test_isRetryable_statusZeroMeansNoAnswer() {
@@ -159,8 +181,8 @@ final class BlubberOutboxTests: StudIpTestCase {
         let item = F.outboxItem(content: "Bis morgen!", createdAt: F.at(300), state: .sending)
         let edge = F.comment("srv", mkdate: F.at(300 + Policy.clockSkew), author: F.me, body: "Bis morgen!")
         let beyond = F.comment("old", mkdate: F.at(301 + Policy.clockSkew), author: F.me, body: "Bis morgen!")
-        XCTAssertEqual(Policy.duplicate(of: item, in: [edge])?.id, "srv")
-        XCTAssertNil(Policy.duplicate(of: item, in: [beyond]))
+        XCTAssertEqual(self.duplicate(of: item, in: [edge])?.id, "srv")
+        XCTAssertNil(self.duplicate(of: item, in: [beyond]))
     }
 
     /// The first of two identical messages is not the copy of the second.
@@ -169,8 +191,8 @@ final class BlubberOutboxTests: StudIpTestCase {
         let first = F.comment("srv-1", mkdate: F.at(40), author: F.me, body: "ok")
         let second = F.comment("srv-2", mkdate: F.at(29), author: F.me, body: "ok")
         item.foreignCommentIds = ["srv-1"]
-        XCTAssertNil(Policy.duplicate(of: item, in: [first]))
-        XCTAssertEqual(Policy.duplicate(of: item, in: [first, second])?.id, "srv-2")
+        XCTAssertNil(self.duplicate(of: item, in: [first]))
+        XCTAssertEqual(self.duplicate(of: item, in: [first, second])?.id, "srv-2")
     }
 
     /// Either representation of the text may match: the raw markup the
@@ -184,8 +206,8 @@ final class BlubberOutboxTests: StudIpTestCase {
             isWritable: true, mkdate: base.mkdate, chdate: base.chdate
         )
         let plainItem = F.outboxItem(content: "Bis morgen", createdAt: F.at(300), state: .sending)
-        XCTAssertEqual(Policy.duplicate(of: item, in: [rawOnly])?.id, "raw")
-        XCTAssertEqual(Policy.duplicate(of: plainItem, in: [rawOnly])?.id, "raw")
+        XCTAssertEqual(self.duplicate(of: item, in: [rawOnly])?.id, "raw")
+        XCTAssertEqual(self.duplicate(of: plainItem, in: [rawOnly])?.id, "raw")
     }
 
     // MARK: - Persistence shape

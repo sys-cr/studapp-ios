@@ -135,6 +135,12 @@ final class BlubberConversationModelsTests: XCTestCase {
                 bodies.note(request, isInvitation: false)
                 return .init(status: 201, json: Self.commentJson)
             }
+            if text.hasSuffix("/users/me") {
+                return .init(json: #"{"data":{"type":"users","id":"me","attributes":{"username":"me"}}}"#)
+            }
+            if request.httpMethod == "GET", request.url?.path.hasSuffix("/blubber-threads") == true {
+                return .init(json: #"{"data":[]}"#)
+            }
             return .init(json: Self.threadJson)
         }
     }

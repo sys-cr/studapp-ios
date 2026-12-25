@@ -31,6 +31,9 @@ public actor BlubberOutboxWorker {
     /// The running drain per organisation.
     private var drains: [String: Task<Void, Never>] = [:]
 
+    /// How much further back a retry looks while the server clock is unknown.
+    private static let unknownClockMargin: TimeInterval = 86_400
+
     /// Creates the worker; `jitter` supplies a uniform value in `0...1`.
     public init(
         clientProvider: @Sendable @escaping (String) async throws -> JsonApiClient,
@@ -175,33 +178,26 @@ public actor BlubberOutboxWorker {
     /// answer this throws and the retry waits, because the API has no
     /// idempotency key and would post the message twice.
     private func duplicate(of item: BlubberOutboxItem, epoch: SessionEpoch.Token) async throws -> BlubberComment? {
-        let stored = await (try? self.commentRepository.all(threadId: item.threadId, orgId: item.orgId)) ?? []
-        if let known = BlubberOutboxPolicy.duplicate(of: item, in: stored) { return known }
         let client = try await self.clientProvider(item.orgId)
         try self.sessionEpoch.check(epoch)
-        let since = item.createdAt
-            .addingTimeInterval(-BlubberOutboxPolicy.clockSkew - BlubberChannelSyncEngine.overlap)
-        // Unsorted, as some servers refuse the sort field; every page is read.
-        let page = try await ServerProblemHold.silently {
-            try await client.fetchAllPages(
-                BlubberCommentResource.self,
-                at: "blubber-threads/\(item.threadId)/comments",
-                filters: ["since": JsonApiClient.iso8601NoFractional.string(from: since)],
-                includes: ["author"],
-                pageSize: BlubberChannelSyncEngine.windowLimit,
-                fields: [
-                    "blubber-comments": BlubberCommentResource.sparseFields,
-                    "users": BlubberCommentResource.authorFields
-                ]
+        let offset = await client.serverClockOffset
+        let earliest = BlubberOutboxPolicy.earliestCopy(of: item, now: self.now(), clockOffset: offset ?? 0)
+        let stored = await (try? self.commentRepository.all(threadId: item.threadId, orgId: item.orgId)) ?? []
+        if let known = BlubberOutboxPolicy.duplicate(of: item, in: stored, notBefore: earliest) { return known }
+        // Without an answer so far the server clock is unknown: ask for more
+        // and decide with the offset this answer brings.
+        let margin = offset == nil ? Self.unknownClockMargin : BlubberChannelSyncEngine.overlap
+        let comments = try await ServerProblemHold.silently {
+            try await client.blubberComments(
+                threadId: item.threadId, orgId: item.orgId, since: earliest.addingTimeInterval(-margin)
             )
         }
-        let names = BlubberComment.authorNames(from: page.included)
-        let avatars = BlubberComment.authorAvatars(from: page.included)
-        return BlubberOutboxPolicy.duplicate(of: item, in: page.resources.map {
-            BlubberComment.from(
-                $0, orgId: item.orgId, threadId: item.threadId, authorNames: names, authorAvatars: avatars
-            )
-        })
+        let measured = await client.serverClockOffset ?? 0
+        return BlubberOutboxPolicy.duplicate(
+            of: item,
+            in: comments,
+            notBefore: BlubberOutboxPolicy.earliestCopy(of: item, now: self.now(), clockOffset: measured)
+        )
     }
 
     private func post(_ item: BlubberOutboxItem, epoch: SessionEpoch.Token) async throws -> BlubberComment {

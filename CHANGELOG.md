@@ -128,6 +128,40 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Nach dem Anmelden erscheint die Kachel „Aktuelle Veranstaltung“ auf der
   Startseite, sobald die Veranstaltungen geladen sind, nicht erst nach einem
   Wechsel des Bereichs.
+- Das Widget mit dem nächsten Termin stürzt nicht mehr ab, wenn mehrere
+  Termine anstehen. Es nennt den Tag, wenn der Termin nicht heute ist. Auf dem
+  Sperrbildschirm läuft in der letzten Stunde vor Beginn ein Countdown.
+- Ging nur die Antwort des Servers verloren, sendet die App eine
+  Blubber-Nachricht nicht noch einmal, auch nicht nach einem Neustart. Zwei
+  Nachrichten mit demselben Text kommen beide an.
+- Nach dem Abmelden schreibt ein noch laufender Abgleich keine Daten des
+  vorigen Kontos mehr auf das Gerät. Jeder Weg aus der App meldet das Gerät
+  auch beim Server ab.
+- Ein abgebrochener Abgleich gilt nicht mehr als vollständig und entfernt
+  nichts aus dem Zwischenspeicher.
+- Wechselst du das Semester, zeigen Veranstaltungen und Vorlesungsverzeichnis
+  nicht mehr kurz die Einträge des vorigen Semesters.
+- Konnten Termine, Stundenplan, Nachrichten, Ankündigungen oder Teilnehmende
+  nicht geladen werden, sagt die App das und bietet einen neuen Versuch an,
+  statt eine leere Liste zu zeigen.
+- „Stundenplan als PDF“ und das Drucken wechseln zum Stundenplan und warten,
+  bis er geladen ist. Der Druckdialog erscheint auch auf dem iPad. Der
+  Kalenderexport enthält genau die Termine aus der Liste und kennzeichnet
+  ausfallende Sitzungen.
+- Die Suche in den Nachrichten bleibt auch ohne Treffer sichtbar. Weiterleiten
+  lässt sich eine Nachricht erst, wenn ihr Text geladen ist.
+- Unter „Dateien“ erscheinen auch persönliche Dateien und alle Semester, und
+  eine hochgeladene Datei steht sofort in der Liste.
+- Der Mensaplan wechselt um Mitternacht zum neuen Tag und lädt beim
+  Herunterziehen neu.
+- Setzt du die Startseite auf den Standard zurück und verschwindet dabei die
+  Chat-Kachel, fragt die App vorher nach, weil sie die gespeicherten Chats
+  löscht.
+- Ein Treffer aus der Spotlight-Suche oder eine Übergabe per Handoff öffnet
+  ihr Ziel auch dann, wenn die App dafür erst startet.
+- Die Datei der Datenauskunft ist geschützt, solange das Gerät gesperrt ist.
+- Die Hilfen zu Profil und Ankündigungen beschreiben, was die App tatsächlich
+  bietet.
 
 ## [1.0.2] – 2026-11-08
 
@@ -410,6 +444,38 @@ project follows [Semantic Versioning](https://semver.org/).
   files are being loaded.
 - After signing in, the "Current course" tile on the home screen appears as
   soon as the courses are loaded, not only after switching sections.
+- The widget with the next event no longer crashes when several events are
+  ahead. It names the day when the event is not today. On the lock screen a
+  countdown runs in the last hour before the start.
+- When only the server’s answer was lost, the app does not send a Blubber
+  message a second time, not even after a restart. Two messages with the same
+  text both arrive.
+- After signing out, a sync that is still running no longer writes data of the
+  previous account to the device. Every way out of the app also signs the
+  device out at the server.
+- A cancelled sync no longer counts as complete and removes nothing from the
+  cache.
+- When you switch the semester, courses and the course catalogue no longer
+  briefly show the entries of the previous one.
+- When events, timetable, messages, announcements or participants could not be
+  loaded, the app says so and offers another try instead of showing an empty
+  list.
+- Saving as PDF and printing switch to the timetable and wait until it is
+  loaded. The print dialog also appears on the iPad. The calendar export
+  contains exactly the events in the list and marks cancelled sessions.
+- The search in the messages stays visible without a match. A message can be
+  forwarded only once its text is loaded.
+- “Files” also shows personal files and all semesters, and an uploaded file is
+  in the list at once.
+- The canteen menu moves to the new day at midnight and reloads when you pull
+  down.
+- When resetting the home screen to the default removes the chat tile, the app
+  asks first, because this deletes the stored chats.
+- A Spotlight result or a Handoff opens its target even when the app has to
+  start for it.
+- The data export file is protected while the device is locked.
+- The help on the profile and the announcements describes what the app really
+  offers.
 
 ### [1.0.2] – 2026-11-08
 

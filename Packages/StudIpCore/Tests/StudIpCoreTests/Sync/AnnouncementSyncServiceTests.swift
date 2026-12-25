@@ -217,6 +217,28 @@ final class AnnouncementSyncServiceTests: StudIpTestCase {
         XCTAssertNil(stamp, "no watermark after a partial failure")
     }
 
+    /// A course that refuses its news does so on every run; counted as a
+    /// failure, no sync would ever be complete.
+    func test_fullFetch_courseRefusesItsNews_isComplete() async throws {
+        for status in [403, 404] {
+            MockURLProtocol.handler = Self.makeRouter(
+                courseRoster: Self.coursesJson,
+                perCourseStatus: ["c-202": status]
+            )
+            let ops = InMemorySyncOperationRepository()
+            let service = AnnouncementSyncService(
+                clientProvider: { _ in Self.makeClient() },
+                repository: InMemoryAnnouncementRepository(),
+                syncOperationRepository: ops
+            )
+
+            await service.syncAggregated(orgId: Self.orgId)
+
+            let stamp = try await ops.find(orgId: Self.orgId, resource: .news)
+            XCTAssertNotNil(stamp?.lastSuccessAt, "status \(status)")
+        }
+    }
+
     func test_deltaFetch_withinInterval_onlyUpserts() async throws {
         MockURLProtocol.handler = Self.makeRouter(globalNews: Self.globalNewsJson)
         let now = Date(timeIntervalSince1970: 1_800_000_000)

@@ -354,12 +354,6 @@ struct SettingsView: View {
         let info = Bundle.main.infoDictionary
         let short = (info?["CFBundleShortVersionString"] as? String) ?? "0.0"
         let build = (info?["CFBundleVersion"] as? String) ?? "0"
-        // Optional stage tag (Debug: "Pre-Release") – read from
-        // the `StudAppReleaseStage` Info.plist key. Empty / missing for
-        // production releases.
-        if let stage = info?["StudAppReleaseStage"] as? String, !stage.isEmpty {
-            return "\(short) \(stage) (\(build))"
-        }
         return "\(short) (\(build))"
     }()
 }

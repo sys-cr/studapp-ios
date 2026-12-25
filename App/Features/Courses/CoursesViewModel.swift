@@ -211,23 +211,7 @@ final class CoursesViewModel {
         }
 
         // 1) Load active session
-        let orgId: String
-        do {
-            let session = try await sessionRepository.loadCurrentSession()
-            try self.ensureCurrent(generation)
-            guard let session else {
-                self.viewState = .error("feat.courses.error.no_session")
-                return
-            }
-            orgId = session.orgId
-        } catch is CancellationError {
-            return
-        } catch {
-            guard generation == self.loadGeneration else { return }
-            Self.logger.error("loadCurrentSession failed: \(error.localizedDescription, privacy: .public)")
-            self.viewState = .error("feat.courses.error.network")
-            return
-        }
+        guard let orgId = await self.currentOrgId(sessionRepository, generation: generation) else { return }
 
         // 2) Cache first – gives the UI immediate content if available
         if let cached = try? await loadFromCache(
@@ -250,18 +234,33 @@ final class CoursesViewModel {
                 generation: generation
             )
             self.viewState = .loaded(synced)
-        } catch is CancellationError {
-            // SwiftUI discarded the pull-to-refresh task – no error banner.
-            return
         } catch {
-            Self.logger.error("courses sync failed: \(error.localizedDescription, privacy: .public)")
-            guard generation == self.loadGeneration else { return }
             // If the cache pass already delivered content, keep it.
-            if case .loaded = self.viewState {
-                return
-            }
-            self.viewState = .error("feat.courses.error.network")
+            if case .loaded = self.viewState { return }
+            self.showFailure(of: "courses sync", error, generation: generation)
         }
+    }
+
+    /// The signed-in org; without one it shows the reason and returns `nil`.
+    private func currentOrgId(_ sessionRepository: any SessionStateRepository, generation: Int) async -> String? {
+        do {
+            let session = try await sessionRepository.loadCurrentSession()
+            try self.ensureCurrent(generation)
+            if let session { return session.orgId }
+            self.viewState = .error("feat.courses.error.no_session")
+        } catch {
+            self.showFailure(of: "loadCurrentSession", error, generation: generation)
+        }
+        return nil
+    }
+
+    /// Shows that `step` failed, unless the load was cancelled, as when SwiftUI
+    /// discards a pull-to-refresh, or belongs to a semester left since.
+    private func showFailure(of step: String, _ error: any Error, generation: Int) {
+        if error is CancellationError { return }
+        Self.logger.error("\(step, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+        guard generation == self.loadGeneration else { return }
+        self.viewState = .error("feat.courses.error.network")
     }
 
     // MARK: - Cache + mapping

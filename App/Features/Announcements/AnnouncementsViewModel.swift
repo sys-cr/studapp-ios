@@ -132,18 +132,7 @@ final class AnnouncementsViewModel {
 
         self.viewState = .loading
 
-        let orgId: String
-        do {
-            guard let session = try await sessionRepository.loadCurrentSession() else {
-                self.viewState = .error("feat.announcements.error.no_session")
-                return
-            }
-            orgId = session.orgId
-        } catch {
-            Self.logger.error("loadCurrentSession failed: \(error.localizedDescription, privacy: .public)")
-            self.viewState = .error("feat.announcements.error.network")
-            return
-        }
+        guard let orgId = await self.currentOrgId(sessionRepository) else { return }
         self.cachedOrgId = orgId
         self.readIds = AnnouncementReadStateStore.loadReadIds(forOrgId: orgId)
         await self.refreshCourseTitles(orgId: orgId)
@@ -154,7 +143,29 @@ final class AnnouncementsViewModel {
             self.viewState = .loaded(cached)
         }
 
-        // API sync (best-effort) – delegated to the shared service.
+        await self.syncAndShow(orgId: orgId, force: force, syncService: syncService, repository: repository)
+    }
+
+    /// The signed-in org; without one it shows the reason and returns `nil`.
+    private func currentOrgId(_ sessionRepository: any SessionStateRepository) async -> String? {
+        do {
+            if let session = try await sessionRepository.loadCurrentSession() { return session.orgId }
+            self.viewState = .error("feat.announcements.error.no_session")
+        } catch {
+            Self.logger.error("loadCurrentSession failed: \(error.localizedDescription, privacy: .public)")
+            self.viewState = .error("feat.announcements.error.network")
+        }
+        return nil
+    }
+
+    /// API sync (best-effort), delegated to the shared service, then the
+    /// cache it filled.
+    private func syncAndShow(
+        orgId: String,
+        force: Bool,
+        syncService: AnnouncementSyncService,
+        repository: any AnnouncementRepository
+    ) async {
         do {
             if let seminarId {
                 try await syncService.syncSingleCourse(seminarId: seminarId, orgId: orgId)
@@ -164,18 +175,16 @@ final class AnnouncementsViewModel {
             let synced = try await loadFromCache(orgId: orgId, repository: repository)
             if synced.isEmpty, await self.hasNeverSynced(orgId: orgId) {
                 self.viewState = .error("feat.announcements.error.network")
-                return
+            } else {
+                self.viewState = .loaded(synced)
             }
-            self.viewState = .loaded(synced)
         } catch is CancellationError {
             // The person left; that is no failure to show.
             return
         } catch {
             Self.logger.error("News sync failed: \(error.localizedDescription, privacy: .public)")
             // If we're already showing cache, keep it – otherwise show error.
-            if case .loaded = self.viewState {
-                return
-            }
+            if case .loaded = self.viewState { return }
             self.viewState = .error("feat.announcements.error.network")
         }
     }

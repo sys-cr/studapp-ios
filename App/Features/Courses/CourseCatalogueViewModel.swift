@@ -331,32 +331,17 @@ final class CourseCatalogueViewModel {
         // its own event so the next trace tells us exactly which
         // dependency hadn't arrived when the user tapped the tab.
         guard let clientProvider else {
-            self.pendingAutoLoad = true
-            BootTimeline.shared.event(
-                BootPhase.featCatalogueBrowse,
-                info: "early-return reason=no_client_provider – latched pending"
-            )
-            self.browseState = .loading
+            self.waitForDependencies(reason: "no_client_provider")
             return
         }
         guard let orgIdProvider else {
-            self.pendingAutoLoad = true
-            BootTimeline.shared.event(
-                BootPhase.featCatalogueBrowse,
-                info: "early-return reason=no_org_id_provider – latched pending"
-            )
-            self.browseState = .loading
+            self.waitForDependencies(reason: "no_org_id_provider")
             return
         }
         let resolvedOrgId = await orgIdProvider()
         guard generation == self.browseGeneration else { return }
         guard let orgId = resolvedOrgId else {
-            self.pendingAutoLoad = true
-            BootTimeline.shared.event(
-                BootPhase.featCatalogueBrowse,
-                info: "early-return reason=org_id_provider_returned_nil – latched pending"
-            )
-            self.browseState = .loading
+            self.waitForDependencies(reason: "org_id_provider_returned_nil")
             return
         }
         self.pendingAutoLoad = false
@@ -375,6 +360,21 @@ final class CourseCatalogueViewModel {
         }
         guard generation == self.browseGeneration else { return }
 
+        await self.loadCurrentLevel(client: client, generation: generation)
+    }
+
+    /// Remembers that the first load has to run once its dependencies are there.
+    private func waitForDependencies(reason: String) {
+        self.pendingAutoLoad = true
+        BootTimeline.shared.event(
+            BootPhase.featCatalogueBrowse,
+            info: "early-return reason=\(reason) – latched pending"
+        )
+        self.browseState = .loading
+    }
+
+    /// Loads the children of the current node, or its courses at a leaf.
+    private func loadCurrentLevel(client: JsonApiClient, generation: Int) async {
         // Stud.IP-6.x routing.
         //
         // For *children* (inner nodes) we stick with `/study-areas/…`:

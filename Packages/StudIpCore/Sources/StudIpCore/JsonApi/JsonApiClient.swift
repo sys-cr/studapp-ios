@@ -306,10 +306,7 @@ public actor JsonApiClient {
     ///   its answer may predate the change.
     public func ownCourseMemberships(force: Bool = false) async throws -> [CourseMembershipResource] {
         if force == false {
-            if let cachedMemberships, let membershipsFetchedAt,
-               self.now().timeIntervalSince(membershipsFetchedAt) < Self.membershipsLifetime {
-                return cachedMemberships
-            }
+            if let fresh = self.freshMemberships { return fresh }
             if let membershipsTask { return try await membershipsTask.value }
         }
         self.membershipsRequest += 1
@@ -323,6 +320,14 @@ public actor JsonApiClient {
             self.membershipsFetchedAt = self.now()
         }
         return memberships
+    }
+
+    /// The shared copy while it is recent enough to answer without a request.
+    private var freshMemberships: [CourseMembershipResource]? {
+        guard let membershipsFetchedAt,
+              self.now().timeIntervalSince(membershipsFetchedAt) < Self.membershipsLifetime
+        else { return nil }
+        return self.cachedMemberships
     }
 
     private func fetchOwnCourseMemberships() async throws -> [CourseMembershipResource] {

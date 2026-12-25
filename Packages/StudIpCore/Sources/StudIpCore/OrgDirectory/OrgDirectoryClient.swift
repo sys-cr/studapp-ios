@@ -24,18 +24,7 @@ import Foundation
 public protocol OrgDirectoryClient: Actor {
     /// Returns the current list of known institutions.
     ///
-    /// - Throws: OrgDirectoryError for network /
-    ///   cache / schema issues. The UI must handle this case gracefully
+    /// - Throws: when the list cannot be read or decoded. The UI must handle this case gracefully
     ///   (no crash, error state + retry).
     func fetchOrganizations() async throws -> [Organization]
-}
-
-/// Errors from the org directory layer.
-public enum OrgDirectoryError: Error, Sendable, Equatable {
-    /// Source unreachable (offline).
-    case networkUnavailable
-
-    /// Received records are structurally invalid (required fields missing,
-    /// broken URL format). Mapped from the decoder.
-    case schemaViolation(reason: String)
 }

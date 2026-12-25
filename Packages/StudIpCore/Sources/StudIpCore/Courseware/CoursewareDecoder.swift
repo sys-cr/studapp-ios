@@ -66,12 +66,6 @@ struct CoursewareResource {
         return CoursewareValue.string(data?["id"])
     }
 
-    /// Ids of a to-many relationship, in server order.
-    func relatedMany(_ name: String) -> [String] {
-        let data = (self.relationships[name] as? [String: Any])?["data"] as? [[String: Any]] ?? []
-        return data.compactMap { CoursewareValue.string($0["id"]) }
-    }
-
     var position: Int {
         CoursewareValue.int(self.attributes["position"]) ?? 0
     }

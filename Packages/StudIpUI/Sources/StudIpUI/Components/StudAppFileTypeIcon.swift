@@ -141,43 +141,37 @@ public enum FileTypeBucket {
     /// (`application/x-pdf`).
     public static func from(mimeType: String) -> FileTypeBucket {
         let lower = mimeType.lowercased()
-
-        // PDF – own bucket, uniformly red.
-        if lower == "application/pdf" || lower == "application/x-pdf" {
-            return .pdf
-        }
-
-        // Wildcard prefixes (must come before office detection so
-        // `image/*` reliably matches).
-        if lower.hasPrefix("image/") { return .image }
-        if lower.hasPrefix("audio/") { return .audio }
-        if lower.hasPrefix("video/") { return .video }
-        if lower.hasPrefix("text/") { return .text }
-
-        // Microsoft Office (both legacy binary formats and modern
-        // Office Open XML variants).
-        switch lower {
-        case "application/msword",
-             "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-            return .officeWord
-        case "application/vnd.ms-excel",
-             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-            return .officeExcel
-        case "application/vnd.ms-powerpoint",
-             "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-            return .officePowerPoint
-        // Archives.
-        case "application/zip",
-             "application/x-zip-compressed",
-             "application/x-tar",
-             "application/x-gzip",
-             "application/x-7z-compressed",
-             "application/x-rar-compressed":
-            return .archive
-        default:
-            return .generic
-        }
+        if let bucket = self.byMimeType[lower] { return bucket }
+        let mainType = lower.prefix { $0 != "/" }
+        return lower.contains("/") ? self.byMainType[String(mainType)] ?? .generic : .generic
     }
+
+    /// Whole families such as `image/*`.
+    private static let byMainType: [String: FileTypeBucket] = [
+        "image": .image,
+        "audio": .audio,
+        "video": .video,
+        "text": .text
+    ]
+
+    /// Single types: PDF, Microsoft Office in the legacy binary formats and
+    /// the modern Office Open XML variants, and archives.
+    private static let byMimeType: [String: FileTypeBucket] = [
+        "application/pdf": .pdf,
+        "application/x-pdf": .pdf,
+        "application/msword": .officeWord,
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": .officeWord,
+        "application/vnd.ms-excel": .officeExcel,
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": .officeExcel,
+        "application/vnd.ms-powerpoint": .officePowerPoint,
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation": .officePowerPoint,
+        "application/zip": .archive,
+        "application/x-zip-compressed": .archive,
+        "application/x-tar": .archive,
+        "application/x-gzip": .archive,
+        "application/x-7z-compressed": .archive,
+        "application/x-rar-compressed": .archive
+    ]
 
     /// Source of the icon: either a Stud.IP custom asset or an SF
     /// Symbol fallback while the Stud.IP counterpart has not yet been

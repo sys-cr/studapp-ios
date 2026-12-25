@@ -316,7 +316,7 @@ private struct FolderRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 // `Folder.displayName` runs the same `EventTitleCleaner`
                 // that `Course.displayTitle` uses, so root folders
-                // named "Vorlesung: ANSS26.174 American Studies II"
+                // named "Vorlesung: KURS26.174 Beispielseminar II"
                 // render without the institution-internal code.
                 Text(verbatim: self.folder.displayName)
                     .font(StudAppFont.body)

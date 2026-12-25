@@ -44,8 +44,8 @@ extension JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "url_build",
-                title: "URL-Bau fehlgeschlagen",
-                detail: "URLComponents konnte URL '\(path)' nicht parsen"
+                title: "Building the URL failed",
+                detail: "URLComponents could not parse '\(path)'"
             )
         }
 
@@ -81,7 +81,7 @@ extension JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "url_build",
-                title: "URL-Bau fehlgeschlagen",
+                title: "Building the URL failed",
                 detail: "URLComponents.url == nil"
             )
         }
@@ -100,7 +100,7 @@ extension JsonApiClient {
                 throw JsonApiError(
                     status: -1,
                     code: "decode",
-                    title: "Top-Level-JSON ist kein Objekt",
+                    title: "Top-level JSON is not an object",
                     detail: self.bodyDiagnostic(data)
                 )
             }
@@ -111,7 +111,7 @@ extension JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "decode",
-                title: "JSON nicht parsbar",
+                title: "JSON not parsable",
                 detail: "\(error.localizedDescription) – \(self.bodyDiagnostic(data))"
             )
         }
@@ -125,7 +125,7 @@ extension JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "decode",
-                title: "data-Feld fehlt oder hat falschen Typ"
+                title: "data field missing or of the wrong type"
             )
         }
 
@@ -226,7 +226,7 @@ extension JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "decode",
-                title: "Decoder-Fehler für Resource '\(R.type)'",
+                title: "Decoding failed for resource '\(R.type)'",
                 detail: error.localizedDescription
             )
         }
@@ -263,12 +263,7 @@ extension JsonApiClient {
             Self.mergeRelationshipLinkMeta(rels, into: &flat)
         }
         if let meta = dict["meta"] as? [String: Any] {
-            for (metaKey, metaValue) in meta {
-                let key = "meta-\(metaKey)"
-                if flat[key] == nil {
-                    flat[key] = metaValue
-                }
-            }
+            Self.mergeMeta(meta, prefix: "meta-", into: &flat)
         }
         return flat
     }
@@ -300,10 +295,14 @@ extension JsonApiClient {
                 let related = links["related"] as? [String: Any],
                 let meta = related["meta"] as? [String: Any]
             else { continue }
-            for (metaKey, metaValue) in meta {
-                let key = "\(relName)-meta-\(metaKey)"
-                if flat[key] == nil { flat[key] = metaValue }
-            }
+            Self.mergeMeta(meta, prefix: "\(relName)-meta-", into: &flat)
+        }
+    }
+
+    /// Adds `meta` under prefixed keys; a key already taken wins.
+    private static func mergeMeta(_ meta: [String: Any], prefix: String, into flat: inout [String: Any]) {
+        for (key, value) in meta where flat[prefix + key] == nil {
+            flat[prefix + key] = value
         }
     }
 
@@ -314,7 +313,7 @@ extension JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "decode",
-                title: "Re-Serialisierung fehlgeschlagen",
+                title: "Re-serialisation failed",
                 detail: error.localizedDescription
             )
         }
@@ -375,7 +374,7 @@ extension JsonApiClient {
         return JsonApiError(
             status: -1,
             code: "decode",
-            title: "Decoder-Fehler für Resource '\(R.type)'",
+            title: "Decoding failed for resource '\(R.type)'",
             detail: detail
         )
     }
@@ -391,7 +390,7 @@ extension JsonApiClient {
         let limit = 200
         let prefix = data.prefix(limit)
         let snippet = String(data: prefix, encoding: .utf8)
-            ?? "<\(prefix.count)B nicht UTF-8>"
+            ?? "<\(prefix.count)B not UTF-8>"
         let suffix = data.count > limit ? "…" : ""
         return "body[\(data.count)B]: \(snippet)\(suffix)"
     }
@@ -527,7 +526,7 @@ extension JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "encode",
-                title: "Schreib-Body-Serialisierung fehlgeschlagen",
+                title: "Serialising the request body failed",
                 detail: error.localizedDescription
             )
         }

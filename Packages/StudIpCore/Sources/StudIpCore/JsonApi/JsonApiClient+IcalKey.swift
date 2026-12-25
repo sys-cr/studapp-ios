@@ -113,7 +113,7 @@ extension JsonApiClient {
               let key = body["key"] as? String,
               key.isEmpty == false
         else {
-            throw JsonApiError(status: -1, code: "decode", title: "Kalender-Schlüssel nicht lesbar")
+            throw JsonApiError(status: -1, code: "decode", title: "Calendar key not readable")
         }
         // Only a webcal address is taken; anything else in that field would
         // send the calendar app somewhere the app never meant it to go.

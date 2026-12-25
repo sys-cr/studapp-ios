@@ -116,11 +116,6 @@ public struct Folder: Hashable, Sendable, Codable, Identifiable {
     public var isRoot: Bool {
         self.parentId == nil
     }
-
-    /// `true` if the folder belongs to a course.
-    public var belongsToCourse: Bool {
-        self.rangeType == "courses"
-    }
 }
 
 // MARK: - Mapping from JSON:API

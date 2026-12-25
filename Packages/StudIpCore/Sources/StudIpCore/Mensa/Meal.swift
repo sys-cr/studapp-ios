@@ -12,7 +12,7 @@
 //  HTML. `prices` is deliberately an open map, not a fixed struct: each
 //  canteen exposes a different, partial set of price keys (`students`,
 //  `employees`, `pupils`, `others`) and individual values can even be `null`
-//  (observed: `"pupils": null` at Hannover Hauptmensa). A `null` or missing
+//  (observed: `"pupils": null` at one canteen). A `null` or missing
 //  key is treated as "no price", never as an error.
 //
 
@@ -54,11 +54,6 @@ public struct Meal: Hashable, Sendable, Identifiable, Codable {
         self.prices["students"]
     }
 
-    /// Employee price, if the feed supplies one.
-    public var employeePrice: Double? {
-        self.prices["employees"]
-    }
-
     /// The OpenMensa price tiers in display order: students, employees,
     /// pupils, others.
     public static let priceTiers = ["students", "employees", "pupils", "others"]
@@ -88,7 +83,7 @@ public struct Meal: Hashable, Sendable, Identifiable, Codable {
     /// false for cafe goods – bread rolls, cake, pastries, snacks.
     ///
     /// Decided on the serving counter the dish belongs to (``category``), not
-    /// on its price. Hannover runs its lunch over PASTA & FRIENDS,
+    /// on its price. One canteen runs its lunch over PASTA & FRIENDS,
     /// FLEISCH & MEER, VEGGIE & VEGAN, EVERGREENS, QUERBEET and SÜSSE ECKE,
     /// and its cafe goods over Brötchen, Kuchen und Gebäck, Snacks, Bagels,
     /// Laugengebäck and Croissants – the counter says what a thing is, the

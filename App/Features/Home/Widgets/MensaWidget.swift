@@ -266,7 +266,7 @@ private struct MensaLinkTile: View {
         ScrollView {
             MensaWidget(
                 provider: MensaProvider(kind: .openmensa, canteenIds: [6, 7, 8]),
-                dataProvider: MockMensaDataProvider.sampleHannover(),
+                dataProvider: MockMensaDataProvider.sampleCity(),
                 accountScope: "preview"
             )
             .padding()

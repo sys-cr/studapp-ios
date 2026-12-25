@@ -79,11 +79,6 @@ public struct BlubberRangeSet: Hashable, Sendable, Codable {
         zip(self.ranges, self.ranges.dropFirst()).map { BlubberRange(from: $0.to, to: $1.from) }
     }
 
-    /// Whether some window contains `date`.
-    public func covers(_ date: Date) -> Bool {
-        self.ranges.contains { $0.contains(date) }
-    }
-
     /// Drops history older than `date`; a window straddling it is clipped.
     public mutating func trim(olderThan date: Date) {
         self.ranges = self.ranges.compactMap { range in

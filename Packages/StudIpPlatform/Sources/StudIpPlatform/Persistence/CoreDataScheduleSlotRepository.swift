@@ -162,13 +162,7 @@ public actor CoreDataScheduleSlotRepository: ScheduleSlotRepository {
 
     /// Deletes all cached slots of the organization.
     public func deleteAll(forOrgId orgId: String) async throws {
-        try await self.controller.perform { context in
-            let request = NSFetchRequest<NSManagedObject>(entityName: "CDScheduleSlot")
-            request.predicate = NSPredicate(format: "orgId == %@", orgId)
-            for entity in try context.fetch(request) {
-                context.delete(entity)
-            }
-        }
+        try await self.controller.deleteRows("CDScheduleSlot", forOrgId: orgId)
     }
 
     // MARK: - Mapping
@@ -177,14 +171,7 @@ public actor CoreDataScheduleSlotRepository: ScheduleSlotRepository {
     private static let originTypeCourse = "course"
 
     private static func fetchRequest(id: String, orgId: String) -> NSFetchRequest<NSManagedObject> {
-        let request = NSFetchRequest<NSManagedObject>(entityName: "CDScheduleSlot")
-        request.predicate = NSPredicate(
-            format: "id == %@ AND orgId == %@",
-            id,
-            orgId
-        )
-        request.fetchLimit = 1
-        return request
+        PersistenceController.rowRequest("CDScheduleSlot", id: id, orgId: orgId)
     }
 
     private static func findOrCreate(
@@ -192,14 +179,7 @@ public actor CoreDataScheduleSlotRepository: ScheduleSlotRepository {
         orgId: String,
         in context: NSManagedObjectContext
     ) throws -> NSManagedObject {
-        let request = self.fetchRequest(id: id, orgId: orgId)
-        if let existing = try context.fetch(request).first {
-            return existing
-        }
-        return NSEntityDescription.insertNewObject(
-            forEntityName: "CDScheduleSlot",
-            into: context
-        )
+        try PersistenceController.findOrCreate("CDScheduleSlot", id: id, orgId: orgId, in: context)
     }
 
     private static func apply(_ s: ScheduleSlot, to entity: NSManagedObject) throws {

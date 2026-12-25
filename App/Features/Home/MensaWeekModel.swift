@@ -115,11 +115,6 @@ final class MensaWeekModel {
         self.staleDates[DayKey(canteenId: self.selectedCanteenId, day: self.selectedDay)]
     }
 
-    /// Display name of the selected canteen.
-    var selectedCanteenName: String {
-        self.canteenNames[self.selectedCanteenId] ?? Self.fallbackName(self.selectedCanteenId)
-    }
-
     /// Content for a strip day (drives the strip's "closed/no plan" hinting).
     func content(for day: Date) -> MensaCard.Content {
         self.contents[DayKey(canteenId: self.selectedCanteenId, day: day)] ?? .loading

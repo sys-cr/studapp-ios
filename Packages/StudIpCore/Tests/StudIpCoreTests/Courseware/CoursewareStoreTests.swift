@@ -196,8 +196,6 @@ final class CoursewareStoreTests: StudIpTestCase {
             let body = try CoursewareFixtures.data(status == 403 ? "element-6-403" : "element-404")
             try self.serve { _ in (status, body, [:]) }
             await self.assertThrows(.unavailable) { try await store.page(id: "2", orgId: "o", client: self.client()) }
-            let cached = await store.cachedPage(id: "2", orgId: "o")
-            XCTAssertNil(cached, "\(status)")
             TransportFault.install(.offline)
             await self.assertThrows(.transient) { try await store.page(id: "2", orgId: "o", client: self.client()) }
         }
@@ -224,12 +222,11 @@ final class CoursewareStoreTests: StudIpTestCase {
         for id in 1 ... 31 {
             _ = try await store.page(id: String(id), orgId: "o", client: self.client())
         }
-        let oldest = await store.cachedPage(id: "1", orgId: "o")
-        let newest = await store.cachedPage(id: "31", orgId: "o")
-        let otherOrg = await store.cachedPage(id: "31", orgId: "p")
-        XCTAssertNil(oldest)
-        XCTAssertNotNil(newest)
-        XCTAssertNil(otherOrg)
+        TransportFault.install(.offline)
+        let newest = try await store.page(id: "31", orgId: "o", client: self.client())
+        XCTAssertTrue(newest.isStale, "the newest page is still in memory")
+        await self.assertThrows(.transient) { try await store.page(id: "1", orgId: "o", client: self.client()) }
+        await self.assertThrows(.transient) { try await store.page(id: "31", orgId: "p", client: self.client()) }
     }
 
     // MARK: - Units
@@ -253,8 +250,6 @@ final class CoursewareStoreTests: StudIpTestCase {
         let store = CoursewareStore(epoch: epoch)
         _ = try await store.page(id: "2", orgId: "o", client: self.client())
         epoch.advance()
-        let cached = await store.cachedPage(id: "2", orgId: "o")
-        XCTAssertNil(cached)
         TransportFault.install(.offline)
         await self.assertThrows(.transient) { try await store.page(id: "2", orgId: "o", client: self.client()) }
     }

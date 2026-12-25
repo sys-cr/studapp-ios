@@ -160,6 +160,10 @@ jobs:
       - name: SwiftLint (errors block, guidelines do not)
         run: swiftlint
 
+      # SwiftLint has no rule for the depth of control structures.
+      - name: Nesting and reading effort per function
+        run: ./scripts/check-nesting.py
+
   # ----------------------------------------------------------------------
   # 3) SPM tests on Linux – the platform-neutral base package only.
   #

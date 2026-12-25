@@ -84,12 +84,12 @@ enum StorageInventory {
         ),
         Location(
             id: "keychainDeviceId",
-            sources: ["Packages/StudIpPlatform/Sources/StudIpPlatform/Auth/DeviceIdStore.swift"],
+            sources: ["Packages/StudIpPlatform/Sources/StudIpPlatform/Auth/KeychainOrgValue.swift"],
             lifecycle: .clearedAtLogout(step: "deviceId")
         ),
         Location(
             id: "keychainAppAttestKey",
-            sources: ["Packages/StudIpPlatform/Sources/StudIpPlatform/Auth/AppAttest/AppAttestKeyStore.swift"],
+            sources: ["Packages/StudIpPlatform/Sources/StudIpPlatform/Auth/KeychainOrgValue.swift"],
             lifecycle: .clearedAtLogout(step: "appAttestKey")
         ),
         Location(

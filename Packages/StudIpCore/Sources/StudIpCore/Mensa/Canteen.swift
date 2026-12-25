@@ -20,7 +20,7 @@ public struct Canteen: Hashable, Sendable, Identifiable, Codable {
     /// OpenMensa canteen id.
     public let id: Int
 
-    /// Display name, e.g. `"Hannover Hauptmensa"`. Source language of the feed.
+    /// Display name, e.g. `"Hauptmensa Musterstadt"`. Source language of the feed.
     public let name: String
 
     /// City the canteen is in, if the feed supplies it.

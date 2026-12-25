@@ -114,18 +114,4 @@ public enum PendingEnrolmentPolicy {
             return now.timeIntervalSince(checked) >= self.checkInterval
         }
     }
-
-    /// `list` with `now` written into the rows that were just read.
-    public static func marking(
-        courseIds: Set<String>,
-        checkedAt now: Date,
-        in list: [PendingEnrolment]
-    ) -> [PendingEnrolment] {
-        list.map { enrolment in
-            guard courseIds.contains(enrolment.courseId) else { return enrolment }
-            var marked = enrolment
-            marked.lastCheckedAt = now
-            return marked
-        }
-    }
 }

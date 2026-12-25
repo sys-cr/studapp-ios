@@ -75,15 +75,6 @@ final class BlubberRangeSetTests: StudIpTestCase {
         XCTAssertTrue(set.gaps().isEmpty)
     }
 
-    func test_covers_isInclusiveAtBounds() {
-        var set = BlubberRangeSet()
-        set.insert(BlubberRange(from: self.date(100), to: self.date(200)))
-        XCTAssertTrue(set.covers(self.date(100)))
-        XCTAssertTrue(set.covers(self.date(200)))
-        XCTAssertFalse(set.covers(self.date(99)))
-        XCTAssertFalse(set.covers(self.date(201)))
-    }
-
     func test_codableRoundtrip_preservesRanges() throws {
         var set = BlubberRangeSet()
         set.insert(BlubberRange(from: self.date(100), to: self.date(200)))

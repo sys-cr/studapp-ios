@@ -75,7 +75,7 @@ extension OAuth2AuthService {
         do {
             parsed = try JSONDecoder().decode(TokenResponse.self, from: data)
         } catch {
-            throw AuthError.malformedResponse(reason: "JSON-Parse fehlgeschlagen: \(error)")
+            throw AuthError.malformedResponse(reason: "JSON parsing failed: \(error)")
         }
 
         // Subtract a clock-skew/latency margin so we refresh slightly early

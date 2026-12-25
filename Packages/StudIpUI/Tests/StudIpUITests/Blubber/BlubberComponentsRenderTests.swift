@@ -32,7 +32,7 @@
         }
 
         func test_mediaComponents_renderEveryState() {
-            XCTAssertNotNil(self.host(BlubberAvatar(name: "Alfred Mitschke", image: nil)))
+            XCTAssertNotNil(self.host(BlubberAvatar(name: "Alex Muster", image: nil)))
             for state in [BlubberImageTileState.placeholder, .external] {
                 XCTAssertNotNil(self.host(BlubberImageTile(
                     state: state,
@@ -44,9 +44,9 @@
         }
 
         func test_avatarInitials_useFirstAndLastName() {
-            XCTAssertEqual(BlubberAvatar.initials(of: "Alfred Mitschke"), "AM")
+            XCTAssertEqual(BlubberAvatar.initials(of: "Alex Muster"), "AM")
             XCTAssertEqual(BlubberAvatar.initials(of: "Prof. Dr. Mira Bähr"), "PB")
-            XCTAssertEqual(BlubberAvatar.initials(of: "loretta"), "L")
+            XCTAssertEqual(BlubberAvatar.initials(of: "lena"), "L")
             XCTAssertEqual(BlubberAvatar.initials(of: nil), "?")
         }
 

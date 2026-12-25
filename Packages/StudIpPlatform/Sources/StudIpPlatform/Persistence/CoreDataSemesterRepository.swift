@@ -97,13 +97,7 @@ public actor CoreDataSemesterRepository: SemesterRepository {
 
     /// Deletes all cached semesters of the organization.
     public func deleteAll(forOrgId orgId: String) async throws {
-        try await self.controller.perform { context in
-            let request = NSFetchRequest<NSManagedObject>(entityName: "CDSemester")
-            request.predicate = NSPredicate(format: "orgId == %@", orgId)
-            for entity in try context.fetch(request) {
-                context.delete(entity)
-            }
-        }
+        try await self.controller.deleteRows("CDSemester", forOrgId: orgId)
     }
 
     // MARK: - Mapping
@@ -112,14 +106,7 @@ public actor CoreDataSemesterRepository: SemesterRepository {
         id: String,
         orgId: String
     ) -> NSFetchRequest<NSManagedObject> {
-        let request = NSFetchRequest<NSManagedObject>(entityName: "CDSemester")
-        request.predicate = NSPredicate(
-            format: "id == %@ AND orgId == %@",
-            id,
-            orgId
-        )
-        request.fetchLimit = 1
-        return request
+        PersistenceController.rowRequest("CDSemester", id: id, orgId: orgId)
     }
 
     private static func findOrCreate(
@@ -127,14 +114,7 @@ public actor CoreDataSemesterRepository: SemesterRepository {
         orgId: String,
         in context: NSManagedObjectContext
     ) throws -> NSManagedObject {
-        let request = self.fetchRequest(id: id, orgId: orgId)
-        if let existing = try context.fetch(request).first {
-            return existing
-        }
-        return NSEntityDescription.insertNewObject(
-            forEntityName: "CDSemester",
-            into: context
-        )
+        try PersistenceController.findOrCreate("CDSemester", id: id, orgId: orgId, in: context)
     }
 
     private static func apply(_ semester: Semester, to entity: NSManagedObject) {

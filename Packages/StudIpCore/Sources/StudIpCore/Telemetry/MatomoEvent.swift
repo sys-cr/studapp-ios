@@ -39,14 +39,22 @@ public enum MatomoFileType: String, Hashable, Sendable, CaseIterable {
     public static func from(mimeType: String) -> MatomoFileType {
         let mime = mimeType.lowercased()
         if mime == "application/pdf" { return .pdf }
+        return self.officeType(of: mime) ?? self.mediaType(of: mime) ?? .other
+    }
+
+    private static func officeType(of mime: String) -> MatomoFileType? {
         if mime.contains("word") { return .docx }
         if mime.contains("excel") || mime.contains("spreadsheet") { return .xlsx }
         if mime.contains("powerpoint") || mime.contains("presentation") { return .pptx }
+        return nil
+    }
+
+    private static func mediaType(of mime: String) -> MatomoFileType? {
         if mime.hasPrefix("image/") { return .image }
         if mime.hasPrefix("video/") { return .video }
         if mime.hasPrefix("audio/") { return .audio }
         if mime.contains("zip") || mime.contains("compressed") { return .archive }
-        return .other
+        return nil
     }
 }
 

@@ -227,8 +227,7 @@ final class LecturerComposerViewModel: Identifiable {
                 bodyPlaceholderKey: "feat.courses.lecturer_composer.massmail.body.placeholder",
                 hintKey: "feat.courses.lecturer_composer.massmail.hint",
                 sendButtonKey: "feat.courses.lecturer_composer.massmail.send",
-                sendingLabelKey: "feat.courses.lecturer_composer.massmail.sending",
-                successFormatKey: "feat.courses.lecturer_composer.massmail.success_format"
+                sendingLabelKey: "feat.courses.lecturer_composer.massmail.sending"
             )
         case .announcement:
             LecturerComposerCopy(
@@ -237,8 +236,7 @@ final class LecturerComposerViewModel: Identifiable {
                 bodyPlaceholderKey: "feat.courses.lecturer_composer.announce.body.placeholder",
                 hintKey: "feat.courses.lecturer_composer.announce.hint",
                 sendButtonKey: "feat.courses.lecturer_composer.announce.send",
-                sendingLabelKey: "feat.courses.lecturer_composer.announce.sending",
-                successFormatKey: "feat.courses.lecturer_composer.announce.success"
+                sendingLabelKey: "feat.courses.lecturer_composer.announce.sending"
             )
         case .editAnnouncement:
             LecturerComposerCopy(
@@ -247,8 +245,7 @@ final class LecturerComposerViewModel: Identifiable {
                 bodyPlaceholderKey: "feat.courses.lecturer_composer.announce.body.placeholder",
                 hintKey: "feat.courses.lecturer_composer.announce.hint",
                 sendButtonKey: "feat.courses.lecturer_composer.edit.save",
-                sendingLabelKey: "feat.courses.lecturer_composer.edit.saving",
-                successFormatKey: "feat.courses.lecturer_composer.edit.success"
+                sendingLabelKey: "feat.courses.lecturer_composer.edit.saving"
             )
         }
     }
@@ -360,5 +357,4 @@ struct LecturerComposerCopy: Equatable {
     let hintKey: LocalizedStringResource
     let sendButtonKey: LocalizedStringResource
     let sendingLabelKey: LocalizedStringResource
-    let successFormatKey: LocalizedStringResource
 }

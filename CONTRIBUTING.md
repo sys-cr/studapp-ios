@@ -57,7 +57,9 @@ Contributor License Agreement (CLA) gibt es nicht.
 - Swift 5.9, strikte Nebenläufigkeit auf `targeted`; Actor-Isolation ausdrücklich
   hinschreiben.
 - SwiftLint und SwiftFormat (`swiftlint`, `swiftformat .`); die zyklomatische
-  Komplexität ist die harte Grenze, Längenregeln sind Richtwerte.
+  Komplexität ist die harte Grenze (höchstens 10), Längenregeln sind Richtwerte.
+- Höchstens vier Kontrollstrukturen ineinander und ein begrenzter Leseaufwand je
+  Funktion; `scripts/check-nesting.py` prüft beides.
 - Ein Haupttyp je Datei; der Dateiname entspricht dem Haupttyp.
 - Jede Quelldatei beginnt mit `SPDX-License-Identifier: GPL-3.0-or-later`, der
   Copyright-Zeile und der Zeile
@@ -165,7 +167,9 @@ There is no contributor license agreement (CLA).
 
 - Swift 5.9, strict concurrency `targeted`; actor isolation made explicit.
 - SwiftLint and SwiftFormat (`swiftlint`, `swiftformat .`); cyclomatic complexity
-  is the hard gate, length rules are guidelines.
+  is the hard gate (at most 10), length rules are guidelines.
+- At most four control structures inside each other and a limited reading effort
+  per function; `scripts/check-nesting.py` checks both.
 - One main type per file; the file name matches the main type.
 - Every source file starts with
   `SPDX-License-Identifier: GPL-3.0-or-later`, the copyright line and the line

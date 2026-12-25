@@ -41,20 +41,6 @@ public enum StudAppTLSPolicy {
             configuration.tlsMinimumSupportedProtocolVersion = self.minimumVersion
             configuration.tlsMaximumSupportedProtocolVersion = self.maximumVersion
         }
-
-        /// Whether a negotiated version is below TLS 1.3 (i.e. the
-        /// connection fell back to TLS 1.2). `nil` (no TLS, e.g. plain
-        /// HTTP to a local dev host) is not counted as a fallback.
-        public static func isBelowPreferred(_ negotiated: tls_protocol_version_t?) -> Bool {
-            guard let negotiated else { return false }
-            return negotiated.rawValue < self.maximumVersion.rawValue
-        }
-
-        /// TLS version the last transaction of a finished task negotiated,
-        /// from the task's metrics (`urlSession(_:task:didFinishCollecting:)`).
-        public static func negotiatedVersion(in metrics: URLSessionTaskMetrics) -> tls_protocol_version_t? {
-            metrics.transactionMetrics.last?.negotiatedTLSProtocolVersion
-        }
     #else
         /// Linux Foundation (CI only) cannot express a TLS version range.
         public static func apply(to configuration: URLSessionConfiguration) {}

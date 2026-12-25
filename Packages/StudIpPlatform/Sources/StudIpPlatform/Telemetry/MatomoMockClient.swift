@@ -97,12 +97,6 @@ public actor MatomoMockClient: MatomoClient {
         }
     }
 
-    /// Snapshot of the most recently buffered events (FIFO). Tests +
-    /// debug tools can use this to verify tracking plausibility.
-    public func recentEvents() async -> [LoggedEvent] {
-        self.buffer
-    }
-
     /// Clears the event buffer.
     public func reset() async {
         self.buffer.removeAll()

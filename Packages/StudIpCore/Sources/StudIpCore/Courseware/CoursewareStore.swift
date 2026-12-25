@@ -247,12 +247,6 @@ public actor CoursewareStore {
         }
     }
 
-    /// The copy of this session, if any.
-    public func cachedPage(id: String, orgId: String) -> CoursewarePage? {
-        self.checkEpoch()
-        return self.pages[orgId]?[id]
-    }
-
     private func remember(_ page: CoursewarePage, orgId: String) {
         self.pages[orgId, default: [:]][page.id] = page
         var order = (self.pageOrder[orgId] ?? []).filter { $0 != page.id }

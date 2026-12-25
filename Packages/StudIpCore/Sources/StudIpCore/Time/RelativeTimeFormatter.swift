@@ -76,6 +76,20 @@ public enum RelativeTimeBucket: Sendable, Equatable {
 
 /// Pure function: classifies a `Date` into a ``RelativeTimeBucket``.
 public enum RelativeTimeFormatter {
+    /// Rounds up to the next 15-minute multiple:
+    ///   1..15 min → 15
+    ///  16..30 min → 30
+    ///  31..45 min → 45
+    ///  46..59 min → 60 (= 1 h)
+    private static func quarterHours(_ elapsed: TimeInterval) -> RelativeTimeBucket {
+        switch Int(elapsed / 60) {
+        case 0 ... 15: .minutesAgo(15)
+        case 16 ... 30: .minutesAgo(30)
+        case 31 ... 45: .minutesAgo(45)
+        default: .hoursAgo(1)
+        }
+    }
+
     /// Classifies `date` relative to `now` into the matching bucket.
     ///
     /// - Parameters:
@@ -102,18 +116,7 @@ public enum RelativeTimeFormatter {
         }
 
         if elapsed < 3_600 {
-            // Round up to the next 15-minute multiple:
-            //   1..15 min → 15
-            //  16..30 min → 30
-            //  31..45 min → 45
-            //  46..59 min → 60 (= 1 h)
-            let minutes = Int(elapsed / 60)
-            switch minutes {
-            case 0 ... 15: return .minutesAgo(15)
-            case 16 ... 30: return .minutesAgo(30)
-            case 31 ... 45: return .minutesAgo(45)
-            default: return .hoursAgo(1)
-            }
+            return self.quarterHours(elapsed)
         }
 
         if elapsed < 86_400 {

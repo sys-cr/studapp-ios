@@ -286,7 +286,7 @@ public actor JsonApiClient {
                 throw JsonApiError(
                     status: -1,
                     code: "no_user",
-                    title: "/users/me lieferte keine User-Resource"
+                    title: "/users/me returned no user resource"
                 )
             }
             id = first.id
@@ -306,10 +306,7 @@ public actor JsonApiClient {
     ///   its answer may predate the change.
     public func ownCourseMemberships(force: Bool = false) async throws -> [CourseMembershipResource] {
         if force == false {
-            if let cachedMemberships, let membershipsFetchedAt,
-               self.now().timeIntervalSince(membershipsFetchedAt) < Self.membershipsLifetime {
-                return cachedMemberships
-            }
+            if let fresh = self.freshMemberships { return fresh }
             if let membershipsTask { return try await membershipsTask.value }
         }
         self.membershipsRequest += 1
@@ -323,6 +320,14 @@ public actor JsonApiClient {
             self.membershipsFetchedAt = self.now()
         }
         return memberships
+    }
+
+    /// The shared copy while it is recent enough to answer without a request.
+    private var freshMemberships: [CourseMembershipResource]? {
+        guard let membershipsFetchedAt,
+              self.now().timeIntervalSince(membershipsFetchedAt) < Self.membershipsLifetime
+        else { return nil }
+        return self.cachedMemberships
     }
 
     private func fetchOwnCourseMemberships() async throws -> [CourseMembershipResource] {
@@ -625,8 +630,8 @@ public actor JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "invalid_filename",
-                title: "Slug-Header darf kein CR/LF enthalten",
-                detail: "Header-Injection-Schutz"
+                title: "Slug header must not contain CR/LF",
+                detail: "Header injection protection"
             )
         }
         let url = try Self.buildURL(base: self.baseURL, path: path, filters: [:], includes: [], pageSize: nil)
@@ -741,21 +746,7 @@ public actor JsonApiClient {
         limit: Int? = nil
     ) async throws -> (status: Int, body: Data, response: HTTPURLResponse) {
         let epoch = self.sessionEpoch.current
-        var request = URLRequest(url: url)
-        request.httpMethod = method
-        request.setValue("application/vnd.api+json", forHTTPHeaderField: "Accept")
-        // The app's own version, anonymous: the plugin keeps it only in its
-        // error log, never tied to a person or device. Nothing else about the
-        // build or the device travels along.
-        request.announceAppVersion(self.appVersion)
-        for (key, value) in extraHeaders {
-            request.setValue(value, forHTTPHeaderField: key)
-        }
-        let token = try await tokenProvider()
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        if let body {
-            request.httpBody = body
-        }
+        let request = try await self.makeRequest(method: method, url: url, body: body, extraHeaders: extraHeaders)
 
         // First request after launch is a useful proxy for "init / sync
         // wave actually started talking to the server". `eventOnce` is
@@ -771,6 +762,50 @@ public actor JsonApiClient {
             "→ \(method, privacy: .public) \(url.path, privacy: .private(mask: .hash))\(Self.pagingSuffix(for: url), privacy: .public)"
         )
 
+        let (data, http) = try await self.transport(request, limit: limit)
+        let status = http.statusCode
+        self.logger.debug("← \(status) \(url.path, privacy: .private(mask: .hash))")
+        if status >= 400 { await self.notifyApp(of: Self.parseError(status: status, data: data), epoch: epoch) }
+        // Rate limits surface here so every caller's error carries the
+        // server-requested wait for the sync layer's backoff.
+        if status == 429 {
+            throw Self.parseError(
+                status: status,
+                data: data,
+                retryAfter: Self.parseRetryAfter(http.value(forHTTPHeaderField: "Retry-After"))
+            )
+        }
+        return (status, data, http)
+    }
+
+    /// The signed request with the headers every call carries.
+    private func makeRequest(
+        method: String,
+        url: URL,
+        body: Data?,
+        extraHeaders: [String: String]
+    ) async throws -> URLRequest {
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.setValue("application/vnd.api+json", forHTTPHeaderField: "Accept")
+        // The app's own version, anonymous: the plugin keeps it only in its
+        // error log, never tied to a person or device. Nothing else about the
+        // build or the device travels along.
+        request.announceAppVersion(self.appVersion)
+        for (key, value) in extraHeaders {
+            request.setValue(value, forHTTPHeaderField: key)
+        }
+        let token = try await tokenProvider()
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let body {
+            request.httpBody = body
+        }
+        return request
+    }
+
+    /// Loads `request` and maps what went wrong on the way: a cancelled task,
+    /// a body above `limit`, or a server that could not be reached.
+    private func transport(_ request: URLRequest, limit: Int?) async throws -> (Data, HTTPURLResponse) {
         let data: Data
         let response: URLResponse
         do {
@@ -806,20 +841,7 @@ public actor JsonApiClient {
                 title: "Non-HTTP response"
             )
         }
-
-        let status = http.statusCode
-        self.logger.debug("← \(status) \(url.path, privacy: .private(mask: .hash))")
-        if status >= 400 { await self.notifyApp(of: Self.parseError(status: status, data: data), epoch: epoch) }
-        // Rate limits surface here so every caller's error carries the
-        // server-requested wait for the sync layer's backoff.
-        if status == 429 {
-            throw Self.parseError(
-                status: status,
-                data: data,
-                retryAfter: Self.parseRetryAfter(http.value(forHTTPHeaderField: "Retry-After"))
-            )
-        }
-        return (status, data, http)
+        return (data, http)
     }
 
     /// Tells the app about a failed answer it has to act on, here at the

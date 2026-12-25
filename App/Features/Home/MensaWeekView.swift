@@ -180,7 +180,7 @@ struct MensaWeekView: View {
 #if DEBUG
     #Preview("Mensa week") {
         MensaWeekView(
-            dataProvider: MockMensaDataProvider.sampleHannover(),
+            dataProvider: MockMensaDataProvider.sampleCity(),
             canteenIds: [6, 7, 8],
             initialCanteenId: 6
         )
@@ -188,7 +188,7 @@ struct MensaWeekView: View {
 
     #Preview("Mensa week – Dark, XXL") {
         MensaWeekView(
-            dataProvider: MockMensaDataProvider.sampleHannover(),
+            dataProvider: MockMensaDataProvider.sampleCity(),
             canteenIds: [6, 7, 8],
             initialCanteenId: 6
         )

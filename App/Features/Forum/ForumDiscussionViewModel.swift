@@ -171,17 +171,7 @@ final class ForumDiscussionViewModel {
             self.viewState = .loading
         }
 
-        let orgId: String
-        do {
-            guard let session = try await sessionRepository.loadCurrentSession() else {
-                self.viewState = .error("feat.forum.error.no_session")
-                return
-            }
-            orgId = session.orgId
-        } catch {
-            self.viewState = .error("feat.forum.error.network")
-            return
-        }
+        guard let orgId = await self.currentOrgId(sessionRepository) else { return }
         self.cachedOrgId = orgId
         await self.resolveCurrentUser(orgId: orgId)
         if self.reportAddress == nil {
@@ -192,6 +182,27 @@ final class ForumDiscussionViewModel {
             self.show(cached)
         }
 
+        await self.sync(orgId: orgId, syncService: syncService, repository: repository)
+    }
+
+    /// The signed-in org; without one it shows the reason and returns `nil`.
+    private func currentOrgId(_ sessionRepository: any SessionStateRepository) async -> String? {
+        do {
+            if let session = try await sessionRepository.loadCurrentSession() { return session.orgId }
+            self.viewState = .error("feat.forum.error.no_session")
+        } catch {
+            self.viewState = .error("feat.forum.error.network")
+        }
+        return nil
+    }
+
+    /// Fetches the current state and shows it; a failure keeps what is
+    /// already on screen, unless the forum is no longer available.
+    private func sync(
+        orgId: String,
+        syncService: ForumSyncService,
+        repository: any ForumPostingRepository
+    ) async {
         do {
             try await syncService.syncPostings(discussionId: self.discussion.id, orgId: orgId)
             try await self.show(repository.forDiscussion(self.discussion.id, orgId: orgId))

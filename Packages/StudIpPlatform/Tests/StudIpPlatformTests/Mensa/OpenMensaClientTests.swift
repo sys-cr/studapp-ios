@@ -32,7 +32,7 @@ final class OpenMensaClientTests: XCTestCase {
         // First response 429, second the real canteen → the retry recovers it.
         Queued429Protocol.responses = [
             (429, Data()),
-            (200, Data(#"{"id":6,"name":"Hauptmensa","city":"Hannover"}"#.utf8))
+            (200, Data(#"{"id":6,"name":"Hauptmensa","city":"Musterstadt"}"#.utf8))
         ]
         let canteen = try await self.makeClient().canteen(canteenId: 6)
         XCTAssertEqual(canteen.id, 6)

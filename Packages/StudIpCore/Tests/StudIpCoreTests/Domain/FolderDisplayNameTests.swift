@@ -17,8 +17,8 @@ import XCTest
 
 final class FolderDisplayNameTests: StudIpTestCase {
     func test_displayName_stripsCourseCompositeFromRootFolderName() {
-        let folder = Self.folder(name: "Vorlesung: ANSS26.174 American Studies II")
-        XCTAssertEqual(folder.displayName, "Vorlesung: American Studies II")
+        let folder = Self.folder(name: "Vorlesung: KURS26.174 Beispielseminar II")
+        XCTAssertEqual(folder.displayName, "Vorlesung: Beispielseminar II")
     }
 
     func test_displayName_leavesPlainSubfolderNamesAlone() {
@@ -27,7 +27,7 @@ final class FolderDisplayNameTests: StudIpTestCase {
     }
 
     func test_displayName_isPureDerivedField_rawNameUntouched() {
-        let raw = "Vorlesung: ANSS26.174 American Studies II"
+        let raw = "Vorlesung: KURS26.174 Beispielseminar II"
         let folder = Self.folder(name: raw)
         XCTAssertEqual(folder.name, raw)
         XCTAssertNotEqual(folder.name, folder.displayName)

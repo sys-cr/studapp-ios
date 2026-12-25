@@ -77,7 +77,9 @@ final class BlubberPagingPropertyTests: StudIpTestCase {
     // MARK: - Helpers
 
     private func assertRangesHonest(_ client: SimulatedClient, _ server: SimulatedChannel, _ label: String) {
-        let missing = server.comments.filter { client.state.ranges.covers($0.mkdate) && client.store[$0.id] == nil }
+        let missing = server.comments.filter { comment in
+            client.state.ranges.ranges.contains { $0.contains(comment.mkdate) } && client.store[comment.id] == nil
+        }
         XCTAssertEqual(missing.map(\.id), [], "\(label): inside a complete window but not stored")
     }
 

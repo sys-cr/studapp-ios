@@ -363,7 +363,7 @@ extension LecturerComposerViewModel {
         LecturerComposerView(
             viewModel: LecturerComposerViewModel(
                 mode: .massMail,
-                courseTitle: "American Studies II"
+                courseTitle: "Beispielseminar II"
             ),
             onClose: {}
         )
@@ -373,7 +373,7 @@ extension LecturerComposerViewModel {
         LecturerComposerView(
             viewModel: LecturerComposerViewModel(
                 mode: .announcement,
-                courseTitle: "American Studies II",
+                courseTitle: "Beispielseminar II",
                 initialSubject: "Ausfall am Dienstag",
                 initialBody: "Liebe Studierende,\n\ndie Sitzung am Dienstag entfällt krankheitsbedingt."
             ),
@@ -385,7 +385,7 @@ extension LecturerComposerViewModel {
         LecturerComposerView(
             viewModel: LecturerComposerViewModel(
                 mode: .massMail,
-                courseTitle: "American Studies II",
+                courseTitle: "Beispielseminar II",
                 initialSubject: "Erinnerung Abgabefrist",
                 initialBody: "Bitte denken Sie an die Abgabe bis Sonntag 23:59.",
                 initialState: .sending
@@ -398,7 +398,7 @@ extension LecturerComposerViewModel {
         LecturerComposerView(
             viewModel: LecturerComposerViewModel(
                 mode: .announcement,
-                courseTitle: "American Studies II",
+                courseTitle: "Beispielseminar II",
                 initialSubject: "Ausfall",
                 initialBody: "Vorlesung entfällt.",
                 initialState: .failed(messageKey: "feat.courses.lecturer_composer.error.network", partialDelivered: nil)
@@ -411,7 +411,7 @@ extension LecturerComposerViewModel {
         LecturerComposerView(
             viewModel: LecturerComposerViewModel(
                 mode: .massMail,
-                courseTitle: "American Studies II"
+                courseTitle: "Beispielseminar II"
             ),
             onClose: {}
         )

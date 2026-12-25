@@ -85,20 +85,7 @@ final class CourseSchedulePlanViewModel {
     private func performLoad() async {
         guard let eventRepository, let sessionRepository else { return }
 
-        let orgId: String
-        do {
-            guard let session = try await sessionRepository.loadCurrentSession() else {
-                self.viewState = .error("feat.courses.schedule_plan.error.no_session")
-                return
-            }
-            orgId = session.orgId
-        } catch {
-            Self.logger.error(
-                "loadCurrentSession failed: \(error.localizedDescription, privacy: .public)"
-            )
-            self.viewState = .error("feat.courses.schedule_plan.error.network")
-            return
-        }
+        guard let orgId = await self.currentOrgId(sessionRepository) else { return }
 
         // Cache-first: render whatever we have so the user sees the
         // plan immediately on push (post-login eager sync filled the
@@ -109,8 +96,26 @@ final class CourseSchedulePlanViewModel {
             self.viewState = .loaded(Self.sortAscending(cached))
         }
 
-        // Refresh via the shared sync service. Best-effort – errors
-        // here just keep the cache snapshot on screen.
+        await self.refresh(orgId: orgId, eventRepository: eventRepository)
+    }
+
+    /// The signed-in org; without one it shows the reason and returns `nil`.
+    private func currentOrgId(_ sessionRepository: any SessionStateRepository) async -> String? {
+        do {
+            if let session = try await sessionRepository.loadCurrentSession() { return session.orgId }
+            self.viewState = .error("feat.courses.schedule_plan.error.no_session")
+        } catch {
+            Self.logger.error(
+                "loadCurrentSession failed: \(error.localizedDescription, privacy: .public)"
+            )
+            self.viewState = .error("feat.courses.schedule_plan.error.network")
+        }
+        return nil
+    }
+
+    /// Refresh via the shared sync service. Best-effort – errors here just
+    /// keep the cache snapshot on screen.
+    private func refresh(orgId: String, eventRepository: any EventRepository) async {
         guard let eventSyncService else { return }
         do {
             try await eventSyncService.syncSingleCourse(

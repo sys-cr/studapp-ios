@@ -22,18 +22,6 @@ public enum PersistenceError: Error, Sendable, Equatable {
     /// `reason` carries a short class marker, no stack trace.
     case writeFailed(reason: String)
 
-    /// Read failed – typically schema drift after a broken migration.
-    case readFailed(reason: String)
-
-    /// Migration between schema versions failed.
-    /// Recovery path: delete local data and log in again.
-    case migrationFailed(fromVersion: Int, toVersion: Int, reason: String)
-
-    /// Decoder read a record that doesn't match the domain schema
-    /// (e.g. corrupt `orgSnapshot` blob). Recovery: delete the record,
-    /// the caller intercepts and triggers re-login.
-    case schemaDrift(reason: String)
-
     /// Container could not be opened – typically on the first app start
     /// after an OS update with broken file permissions.
     case containerUnavailable(reason: String)

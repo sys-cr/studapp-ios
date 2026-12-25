@@ -179,13 +179,7 @@ public actor CoreDataFileRefRepository: FileRefRepository {
 
     /// Deletes all cached file references of the organization.
     public func deleteAll(forOrgId orgId: String) async throws {
-        try await self.controller.perform { context in
-            let request = NSFetchRequest<NSManagedObject>(entityName: "CDFileRef")
-            request.predicate = NSPredicate(format: "orgId == %@", orgId)
-            for entity in try context.fetch(request) {
-                context.delete(entity)
-            }
-        }
+        try await self.controller.deleteRows("CDFileRef", forOrgId: orgId)
     }
 
     // MARK: - Sync-Orphan-Cleanup
@@ -243,14 +237,7 @@ public actor CoreDataFileRefRepository: FileRefRepository {
         id: String,
         orgId: String
     ) -> NSFetchRequest<NSManagedObject> {
-        let request = NSFetchRequest<NSManagedObject>(entityName: "CDFileRef")
-        request.predicate = NSPredicate(
-            format: "id == %@ AND orgId == %@",
-            id,
-            orgId
-        )
-        request.fetchLimit = 1
-        return request
+        PersistenceController.rowRequest("CDFileRef", id: id, orgId: orgId)
     }
 
     private static func findOrCreate(
@@ -258,14 +245,7 @@ public actor CoreDataFileRefRepository: FileRefRepository {
         orgId: String,
         in context: NSManagedObjectContext
     ) throws -> NSManagedObject {
-        let request = self.fetchRequest(id: id, orgId: orgId)
-        if let existing = try context.fetch(request).first {
-            return existing
-        }
-        return NSEntityDescription.insertNewObject(
-            forEntityName: "CDFileRef",
-            into: context
-        )
+        try PersistenceController.findOrCreate("CDFileRef", id: id, orgId: orgId, in: context)
     }
 
     private static func apply(_ fileRef: FileRef, to entity: NSManagedObject) {

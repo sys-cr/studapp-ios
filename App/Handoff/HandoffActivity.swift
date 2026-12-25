@@ -14,12 +14,8 @@
 // Handoff stack is end-to-end-encrypted between the devices signed in
 // to the same Apple Account – that surface is acceptable for "campus
 // title" data.
-// Lifecycle:
-// - iOS 2.0 is **send-only**: the activity is set as `currentUserActivity`
-// while the detail view is on-screen.
-// - Receiving continues with iPad 2.2 – registers
-// `NSUserActivityTypes` in `Info.plist` and handles
-// `onContinueUserActivity` at the App level. Not in scope here.
+// The activity is current while the detail view is on screen; `RootView`
+// continues activities that arrive from another device.
 
 import Foundation
 import StudIpCore
@@ -34,17 +30,6 @@ public enum HandoffCategory: String, Sendable, CaseIterable {
     case announcement = "de.studapp2.open.activity.announcement"
     case event = "de.studapp2.open.activity.event"
     case file = "de.studapp2.open.activity.file"
-
-    /// User-facing label, used as the activity's `title` (shown in the
-    /// continuation bubble on the receiving device).
-    public var displayCategory: LocalizedStringKey {
-        switch self {
-        case .course: "feat.handoff.category.course"
-        case .announcement: "feat.handoff.category.announcement"
-        case .event: "feat.handoff.category.event"
-        case .file: "feat.handoff.category.file"
-        }
-    }
 }
 
 /// Identifier payload that travels via Handoff. Plain
@@ -69,6 +54,12 @@ public struct HandoffActivity: Sendable, Hashable {
     /// searchable after sign-out.
     public func makeNSUserActivity() -> NSUserActivity {
         let activity = NSUserActivity(activityType: self.category.rawValue)
+        self.fill(activity)
+        return activity
+    }
+
+    /// Writes the payload and the eligibility into `activity`.
+    func fill(_ activity: NSUserActivity) {
         activity.title = self.displayTitle
         activity.userInfo = [
             HandoffUserInfoKey.category: self.category.rawValue,
@@ -78,13 +69,11 @@ public struct HandoffActivity: Sendable, Hashable {
         activity.isEligibleForHandoff = true
         activity.isEligibleForSearch = false
         activity.isEligibleForPrediction = false // Siri Shortcuts excluded – keeps the system suggestion bar PII-clean.
-        return activity
     }
 }
 
 /// String constants for the user-info keys. Centralized so the
-/// receiving side (iPad 2.2 or future macOS host) reads them via the
-/// same constants – no string typos across the API boundary.
+/// receiving side reads them via the same constants – no string typos across the API boundary.
 public enum HandoffUserInfoKey {
     public static let category = "category"
     public static let id = "id"
@@ -114,18 +103,7 @@ public extension View {
         self.userActivity(
             category.rawValue,
             isActive: activity != nil,
-            { ns in
-                guard let activity else { return }
-                ns.title = activity.displayTitle
-                ns.userInfo = [
-                    HandoffUserInfoKey.category: activity.category.rawValue,
-                    HandoffUserInfoKey.id: activity.id
-                ]
-                ns.requiredUserInfoKeys = [HandoffUserInfoKey.category, HandoffUserInfoKey.id]
-                ns.isEligibleForHandoff = true
-                ns.isEligibleForSearch = false
-                ns.isEligibleForPrediction = false
-            }
+            { activity?.fill($0) }
         )
     }
 }

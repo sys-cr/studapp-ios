@@ -107,44 +107,10 @@
                 chdate: now
             )
         }
-        let folders: [Folder] = [
-            Folder(
-                id: "f-1",
-                orgId: "nord",
-                rangeId: course.id,
-                rangeType: "courses",
-                folderType: "StandardFolder",
-                name: "Allgemein",
-                mkdate: now,
-                chdate: now
-            ),
-            Folder(
-                id: "f-2",
-                orgId: "nord",
-                rangeId: course.id,
-                rangeType: "courses",
-                folderType: "StandardFolder",
-                name: "Material",
-                mkdate: now,
-                chdate: now
-            ),
-            Folder(
-                id: "f-3",
-                orgId: "nord",
-                rangeId: course.id,
-                rangeType: "courses",
-                folderType: "StandardFolder",
-                name: "Aufgaben",
-                isReadable: false,
-                mkdate: now,
-                chdate: now
-            )
-        ]
         let vm = CourseDetailViewModel(
             courseId: course.id,
             initialState: .loaded(course, semester),
-            upcomingEvents: events,
-            rootFolders: folders
+            upcomingEvents: events
         )
         NavigationStack {
             CourseDetailView(

@@ -139,18 +139,7 @@ final class ForumDiscussionsViewModel {
             self.viewState = .loading
         }
 
-        let orgId: String
-        do {
-            guard let session = try await sessionRepository.loadCurrentSession() else {
-                self.viewState = .error("feat.forum.error.no_session")
-                return
-            }
-            orgId = session.orgId
-        } catch {
-            Self.logger.error("loadCurrentSession failed: \(error.localizedDescription, privacy: .public)")
-            self.viewState = .error("feat.forum.error.network")
-            return
-        }
+        guard let orgId = await self.currentOrgId(sessionRepository) else { return }
         self.cachedOrgId = orgId
         if self.currentUserId == nil {
             self.currentUserId = try? await syncService.currentUserId(orgId: orgId)
@@ -161,6 +150,28 @@ final class ForumDiscussionsViewModel {
             self.viewState = .loaded(cached)
         }
 
+        await self.sync(orgId: orgId, syncService: syncService, repository: repository)
+    }
+
+    /// The signed-in org; without one it shows the reason and returns `nil`.
+    private func currentOrgId(_ sessionRepository: any SessionStateRepository) async -> String? {
+        do {
+            if let session = try await sessionRepository.loadCurrentSession() { return session.orgId }
+            self.viewState = .error("feat.forum.error.no_session")
+        } catch {
+            Self.logger.error("loadCurrentSession failed: \(error.localizedDescription, privacy: .public)")
+            self.viewState = .error("feat.forum.error.network")
+        }
+        return nil
+    }
+
+    /// Fetches the current state and shows it; a failure keeps what is
+    /// already on screen, unless the forum is no longer available.
+    private func sync(
+        orgId: String,
+        syncService: ForumSyncService,
+        repository: any ForumDiscussionRepository
+    ) async {
         do {
             try await syncService.syncDiscussions(courseId: self.courseId, orgId: orgId)
             let synced = try await repository.all(forCourseId: self.courseId, orgId: orgId)

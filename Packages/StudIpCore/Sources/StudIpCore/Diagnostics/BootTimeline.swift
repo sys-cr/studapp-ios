@@ -199,10 +199,6 @@ public enum BootPhase {
 
     // MARK: - Login / Auth
 
-    /// Fetch of the organization directory.
-    public static let orgDirectoryFetch = "org_directory.fetch"
-    /// OAuth authorization flow.
-    public static let oauthFlow = "oauth.flow"
     /// New session persisted after login.
     public static let sessionSaved = "bootstrap.session_saved"
 
@@ -272,8 +268,4 @@ public enum BootPhase {
     public static let appDepsRepositories = "app.deps.repositories"
     /// Dependency build step: services.
     public static let appDepsServices = "app.deps.services"
-
-    /// One evaluation of the sign-in screen's body: tells whether a state
-    /// change reached the view.
-    public static let featLoginBodyEval = "feat.login.body_eval"
 }

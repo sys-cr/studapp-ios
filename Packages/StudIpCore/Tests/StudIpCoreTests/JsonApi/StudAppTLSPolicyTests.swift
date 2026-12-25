@@ -35,12 +35,6 @@ import XCTest
             XCTAssertEqual(configuration.tlsMaximumSupportedProtocolVersion, .TLSv13)
         }
 
-        func test_isBelowPreferred_flagsOnlyTLS12() {
-            XCTAssertTrue(StudAppTLSPolicy.isBelowPreferred(.TLSv12))
-            XCTAssertFalse(StudAppTLSPolicy.isBelowPreferred(.TLSv13))
-            XCTAssertFalse(StudAppTLSPolicy.isBelowPreferred(nil))
-        }
-
         /// No pinning: the only delegate is the cross-origin redirect guard.
         func test_hardenedSession_hasNoPinningDelegate() {
             XCTAssertTrue(URLSession.studAppHardened.delegate is CrossOriginRedirectGuard)

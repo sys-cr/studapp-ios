@@ -173,6 +173,19 @@ self_test_guards() {
         echo "license header guard misses a Swift file without SPDX identifier"
         status=1
     fi
+    # Five control structures inside each other are one too many, four are not.
+    local nested="$tmp/nesting"
+    mkdir -p "$nested"
+    printf 'func f() { if a { if b { if c { if d { if e { } } } } } }\n' >"$nested/Deep.swift"
+    if ./scripts/check-nesting.py "$nested" >/dev/null; then
+        echo "nesting guard misses a function that nests too deep"
+        status=1
+    fi
+    printf 'func f() { if a { if b { if c { if d { } } } } }\n' >"$nested/Deep.swift"
+    if ! ./scripts/check-nesting.py "$nested" >/dev/null; then
+        echo "nesting guard flags a function within the limits"
+        status=1
+    fi
     rm -rf "$tmp"
     return $status
 }
@@ -182,6 +195,7 @@ run_guards() {
     if guard_toolchain; then ok "toolchain: CI uses the newest stable Xcode"; else fail "toolchain drift"; fi
     if guard_webview_navigation; then ok "web view navigation guard"; else fail "web view navigation guard"; fi
     if guard_signing_team; then ok "signing team guard"; else fail "signing team guard"; fi
+    if ./scripts/check-nesting.py; then ok "nesting and reading effort per function"; else fail "nesting and reading effort per function"; fi
     if guard_log_privacy; then ok "log privacy guard"; else fail "log privacy guard (personal data .public in the unified log)"; fi
     if guard_license_headers; then ok "license headers (SPDX + section-7 pointer)"; else fail "license headers (SPDX + SUPPLEMENTAL-TERMS.txt pointer)"; fi
 }

@@ -245,7 +245,7 @@ public actor FileUploadService {
             resource = single
         case let .collection(arr):
             guard let first = arr.first else {
-                throw UploadError.decodeFailed("Server lieferte leere Collection statt FileRef")
+                throw UploadError.decodeFailed("Server returned an empty collection instead of a FileRef")
             }
             resource = first
         }
@@ -256,7 +256,7 @@ public actor FileUploadService {
                 folderId: folder.id
             )
         else {
-            throw UploadError.decodeFailed("FileRef ohne Folder-Bindung – Server-Schema-Drift")
+            throw UploadError.decodeFailed("FileRef without a folder – server schema drift")
         }
         return fileRef
     }
@@ -269,7 +269,7 @@ public actor FileUploadService {
             try await fileRefRepository.upsert(fileRef)
         } catch {
             self.logger.error(
-                "Upsert nach Upload fehlgeschlagen: \(error.localizedDescription, privacy: .public)"
+                "Upsert after upload failed: \(error.localizedDescription, privacy: .public)"
             )
         }
     }

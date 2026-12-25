@@ -12,7 +12,6 @@
 //
 
 import Foundation
-import Security
 
 /// Where the app keeps the id of each site's attested key.
 public protocol AppAttestKeyStore: Sendable {
@@ -29,28 +28,20 @@ public protocol AppAttestKeyStore: Sendable {
 /// first unlock, never synced.
 public final class KeychainAppAttestKeyStore: AppAttestKeyStore, @unchecked Sendable {
     static let service = "de.studapp2.open.app-attest"
-    private let accessGroup: String?
+    private let item: KeychainOrgValue
     private let lock = NSLock()
 
     /// - Parameter accessGroup: the app-private group in production; `nil`
     ///   keeps the process's default group.
     public init(accessGroup: String? = nil) {
-        self.accessGroup = accessGroup
+        self.item = KeychainOrgValue(service: Self.service, accessGroup: accessGroup)
     }
 
     /// The stored key id of the site.
     public func keyId(for orgId: String) -> String? {
         self.lock.lock()
         defer { self.lock.unlock() }
-        var query = self.query(orgId)
-        query[kSecAttrAccessGroup as String] = nil
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data,
-              let value = String(data: data, encoding: .utf8), value.isEmpty == false
-        else { return nil }
+        guard let value = self.item.load(orgId), value.isEmpty == false else { return nil }
         return value
     }
 
@@ -58,42 +49,15 @@ public final class KeychainAppAttestKeyStore: AppAttestKeyStore, @unchecked Send
     public func save(_ keyId: String, for orgId: String) throws {
         self.lock.lock()
         defer { self.lock.unlock() }
-        var delete = self.query(orgId)
-        delete[kSecAttrAccessGroup as String] = nil
-        SecItemDelete(delete as CFDictionary)
-        var item = self.query(orgId)
-        item[kSecValueData as String] = Data(keyId.utf8)
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        var status = SecItemAdd(item as CFDictionary, nil)
-        if status == errSecMissingEntitlement, self.accessGroup != nil {
-            item[kSecAttrAccessGroup as String] = nil
-            status = SecItemAdd(item as CFDictionary, nil)
-        }
-        guard status == errSecSuccess else { throw DeviceIdStoreError.unhandledStatus(status) }
+        try? self.item.delete(orgId)
+        try self.item.add(keyId, for: orgId)
     }
 
     /// Removes the site's key id from every group the app can write to.
     public func deleteKeyId(for orgId: String) throws {
         self.lock.lock()
         defer { self.lock.unlock() }
-        var query = self.query(orgId)
-        query[kSecAttrAccessGroup as String] = nil
-        let status = SecItemDelete(query as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw DeviceIdStoreError.unhandledStatus(status)
-        }
-    }
-
-    private func query(_ orgId: String) -> [String: Any] {
-        var query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: orgId
-        ]
-        if let accessGroup = self.accessGroup {
-            query[kSecAttrAccessGroup as String] = accessGroup
-        }
-        return query
+        try self.item.delete(orgId)
     }
 }
 

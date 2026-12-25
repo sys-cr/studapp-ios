@@ -136,12 +136,29 @@ public extension JsonApiClient {
             throw JsonApiError(
                 status: -1,
                 code: "decode",
-                title: "Schedule-Antwort hat kein `data[]`-Array"
+                title: "Schedule answer has no `data[]` array"
             )
         }
 
-        var personal: [ScheduleEntryResource] = []
-        var cycles: [(cycle: SeminarCycleDateResource, courseId: String?)] = []
+        /// Items of an unknown type are skipped: Stud.IP may add more in the
+        /// future, and that must not break the timetable.
+        func items(ofType type: String) -> [[String: Any]] {
+            dataArray.filter { $0["type"] as? String == type }
+        }
+        let decoder = self.makeScheduleDecoder()
+        return UserScheduleResponse(
+            personalEntries: items(ofType: ScheduleEntryResource.type).compactMap {
+                self.decodeFlat(ScheduleEntryResource.self, item: $0, decoder: decoder)
+            },
+            courseCycles: items(ofType: SeminarCycleDateResource.type).compactMap { item in
+                self.decodeFlat(SeminarCycleDateResource.self, item: item, decoder: decoder)
+                    .map { (cycle: $0, courseId: self.ownerCourseId(from: item)) }
+            }
+        )
+    }
+
+    /// Reads ISO-8601 dates with a time zone.
+    private nonisolated static func makeScheduleDecoder() -> JSONDecoder {
         let decoder = JSONDecoder()
         // `ISO8601DateFormatter` is not `Sendable`. We create a fresh
         // formatter per decode directly in the closure – avoids
@@ -159,30 +176,7 @@ public extension JsonApiClient {
             }
             return date
         }
-
-        for item in dataArray {
-            guard let type = item["type"] as? String else { continue }
-            switch type {
-            case ScheduleEntryResource.type:
-                if let resource = decodeFlat(ScheduleEntryResource.self, item: item, decoder: decoder) {
-                    personal.append(resource)
-                }
-            case SeminarCycleDateResource.type:
-                if let resource = decodeFlat(SeminarCycleDateResource.self, item: item, decoder: decoder) {
-                    let courseId = self.ownerCourseId(from: item)
-                    cycles.append((resource, courseId))
-                }
-            default:
-                // Unknown type – silently skip (Stud.IP may add more types
-                // in the future; we do not want to crash).
-                continue
-            }
-        }
-
-        return UserScheduleResponse(
-            personalEntries: personal,
-            courseCycles: cycles
-        )
+        return decoder
     }
 
     /// Decodes a single JSON:API item into a resource type.

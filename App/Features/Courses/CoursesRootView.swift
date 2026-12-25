@@ -482,7 +482,6 @@ private struct CourseDetailDestination: View {
             semesterRepository: dependencies.semesterRepository,
             eventRepository: dependencies.eventRepository,
             eventSyncService: dependencies.eventSyncService,
-            folderRepository: dependencies.folderRepository,
             jsonApiClientFactory: dependencies.jsonApiClientFactory,
             sessionStateRepository: dependencies.sessionStateRepository,
             announcementRepository: dependencies.announcementRepository,

@@ -41,6 +41,9 @@ struct CatalogueCourseDetailView: View {
     /// moment to ask whether it worked – before the background refresh
     /// gets to it a day later.
     @Environment(\.scenePhase) private var scenePhase
+    /// Whether the app went to the background while this page was open,
+    /// which is what the trip to the browser does.
+    @State private var hasLeftApp = false
     /// `studAppMainNavBar` on the parent (`CoursesRootView`) hides
     /// the system NavigationBar, so the system back chevron never
     /// appears on this push. The custom back-button in the leading
@@ -85,9 +88,13 @@ struct CatalogueCourseDetailView: View {
             await self.viewModel.load(courseId: self.courseId, dependencies: self.dependencies)
         }
         .task(id: self.scenePhase) {
-            guard self.scenePhase == .active else { return }
+            guard self.scenePhase == .active else {
+                if self.scenePhase == .background { self.hasLeftApp = true }
+                return
+            }
             await self.viewModel.refreshMembership(
                 courseId: self.courseId,
+                force: self.hasLeftApp,
                 dependencies: self.dependencies
             )
         }
@@ -349,7 +356,10 @@ final class CatalogueCourseDetailViewModel {
     /// and on coming back from the browser. A membership ends the
     /// following; a failed read changes nothing and leaves the course to
     /// the background refresh.
-    func refreshMembership(courseId: String, dependencies: AppDependencies) async {
+    ///
+    /// - Parameter force: `true` asks the server even while the shared copy
+    ///   of the memberships is fresh; it cannot know a new enrolment.
+    func refreshMembership(courseId: String, force: Bool = false, dependencies: AppDependencies) async {
         // The scene can come back before the course finished loading, so
         // the org may not be known from `load` yet.
         var resolvedOrgId = self.orgId
@@ -360,7 +370,7 @@ final class CatalogueCourseDetailViewModel {
         guard let orgId = resolvedOrgId else { return }
         self.orgId = orgId
         guard let client = try? await dependencies.jsonApiClientFactory.make(forOrgId: orgId),
-              let memberships = try? await client.ownCourseMemberships()
+              let memberships = try? await client.ownCourseMemberships(force: force)
         else {
             Self.logger.info("catalogue detail: membership unknown, kept as not a member.")
             return

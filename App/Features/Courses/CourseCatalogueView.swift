@@ -35,9 +35,11 @@ struct CourseCatalogueView: View {
         .task {
             // Load the root level on first appearance so the
             // browse pane has data ready when the user clears the
-            // search box.
-            if case .idle = self.viewModel.browseState {
-                await self.viewModel.loadBrowseLevel()
+            // search box. `.loading` counts too: it can belong to the load
+            // that the previous disappearance has just cancelled.
+            switch self.viewModel.browseState {
+            case .idle, .loading: await self.viewModel.loadBrowseLevel()
+            case .nodes, .courses, .error: break
             }
         }
     }
@@ -138,7 +140,9 @@ struct CourseCatalogueView: View {
         case let .empty(query):
             self.emptyState(query: query)
         case let .error(messageKey):
-            self.errorState(messageKey: messageKey)
+            self.errorState(messageKey: messageKey) {
+                await self.viewModel.runSearchImmediate(query: self.viewModel.searchText)
+            }
         }
     }
 
@@ -167,7 +171,9 @@ struct CourseCatalogueView: View {
                     self.resultsList(rows: rows)
                 }
             case let .error(messageKey):
-                self.errorState(messageKey: messageKey)
+                self.errorState(messageKey: messageKey) {
+                    await self.viewModel.loadBrowseLevel()
+                }
             }
         }
     }
@@ -266,70 +272,16 @@ struct CourseCatalogueView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func errorState(messageKey: String) -> some View {
+    private func errorState(
+        messageKey: String,
+        retry: @escaping @MainActor @Sendable () async -> Void
+    ) -> some View {
         StudAppErrorState(
             title: "feat.courses.catalogue.search.error.title",
             message: LocalizedStringResource(String.LocalizationValue(messageKey)),
-            retry: .init("feat.courses.catalogue.search.retry") {
-                await self.viewModel.runSearchImmediate(query: self.viewModel.searchText)
-            }
+            retry: .init("feat.courses.catalogue.search.retry", perform: retry)
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private var featureRows: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("feat.courses.catalogue.preview.section_title")
-                .font(StudAppFont.footnote.weight(.semibold))
-                .foregroundStyle(StudAppColor.textSecondary)
-                .textCase(.uppercase)
-                .accessibilityAddTraits(.isHeader)
-
-            self.featureRow(
-                icon: "list.bullet.indent",
-                title: "feat.courses.catalogue.preview.tree.title",
-                subtitle: "feat.courses.catalogue.preview.tree.body"
-            )
-            self.featureRow(
-                icon: "magnifyingglass",
-                title: "feat.courses.catalogue.preview.search.title",
-                subtitle: "feat.courses.catalogue.preview.search.body"
-            )
-            self.featureRow(
-                icon: "calendar.badge.clock",
-                title: "feat.courses.catalogue.preview.semester.title",
-                subtitle: "feat.courses.catalogue.preview.semester.body"
-            )
-            self.featureRow(
-                icon: "person.crop.circle.badge.plus",
-                title: "feat.courses.catalogue.preview.join.title",
-                subtitle: "feat.courses.catalogue.preview.join.body"
-            )
-        }
-    }
-
-    private func featureRow(
-        icon: String,
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey
-    ) -> some View {
-        HStack(alignment: .top, spacing: Spacing.s) {
-            Image(systemName: icon)
-                .studAppSymbolFont(size: 16, weight: .semibold, relativeTo: .callout)
-                .foregroundStyle(StudAppColor.brand)
-                .frame(width: 24, alignment: .center)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(StudAppFont.subheadline.weight(.medium))
-                Text(subtitle)
-                    .font(StudAppFont.footnote)
-                    .foregroundStyle(StudAppColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

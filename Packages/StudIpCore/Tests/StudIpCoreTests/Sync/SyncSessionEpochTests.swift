@@ -126,6 +126,55 @@ final class SyncSessionEpochTests: StudIpTestCase {
         XCTAssertEqual(writes, 0)
     }
 
+    /// Tells an empty calendar from one that could not be read: refused
+    /// events (403) are an answer, a server error is not.
+    func test_events_lastRunFailed_followsTheServer() async {
+        let service = EventSyncService(
+            clientProvider: { _ in EmptyServer.makeClient() },
+            repository: WriteCountingEventRepository(),
+            sessionEpoch: SessionEpoch()
+        )
+        EmptyServer.install(status: 500)
+        await service.syncAggregated(orgId: Self.orgId)
+        let afterError = await service.lastRunFailed(orgId: Self.orgId)
+        XCTAssertTrue(afterError)
+
+        MockURLProtocol.handler = { request in
+            let path = request.url?.path ?? ""
+            guard path.hasSuffix("/courses/c-1/events") else {
+                guard path.hasSuffix("/courses") else { return try EmptyServer.route(request) }
+                return (
+                    MockURLProtocol.jsonApiResponse(url: request.url!, status: 200),
+                    Data(#"{"data":[{"type":"courses","id":"c-1","attributes":{"title":"A"}}]}"#.utf8)
+                )
+            }
+            return (
+                MockURLProtocol.jsonApiResponse(url: request.url!, status: 403),
+                Data(#"{"errors":[{"status":"403"}]}"#.utf8)
+            )
+        }
+        await service.syncAggregated(orgId: Self.orgId)
+        let afterRefusal = await service.lastRunFailed(orgId: Self.orgId)
+        XCTAssertFalse(afterRefusal)
+        let syncedAt = await service.lastSuccessfulSync(orgId: Self.orgId)
+        XCTAssertNil(syncedAt, "a refused course still keeps the run from counting as complete")
+    }
+
+    func test_messages_result_saysWhetherTheMailboxWasRead() async {
+        let service = MessageSyncService(
+            clientProvider: { _ in EmptyServer.makeClient() },
+            repository: WriteCountingMessageRepository(),
+            sessionEpoch: SessionEpoch()
+        )
+        EmptyServer.install(status: 500)
+        let failed = await service.syncAggregated(orgId: Self.orgId)
+        XCTAssertTrue(failed.failed)
+
+        EmptyServer.install()
+        let read = await service.syncAggregated(orgId: Self.orgId)
+        XCTAssertFalse(read.failed)
+    }
+
     func test_events_resetClearsCooldown() async {
         let epoch = SessionEpoch()
         let repo = WriteCountingEventRepository()

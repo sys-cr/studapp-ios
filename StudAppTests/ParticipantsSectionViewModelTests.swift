@@ -100,18 +100,27 @@ final class ParticipantsSectionViewModelTests: XCTestCase {
         XCTAssertFalse(rosterLoaded)
     }
 
-    func test_membershipFailureHidesSection() async {
-        let viewModel = self.makeViewModel(memberships: { throw LoadError() })
+    func test_membershipFailure_showsAnError_andRetryLoads() async {
+        var isOffline = true
+        let viewModel = self.makeViewModel(memberships: {
+            if isOffline { throw LoadError() }
+            return [Membership(id: "course1_me", permission: "dozent")]
+        })
         await viewModel.load()
-        XCTAssertTrue(viewModel.roleResolved)
         XCTAssertFalse(viewModel.showsSection)
+        XCTAssertEqual(viewModel.failureKey, "feat.courses.participants.error.message")
+
+        isOffline = false
+        await viewModel.load()
+        XCTAssertTrue(viewModel.showsSection)
+        XCTAssertNil(viewModel.failureKey)
     }
 
-    func test_missingSessionHidesSection() async {
+    func test_missingSession_showsAnError() async {
         let viewModel = self.makeViewModel(orgId: nil, memberships: { XCTFail("unexpected"); return [] })
         await viewModel.load()
-        XCTAssertTrue(viewModel.roleResolved)
         XCTAssertFalse(viewModel.showsSection)
+        XCTAssertEqual(viewModel.failureKey, "feat.courses.detail.error.no_session")
     }
 
     // MARK: - Composers

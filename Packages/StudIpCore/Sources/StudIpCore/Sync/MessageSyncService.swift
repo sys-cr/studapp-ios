@@ -135,10 +135,15 @@ public actor MessageSyncService {
         public let currentUserId: String?
         /// Number of messages fetched in this sync.
         public let messageCount: Int
+        /// The mailbox was not read completely (server not reached, a
+        /// branch or the store failed), so an empty cache does not mean
+        /// "no messages".
+        public let failed: Bool
         /// Creates a sync result.
-        public init(currentUserId: String?, messageCount: Int) {
+        public init(currentUserId: String?, messageCount: Int, failed: Bool = false) {
             self.currentUserId = currentUserId
             self.messageCount = messageCount
+            self.failed = failed
         }
     }
 
@@ -237,7 +242,7 @@ public actor MessageSyncService {
             Self.logger.error(
                 "Message sync failed (client): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
             )
-            return Result(currentUserId: nil, messageCount: 0)
+            return Result(currentUserId: nil, messageCount: 0, failed: true)
         }
 
         let userId: String
@@ -247,7 +252,7 @@ public actor MessageSyncService {
             Self.logger.error(
                 "Message sync failed (userId): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
             )
-            return Result(currentUserId: nil, messageCount: 0)
+            return Result(currentUserId: nil, messageCount: 0, failed: true)
         }
 
         // Once a day the run pages everything, so messages deleted on the
@@ -292,7 +297,6 @@ public actor MessageSyncService {
             """
         )
 
-        let result = Result(currentUserId: userId, messageCount: batch.resources.count)
         let stored = await self.store(
             batch,
             userId: userId,
@@ -302,8 +306,11 @@ public actor MessageSyncService {
             wasFullFetch: wasFullFetch,
             epoch: epoch
         )
+        let result = Result(currentUserId: userId, messageCount: batch.resources.count, failed: stored == false)
         // A stale run hands its caller nothing of the previous account.
-        guard self.sessionEpoch.isCurrent(epoch) else { return Result(currentUserId: nil, messageCount: 0) }
+        guard self.sessionEpoch.isCurrent(epoch) else {
+            return Result(currentUserId: nil, messageCount: 0, failed: true)
+        }
         if stored {
             self.lastSuccessfulSyncAt[orgId] = runStartedAt
             self.lastResults[orgId] = result
@@ -547,6 +554,9 @@ public actor MessageSyncService {
                     && Self.pageIsSettled(page, known: known, now: now)
                 return stoppedEarly == false
             }
+            // A cancelled walk ends between two pages without an error; the
+            // rows so far are not the whole mailbox.
+            try Task.checkCancellation()
             return (resources, senderNames, stoppedEarly)
         }
     }

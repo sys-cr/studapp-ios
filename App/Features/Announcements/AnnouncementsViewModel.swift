@@ -66,6 +66,7 @@ final class AnnouncementsViewModel {
     private let syncService: AnnouncementSyncService?
     private let sessionRepository: (any SessionStateRepository)?
     private let courseRepository: (any CourseRepository)?
+    private let syncOperationRepository: (any SyncOperationRepository)?
 
     /// Active org ID – cached after the first successful load so
     /// ``markAsRead(_:)`` can persist without re-reading the session.
@@ -84,12 +85,14 @@ final class AnnouncementsViewModel {
         syncService: AnnouncementSyncService,
         sessionStateRepository: any SessionStateRepository,
         courseRepository: (any CourseRepository)? = nil,
+        syncOperationRepository: (any SyncOperationRepository)? = nil,
         seminarId: String? = nil
     ) {
         self.repository = repository
         self.syncService = syncService
         self.sessionRepository = sessionStateRepository
         self.courseRepository = courseRepository
+        self.syncOperationRepository = syncOperationRepository
         self.seminarId = seminarId
     }
 
@@ -106,6 +109,7 @@ final class AnnouncementsViewModel {
         self.syncService = nil
         self.sessionRepository = nil
         self.courseRepository = nil
+        self.syncOperationRepository = nil
         self.courseTitles = courseTitles
     }
 
@@ -158,7 +162,14 @@ final class AnnouncementsViewModel {
                 await syncService.syncAggregated(orgId: orgId, force: force)
             }
             let synced = try await loadFromCache(orgId: orgId, repository: repository)
+            if synced.isEmpty, await self.hasNeverSynced(orgId: orgId) {
+                self.viewState = .error("feat.announcements.error.network")
+                return
+            }
             self.viewState = .loaded(synced)
+        } catch is CancellationError {
+            // The person left; that is no failure to show.
+            return
         } catch {
             Self.logger.error("News sync failed: \(error.localizedDescription, privacy: .public)")
             // If we're already showing cache, keep it – otherwise show error.
@@ -259,6 +270,16 @@ final class AnnouncementsViewModel {
     }
 
     // MARK: - Private helpers
+
+    /// Whether the aggregated sync has not completed once for this org. The
+    /// service keeps its errors to itself, so this tells "nothing there"
+    /// from "could not be loaded".
+    private func hasNeverSynced(orgId: String) async -> Bool {
+        guard self.seminarId == nil, let syncOperationRepository else { return false }
+        guard let operation = try? await syncOperationRepository.find(orgId: orgId, resource: .news)
+        else { return true }
+        return operation.lastSuccessAt == nil
+    }
 
     /// Cached announcements that are still valid. Stud.IP keeps handing out
     /// news whose publication end has passed – some of them years ago – so

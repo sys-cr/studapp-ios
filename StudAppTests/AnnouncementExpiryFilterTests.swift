@@ -54,6 +54,31 @@ final class AnnouncementExpiryFilterTests: XCTestCase {
         }
         XCTAssertEqual(Set(shown.map(\.id)), ["valid", "no-end"])
     }
+
+    func test_firstLoadWithoutNetwork_isAnError_notAnEmptyList() async {
+        let viewModel = Self.offlineViewModel(operations: StubSyncOperations(lastSuccessAt: nil))
+        await viewModel.load()
+        XCTAssertEqual(viewModel.viewState, .error("feat.announcements.error.network"))
+    }
+
+    func test_emptyListOfAnEarlierSync_staysEmptyWithoutNetwork() async {
+        let viewModel = Self.offlineViewModel(operations: StubSyncOperations(lastSuccessAt: Date()))
+        await viewModel.load()
+        XCTAssertEqual(viewModel.viewState, .loaded([]))
+    }
+
+    private static func offlineViewModel(operations: StubSyncOperations) -> AnnouncementsViewModel {
+        let repository = StubAnnouncementRepository(announcements: [])
+        return AnnouncementsViewModel(
+            repository: repository,
+            syncService: AnnouncementSyncService(
+                clientProvider: { _ in throw AnnouncementFilterTestError.noNetwork },
+                repository: repository
+            ),
+            sessionStateRepository: StubSessionStateRepository(orgId: Self.orgId),
+            syncOperationRepository: operations
+        )
+    }
 }
 
 private enum AnnouncementFilterTestError: Error {
@@ -102,4 +127,25 @@ private actor StubSessionStateRepository: SessionStateRepository {
     func updateLastBackgroundedAt(_: Date) async throws {}
     func updateLastSessionDidShowHomeAt(_: Date) async throws {}
     func clearCurrentSession() async throws {}
+}
+
+private actor StubSyncOperations: SyncOperationRepository {
+    private let lastSuccessAt: Date?
+
+    init(lastSuccessAt: Date?) {
+        self.lastSuccessAt = lastSuccessAt
+    }
+
+    func find(orgId: String, resource: SyncResource) async throws -> SyncOperation? {
+        self.lastSuccessAt.map {
+            SyncOperation(orgId: orgId, resource: resource, lastSuccessAt: $0, lastAttemptAt: $0)
+        }
+    }
+
+    func all(forOrgId _: String) async throws -> [SyncOperation] {
+        []
+    }
+
+    func upsert(_: SyncOperation) async throws {}
+    func deleteAll(forOrgId _: String) async throws {}
 }

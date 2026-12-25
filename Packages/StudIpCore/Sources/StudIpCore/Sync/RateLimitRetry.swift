@@ -84,6 +84,12 @@ public extension JsonApiClient {
     /// (the sync services upsert idempotently, view models replace their list).
     /// `limit` stops the collection once that many items arrived; the page
     /// after that is never requested.
+    ///
+    /// Without a `limit` the result is always the whole collection: a
+    /// cancelled task throws `CancellationError`, so callers may replace or
+    /// prune cached rows with it. With a `limit` a cancelled task returns
+    /// what arrived so far, which may be nothing; such a result is for
+    /// display only and must never be used to prune.
     func collectPages<R: JsonApiResource>(
         _ resource: R.Type,
         at path: String,
@@ -100,6 +106,9 @@ public extension JsonApiClient {
                 for try await item in pages {
                     items.append(item)
                 }
+                // A cancelled consumer sees the stream end without an error,
+                // so the items may stop in the middle of the collection.
+                try Task.checkCancellation()
                 return items
             }
             do {
@@ -112,8 +121,8 @@ public extension JsonApiClient {
                     return items.count < limit
                 }
             } catch is CancellationError where Task.isCancelled {
-                // A cancelled collection ends with what arrived so far, the
-                // same as the stream does without a limit.
+                // The searches cancel a running query on every keystroke and
+                // drop its result; an error would surface as a failed search.
             }
             return items
         }

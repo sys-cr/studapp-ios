@@ -95,6 +95,14 @@ public actor EventSyncService {
     /// then opens the events tab.
     private var lastSuccessfulSyncAt: [String: Date] = [:]
 
+    /// Orgs whose running aggregation has stored a result in which every
+    /// request got an answer. Emptied into ``failedRuns`` when the run ends.
+    private var answeredRuns: Set<String> = []
+
+    /// Orgs whose last aggregation left it open whether there are events:
+    /// the server was not reached, a request failed or the store did.
+    private var failedRuns: Set<String> = []
+
     /// How long after a successful sync any non-forced caller is
     /// short-circuited with cached data. Long enough that tab-switch
     /// bursts collapse, short enough that a user opening the tab
@@ -186,7 +194,13 @@ public actor EventSyncService {
         // Captured at the call: a logout before the task starts still counts.
         let epoch = self.sessionEpoch.current
         let task = Task<Void, Never> { [self] in
+            self.answeredRuns.remove(orgId)
             await self.runAggregatedSync(orgId: orgId, epoch: epoch)
+            if self.answeredRuns.remove(orgId) == nil {
+                self.failedRuns.insert(orgId)
+            } else {
+                self.failedRuns.remove(orgId)
+            }
         }
         self.inFlightSyncTasks[orgId] = task
         await task.value
@@ -344,6 +358,7 @@ public actor EventSyncService {
             )
             return
         }
+        if result.unanswered == false { self.answeredRuns.insert(orgId) }
         guard result.failed == false else {
             Self.logger.notice(
                 "Event aggregation: branch failure(s) – delta watermark NOT advanced: orgId=\(orgId, privacy: .public)"
@@ -363,6 +378,9 @@ public actor EventSyncService {
     struct BranchResult {
         var events: [Event]
         var failed: Bool
+        /// A request of the branch got no usable answer. A 403 or 404 is
+        /// one: the person sees no events there, now or on a retry.
+        var unanswered = false
     }
 
     private func aggregateBranches(
@@ -386,7 +404,11 @@ public actor EventSyncService {
         )
         let p = await personal
         let c = await courses
-        return BranchResult(events: p.events + c.events, failed: p.failed || c.failed)
+        return BranchResult(
+            events: p.events + c.events,
+            failed: p.failed || c.failed,
+            unanswered: p.unanswered || c.unanswered
+        )
     }
 
     // MARK: - Delta-sync helpers
@@ -477,7 +499,8 @@ public actor EventSyncService {
             )
             // failed=true → the caller must NOT advance the delta watermark, or
             // changes from this failed window would be silently dropped forever.
-            return BranchResult(events: [], failed: true)
+            let status = (error as? JsonApiError)?.status
+            return BranchResult(events: [], failed: true, unanswered: status != 403 && status != 404)
         }
     }
 
@@ -510,7 +533,7 @@ public actor EventSyncService {
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
-            return BranchResult(events: [], failed: true)
+            return BranchResult(events: [], failed: true, unanswered: true)
         }
 
         return await withTaskGroup(of: BranchResult.self) { group in
@@ -536,12 +559,14 @@ public actor EventSyncService {
 
             var collected: [Event] = []
             var anyFailed = false
+            var anyUnanswered = false
             while let batch = await group.next() {
                 collected.append(contentsOf: batch.events)
                 anyFailed = anyFailed || batch.failed
+                anyUnanswered = anyUnanswered || batch.unanswered
                 enqueueNext()
             }
-            return BranchResult(events: collected, failed: anyFailed)
+            return BranchResult(events: collected, failed: anyFailed, unanswered: anyUnanswered)
         }
     }
 }
@@ -782,6 +807,7 @@ extension EventSyncService {
             return
         }
         guard result.failed == false, self.sessionEpoch.isCurrent(epoch) else { return }
+        self.answeredRuns.insert(orgId)
         self.lastSuccessfulSyncAt[orgId] = startedAt
     }
 
@@ -799,6 +825,13 @@ public extension EventSyncService {
     /// ``reset()``.
     func lastSuccessfulSync(orgId: String) -> Date? {
         self.lastSuccessfulSyncAt[orgId]
+    }
+
+    /// Whether the last ``syncAggregated(orgId:force:)`` for `orgId` left it
+    /// open if there are events, so an empty cache does not mean "none".
+    /// Courses that refuse their events (403, 404) do not count as a failure.
+    func lastRunFailed(orgId: String) -> Bool {
+        self.failedRuns.contains(orgId)
     }
 }
 
@@ -824,5 +857,6 @@ public extension EventSyncService {
         }
         self.lastSuccessfulSyncAt.removeAll()
         self.lastUserFeedSuccessAt.removeAll()
+        self.failedRuns.removeAll()
     }
 }

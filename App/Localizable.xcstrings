@@ -3436,6 +3436,24 @@
         }
       }
     },
+    "feat.announcements.error.no_session" : {
+      "comment" : "Error message when there is no active session",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte erneut anmelden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please sign in again."
+          }
+        }
+      }
+    },
     "feat.announcements.error.retry" : {
       "comment" : "Retry button in the error state of the news list",
       "extractionState" : "manual",
@@ -7761,6 +7779,24 @@
         }
       }
     },
+    "feat.courses.error.no_session" : {
+      "comment" : "Error message when there is no active session",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte erneut anmelden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please sign in again."
+          }
+        }
+      }
+    },
     "feat.courses.error.retry" : {
       "comment" : "Retry button in the error state of the course list",
       "extractionState" : "manual",
@@ -10830,6 +10866,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not load events. Please check your internet connection."
+          }
+        }
+      }
+    },
+    "feat.events.error.no_session" : {
+      "comment" : "Error message when there is no active session",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte erneut anmelden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please sign in again."
           }
         }
       }

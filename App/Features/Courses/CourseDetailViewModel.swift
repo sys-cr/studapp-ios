@@ -639,7 +639,7 @@ final class CourseDetailViewModel {
                 throw JsonApiError(
                     status: -1,
                     code: "empty_collection",
-                    title: "Server lieferte leere Resource-Collection statt Single-Resource"
+                    title: "The server returned an empty collection instead of a single resource"
                 )
             }
             return first

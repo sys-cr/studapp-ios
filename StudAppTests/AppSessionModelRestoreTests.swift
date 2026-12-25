@@ -39,6 +39,28 @@ final class AppSessionModelRestoreTests: XCTestCase {
         try await self.assertBootstrapTearsDown(tokenRead: .findsNothing)
     }
 
+    /// Quit between the tokens and the session of a sign-in: the tokens go.
+    func test_bootstrap_afterAnUnfinishedSignIn_dropsItsTokens() async throws {
+        let auth = StubAuthService(tokenRead: .findsNothing)
+        let deps = Self.dependencies(authService: auth)
+        try await deps.sessionStateRepository.clearCurrentSession()
+        let base = try XCTUnwrap(URL(string: "https://studip.example.org/"))
+        UnfinishedSignIn.begin(Organization(
+            id: Self.orgId, title: "Universität Musterstadt", shortTitle: "UMS",
+            jsonApiBaseUrl: base, oauth2AuthorizeUrl: base, oauth2TokenUrl: base,
+            oauth2ClientId: "7", oauth2RedirectUri: "de.studapp2.open:/oauth2/callback",
+            oauth2Scopes: ["api"], studipVersion: "6.2", features: []
+        ))
+        defer { UnfinishedSignIn.finish() }
+
+        let model = AppSessionModel(dependencies: deps)
+        await model.bootstrap()
+
+        XCTAssertEqual(model.state, .needsLogin)
+        let signedOut = await auth.signedOut
+        XCTAssertEqual(signedOut, [Self.orgId])
+    }
+
     private func assertBootstrapTearsDown(tokenRead: StubAuthService.TokenRead) async throws {
         let deps = Self.dependencies(authService: StubAuthService(tokenRead: tokenRead))
         let now = Date()
@@ -65,6 +87,7 @@ final class AppSessionModelRestoreTests: XCTestCase {
         enum TokenRead { case fails, findsNothing }
 
         private let tokenRead: TokenRead
+        private(set) var signedOut: [String] = []
 
         init(tokenRead: TokenRead) {
             self.tokenRead = tokenRead
@@ -87,7 +110,9 @@ final class AppSessionModelRestoreTests: XCTestCase {
 
         func setSessionExpirationHandler(_: SessionExpirationHandler?) {}
 
-        func logout(for _: String) async throws {}
+        func logout(for orgId: String) async throws {
+            self.signedOut.append(orgId)
+        }
     }
 
     // MARK: - Wiring

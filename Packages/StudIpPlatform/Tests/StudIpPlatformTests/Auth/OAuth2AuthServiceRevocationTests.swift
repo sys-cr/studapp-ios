@@ -20,6 +20,7 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
     override func tearDown() {
         TokenSiteStub.reset()
         FreshSignIn.clear()
+        UnfinishedSignIn.finish()
         super.tearDown()
     }
 
@@ -92,6 +93,39 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
         let result = await refresh.result
         XCTAssertThrowsError(try result.get())
         await self.fulfillment(of: [revoked], timeout: 5)
+    }
+
+    // MARK: - Unfinished sign-in
+
+    /// The app is quit before the session is stored: the site is all the
+    /// next launch has to find the tokens by.
+    func test_signIn_namesItsSite_untilTheTokensAreDeleted() async throws {
+        let revoked = self.expectRevocation(of: "refresh-new")
+        let browser = GatedBrowserSession(tokens: Self.tokens("refresh-new"))
+        await browser.finish()
+        let storage = InMemoryTokenStorage()
+        _ = try await Self.makeService(storage: storage, browser: browser)
+            .authorize(organization: Self.makeOrganization())
+        let site = try XCTUnwrap(UnfinishedSignIn.organization())
+        XCTAssertEqual(site, try Self.makeOrganization())
+
+        try await Self.makeService(storage: storage).logout(organization: site)
+
+        await self.fulfillment(of: [revoked], timeout: 5)
+        let stored = try await storage.loadTokens(for: Self.orgId)
+        XCTAssertNil(stored)
+        XCTAssertNil(UnfinishedSignIn.organization())
+    }
+
+    func test_signOutOfAnotherSite_keepsTheUnfinishedOne() async throws {
+        let browser = GatedBrowserSession(tokens: Self.tokens("refresh-new"))
+        await browser.finish()
+        let service = try Self.makeService(storage: InMemoryTokenStorage(), browser: browser)
+        _ = try await service.authorize(organization: Self.makeOrganization())
+
+        try await service.logout(for: "another-org")
+
+        XCTAssertEqual(UnfinishedSignIn.organization()?.id, Self.orgId)
     }
 
     // MARK: - Helpers

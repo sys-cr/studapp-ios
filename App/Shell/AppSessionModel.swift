@@ -127,6 +127,7 @@ final class AppSessionModel {
             self.clearKeychainOfPreviousInstall(hasStoredSession: session != nil)
             guard let session else {
                 Self.logger.info("Bootstrap: no session → LoginRootView")
+                await self.discardUnfinishedSignIn()
                 BootTimeline.shared.event(BootPhase.loginUIPresented)
                 self.showLogin()
                 return
@@ -152,6 +153,14 @@ final class AppSessionModel {
         if KeychainInstallReset.runOnce(hasStoredSession: hasStoredSession) {
             Self.logger.info("Bootstrap: first launch of this install → Keychain items of a previous install removed")
         }
+    }
+
+    /// The app was quit between storing the tokens of a sign-in and its
+    /// session: nobody uses those tokens, so they are deleted and revoked.
+    private func discardUnfinishedSignIn() async {
+        guard let organization = UnfinishedSignIn.organization() else { return }
+        Self.logger.info("Bootstrap: unfinished sign-in → tokens dropped")
+        try? await self.dependencies.authService.logout(organization: organization)
     }
 
     /// Routes to the connect screen, with a link that arrived meanwhile.

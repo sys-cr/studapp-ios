@@ -61,6 +61,16 @@ final class ScheduleWeekViewModel {
     private var otherSemesterSlots: [ScheduleSlot]?
     private var otherSemesterFailed = false
 
+    /// What is known about the current semester's slots on the server. An
+    /// empty cache means "no slots" only once a sync has answered.
+    private enum CurrentSemesterSync {
+        case pending
+        case answered
+        case failed
+    }
+
+    private var currentSemesterSync = CurrentSemesterSync.pending
+
     // MARK: - Init
 
     init(
@@ -91,6 +101,13 @@ final class ScheduleWeekViewModel {
         self.selectedSemesterId == nil || self.selectedSemesterId == self.currentSemesterId
     }
 
+    /// `true` while at least one slot is on screen; loading, failed and
+    /// empty timetables have nothing to save or print.
+    var hasSlots: Bool {
+        self.weekRenderModel.state == .loaded
+            && self.weekRenderModel.days.contains { $0.blocks.isEmpty == false }
+    }
+
     // MARK: - Binding
 
     private static let logger = Logger(
@@ -106,6 +123,7 @@ final class ScheduleWeekViewModel {
         self.userId = userId
         self.selectedSemesterId = nil
         self.otherSemesterSlots = nil
+        self.currentSemesterSync = .pending
         Self.logger.info(
             "Schedule bind: orgId=\(orgId, privacy: .public) userId=\(userId, privacy: .private(mask: .hash))"
         )
@@ -140,7 +158,10 @@ final class ScheduleWeekViewModel {
             if let slots = try await self.selectedSemesterSlots(orgId: orgId) {
                 self.render(slots: slots, colorMap: colorMap)
             } else {
-                let state = self.otherSemesterFailed ? Self.errorState : .loading
+                let failed = self.showsCurrentSemester
+                    ? self.currentSemesterSync == .failed
+                    : self.otherSemesterFailed
+                let state = failed ? Self.errorState : .loading
                 self.weekRenderModel = ScheduleWeekRenderModel(state: state, days: [])
             }
         } catch {
@@ -151,6 +172,9 @@ final class ScheduleWeekViewModel {
     /// Full refresh: show what is known, pull the selected semester from
     /// the server, re-project. Sync errors keep the visible state.
     func refresh() async {
+        // A new attempt shows the loading state instead of the last failure.
+        if self.currentSemesterSync == .failed { self.currentSemesterSync = .pending }
+        self.otherSemesterFailed = false
         await self.loadFromCache()
         guard let orgId, let userId else {
             Self.logger.error("Schedule refresh skipped – bind never completed (userId or orgId nil)")
@@ -162,6 +186,13 @@ final class ScheduleWeekViewModel {
             await self.fetchOtherSemester(semester, orgId: orgId, userId: userId)
         }
         await self.loadFromCache()
+    }
+
+    /// Loads the timetable if none is on screen yet; `true` when there is
+    /// one to save or print.
+    func prepareForOutput() async -> Bool {
+        if self.hasSlots == false { await self.refresh() }
+        return self.hasSlots
     }
 
     /// Switches the semester whose recurring slots are shown and loads it.
@@ -187,7 +218,9 @@ final class ScheduleWeekViewModel {
     private func syncCurrentSemester(orgId: String, userId: String) async {
         do {
             try await self.scheduleSync.syncSchedule(forOrgId: orgId, userId: userId)
+            self.currentSemesterSync = .answered
         } catch {
+            if self.currentSemesterSync != .answered { self.currentSemesterSync = .failed }
             Self.logger.error("Schedule sync failed: \(String(describing: error), privacy: .private(mask: .hash))")
         }
     }
@@ -212,10 +245,11 @@ final class ScheduleWeekViewModel {
     }
 
     /// Cached slots for the current semester, the in-memory ones otherwise;
-    /// `nil` while another semester is still being fetched.
+    /// `nil` while the server has not answered and there is nothing to show.
     private func selectedSemesterSlots(orgId: String) async throws -> [ScheduleSlot]? {
         if self.showsCurrentSemester {
-            return try await self.scheduleSlotRepository.all(forOrgId: orgId)
+            let cached = try await self.scheduleSlotRepository.all(forOrgId: orgId)
+            return cached.isEmpty && self.currentSemesterSync != .answered ? nil : cached
         }
         return self.otherSemesterSlots
     }

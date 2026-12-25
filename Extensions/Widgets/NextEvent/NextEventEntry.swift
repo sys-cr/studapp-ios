@@ -30,6 +30,11 @@ struct NextEventEntry: TimelineEntry {
         self.upcomingEvents.first
     }
 
+    /// Up to `limit` events after ``nextEvent``.
+    func followUpEvents(limit: Int) -> [WidgetEventSnapshot] {
+        Array(self.upcomingEvents.dropFirst().prefix(limit))
+    }
+
     static func placeholder(at date: Date = Date()) -> NextEventEntry {
         NextEventEntry(date: date, upcomingEvents: [], isStale: false)
     }
@@ -62,5 +67,74 @@ struct NextEventEntry: TimelineEntry {
             upcomingEvents: [event1, event2, event3],
             isStale: false
         )
+    }
+}
+
+// MARK: - Day of an event
+
+extension NextEventEntry {
+    enum Day: Equatable {
+        case today
+        case tomorrow
+        case other
+    }
+
+    /// Day of `date` as seen from this entry. WidgetKit renders entries
+    /// ahead of time, so the entry's date counts, not the clock.
+    func day(of date: Date, calendar: Calendar = .current) -> Day {
+        let entryDay = calendar.startOfDay(for: self.date)
+        let eventDay = calendar.startOfDay(for: date)
+        switch calendar.dateComponents([.day], from: entryDay, to: eventDay).day {
+        case 0: return .today
+        case 1: return .tomorrow
+        default: return .other
+        }
+    }
+
+    /// "Today" / "Tomorrow" / weekday with date.
+    func dayLabel(_ date: Date) -> String {
+        switch self.day(of: date) {
+        case .today:
+            return String(localized: "widget.next_event.day.today")
+        case .tomorrow:
+            return String(localized: "widget.next_event.day.tomorrow")
+        case .other:
+            let formatter = DateFormatter()
+            formatter.setLocalizedDateFormatFromTemplate("EEEdM")
+            return formatter.string(from: date)
+        }
+    }
+
+    /// ``dayLabel(_:)``, or `nil` for the entry's own day, where the clock
+    /// time says enough.
+    func dayLabelUnlessToday(_ date: Date) -> String? {
+        self.day(of: date) == .today ? nil : self.dayLabel(date)
+    }
+
+    /// `time` with the day in front unless `date` is on the entry's day.
+    func withDay(_ time: String, of date: Date) -> String {
+        [self.dayLabelUnlessToday(date), time].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+// MARK: - Countdown
+
+extension NextEventEntry {
+    /// What the circular view shows in place of a clock time.
+    enum Countdown: Equatable {
+        case running
+        /// Less than an hour ahead: the system counts down to the start.
+        case minutes(until: Date)
+        case hours(Int)
+        /// A day or more ahead: the weekday tells more than the hours.
+        case day(Date)
+    }
+
+    func countdown(to start: Date) -> Countdown {
+        let interval = start.timeIntervalSince(self.date)
+        if interval <= 0 { return .running }
+        if interval <= 3_600 { return .minutes(until: start) }
+        if interval < 24 * 3_600 { return .hours(Int(interval / 3_600)) }
+        return .day(start)
     }
 }

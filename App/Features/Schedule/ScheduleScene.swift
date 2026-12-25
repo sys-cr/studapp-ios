@@ -24,10 +24,9 @@ struct ScheduleScene: View {
     /// course reference) – those slots stay tap-no-op.
     var onSelectCourse: ((_ courseId: String) -> Void)?
 
-    /// Header-menu counters from `MainTabView`. Primary actions of this
-    /// view live in the action menu of the tab.
-    var savePDFTrigger: Int = 0
-    var printTrigger: Int = 0
+    /// Save or print picked in the tab's action menu; runs once the
+    /// timetable is loaded and is cleared then.
+    @Binding var pendingOutput: ScheduleOutput?
 
     /// When `pdfShareItem != nil`, a share sheet with the generated
     /// PDF is presented.
@@ -45,14 +44,22 @@ struct ScheduleScene: View {
             ScheduleWeekView(
                 model: self.viewModel.weekRenderModel,
                 onSelectBlock: { block in self.handleBlockTap(block) },
-                onChangeColor: { block in self.colorBlock = block }
+                onChangeColor: { block in self.colorBlock = block },
+                onRetry: { [viewModel] in await viewModel.refresh() }
             )
         }
-        .onChange(of: self.savePDFTrigger) { _, _ in
-            self.savePDF()
-        }
-        .onChange(of: self.printTrigger) { _, _ in
-            self.printPDF()
+        .task(id: self.pendingOutput) {
+            guard let output = self.pendingOutput else { return }
+            let isReady = await self.viewModel.prepareForOutput()
+            // Cancelled: a newer pick or a switch back to the list took over.
+            guard Task.isCancelled == false else { return }
+            self.pendingOutput = nil
+            // Without slots the view says why; its placeholder is no timetable.
+            guard isReady else { return }
+            switch output {
+            case .savePDF: self.savePDF()
+            case .print: self.printPDF()
+            }
         }
         .sheet(item: self.$pdfShareItem) { item in
             FileShareSheet(url: item.url, subject: item.subject)

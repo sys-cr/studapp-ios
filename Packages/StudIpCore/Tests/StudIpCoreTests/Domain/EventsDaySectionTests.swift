@@ -53,6 +53,14 @@ final class EventsDaySectionTests: StudIpTestCase {
 
     // MARK: - grouping
 
+    /// East of Greenwich local midnight is still the day before in GMT.
+    func test_grouping_idNamesTheLocalDay() {
+        let sections = EventsDaySection.grouping(
+            [Self.event(id: "today", hoursOffset: 1)], relativeTo: Self.now, in: Self.cal
+        )
+        XCTAssertEqual(sections.map(\.id), ["2026-05-24"])
+    }
+
     func test_grouping_putsEachEventIntoItsDay_sortedAscendingByStart() {
         // Tomorrow (2026-05-25 Berlin): 09:00 + 14:00 → both same day.
         // 09:00 = now + 21h, 14:00 = now + 26h (now = 2026-05-24 12:00).

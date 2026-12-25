@@ -152,6 +152,68 @@ final class ScheduleWeekViewModelTests: XCTestCase {
         XCTAssertTrue(self.blockIds(viewModel).isEmpty)
     }
 
+    // MARK: - Empty cache
+
+    private func makeViewModelWithEmptyCache() async throws -> ScheduleWeekViewModel {
+        let viewModel = try await self.makeViewModel()
+        try await self.slotRepo.replaceAll(forOrgId: Self.orgId, with: [])
+        return viewModel
+    }
+
+    func test_emptyCache_isLoadingUntilTheFirstSyncAnswers() async throws {
+        let viewModel = try await self.makeViewModelWithEmptyCache()
+
+        await viewModel.loadFromCache()
+        XCTAssertEqual(viewModel.weekRenderModel.state, .loading)
+
+        await viewModel.refresh()
+        XCTAssertEqual(viewModel.weekRenderModel.state, .loaded)
+    }
+
+    func test_emptyCache_failedSync_showsErrorUntilARetrySucceeds() async throws {
+        let viewModel = try await self.makeViewModelWithEmptyCache()
+        await self.sync.setSyncFails(true)
+
+        await viewModel.refresh()
+        XCTAssertEqual(viewModel.weekRenderModel.state, .error(messageKey: "feat.schedule.week.error.body"))
+
+        await self.sync.setSyncFails(false)
+        await viewModel.refresh()
+        XCTAssertEqual(viewModel.weekRenderModel.state, .loaded)
+    }
+
+    func test_failedSync_keepsTheCachedSlots() async throws {
+        let viewModel = try await self.makeViewModel()
+        await self.sync.setSyncFails(true)
+
+        await viewModel.refresh()
+
+        XCTAssertEqual(self.blockIds(viewModel), ["cached"])
+    }
+
+    // MARK: - Save and print
+
+    func test_prepareForOutput_loadsTheTimetable() async throws {
+        let viewModel = try await self.makeViewModel()
+        XCTAssertFalse(viewModel.hasSlots)
+
+        let isReady = await viewModel.prepareForOutput()
+
+        XCTAssertTrue(isReady)
+        XCTAssertEqual(self.blockIds(viewModel), ["cached"])
+    }
+
+    func test_prepareForOutput_refusesEmptyAndFailedTimetables() async throws {
+        let empty = try await self.makeViewModelWithEmptyCache()
+        let emptyIsReady = await empty.prepareForOutput()
+        XCTAssertFalse(emptyIsReady)
+
+        let failed = try await self.makeViewModelWithEmptyCache()
+        await self.sync.setSyncFails(true)
+        let failedIsReady = await failed.prepareForOutput()
+        XCTAssertFalse(failedIsReady)
+    }
+
     // MARK: - Fixtures
 
     /// A course-bound slot, so the block carries a course reference.
@@ -186,6 +248,7 @@ final class ScheduleWeekViewModelTests: XCTestCase {
 private actor FakeScheduleSync: ScheduleSyncing {
     private let otherSemesterSlots: [ScheduleSlot]
     private let fetchFails: Bool
+    private var syncFails = false
     private(set) var syncCount = 0
     private(set) var fetchedTimestamps: [Int?] = []
 
@@ -194,9 +257,14 @@ private actor FakeScheduleSync: ScheduleSyncing {
         self.fetchFails = fetchFails
     }
 
+    func setSyncFails(_ value: Bool) {
+        self.syncFails = value
+    }
+
     @discardableResult
     func syncSchedule(forOrgId orgId: String, userId: String) async throws -> [ScheduleSlot] {
         self.syncCount += 1
+        if self.syncFails { throw URLError(.notConnectedToInternet) }
         return []
     }
 

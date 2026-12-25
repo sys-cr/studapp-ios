@@ -50,6 +50,8 @@ final class EventsViewModel {
     private let repository: (any EventRepository)?
     private let eventSyncService: EventSyncService?
     private let sessionRepository: (any SessionStateRepository)?
+    /// Source of the course colours the widget shows.
+    private let courseRepository: (any CourseRepository)?
 
     private static let logger = Logger(
         subsystem: "de.studapp2.open",
@@ -63,11 +65,13 @@ final class EventsViewModel {
         repository: any EventRepository,
         eventSyncService: EventSyncService,
         sessionStateRepository: any SessionStateRepository,
+        courseRepository: any CourseRepository,
         courseId: String? = nil
     ) {
         self.repository = repository
         self.eventSyncService = eventSyncService
         self.sessionRepository = sessionStateRepository
+        self.courseRepository = courseRepository
         self.courseId = courseId
     }
 
@@ -81,6 +85,7 @@ final class EventsViewModel {
         self.repository = nil
         self.eventSyncService = nil
         self.sessionRepository = nil
+        self.courseRepository = nil
     }
 
     // MARK: - Load path
@@ -123,8 +128,8 @@ final class EventsViewModel {
         // aggregates `users/{me}/events` (personal calendar) +
         // `courses/{id}/events` of all enrolled courses, or reads the
         // app-connect calendar route where the institution announces it.
-        // Errors are handled best-effort inside the service; here we only
-        // reload from the cache.
+        // Errors are handled best-effort inside the service; here we reload
+        // from the cache and ask the service only when that stays empty.
         if let courseId {
             do {
                 try await eventSyncService.syncSingleCourse(
@@ -147,13 +152,20 @@ final class EventsViewModel {
         await WidgetAppGroupWriter.publishUpcomingEvents(
             orgId: orgId,
             repository: repository,
+            courseRepository: self.courseRepository,
             syncedAt: eventSyncService.lastSuccessfulSync(orgId: orgId),
             epoch: epoch
         )
-        await SessionReminders.refresh(orgId: orgId, repository: repository, epoch: epoch)
+        // Not awaited: the notification centre may never answer, and the list
+        // must not wait for it.
+        Task { await SessionReminders.refresh(orgId: orgId, repository: repository, epoch: epoch) }
 
         do {
             let synced = try await loadFromCache(orgId: orgId, repository: repository)
+            if synced.isEmpty, self.courseId == nil, await eventSyncService.lastRunFailed(orgId: orgId) {
+                self.viewState = .error("feat.events.error.network")
+                return
+            }
             self.viewState = .loaded(synced)
         } catch {
             Self.logger.error("Events cache reload failed: \(error.localizedDescription, privacy: .public)")

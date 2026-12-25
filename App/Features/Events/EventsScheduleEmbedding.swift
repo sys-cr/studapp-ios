@@ -13,16 +13,21 @@
 
 import SwiftUI
 
+/// What the tab's action menu can do with the timetable.
+enum ScheduleOutput: Hashable {
+    case savePDF
+    case print
+}
+
 /// Timetable shown in the week mode of the schedule tab.
 struct ScheduleWeekEmbedding {
     /// Reloads the timetable data.
     let refresh: () async -> Void
-    /// Builds the timetable. Slot taps report the course id; the counters
-    /// fire the PDF export and the print dialog.
+    /// Builds the timetable. Slot taps report the course id; a pending
+    /// output runs once the timetable is loaded.
     let makeScene: (
         _ onSelectCourse: @escaping (String) -> Void,
-        _ savePDFTrigger: Int,
-        _ printTrigger: Int
+        _ pendingOutput: Binding<ScheduleOutput?>
     ) -> AnyView
 }
 

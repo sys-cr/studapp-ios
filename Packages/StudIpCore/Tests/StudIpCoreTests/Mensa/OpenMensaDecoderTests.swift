@@ -33,7 +33,7 @@ final class OpenMensaDecoderTests: StudIpTestCase {
         XCTAssertEqual(meals[0].category, "VEGAN")
         XCTAssertEqual(meals[0].notes, ["vegan", "mit Knoblauch"])
         XCTAssertEqual(meals[0].studentPrice, 2.1)
-        XCTAssertEqual(meals[0].employeePrice, 3.5)
+        XCTAssertEqual(meals[0].prices["employees"], 3.5)
     }
 
     func test_openmensa_prices_optionalMap_handlesMissingAndNullKeys() throws {
@@ -167,6 +167,15 @@ final class OpenMensaDecoderTests: StudIpTestCase {
     }
 
     // MARK: - Date path
+
+    /// A device set to the Buddhist calendar still asks for the Gregorian year.
+    func test_openmensa_dayPathComponent_ignoresTheDeviceCalendar() throws {
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        // 2026-06-06T22:30:00Z, already the 7th in Berlin.
+        let date = Date(timeIntervalSince1970: 1_780_785_000)
+        XCTAssertEqual(OpenMensaDecoder.dayPathComponent(for: date, calendar: buddhist), "2026-06-07")
+    }
 
     func test_openmensa_dayPathComponent_formatsISODate() {
         var cal = Calendar(identifier: .gregorian)

@@ -14,6 +14,9 @@
 		3A9DDA641B98E9667D485112 /* StudIpPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = CF7CA3F74B30F923A592CC86 /* StudIpPlatform */; };
 		4792092378CFE1107108D033 /* StudIpCore in Frameworks */ = {isa = PBXBuildFile; productRef = B828D53DDFB3D9D2578D1D18 /* StudIpCore */; };
 		52A52B81375220DDD1F796BC /* StudAppAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62ABA25D5383EE9BE4ABDDE6 /* StudAppAccessibilityTests.swift */; };
+		5D2E7A1100000000000000A1 /* NextEventEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D8CCBD33835BE24D01868E /* NextEventEntry.swift */; };
+		5D2E7A1100000000000000A2 /* NextEventProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02311A38E97BFE3231ACDD3 /* NextEventProvider.swift */; };
+		5D2E7A1100000000000000A3 /* WidgetSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A9715FB51FA24666838559 /* WidgetSharedStore.swift */; };
 		69259D6E85F4791A87418F80 /* StudAppWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 990683EB484E105CCD3E05B0 /* StudAppWidgetBundle.swift */; };
 		707247F6E340D57796D4EBF0 /* SUPPLEMENTAL-TERMS.txt in Resources */ = {isa = PBXBuildFile; fileRef = 27649766B98994104B3DEE10 /* SUPPLEMENTAL-TERMS.txt */; };
 		73079D6D702667A5D2A92210 /* WidgetSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A9715FB51FA24666838559 /* WidgetSharedStore.swift */; };
@@ -475,6 +478,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5D2E7A1100000000000000A1 /* NextEventEntry.swift in Sources */,
+				5D2E7A1100000000000000A2 /* NextEventProvider.swift in Sources */,
+				5D2E7A1100000000000000A3 /* WidgetSharedStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

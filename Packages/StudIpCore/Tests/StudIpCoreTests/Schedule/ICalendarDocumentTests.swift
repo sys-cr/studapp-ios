@@ -102,6 +102,21 @@ final class ICalendarDocumentTests: StudIpTestCase {
         XCTAssertTrue(ics.contains("DESCRIPTION:Nr. MASS26.774"))
     }
 
+    func test_topicAndKindOfTheSessionAreIncluded() {
+        let ics = ICalendarDocument.build(
+            events: [Event(
+                id: "e1", orgId: "org", courseId: "c1", title: "MASS26.774 Diskrete Mathematik",
+                descriptionPlain: "Graphen; Bäume", categories: ["Vorlesung", "Übung, Tutorium"],
+                start: Date(timeIntervalSince1970: 0), end: Date(timeIntervalSince1970: 60),
+                mkdate: Date(timeIntervalSince1970: 0), chdate: Date(timeIntervalSince1970: 0)
+            )],
+            courseNumberLabel: { "Nr. \($0)" }
+        )
+
+        XCTAssertTrue(ics.contains(#"DESCRIPTION:Nr. MASS26.774\nGraphen\; Bäume"#), ics)
+        XCTAssertTrue(ics.contains(#"CATEGORIES:Vorlesung,Übung\, Tutorium"#), ics)
+    }
+
     func test_titleWithoutACodeGetsNoDescription() {
         let ics = ICalendarDocument.build(events: [self.event(title: "Sondertermin: Klausur")])
 

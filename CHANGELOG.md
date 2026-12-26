@@ -286,6 +286,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Verzeichnis: Ein Studienbereich zeigt alle seine Veranstaltungen, auch solche,
   die neben weiteren Unterbereichen stehen. Findet die Suche mehr als 30
   Treffer, weist die App darauf hin.
+- Export: Die Liste der Teilnehmenden hat deutsche Überschriften und Rollen, und
+  Umlaute erscheinen in Tabellenprogrammen richtig. Exportierte Termine nennen
+  Thema und Art der Sitzung. Lässt sich eine Datei nicht erstellen, sagt die App
+  das.
 
 ## [1.0.2] – 2026-11-08
 
@@ -711,6 +715,9 @@ project follows [Semantic Versioning](https://semver.org/).
 - Course catalogue: a study area shows all of its courses, including those
   listed beside further areas. When the search finds more than 30 matches, the
   app says so.
+- Export: the list of participants has headings and roles in your language, and
+  umlauts appear correctly in spreadsheets. Exported events name the topic and
+  kind of the session. If a file cannot be created, the app says so.
 
 ### [1.0.2] – 2026-11-08
 

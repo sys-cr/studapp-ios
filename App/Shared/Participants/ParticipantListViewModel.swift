@@ -78,22 +78,30 @@ final class ParticipantListViewModel: Identifiable {
         }
     }
 
-    /// Builds an RFC-4180 CSV (`Name,Role,Email` header + rows). Returns
+    /// Builds an RFC-4180 CSV (name, role, e-mail with a header row, in the
+    /// app's language). Returns
     /// `nil` when there is nothing to export. E-mail is server-side
     /// privacy-gated (empty when the member hid it).
     func csvText() -> String? {
         guard case let .loaded(members) = self.state, members.isEmpty == false else { return nil }
-        let header = "Name,Role,Email"
+        let header = [
+            String(localized: "feat.courses.participants.csv.name"),
+            String(localized: "feat.courses.participants.csv.role"),
+            String(localized: "feat.courses.participants.csv.email")
+        ]
         let rows = members.map {
-            "\(Self.csvField($0.name)),\(Self.csvField($0.permission)),\(Self.csvField($0.email ?? ""))"
+            [$0.name, String(localized: String.LocalizationValue($0.roleLabelKey)), $0.email ?? ""]
         }
-        return ([header] + rows).joined(separator: "\r\n")
+        return ([header] + rows)
+            .map { $0.map(Self.csvField).joined(separator: ",") }
+            .joined(separator: "\r\n")
     }
 
     /// Writes the CSV to a temp file for sharing. Returns `nil` on failure.
+    /// The byte order mark tells spreadsheets that the text is UTF-8.
     func csvFileURL() -> URL? {
         guard let text = self.csvText() else { return nil }
-        return try? TemporaryExport.write(Data(text.utf8), filename: "participants.csv")
+        return try? TemporaryExport.write(Data("\u{FEFF}\(text)".utf8), filename: "participants.csv")
     }
 
     /// RFC-4180 field escaping + CSV-injection defense. Server-controlled
@@ -101,11 +109,13 @@ final class ParticipantListViewModel: Identifiable {
     /// control char would execute as a formula in Excel/Numbers, so we prefix
     /// a `'` neutralizer. Then quote-wrap when it contains a comma/quote/newline.
     private static func csvField(_ value: String) -> String {
+        // Looked at as scalars: CR and LF in a row are one `Character`,
+        // equal to neither of the two.
         var v = value
-        if let first = v.first, "=+-@\t\r".contains(first) {
+        if let first = v.unicodeScalars.first, "=+-@\t\r\n".unicodeScalars.contains(first) {
             v = "'" + v
         }
-        if v.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" || $0 == "\r" }) {
+        if v.unicodeScalars.contains(where: { ",\"\r\n".unicodeScalars.contains($0) }) {
             return "\"\(v.replacingOccurrences(of: "\"", with: "\"\""))\""
         }
         return v

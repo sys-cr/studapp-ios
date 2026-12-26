@@ -94,6 +94,8 @@ struct EventsRootView: View {
     /// Non-nil while the calendar-export share sheet is up.
     @State private var calendarExportItem: SchedulePDFShareItem?
 
+    @State private var calendarExportFailed = false
+
     /// The list shows no events, so there is nothing to export.
     @State private var showNothingToExport = false
 
@@ -163,6 +165,7 @@ struct EventsRootView: View {
         .sheet(item: self.$calendarExportItem) { item in
             FileShareSheet(url: item.url, subject: item.subject)
         }
+        .exportFailureAlert(isPresented: self.$calendarExportFailed)
         .alert("feat.events.empty.title", isPresented: self.$showNothingToExport) {
             Button("common.ok", role: .cancel) {}
         }
@@ -288,8 +291,7 @@ struct EventsRootView: View {
                 subject: String(localized: "feat.events.export.subject")
             )
         } catch {
-            // Temporary storage is writable in every situation the app runs in;
-            // a failure here has no action the user could take.
+            self.calendarExportFailed = true
         }
     }
 

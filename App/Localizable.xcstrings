@@ -1645,6 +1645,42 @@
         }
       }
     },
+    "common.export.failed.message" : {
+      "comment" : "Alert text below common.export.failed.title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ließ sich nicht erstellen. Prüfe, ob auf dem Gerät noch Speicherplatz frei ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be created. Check whether the device has storage left."
+          }
+        }
+      }
+    },
+    "common.export.failed.title" : {
+      "comment" : "Alert title: the file for sharing or printing could not be written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export fehlgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export failed"
+          }
+        }
+      }
+    },
     "common.ok" : {
       "comment" : "Universal OK button for alert dialogs",
       "extractionState" : "manual",
@@ -8684,6 +8720,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Close"
+          }
+        }
+      }
+    },
+    "feat.courses.participants.csv.email" : {
+      "comment" : "Column title in the exported participant list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        }
+      }
+    },
+    "feat.courses.participants.csv.name" : {
+      "comment" : "Column title in the exported participant list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "feat.courses.participants.csv.role" : {
+      "comment" : "Column title in the exported participant list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rolle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role"
           }
         }
       }

@@ -31,6 +31,7 @@ struct ScheduleScene: View {
     /// When `pdfShareItem != nil`, a share sheet with the generated
     /// PDF is presented.
     @State private var pdfShareItem: SchedulePDFShareItem?
+    @State private var exportFailed = false
 
     /// The block whose course colour is being picked.
     @State private var colorBlock: ScheduleWeekRenderModel.Block?
@@ -64,6 +65,7 @@ struct ScheduleScene: View {
         .sheet(item: self.$pdfShareItem) { item in
             FileShareSheet(url: item.url, subject: item.subject)
         }
+        .exportFailureAlert(isPresented: self.$exportFailed)
         .sheet(item: self.$colorBlock) { block in
             if let courseId = block.courseId {
                 CourseColorSheet(courseTitle: block.title, selected: block.colorGroup) { group in
@@ -113,7 +115,10 @@ struct ScheduleScene: View {
             model: self.viewModel.weekRenderModel,
             title: self.pdfTitle
         )
-        guard pdfData.isEmpty == false else { return }
+        guard pdfData.isEmpty == false else {
+            self.exportFailed = true
+            return
+        }
         let filename = SchedulePDFRenderer.suggestedFilename(
             semesterName: self.viewModel.selectedSemester?.title
         )
@@ -121,9 +126,7 @@ struct ScheduleScene: View {
             let tmpURL = try TemporaryExport.write(pdfData, filename: filename)
             self.pdfShareItem = SchedulePDFShareItem(url: tmpURL, subject: self.pdfTitle)
         } catch {
-            // Silently swallow write errors here – on the simulator
-            // tmp is always writable; on a real device a toast
-            // would be a nice-to-have.
+            self.exportFailed = true
         }
     }
 
@@ -132,7 +135,10 @@ struct ScheduleScene: View {
             model: self.viewModel.weekRenderModel,
             title: self.pdfTitle
         )
-        guard pdfData.isEmpty == false else { return }
+        guard pdfData.isEmpty == false else {
+            self.exportFailed = true
+            return
+        }
         SchedulePrintService.presentPrint(
             pdfData: pdfData,
             jobName: self.pdfTitle

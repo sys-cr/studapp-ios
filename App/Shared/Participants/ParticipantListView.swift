@@ -24,6 +24,7 @@ struct ParticipantListView: View {
     var onMessageMember: ((CourseMember) -> Void)?
 
     @State private var shareURL: URL?
+    @State private var exportFailed = false
 
     var body: some View {
         NavigationStack {
@@ -37,6 +38,7 @@ struct ParticipantListView: View {
                     ToolbarItem(placement: .primaryAction) {
                         Button {
                             self.shareURL = self.viewModel.csvFileURL()
+                            self.exportFailed = self.shareURL == nil
                         } label: {
                             Label("feat.courses.participants.export_csv", systemImage: "square.and.arrow.up")
                         }
@@ -45,6 +47,7 @@ struct ParticipantListView: View {
                     }
                 }
                 .task { await self.viewModel.load() }
+                .exportFailureAlert(isPresented: self.$exportFailed)
                 .sheet(item: self.$shareURL) { url in
                     FileShareSheet(
                         url: url,

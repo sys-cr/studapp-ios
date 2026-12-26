@@ -50,7 +50,7 @@ public extension JsonApiClient {
         var included: [[String: Any]] = []
         var pages = PaginationGuard(first: firstURL)
         var url: URL? = firstURL
-        while let current = url {
+        while let current = url, primary.count < CoursewareLimits.maxUnits {
             try Task.checkCancellation()
             let answer = try await self.coursewareGet(current)
             let document = try Self.coursewareDocument(answer.body)

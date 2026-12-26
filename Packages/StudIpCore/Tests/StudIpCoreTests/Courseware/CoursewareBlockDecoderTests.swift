@@ -183,6 +183,23 @@ final class CoursewareBlockDecoderTests: StudIpTestCase {
         XCTAssertEqual(timeline.items.map(\.title), ["B", "A"])
     }
 
+    /// The app shows a list whole or leaves it to the web, never cut short.
+    func test_listBlocks_beyondTheLimit_openTheWeb() throws {
+        func timeline(_ count: Int) throws -> CoursewareBlockContent {
+            try CoursewareFixtures.content(
+                type: "timeline",
+                payload: ["items": Array(repeating: ["date": "1936-01-01", "title": "A"], count: count)]
+            )
+        }
+        guard case let .timeline(full) = try timeline(CoursewareLimits.maxListEntries)
+        else { return XCTFail("timeline expected") }
+        XCTAssertEqual(full.items.count, CoursewareLimits.maxListEntries)
+        XCTAssertEqual(
+            try timeline(CoursewareLimits.maxListEntries + 1),
+            .fallback(CoursewareFallback(reason: .needsWeb, blockType: "timeline"))
+        )
+    }
+
     func test_headline_backgrounds() throws {
         let fileId = String(repeating: "a", count: 32)
         func background(_ payload: [String: Any]) throws -> CoursewareHeadline.Background? {

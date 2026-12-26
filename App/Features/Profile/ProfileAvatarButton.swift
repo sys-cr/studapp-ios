@@ -25,6 +25,8 @@ struct ProfileAvatarButton: View {
 
     @Environment(\.displayScale) private var displayScale
     @State private var image: Image?
+    /// Where ``image`` comes from.
+    @State private var imageURL: URL?
 
     var body: some View {
         StudAppAvatarBubble(
@@ -43,12 +45,19 @@ struct ProfileAvatarButton: View {
     }
 
     private func load() async {
-        guard let url = self.profile?.avatarURL else { return }
+        let url = self.profile?.avatarURL
+        // A removed or changed picture must not leave the old one behind.
+        if url != self.imageURL {
+            self.image = nil
+            self.imageURL = nil
+        }
+        guard let url else { return }
         // Room for the bubble at the largest text size it grows to (38 pt).
         let pixels = Int((38 * self.displayScale).rounded(.up))
         guard let loaded = try? await self.loader.image(at: url, maxPixel: pixels, allowedHost: self.allowedHost) else {
             return
         }
+        self.imageURL = url
         self.image = Image(decorative: loaded.cgImage, scale: self.displayScale)
     }
 }

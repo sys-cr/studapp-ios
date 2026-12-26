@@ -134,6 +134,9 @@ struct SettingsView: View {
     @AppStorage(AppLanguagePreference.followKey)
     var followStudIpLanguage: Bool = false
 
+    /// The language of the Stud.IP profile; `nil` while none is known.
+    @AppStorage(AppLanguagePreference.resolvedKey) var studIpLanguage: String?
+
     /// Notifications switch, for the summary; the switch itself lives on
     /// the notifications page.
     @AppStorage(BackgroundSyncSettings.Key.notificationsEnabled)
@@ -193,18 +196,7 @@ struct SettingsView: View {
         .background(StudAppColor.background)
         .navigationDestination(isPresented: self.$showsHelpOverview) { HelpOverviewView() }
         // No mail app: name the support address instead.
-        .alert(
-            Text("feat.settings.support.no_mail.title"),
-            isPresented: Binding(
-                get: { self.unreachableSupportAddress != nil },
-                set: { if !$0 { self.unreachableSupportAddress = nil } }
-            ),
-            presenting: self.unreachableSupportAddress
-        ) { _ in
-            Button("common.ok", role: .cancel) {}
-        } message: { address in
-            Text("feat.settings.support.no_mail.message \(address)")
-        }
+        .noMailAppAlert(address: self.$unreachableSupportAddress)
         // Logout confirmation
         .confirmationDialog(
             Text("feat.settings.logout.confirm.title"),

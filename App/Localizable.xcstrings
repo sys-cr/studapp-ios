@@ -20204,6 +20204,24 @@
         }
       }
     },
+    "feat.settings.language.footer.unknown" : {
+      "comment" : "Footer while following Stud.IP is on but no usable language is known",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App kennt aus deinem Stud.IP-Profil noch keine Sprache, die sie anbietet. Solange gilt die Auswahl in den iPhone-Einstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app does not know a language from your Stud.IP profile yet that it offers. Until then, the choice in the iPhone settings applies."
+          }
+        }
+      }
+    },
     "feat.settings.language.header" : {
       "comment" : "Section header for the app language area (toggle \"folgt Stud.IP-Profil\")",
       "extractionState" : "manual",
@@ -21707,13 +21725,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf diesem Gerät ist keine Mail-App eingerichtet. Schreib uns an %@."
+            "value" : "Auf diesem Gerät ist keine Mail-App eingerichtet. Schreib an %@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No mail app is set up on this device. Write to us at %@."
+            "value" : "No mail app is set up on this device. Write to %@."
           }
         }
       }

@@ -90,8 +90,8 @@ extension SettingsView {
     private func linkTiles(_ types: [ExternalLinkType]) -> some View {
         ForEach(types.flatMap { type in self.hochschulLinks.filter { $0.type == type } }) { (link: ExternalLink) in
             self.quickTile(
-                link.displayLabelKey,
-                symbol: StudAppIconTileSource.systemImage(link.icon ?? link.type.defaultSymbolName),
+                link.displayLabel,
+                symbol: .systemImage(link.symbolName),
                 id: "link.\(link.id)"
             ) {
                 self.openExternalURL(link.url)
@@ -106,11 +106,21 @@ extension SettingsView {
         id: String,
         action: @escaping () -> Void
     ) -> some View {
+        self.quickTile(Text(title), a11yLabel: a11yLabel.map { Text($0) }, symbol: symbol, id: id, action: action)
+    }
+
+    private func quickTile(
+        _ title: Text,
+        a11yLabel: Text? = nil,
+        symbol: StudAppIconTileSource,
+        id: String,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             StudAppTargetTile(title: title, symbol: symbol)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(a11yLabel ?? title))
+        .accessibilityLabel(a11yLabel ?? title)
         .accessibilityIdentifier("settings.quick.\(id)")
     }
 
@@ -137,7 +147,8 @@ extension SettingsView {
 
     /// "Notifications on · Reminder 30 min before".
     private var notificationsSummary: Text {
-        let files = Text(self.notificationsEnabled
+        // They are only looked for by the background refresh.
+        let files = Text(self.notificationsEnabled && self.backgroundSyncEnabled
             ? "feat.settings.notifications.summary.on"
             : "feat.settings.notifications.summary.off")
         guard self.sessionRemindersEnabled else { return files }
@@ -192,7 +203,7 @@ extension SettingsView {
             NavigationLink { LanguageSettingsView() } label: {
                 StudAppSettingsLinkLabel(
                     "feat.settings.language.header",
-                    summary: Text(self.followStudIpLanguage
+                    summary: Text(self.followStudIpLanguage && self.studIpLanguage != nil
                         ? "feat.settings.language.summary.studip"
                         : "feat.settings.language.summary.system"),
                     symbol: .systemImage("globe")
@@ -221,13 +232,19 @@ extension SettingsView {
 }
 
 extension ExternalLink {
-    /// The label to render: the curated override if present, else a localized
-    /// default for the link type.
-    var displayLabelKey: LocalizedStringKey {
+    /// The label to render: the one from the directory as it is written, else
+    /// a localized default for the link type.
+    var displayLabel: Text {
         if let label, !label.isEmpty {
-            return LocalizedStringKey(label)
+            return Text(verbatim: label)
         }
-        return self.type.defaultLabelKey
+        return Text(self.type.defaultLabelKey)
+    }
+
+    /// The directory's symbol if this system knows it, else the type's.
+    var symbolName: String {
+        guard let icon, UIImage(systemName: icon) != nil else { return self.type.defaultSymbolName }
+        return icon
     }
 }
 
@@ -262,6 +279,24 @@ extension ExternalLinkType {
         case .itHelp: "lifepreserver"
         case .privacyPolicy: "lock.shield"
         case .other: "link"
+        }
+    }
+}
+
+extension View {
+    /// Names the address when no app accepted a `mailto:` link.
+    func noMailAppAlert(address: Binding<String?>) -> some View {
+        self.alert(
+            Text("feat.settings.support.no_mail.title"),
+            isPresented: Binding(
+                get: { address.wrappedValue != nil },
+                set: { if !$0 { address.wrappedValue = nil } }
+            ),
+            presenting: address.wrappedValue
+        ) { _ in
+            Button("common.ok", role: .cancel) {}
+        } message: { address in
+            Text("feat.settings.support.no_mail.message \(address)")
         }
     }
 }

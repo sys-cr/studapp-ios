@@ -16,7 +16,7 @@ import SwiftUI
 /// beside the symbol; without, it stacks the title below the symbol so a
 /// half-width tile never breaks a word.
 public struct StudAppTargetTile: View {
-    private let title: LocalizedStringKey
+    private let title: Text
     private let detail: LocalizedStringKey?
     private let symbol: StudAppIconTileSource
     private let badge: String?
@@ -37,6 +37,17 @@ public struct StudAppTargetTile: View {
         badge: String? = nil,
         marker: Bool = false
     ) {
+        self.init(title: Text(title), detail: detail, symbol: symbol, badge: badge, marker: marker)
+    }
+
+    /// Creates a tile from a finished title, such as a verbatim name.
+    public init(
+        title: Text,
+        detail: LocalizedStringKey? = nil,
+        symbol: StudAppIconTileSource,
+        badge: String? = nil,
+        marker: Bool = false
+    ) {
         self.title = title
         self.detail = detail
         self.symbol = symbol
@@ -50,7 +61,7 @@ public struct StudAppTargetTile: View {
                 HStack(spacing: Spacing.m) {
                     StudAppIconTile(self.symbol)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(self.title).font(StudAppFont.lato(size: 17, weight: .semibold))
+                        self.title.font(StudAppFont.lato(size: 17, weight: .semibold))
                         Text(detail)
                             .font(StudAppFont.subheadline)
                             .foregroundStyle(StudAppColor.textSecondary)
@@ -65,7 +76,7 @@ public struct StudAppTargetTile: View {
                         Spacer(minLength: 0)
                         self.trailing
                     }
-                    Text(self.title)
+                    self.title
                         .font(StudAppFont.lato(size: 17, weight: .semibold))
                 }
             }

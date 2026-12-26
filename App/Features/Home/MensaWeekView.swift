@@ -38,7 +38,7 @@ struct MensaWeekView: View {
                     }
                     self.weekPager
                     self.weekStrip
-                    MensaCard(self.model.selectedContent, showsAllPrices: true)
+                    MensaCard(self.model.selectedContent, showsEverything: true)
                         .padding(Spacing.l)
                         .background(
                             StudAppColor.backgroundSecondary,

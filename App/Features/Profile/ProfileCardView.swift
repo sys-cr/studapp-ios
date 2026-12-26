@@ -183,7 +183,8 @@ struct ProfileCardView: View {
         let parts = [
             profile.formattedName,
             organizationTitle,
-            String(localized: self.roleLabel(profile.role))
+            String(localized: self.roleLabel(profile.role)),
+            profile.email ?? ""
         ].filter { !$0.isEmpty } // reason: logical NOT on Bool
         return parts.joined(separator: ", ")
     }

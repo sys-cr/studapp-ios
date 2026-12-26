@@ -24,7 +24,7 @@
 //        trailing: { StudAppAvatarBubble(initials: "DS", a11yLabel: "Profil") { … } },
 //        subBar: {
 //            HStack {
-//                StudAppSegmented(selection: $mode, options: […]) { … }
+//                StudAppPickerButton("SoSe 2026") { … }
 //                Spacer()
 //                StudAppStepperButton(label: dateLabel, …)
 //            }

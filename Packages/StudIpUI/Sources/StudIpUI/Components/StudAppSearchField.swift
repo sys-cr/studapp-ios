@@ -54,6 +54,8 @@ public struct StudAppSearchField: View {
                     Image(systemName: "xmark.circle.fill")
                         .studAppSymbolFont(size: 14, relativeTo: .subheadline)
                         .foregroundStyle(StudAppColor.textSecondary)
+                        .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(self.clearA11yLabel)

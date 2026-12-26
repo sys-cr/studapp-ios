@@ -9,7 +9,7 @@
 //  Chevron-backward / label / chevron-forward triplet for SubBar slots
 //  that step through a value sequence – date in Schedule, page nav in
 //  Messages, semester back-stepping in Courses. Visually paired with a
-//  `StudAppSegmented` or `StudAppPickerButton` on the left of the
+//  `StudAppPickerButton` on the left of the
 //  SubBar so the row reads as one control.
 //
 

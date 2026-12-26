@@ -125,6 +125,7 @@ public struct StudAppSectionHeader: View {
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             StudAppSectionHeading(self.title)
+                .accessibilityValue(Text(verbatim: self.badge ?? ""))
             if let badge {
                 WidgetCardCountBadge(text: badge)
             }
@@ -185,6 +186,7 @@ private struct WidgetCardCountBadge: View {
                         ? Color.white.opacity(0.9)
                         : StudAppColor.brand)
             )
+            // Spoken as the value of the heading.
             .accessibilityHidden(true)
     }
 }

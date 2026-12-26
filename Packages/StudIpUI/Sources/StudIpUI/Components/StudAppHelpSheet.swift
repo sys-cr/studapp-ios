@@ -197,14 +197,16 @@ public struct StudAppHelpSheet: View {
                 .accessibilityLabel(Text("help.sheet.close.a11y_label"))
             }
 
-            Text(self.topic.body)
-                .font(StudAppFont.body)
-                .foregroundStyle(.primary)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Spacer(minLength: 0)
+            // At large text sizes the text is taller than the sheet.
+            ScrollView {
+                Text(self.topic.body)
+                    .font(StudAppFont.body)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
         .padding(.horizontal, Spacing.l)
         .padding(.vertical, Spacing.l)

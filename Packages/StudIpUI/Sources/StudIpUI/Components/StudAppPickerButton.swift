@@ -6,8 +6,8 @@
 //  SPDX-FileCopyrightText: 2026 Bodo Steffen
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
-//  Sheet-opening picker – same SubBar slot as `StudAppSegmented`, but
-//  used when the cardinality is open-ended (Semester selector in
+//  Sheet-opening picker – for a SubBar slot
+//  whose cardinality is open-ended (Semester selector in
 //  Courses, Folder-Filter in Files). Visual treatment matches the rest
 //  of the SubBar vocabulary: 32 pt height, .ultraThinMaterial fill, 0.5
 //  pt hairline, primary text – so the user reads them as one family.

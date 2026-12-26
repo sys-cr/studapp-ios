@@ -200,6 +200,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   die Antwort von Stud.IP aus, sagt die App, dass sie trotzdem angekommen sein
   kann. Bevor sie noch einmal sendet, sieht sie in Stud.IP nach, damit nichts
   doppelt ankommt.
+- Bleibt beim Einladen in einen neuen Chat die Antwort von Stud.IP aus, lassen
+  sich die Eingeladenen nicht mehr aus der Liste nehmen: Sie können schon im
+  Chat sein und die erste Nachricht lesen.
 
 ## [1.0.2] – 2026-11-08
 
@@ -548,6 +551,9 @@ project follows [Semantic Versioning](https://semver.org/).
 - When Stud.IP does not answer while a message, a mass mail or an announcement
   is being sent, the app says that it may have arrived nevertheless. Before
   sending again it looks in Stud.IP, so nothing arrives twice.
+- When Stud.IP does not answer the invitation to a new chat, the people
+  invited can no longer be taken off the list: they may already be in the chat
+  and read the first message.
 
 ### [1.0.2] – 2026-11-08
 

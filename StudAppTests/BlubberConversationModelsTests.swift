@@ -75,9 +75,9 @@ final class BlubberConversationModelsTests: XCTestCase {
         XCTAssertTrue(bodies.comments.contains("Hallo"))
     }
 
-    func test_failedInvitation_locksTheText_butNotThePeople() async {
+    func test_refusedInvitation_locksTheText_butNotThePeople() async {
         let bodies = Bodies()
-        Self.serve(failing: "/relationships/mentions", bodies: bodies)
+        Self.serve(failing: "/relationships/mentions", status: 403, bodies: bodies)
         let model = self.newChat()
         model.toggle(.stub("u1"))
         model.toggle(.stub("u2"))
@@ -93,6 +93,26 @@ final class BlubberConversationModelsTests: XCTestCase {
 
         XCTAssertFalse(bodies.invitations.contains("u1"))
         XCTAssertTrue(bodies.invitations.contains("u2"))
+    }
+
+    /// The person may be in the chat already and would read the message.
+    func test_invitationWithoutAnAnswer_keepsWhoItWentTo_alsoInAReopenedForm() async {
+        let bodies = Bodies()
+        Self.serve(failing: "/relationships/mentions", bodies: bodies)
+        let closed = self.newChat()
+        closed.toggle(.stub("u1"))
+        closed.message = "Hallo"
+        _ = await closed.send()
+        let model = self.newChat()
+        await model.restore()
+
+        XCTAssertTrue(model.hasPossiblyInvited)
+        XCTAssertFalse(model.canRemove(.stub("u1")))
+        model.toggle(.stub("u1"))
+        model.toggle(.stub("u2"))
+        XCTAssertEqual(model.selected.map(\.id), ["u1", "u2"], "people can still be added")
+        model.toggle(.stub("u2"))
+        XCTAssertEqual(model.selected.map(\.id), ["u1"], "and those added be removed again")
     }
 
     func test_failedFirstMessage_locksThePeople() async {

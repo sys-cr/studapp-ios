@@ -135,6 +135,7 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         XCTAssertEqual(status, 500)
         XCTAssertEqual(draft.threadId, "t-1")
         XCTAssertFalse(draft.invited)
+        XCTAssertEqual(draft.possiblyInvitedIds, ["user-1"], "the answer proves nothing")
         let empty = try await self.threads.all(forOrgId: F.orgId)
         XCTAssertTrue(empty.isEmpty, "a chat without its first message is not stored")
 

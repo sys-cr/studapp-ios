@@ -24,6 +24,10 @@ public struct BlubberPrivateChatDraft: Sendable, Equatable, Codable {
     public var threadId: String?
     /// Set once the invitations went through.
     public var invited: Bool
+    /// People an invitation went out to whose answer did not come; `nil`
+    /// while Stud.IP certainly invited nobody. They may be in the chat and
+    /// read its first message, and the API cannot take them out again.
+    public var possiblyInvitedIds: Set<String>?
     /// Chats known before the first attempt to create this one; `nil` while
     /// the server certainly has no chat of this draft. A later attempt first
     /// looks for a chat the server created although its answer was lost, by
@@ -138,9 +142,7 @@ public actor BlubberConversationService {
             draft.threadId = threadId
             try self.keep(draft, in: session)
             if draft.invited == false {
-                try await self.invite(draft.participants.map(\.id), to: threadId, client: client)
-                draft.invited = true
-                try self.keep(draft, in: session)
+                try await self.inviteParticipants(of: &draft, to: threadId, in: session)
             }
             let comment = try await self.postOrFindFirstMessage(of: &draft, threadId: threadId, in: session)
             draft.postedMessage = comment
@@ -249,6 +251,28 @@ public actor BlubberConversationService {
             throw JsonApiError(status: -1, code: "decode", title: "Unexpected collection", detail: nil)
         }
         return resource.id
+    }
+
+    /// Notes whom the invitation is for before it goes out: when its answer
+    /// gets lost, nobody of them may silently disappear from the draft.
+    private func inviteParticipants(
+        of draft: inout BlubberPrivateChatDraft,
+        to threadId: String,
+        in session: Session
+    ) async throws {
+        let userIds = draft.participants.map(\.id)
+        let earlier = draft.possiblyInvitedIds
+        draft.possiblyInvitedIds = (earlier ?? []).union(userIds)
+        try self.keep(draft, in: session)
+        do {
+            try await self.invite(userIds, to: threadId, client: session.client)
+        } catch let error as JsonApiError where error.provesNothingHappened {
+            draft.possiblyInvitedIds = earlier
+            try self.keep(draft, in: session)
+            throw error
+        }
+        draft.invited = true
+        try self.keep(draft, in: session)
     }
 
     private func invite(_ userIds: [String], to threadId: String, client: JsonApiClient) async throws {

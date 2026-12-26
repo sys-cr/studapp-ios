@@ -83,6 +83,8 @@ struct BlubberNewChatSheet: View {
                     .disabled(self.model.canEditRecipients == false)
                 } header: {
                     Text("feat.blubber.new_chat.people")
+                } footer: {
+                    if self.model.hasPossiblyInvited { Text("feat.blubber.new_chat.people.fixed_hint") }
                 }
 
                 Section {
@@ -138,13 +140,16 @@ struct BlubberNewChatSheet: View {
                     } label: {
                         HStack(spacing: Spacing.xxs) {
                             Text(person.formattedName).font(StudAppFont.footnote.weight(.semibold))
-                            Image(systemName: "xmark.circle.fill").imageScale(.small)
+                            if self.model.canRemove(person) {
+                                Image(systemName: "xmark.circle.fill").imageScale(.small)
+                            }
                         }
                         .padding(.horizontal, Spacing.s)
                         .padding(.vertical, Spacing.xxs)
                         .background(StudAppColor.accentSoft, in: Capsule())
                     }
                     .buttonStyle(.plain)
+                    .disabled(self.model.canRemove(person) == false)
                     .accessibilityLabel(Text(person.formattedName))
                     .accessibilityHint("feat.blubber.new_chat.remove.a11y_hint")
                 }
@@ -201,6 +206,17 @@ final class BlubberNewChatModel {
         self.isBusy == false && self.draft?.invited != true
     }
 
+    /// Whether an invitation without an answer is behind the draft.
+    var hasPossiblyInvited: Bool {
+        self.canEditRecipients && self.draft?.possiblyInvitedIds != nil
+    }
+
+    /// Someone who may be in the chat already stays on the list, or they
+    /// would read a message the form no longer shows them for.
+    func canRemove(_ person: UserSummary) -> Bool {
+        self.canEditRecipients && self.draft?.possiblyInvitedIds?.contains(person.id) != true
+    }
+
     /// The text can change until Stud.IP may have the chat: it stores the
     /// first message with it, and an attempt whose answer was lost finds the
     /// chat again by that text.
@@ -248,6 +264,7 @@ final class BlubberNewChatModel {
     func toggle(_ person: UserSummary) {
         guard self.canEditRecipients else { return }
         if let index = self.selected.firstIndex(of: person) {
+            guard self.canRemove(person) else { return }
             self.selected.remove(at: index)
         } else {
             self.selected.append(person)

@@ -59,6 +59,7 @@ struct RecentFilesScene: View {
                         viewModel: overviewVM,
                         onSelectFile: self.filePreview.open(_:),
                         onSelectSection: { section in
+                            self.ensureListVM(for: section)
                             self.path.append(.fullList(section))
                         },
                         // The overview hosts the leading "Overview"
@@ -76,11 +77,13 @@ struct RecentFilesScene: View {
             .navigationDestination(for: RecentFilesNavTarget.self) { target in
                 switch target {
                 case let .fullList(section):
-                    RecentFilesListView(
-                        viewModel: self.listViewModel(for: section),
-                        section: section,
-                        onSelectFile: self.filePreview.open(_:)
-                    )
+                    if let viewModel = self.listVMCache[section] {
+                        RecentFilesListView(
+                            viewModel: viewModel,
+                            section: section,
+                            onSelectFile: self.filePreview.open(_:)
+                        )
+                    }
                 }
             }
         }
@@ -111,20 +114,18 @@ struct RecentFilesScene: View {
         }
     }
 
-    private func listViewModel(for section: RecentFilesSection) -> RecentFilesListViewModel {
-        if let existing = listVMCache[section] {
-            return existing
-        }
-        let vm = RecentFilesListViewModel(
+    /// Creates the list's model when its row is tapped, not while the
+    /// destination is being built.
+    private func ensureListVM(for section: RecentFilesSection) {
+        guard self.listVMCache[section] == nil else { return }
+        self.listVMCache[section] = RecentFilesListViewModel(
             section: section,
-            fileRefRepository: dependencies.fileRefRepository,
+            fileRefRepository: self.dependencies.fileRefRepository,
             folderRepository: self.dependencies.folderRepository,
             courseRepository: self.dependencies.courseRepository,
             semesterRepository: self.dependencies.semesterRepository,
             userProfileRepository: self.dependencies.userProfileRepository,
             sessionStateRepository: self.dependencies.sessionStateRepository
         )
-        self.listVMCache[section] = vm
-        return vm
     }
 }

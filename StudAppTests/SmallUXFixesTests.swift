@@ -112,6 +112,24 @@ final class SmallUXFixesTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
     }
 
+    /// The document picker hands over a copy that nobody else removes.
+    func test_pickedCopy_isRemovedAfterTheUpload() async throws {
+        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("picked-copy.pdf")
+        try Data("%PDF-1.4".utf8).write(to: fileURL)
+        let uploads = FolderUploads(
+            service: FileUploadService(clientProvider: { _ in throw URLError(.notConnectedToInternet) })
+        )
+        let folder = Folder(
+            id: "f1", orgId: "scan-org", folderType: "StandardFolder", name: "Uploads",
+            isWritable: true, mkdate: Date(), chdate: Date()
+        )
+
+        await uploads.uploadPicked(fileURL: fileURL, mimeType: "application/pdf", to: folder)
+
+        XCTAssertNotNil(uploads.errorKey)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
+    }
+
     func test_refusedUpload_saysWhy() async {
         let uploads = FolderUploads(
             service: FileUploadService(clientProvider: { _ in throw URLError(.notConnectedToInternet) })

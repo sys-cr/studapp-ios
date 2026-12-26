@@ -62,6 +62,14 @@ final class FolderUploads {
         }
     }
 
+    /// Uploads a file the document picker copied for the app and removes the
+    /// copy afterwards; the original stays where it was picked.
+    @discardableResult
+    func uploadPicked(fileURL: URL, mimeType: String, to folder: Folder) async -> Bool {
+        defer { try? FileManager.default.removeItem(at: fileURL) }
+        return await self.upload(fileURL: fileURL, mimeType: mimeType, to: folder)
+    }
+
     /// Uploads a scan written to `tmp` for this purpose and removes the file
     /// once the server has it.
     @discardableResult

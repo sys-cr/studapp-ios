@@ -138,7 +138,7 @@ struct FolderTreeView: View {
 
     private func upload(fileURL: URL, mimeType: String) {
         guard let uploads = self.viewModel.uploads, let folder = self.viewModel.currentFolder else { return }
-        Task { await uploads.upload(fileURL: fileURL, mimeType: mimeType, to: folder) }
+        Task { await uploads.uploadPicked(fileURL: fileURL, mimeType: mimeType, to: folder) }
     }
 
     /// Upload hook for the scanner; `nil` where uploading is not offered or

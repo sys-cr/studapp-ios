@@ -244,18 +244,12 @@ final class RecentFilesListViewModel {
         self.courseTitles = resolution.courseTitles
 
         // Build picker options.
-        var options: [SemesterOption] = []
-        let appearingSemesterIds: [String] = Array(Set(semesterMap.values))
-        for sid in appearingSemesterIds where sid != personalSemesterId {
-            if let s = resolution.semestersById[sid] {
-                options.append(SemesterOption(
-                    id: s.id,
-                    title: s.title,
-                    isCurrent: s.isCurrent
-                ))
-            }
-        }
-        options.sort { ($0.title) > ($1.title) }
+        let appearingSemesterIds = Set(semesterMap.values)
+        var options = resolution.semestersById.values
+            .filter { appearingSemesterIds.contains($0.id) }
+            .sorted(by: Semester.chronological)
+            .reversed()
+            .map { SemesterOption(id: $0.id, title: $0.title, isCurrent: $0.isCurrent) }
         if appearingSemesterIds.contains(personalSemesterId) {
             options.append(SemesterOption(
                 id: personalSemesterId,

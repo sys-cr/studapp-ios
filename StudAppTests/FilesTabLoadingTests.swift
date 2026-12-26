@@ -58,6 +58,30 @@ final class FilesTabLoadingTests: XCTestCase {
         XCTAssertEqual(Set(viewModel.visibleFiles.map(\.id)), ["course", "personal"])
     }
 
+    /// By title every winter would come before every summer semester.
+    func test_semesters_areListedNewestFirst() async throws {
+        let semesters = [("a", "SoSe 2025", 0), ("b", "WiSe 2024/25", -200), ("c", "WiSe 2025/26", 200)]
+        try await CoreDataSemesterRepository(controller: self.controller).upsertAll(semesters.map { id, title, day in
+            let start = Self.date.addingTimeInterval(Double(day) * 86_400)
+            return Semester(
+                id: id, orgId: Self.orgId, title: title, start: start, end: start,
+                startOfLectures: start, endOfLectures: start, isCurrent: false
+            )
+        })
+        for (id, _, _) in semesters {
+            try await CoreDataCourseRepository(controller: self.controller).upsert(Course(
+                id: "c-\(id)", orgId: Self.orgId, semesterId: id, title: id
+            ))
+            try await self.store(file: "r-\(id)", folder: "f-\(id)", rangeType: "courses", rangeId: "c-\(id)")
+        }
+        let viewModel = self.makeRecentList(.provided)
+
+        await viewModel.load()
+
+        XCTAssertEqual(viewModel.availableSemesters.map(\.title), ["WiSe 2025/26", "SoSe 2025", "WiSe 2024/25"])
+        XCTAssertEqual(viewModel.selectedSemesterId, "c")
+    }
+
     // MARK: - All files
 
     func test_emptyFileCache_syncsTheSemesterOfTheCourses_andForcePullsAgain() async throws {
@@ -88,6 +112,33 @@ final class FilesTabLoadingTests: XCTestCase {
 
         await viewModel.load(force: true)
         XCTAssertGreaterThan(UploadServer.courseFolderRequests, first)
+    }
+
+    // MARK: - Personal area
+
+    func test_personalFolderDeletedOnTheServer_leavesTheCache() async throws {
+        let folders = CoreDataFolderRepository(controller: self.controller)
+        let files = CoreDataFileRefRepository(controller: self.controller)
+        try await folders.upsert(self.folder("gone", rangeType: "users", rangeId: "u-1"))
+        try await files.upsert(FileRef(
+            id: "r-gone", orgId: Self.orgId, folderId: "gone", name: "Skript", mkdate: Self.date, chdate: Self.date
+        ))
+        let viewModel = FolderTreeViewModel(
+            source: .userRoot(userId: "u-1"),
+            folderRepository: folders,
+            fileRefRepository: files,
+            jsonApiClientFactory: JsonApiClientFactory(
+                orgDirectory: OneOrgDirectory(), authService: SignedInAuthService(), session: UploadServer.session()
+            ),
+            sessionStateRepository: CoreDataSessionStateRepository(controller: self.controller)
+        )
+
+        await viewModel.load()
+
+        let left = try await folders.roots(forRangeId: "u-1", orgId: Self.orgId)
+        let orphans = try await files.forFolder("gone", orgId: Self.orgId)
+        XCTAssertTrue(left.isEmpty)
+        XCTAssertTrue(orphans.isEmpty)
     }
 
     // MARK: - Upload

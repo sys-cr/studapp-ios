@@ -58,10 +58,12 @@ struct CoursewareFilePicture: View {
             return
         }
         let maxPixel = Int(440 * self.displayScale)
+        self.failed = false
         do {
             self.picture = try await loader.image(fileId: self.fileId, maxPixel: maxPixel).cgImage
         } catch {
-            self.failed = true
+            // Scrolled away: the next appearance loads again.
+            self.failed = Task.isCancelled == false
         }
     }
 }

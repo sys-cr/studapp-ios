@@ -192,6 +192,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Datenauskunft, die Teilnehmerliste, der Stundenplan und die Termine.
 - Die Hilfen zu Profil und Ankündigungen beschreiben, was die App tatsächlich
   bietet.
+- Liefert das Stud.IP ein unmögliches Datum, zeigt die App einen Fehler, statt
+  bei jedem Öffnen der Termine, des Stundenplans oder der Dateien-App
+  abzustürzen.
 
 ## [1.0.2] – 2026-11-08
 
@@ -534,6 +537,8 @@ project follows [Semantic Versioning](https://semver.org/).
   the list of participants, the timetable and the events.
 - The help on the profile and the announcements describes what the app really
   offers.
+- If Stud.IP delivers an impossible date, the app shows an error instead of
+  crashing every time the dates, the timetable or the Files app is opened.
 
 ### [1.0.2] – 2026-11-08
 

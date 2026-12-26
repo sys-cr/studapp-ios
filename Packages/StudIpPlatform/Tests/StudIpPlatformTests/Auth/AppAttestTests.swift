@@ -32,6 +32,7 @@ final class AppAttestTests: XCTestCase {
     private var provider = MockAppAttestProvider()
     private var keys = InMemoryAppAttestKeyStore()
     private var challenges = ChallengeRecorder()
+    private let suiteName = "test.de.studapp2.open.app-attest.\(UUID().uuidString)"
 
     override func setUp() {
         super.setUp()
@@ -43,6 +44,7 @@ final class AppAttestTests: XCTestCase {
 
     override func tearDown() {
         AttestStubURLProtocol.reset()
+        UserDefaults().removePersistentDomain(forName: self.suiteName)
         super.tearDown()
     }
 
@@ -51,6 +53,7 @@ final class AppAttestTests: XCTestCase {
         return AppAttestDeviceAttestor(
             provider: self.provider,
             keys: self.keys,
+            outages: AppAttestOutageLog(defaults: UserDefaults(suiteName: self.suiteName)!),
             fetchChallenge: { url in
                 await challenges.record(url)
                 return Self.challenge
@@ -219,6 +222,74 @@ final class AppAttestTests: XCTestCase {
         XCTAssertEqual(observed, .none)
         XCTAssertEqual(self.keys.keyId(for: Self.orgId), "key-9")
         XCTAssertEqual(self.provider.generatedKeys, 0)
+    }
+
+    /// A refresh `hours` after the first one, with App Attest failing or not.
+    private func refresh(
+        after hours: Double,
+        failing: Bool = true,
+        attestation: OrganizationAttestation = enforce
+    ) async throws -> AttestationFields {
+        self.provider.assertionFailures = failing ? Array(repeating: .serverUnavailable, count: 3) : []
+        let now = Date(timeIntervalSince1970: 1_766_491_200 + hours * 3_600)
+        return try await self.attestor(now: now).refreshFields(
+            orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: attestation
+        )
+    }
+
+    private func assertWaits(after hours: Double, line: UInt = #line) async throws {
+        do {
+            _ = try await self.refresh(after: hours)
+            XCTFail("the site must not be asked yet", line: line)
+        } catch AuthError.networkUnavailable {}
+    }
+
+    func test_refresh_afterADayOfFailures_letsTheSiteDecide_andKeepsTheKey() async throws {
+        try self.keys.save("key-9", for: Self.orgId)
+        for hours in [0, 6, 12, 18] as [Double] {
+            try await self.assertWaits(after: hours)
+        }
+
+        let fields = try await self.refresh(after: 24)
+
+        XCTAssertEqual(fields, .none)
+        XCTAssertEqual(self.keys.keyId(for: Self.orgId), "key-9")
+    }
+
+    func test_refresh_fewOrCrowdedFailures_areNoLastingOutage() async throws {
+        try self.keys.save("key-9", for: Self.orgId)
+        for hours in [0, 0.1, 0.2, 0.3, 0.4, 30, 30.5] as [Double] {
+            try await self.assertWaits(after: hours)
+        }
+    }
+
+    func test_refresh_aProofThatWorked_startsTheCountAnew() async throws {
+        try self.keys.save("key-9", for: Self.orgId)
+        for hours in [0, 6, 12, 18] as [Double] {
+            try await self.assertWaits(after: hours)
+        }
+        let proof = try await self.refresh(after: 20, failing: false)
+        XCTAssertFalse(proof.fields.isEmpty)
+
+        try await self.assertWaits(after: 26)
+    }
+
+    func test_refresh_aClockSetBack_startsTheCountAnew() async throws {
+        try self.keys.save("key-9", for: Self.orgId)
+        for hours in [100, 106, 112, 118, 0, 24] as [Double] {
+            try await self.assertWaits(after: hours)
+        }
+    }
+
+    func test_refresh_signedOut_forgetsTheOutage() async throws {
+        try self.keys.save("key-9", for: Self.orgId)
+        for hours in [0, 6, 12, 18] as [Double] {
+            try await self.assertWaits(after: hours)
+        }
+        self.attestor().forget(orgId: Self.orgId)
+        try self.keys.save("key-10", for: Self.orgId)
+
+        try await self.assertWaits(after: 24)
     }
 
     #if canImport(DeviceCheck)

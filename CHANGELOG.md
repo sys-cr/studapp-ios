@@ -147,6 +147,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   lässt sich fortsetzen oder verwerfen, auch wenn du es geschlossen oder die
   App beendet hast. Zwei Nachrichten mit demselben Text kommen beide
   an.
+- Kann das Gerät den Echtheitsnachweis einen Tag lang nicht erstellen, fragt
+  die App die Hochschule ohne ihn. Verlangt sie den Nachweis, sagt die App, dass
+  du dich neu verbinden musst, statt dauerhaft offline zu wirken.
 - Überschneiden sich zwei Verbindungsversuche, gehört der gespeicherte
   Echtheitsnachweis immer zur gespeicherten Anmeldung.
 - Nach dem Abmelden schreibt eine noch laufende Anfrage keine Daten des
@@ -481,6 +484,9 @@ project follows [Semantic Versioning](https://semver.org/).
   chat is back in the form, where you can continue or discard it, even after
   you closed the form or quit the app. Two messages
   with the same text both arrive.
+- When the device cannot make the authenticity check for a day, the app asks
+  the university without it. If the university requires the check, the app says
+  that you need to connect again instead of looking offline for good.
 - When two attempts to connect overlap, the stored authenticity check always
   belongs to the stored sign-in.
 - After signing out, a request that is still running no longer writes data of

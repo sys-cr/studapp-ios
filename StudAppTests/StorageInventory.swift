@@ -109,7 +109,8 @@ enum StorageInventory {
         // Per-account UserDefaults entries, among them the activity-stream
         // baseline of the background refresh (`BackgroundSyncSettings`) and
         // the courses whose enrolment is still open
-        // (`PendingEnrolmentStore`), and an unfinished private chat.
+        // (`PendingEnrolmentStore`), an unfinished private chat, and since
+        // when App Attest has been failing (`AppAttestOutageLog`).
         Location(
             id: "tenantDefaults",
             sources: [
@@ -117,6 +118,7 @@ enum StorageInventory {
                 "App/Shared/AnnouncementReadStateStore.swift",
                 "App/Shared/HiddenAuthorsStore.swift",
                 "App/Shell/DeviceTraces.swift",
+                "Packages/StudIpPlatform/Sources/StudIpPlatform/Auth/AppAttest/AppAttestOutageLog.swift",
                 "Packages/StudIpPlatform/Sources/StudIpPlatform/Mensa/MensaPreferenceRepository.swift",
                 "Packages/StudIpPlatform/Sources/StudIpPlatform/Sync/BackgroundSyncSettings.swift",
                 "Packages/StudIpPlatform/Sources/StudIpPlatform/Sync/PendingEnrolmentStore.swift",

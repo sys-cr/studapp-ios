@@ -191,6 +191,16 @@ self_test_guards() {
         echo "nesting guard flags a function within the limits"
         status=1
     fi
+    # A key without a text, a text without English and a dash between words.
+    local texts="$tmp/texts" catalogue='{"strings":{"feat.a.b":{"localizations":{"de":{"stringUnit":{"value":"A – B"}}}}}}'
+    mkdir -p "$texts/App" "$texts/Extensions/Widgets"
+    printf '%s' "$catalogue" >"$texts/App/Localizable.xcstrings"
+    printf '{"strings":{}}' >"$texts/Extensions/Widgets/Localizable.xcstrings"
+    printf 'Text("feat.a.missing")\n' >"$texts/App/View.swift"
+    if [ "$(./scripts/check-texts.py "$texts" | wc -l | tr -d ' ')" != 3 ]; then
+        echo "text guard misses a key, a language or a dash"
+        status=1
+    fi
     rm -rf "$tmp"
     return $status
 }
@@ -201,6 +211,7 @@ run_guards() {
     if guard_webview_navigation; then ok "web view navigation guard"; else fail "web view navigation guard"; fi
     if guard_signing_team; then ok "signing team guard"; else fail "signing team guard"; fi
     if ./scripts/check-nesting.py; then ok "nesting and reading effort per function"; else fail "nesting and reading effort per function"; fi
+    if ./scripts/check-texts.py; then ok "string catalogues"; else fail "string catalogues (missing key, missing language or dash)"; fi
     if guard_log_privacy; then ok "log privacy guard"; else fail "log privacy guard (personal data .public in the unified log)"; fi
     if guard_license_headers; then ok "license headers (SPDX + section-7 pointer)"; else fail "license headers (SPDX + SUPPLEMENTAL-TERMS.txt pointer)"; fi
 }

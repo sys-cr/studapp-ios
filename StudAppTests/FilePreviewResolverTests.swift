@@ -45,7 +45,7 @@ final class FilePreviewResolverTests: XCTestCase {
         let resolver = FilePreviewResolver(loadBaseUrl: { nil })
         await resolver.resolve(self.fileRef("a"))
         XCTAssertNil(resolver.item)
-        XCTAssertEqual(resolver.errorKey, "feat.files.download.error.no_url")
+        XCTAssertEqual(resolver.errorKey, "feat.files.download.error.auth")
     }
 
     func test_loadFailureReportsNetworkError() async {

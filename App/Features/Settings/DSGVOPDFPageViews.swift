@@ -83,14 +83,19 @@ struct DSGVOPDFHeaderBar: View {
 struct DSGVOPDFFooterBar: View {
     let pageNumber: Int
     let totalPages: Int
+    private let attribution = ProjectAttribution.current
 
     var body: some View {
         VStack(spacing: 0) {
             Divider()
             HStack {
-                Text(String(localized: "feat.settings.gdpr.footer.note"))
-                    .font(StudAppFont.caption2)
-                    .foregroundStyle(StudAppColor.textSecondary)
+                Text(
+                    String(
+                        localized: "feat.settings.gdpr.footer.note \(self.attribution.copyrightYear) \(self.attribution.author)"
+                    )
+                )
+                .font(StudAppFont.caption2)
+                .foregroundStyle(StudAppColor.textSecondary)
                 Spacer()
                 Text(String(
                     format: String(localized: "feat.settings.gdpr.footer.page"),

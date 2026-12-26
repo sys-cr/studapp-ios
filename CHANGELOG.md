@@ -131,7 +131,7 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   ein Element vor.
 - Nach dem Anmelden erscheint die App sofort in den Farben der Hochschule,
   nicht erst nach dem nächsten Start.
-- Nach dem Anmelden füllt sich die Kachel „Neuste Dateien“ auf der Startseite
+- Nach dem Anmelden füllt sich die Kachel „Neueste Dateien“ auf der Startseite
   von selbst, nicht erst nach dem Öffnen des Dateibereichs. Bis dahin steht
   dort, dass die Dateien geladen werden.
 - Nach dem Anmelden erscheint die Kachel „Aktuelle Veranstaltung“ auf der
@@ -269,6 +269,11 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Nach dem Abmelden weckt iOS die App nicht mehr im Hintergrund.
 - Unter Einstellungen, Über, Lizenz stehen jetzt auch die Lizenztexte der
   eingebundenen Komponenten.
+- Texte, Hilfe und Datenschutzangaben beschreiben, was die App wirklich tut:
+  die Karten einer Veranstaltung, die Kamera auch für den QR-Code, den
+  Inhalt einer Meldung. Dazu einheitliche Begriffe. Auf Geräten, die weder
+  Deutsch noch Englisch eingestellt haben, erscheinen Widget und
+  Dateien-Anbindung wie die App auf Englisch
 
 ## [1.0.2] – 2026-11-08
 
@@ -677,6 +682,11 @@ project follows [Semantic Versioning](https://semver.org/).
 - After signing out, iOS no longer wakes the app in the background.
 - Settings, About, License now also shows the license texts of the bundled
   components.
+- Texts, help and privacy information describe what the app really does: the
+  cards of a course, the camera also for the QR code, the content of a
+  report. Terms are consistent. On devices set to neither German nor
+  English, the widget and the Files integration appear in English like the
+  app
 
 ### [1.0.2] – 2026-11-08
 

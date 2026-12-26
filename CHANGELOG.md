@@ -255,6 +255,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   übrigen nicht mehr auf: Gelöschte Termine verschwinden wieder. Einen
   Eintrag im Stundenplan, den die App nicht lesen kann, hält sie nicht mehr
   für gelöscht.
+- Blubber: Eine Nachricht, die du während des Aktualisierens sendest,
+  verschwindet nicht mehr kurz. Ältere Nachrichten laden auch dann, wenn
+  gerade aktualisiert wird. Gibt es einen angefangenen Chat in Stud.IP nicht
+  mehr, beginnt der nächste Versuch neu, und dein Text bleibt erhalten.
 
 ## [1.0.2] – 2026-11-08
 
@@ -649,6 +653,10 @@ project follows [Semantic Versioning](https://semver.org/).
 - When one course does not let the app read its dates, the others no longer
   suffer: deleted dates disappear again. A timetable entry the app cannot
   read is no longer taken for deleted.
+- Blubber: a message you send while the chat refreshes no longer disappears
+  for a moment. Older messages load even while a refresh is running. When a
+  chat you started no longer exists in Stud.IP, the next attempt starts anew
+  and keeps your text.
 
 ### [1.0.2] – 2026-11-08
 

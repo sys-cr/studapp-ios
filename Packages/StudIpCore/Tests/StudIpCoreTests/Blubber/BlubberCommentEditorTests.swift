@@ -108,6 +108,22 @@ final class BlubberCommentEditorTests: StudIpTestCase {
         XCTAssertEqual(stored, [original])
     }
 
+    /// Deleted in the browser in the meantime: that is what was asked for.
+    func test_delete_ofACommentAlreadyGone_isDone() async throws {
+        for status in [404, 410] {
+            let original = F.comment("c1", mkdate: F.at(600), author: F.me)
+            try await self.comments.upsertAll([original])
+            MockURLProtocol.handler = { req in
+                (MockURLProtocol.jsonApiResponse(url: req.url!, status: status), Data())
+            }
+
+            try await self.editor.delete(original)
+
+            let count = try await self.comments.count(threadId: F.threadId, orgId: F.orgId)
+            XCTAssertEqual(count, 0, "\(status)")
+        }
+    }
+
     /// A request that fails after the sign-out must not put the previous
     /// account's comment back behind the wipe.
     func test_editAndDelete_failingAfterLogout_restoreNothing() async throws {

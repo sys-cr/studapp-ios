@@ -116,8 +116,13 @@ enum EmptyServer {
     }
 
     /// A fresh client per call, so no user id is cached across "accounts".
-    static func makeClient() -> JsonApiClient {
-        JsonApiClient(baseURL: self.baseURL, tokenProvider: { "test-token" }, session: MockURLProtocol.makeSession())
+    /// Every request stops at `gate` before it goes out.
+    static func makeClient(passing gate: SyncGate? = nil) -> JsonApiClient {
+        JsonApiClient(
+            baseURL: self.baseURL,
+            tokenProvider: { await gate?.pass(); return "test-token" },
+            session: MockURLProtocol.makeSession()
+        )
     }
 }
 

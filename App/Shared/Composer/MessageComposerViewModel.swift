@@ -423,13 +423,7 @@ final class MessageComposerViewModel: Identifiable {
     /// `sendState = .sent`; the caller can close the sheet and
     /// trigger an inbox/outbox re-sync.
     func send() async {
-        guard self.canSend else { return }
-        guard
-            let factory,
-            let sessionRepository
-        else {
-            return
-        }
+        guard self.canSend, let factory, let sessionRepository else { return }
 
         self.sendState = .sending
 
@@ -463,8 +457,7 @@ final class MessageComposerViewModel: Identifiable {
         do {
             let client = try await factory.make(forOrgId: orgId)
             _ = try await client.postOnce(
-                MessageResource.self,
-                body: writeBody,
+                writeBody,
                 at: "messages",
                 text: OutgoingText(title: trimmedSubject, body: trimmedBody, recipientIds: Set(recipientIds)),
                 earlier: self.unansweredSend,

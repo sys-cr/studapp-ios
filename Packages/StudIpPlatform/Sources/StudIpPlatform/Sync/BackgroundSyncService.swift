@@ -248,17 +248,7 @@
                 return true
             }
 
-            // First: it is cheap, and it is what the person sees. A file
-            // sync cut off by the watchdog must not cost the notification.
-            let activity = await self.activityPoller.poll(orgId: session.orgId, epoch: epoch)
-            guard self.sessionEpoch.isCurrent(epoch) else { return false }
-
-            // Second, and before the file sync: it reads one collection at
-            // most once a day and often answers from the client's cache,
-            // while a place in a course is news the person waits for.
-            let enrolment = await self.enrolmentPoller?.poll(orgId: session.orgId, epoch: epoch)
-                ?? .nothingTracked
-            guard self.sessionEpoch.isCurrent(epoch) else { return false }
+            guard let news = await self.announceNews(orgId: session.orgId, epoch: epoch) else { return false }
 
             // Before the file sync as well: a reminder of a cancelled session
             // sends someone to a closed door.
@@ -268,8 +258,7 @@
             guard let semesterId = await self.currentSemesterId(orgId: session.orgId) else {
                 Self.logger.info(
                     """
-                    BG cycle done – activity=\(activity.description, privacy: .public) \
-                    enrolment=\(enrolment.description, privacy: .public), no semester to sync.
+                    BG cycle done – \(news, privacy: .public), no semester to sync.
                     """
                 )
                 return Task.isCancelled == false
@@ -290,14 +279,30 @@
 
             Self.logger.info(
                 """
-                BG cycle done – activity=\(activity.description, privacy: .public) \
-                enrolment=\(enrolment.description, privacy: .public) \
+                BG cycle done – \(news, privacy: .public) \
                 newFiles=\(diff.newFileRefIds.count, privacy: .public) \
                 updatedFiles=\(diff.updatedFileRefIds.count, privacy: .public) \
                 firstRun=\(diff.isFirstRun, privacy: .public)
                 """
             )
             return completed
+        }
+
+        /// Posts what is new and returns the outcomes for the log, `nil` when
+        /// the session ended meanwhile.
+        private func announceNews(orgId: String, epoch: SessionEpoch.Token) async -> String? {
+            // First: it is cheap, and it is what the person sees. A file
+            // sync cut off by the watchdog must not cost the notification.
+            let activity = await self.activityPoller.poll(orgId: orgId, epoch: epoch)
+            guard self.sessionEpoch.isCurrent(epoch) else { return nil }
+
+            // Second, and before the file sync: it reads one collection at
+            // most once a day and often answers from the client's cache,
+            // while a place in a course is news the person waits for.
+            let enrolment = await self.enrolmentPoller?.poll(orgId: orgId, epoch: epoch)
+                ?? .nothingTracked
+            guard self.sessionEpoch.isCurrent(epoch) else { return nil }
+            return "activity=\(activity.description) enrolment=\(enrolment.description)"
         }
 
         // MARK: - Helpers

@@ -417,7 +417,7 @@ private struct ContinueButtonStyle: ButtonStyle {
         // swiftlint:disable:next force_try
         static let preview = try! InstanceAddress(authority: "studip.example.org", allowLoopback: false)
 
-        /// A host that starts like a known one; its end tells the truth.
+        // A host that starts like a known one; its end tells the truth.
         // swiftlint:disable:next force_try
         static let previewLong = try! InstanceAddress(
             authority: "studip.uni-musterstadt.de.anmeldung-portal.hochschule-sachsen-anhalt-mitte.example.org",

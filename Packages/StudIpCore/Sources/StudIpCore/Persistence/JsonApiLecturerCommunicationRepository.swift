@@ -166,8 +166,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
 
         do {
             let createdId = try await client.postOnce(
-                AnnouncementResource.self,
-                body: body,
+                body,
                 at: path,
                 text: OutgoingText(title: trimmedTitle, body: trimmedBody),
                 earlier: input.earlier,
@@ -259,8 +258,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
 
         do {
             let createdId = try await client.postOnce(
-                MessageResource.self,
-                body: body,
+                body,
                 at: "messages",
                 text: OutgoingText(title: trimmedSubject, body: trimmedBody),
                 earlier: input.earlier,

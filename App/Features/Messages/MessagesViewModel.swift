@@ -289,9 +289,7 @@ final class MessagesViewModel {
         self.hiddenSenderIds = HiddenAuthorsStore.hiddenIds(forOrgId: orgId)
         self.reportAddress = await ContentReport.supportAddress(from: sessionRepository)
 
-        if let profile = try? await self.userProfileRepository?.find(forOrgId: orgId) {
-            self.currentUserId = profile.id
-        }
+        await self.readStoredUserId(orgId: orgId)
 
         // Cache-first: show the existing state immediately.
         if let cached = try? await repository.all(forOrgId: orgId), cached.isEmpty == false {
@@ -319,6 +317,11 @@ final class MessagesViewModel {
             Self.logger.error("Cache read after sync failed: \(error.localizedDescription, privacy: .public)")
             self.showErrorUnlessLoaded()
         }
+    }
+
+    private func readStoredUserId(orgId: String) async {
+        guard let profile = try? await self.userProfileRepository?.find(forOrgId: orgId) else { return }
+        self.currentUserId = profile.id
     }
 
     /// Loads the current session; sets the error state and returns `nil`

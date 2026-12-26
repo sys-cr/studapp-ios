@@ -91,15 +91,13 @@ public extension JsonApiClient {
     /// Stud.IP after all. Returns the ID of what Stud.IP stored.
     ///
     /// - Parameters:
-    ///   - resource: What is sent.
     ///   - body: The write body.
     ///   - path: Where it is posted to.
     ///   - text: The same content, comparable with an earlier attempt.
     ///   - earlier: The attempt the last call reported as unconfirmed.
     ///   - newest: Loads the newest entries of the list it appears in.
     func postOnce<R: SentResource>(
-        _ resource: R.Type,
-        body: JsonApiWriteBody,
+        _ body: JsonApiWriteBody,
         at path: String,
         text: OutgoingText,
         earlier: UnansweredSend?,
@@ -115,7 +113,7 @@ public extension JsonApiClient {
         if let earlier, let id = try Self.settle(earlier, text: text, listed: listed) { return id }
         let attempt = UnansweredSend(text: text, knownIds: listed.map { Set($0.map(\.id)) })
         do {
-            return try await self.post(resource, body: body, at: path).data.items.first?.id
+            return try await self.post(R.self, body: body, at: path).data.items.first?.id
         } catch where Self.leavesOutcomeOpen(error) {
             guard case let .arrived(id) = await attempt.outcome(in: try? newest()) else {
                 throw SendOnceError.unconfirmed(attempt)

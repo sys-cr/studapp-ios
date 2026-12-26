@@ -203,6 +203,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Bleibt beim Einladen in einen neuen Chat die Antwort von Stud.IP aus, lassen
   sich die Eingeladenen nicht mehr aus der Liste nehmen: Sie können schon im
   Chat sein und die erste Nachricht lesen.
+- Eine Chat-Nachricht, die beim ersten Versuch nicht ankam, geht beim nächsten
+  Start der App und beim Zurückkehren in die App hinaus, nicht erst, wenn du
+  wieder einen Chat öffnest.
 
 ## [1.0.2] – 2026-11-08
 
@@ -554,6 +557,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - When Stud.IP does not answer the invitation to a new chat, the people
   invited can no longer be taken off the list: they may already be in the chat
   and read the first message.
+- A chat message that did not get through at first goes out when the app
+  starts or comes back to the foreground, not only once you open a chat again.
 
 ### [1.0.2] – 2026-11-08
 

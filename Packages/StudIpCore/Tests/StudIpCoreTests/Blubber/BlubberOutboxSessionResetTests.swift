@@ -92,6 +92,25 @@ final class BlubberOutboxSessionResetTests: StudIpTestCase {
         XCTAssertEqual(items.map(\.state), [.sending], "no retry schedule written for the previous session")
     }
 
+    /// The app shell outlives the start of a logout; its call then names the
+    /// session that ended.
+    func test_drainForAnEndedSession_sendsAndWritesNothing() async throws {
+        let epoch = SessionEpoch()
+        let gate = SyncGate()
+        await gate.open()
+        let outbox = InMemoryBlubberOutboxRepository()
+        let worker = self.makeWorker(gate: gate, epoch: epoch, outbox: outbox)
+        let session = epoch.current
+        let item = try await worker.enqueue(threadId: F.threadId, orgId: F.orgId, authorId: F.me, content: "Hallo")
+
+        epoch.advance()
+        await worker.drain(orgId: F.orgId, session: session)
+
+        XCTAssertTrue(MockURLProtocol.recordedRequests.isEmpty)
+        let items = try await outbox.all(forOrgId: F.orgId)
+        XCTAssertEqual(items, [item])
+    }
+
     /// Baseline: without a logout the same drain does reach the server, so
     /// the tests above fail for the right reason.
     func test_drainInCurrentSession_sends() async throws {

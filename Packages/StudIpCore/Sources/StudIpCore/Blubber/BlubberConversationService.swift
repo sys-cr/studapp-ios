@@ -110,7 +110,7 @@ public actor BlubberConversationService {
     /// stops before its next step.
     public func discardUnfinishedChat(orgId: String) {
         self.discards[orgId, default: 0] += 1
-        self.draftStore.save(nil, forOrgId: orgId)
+        try? self.draftStore.save(nil, forOrgId: orgId)
     }
 
     /// Runs the three steps of ``BlubberPrivateChatDraft``, resuming the
@@ -150,11 +150,36 @@ public actor BlubberConversationService {
             let thread = try await self.storeThread(threadId, in: session)
             try self.check(session)
             try await self.commentRepository.upsertAll([comment])
-            self.draftStore.save(nil, forOrgId: orgId)
+            try? self.draftStore.save(nil, forOrgId: orgId)
             return .created(thread)
         } catch {
+            if await self.isThreadGone(of: draft, after: error, client: client) {
+                draft = BlubberPrivateChatDraft(participants: draft.participants, message: draft.message)
+                try? self.keep(draft, in: session)
+            }
             return .incomplete(draft: draft, status: (error as? JsonApiError)?.status)
         }
+    }
+
+    /// Whether the chat of `draft` no longer exists for the person: every
+    /// further attempt would fail there, so the next one has to start anew.
+    private func isThreadGone(
+        of draft: BlubberPrivateChatDraft,
+        after error: any Error,
+        client: JsonApiClient
+    ) async -> Bool {
+        guard let threadId = draft.threadId, Self.isAbsence(error) else { return false }
+        do {
+            _ = try await client.fetch(BlubberThreadResource.self, at: "blubber-threads/\(threadId)")
+            return false
+        } catch {
+            return Self.isAbsence(error)
+        }
+    }
+
+    private static func isAbsence(_ error: any Error) -> Bool {
+        let status = (error as? JsonApiError)?.status
+        return status == 403 || status == 404
     }
 
     /// What every step of one attempt works with.
@@ -174,7 +199,21 @@ public actor BlubberConversationService {
     /// Stores a step before the next request, which the app may not outlive.
     private func keep(_ draft: BlubberPrivateChatDraft, in session: Session) throws {
         try self.check(session)
-        self.draftStore.save(draft, forOrgId: session.orgId)
+        try self.draftStore.save(draft, forOrgId: session.orgId)
+    }
+
+    /// Notes in `draft` what the next request may do on the server. When the
+    /// note cannot be stored, the request does not go out and `draft` stays as
+    /// it was.
+    private func note(
+        in draft: inout BlubberPrivateChatDraft,
+        session: Session,
+        _ change: (inout BlubberPrivateChatDraft) -> Void
+    ) throws {
+        var noted = draft
+        change(&noted)
+        try self.keep(noted, in: session)
+        draft = noted
     }
 
     private func createOrFindThread(
@@ -193,8 +232,7 @@ public actor BlubberConversationService {
             return try await self.createThread(client: session.client, message: draft.message)
         }
         let stored = await (try? self.threadRepository.all(forOrgId: session.orgId)) ?? []
-        draft.knownThreadIds = Set(stored.map(\.id))
-        try self.keep(draft, in: session)
+        try self.note(in: &draft, session: session) { $0.knownThreadIds = Set(stored.map(\.id)) }
         do {
             return try await self.createThread(client: session.client, message: draft.message)
         } catch let error as JsonApiError where error.provesNothingHappened {
@@ -262,8 +300,7 @@ public actor BlubberConversationService {
     ) async throws {
         let userIds = draft.participants.map(\.id)
         let earlier = draft.possiblyInvitedIds
-        draft.possiblyInvitedIds = (earlier ?? []).union(userIds)
-        try self.keep(draft, in: session)
+        try self.note(in: &draft, session: session) { $0.possiblyInvitedIds = (earlier ?? []).union(userIds) }
         do {
             try await self.invite(userIds, to: threadId, client: session.client)
         } catch let error as JsonApiError where error.provesNothingHappened {
@@ -300,8 +337,7 @@ public actor BlubberConversationService {
             }
             if let sent { return sent }
         }
-        draft.messageAttempted = true
-        try self.keep(draft, in: session)
+        try self.note(in: &draft, session: session) { $0.messageAttempted = true }
         return try await self.postFirstMessage(
             draft.message, threadId: threadId, orgId: session.orgId, client: session.client
         )

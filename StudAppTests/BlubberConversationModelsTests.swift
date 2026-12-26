@@ -191,9 +191,9 @@ final class BlubberConversationModelsTests: XCTestCase {
         XCTAssertFalse(model.isRetry)
     }
 
-    func test_removingTheChatWidget_forgetsTheUnfinishedChat() async {
+    func test_removingTheChatWidget_forgetsTheUnfinishedChat() async throws {
         let store = FileBlubberDraftStore()
-        store.save(BlubberPrivateChatDraft(participants: [.stub("u1")], message: "alt"), forOrgId: "widget-probe")
+        try store.save(BlubberPrivateChatDraft(participants: [.stub("u1")], message: "alt"), forOrgId: "widget-probe")
 
         await AppDependencies.makeDefault().deleteLocalBlubberData(orgId: "widget-probe")
 

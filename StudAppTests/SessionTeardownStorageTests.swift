@@ -266,9 +266,9 @@ final class SessionTeardownStorageTests: XCTestCase {
         return Probe(location: "tmpExports") { FileManager.default.fileExists(atPath: export.path) }
     }
 
-    private static func unfinishedChatProbe() -> Probe {
+    private static func unfinishedChatProbe() throws -> Probe {
         let store = FileBlubberDraftStore()
-        store.save(BlubberPrivateChatDraft(participants: [], message: "Probe"), forOrgId: self.orgId)
+        try store.save(BlubberPrivateChatDraft(participants: [], message: "Probe"), forOrgId: self.orgId)
         return Probe(location: "unfinishedChats") { store.load(forOrgId: self.orgId) != nil }
     }
 

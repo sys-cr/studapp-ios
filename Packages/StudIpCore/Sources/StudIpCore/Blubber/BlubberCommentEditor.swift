@@ -58,13 +58,16 @@ public actor BlubberCommentEditor {
         }
     }
 
-    /// Removes `comment`; on failure it reappears.
+    /// Removes `comment`; on failure it reappears. One the server no longer
+    /// has counts as removed.
     public func delete(_ comment: BlubberComment) async throws {
         let epoch = self.sessionEpoch.current
         try await self.commentRepository.delete(ids: [comment.id], orgId: comment.orgId)
         do {
             let client = try await self.clientProvider(comment.orgId)
             try await client.delete(at: "blubber-comments/\(comment.id)")
+        } catch let error as JsonApiError where error.status == 404 || error.status == 410 {
+            return
         } catch {
             await self.restore(comment, epoch: epoch)
             throw Self.failure(error)

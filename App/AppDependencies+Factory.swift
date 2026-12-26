@@ -414,7 +414,7 @@ extension AppDependencies {
                 let previousOrgId = previous.orgId
                 try? await fileDownloadSvc.purgeCache(forOrgId: previousOrgId)
                 try? icalKeyStore.delete(forOrgId: previousOrgId)
-                blubberDraftStore.save(nil, forOrgId: previousOrgId)
+                try? blubberDraftStore.save(nil, forOrgId: previousOrgId)
                 await clientFactory.invalidate(orgId: previousOrgId)
                 await SyncCapabilityStore.shared.clear(orgId: previousOrgId)
                 guard previousOrgId != newOrgId else { return }

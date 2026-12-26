@@ -15,6 +15,8 @@ public protocol BlubberDraftStore: Sendable {
     /// The unfinished chat of `orgId`; `nil` when there is none.
     func load(forOrgId orgId: String) -> BlubberPrivateChatDraft?
 
-    /// Replaces the unfinished chat of `orgId`; `nil` forgets it.
-    func save(_ draft: BlubberPrivateChatDraft?, forOrgId orgId: String)
+    /// Replaces the unfinished chat of `orgId`; `nil` forgets it. Throws when
+    /// the chat could not be stored, so nobody relies on a step that is not
+    /// noted anywhere.
+    func save(_ draft: BlubberPrivateChatDraft?, forOrgId orgId: String) throws
 }

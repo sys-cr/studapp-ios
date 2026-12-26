@@ -30,7 +30,7 @@ final class BlubberConversationServiceTests: StudIpTestCase {
     }
 
     /// Everything but the repositories starts anew, as after a restart.
-    private func makeService() -> BlubberConversationService {
+    private func makeService(draftStore: (any BlubberDraftStore)? = nil) -> BlubberConversationService {
         let base = self.baseURL
         return BlubberConversationService(
             clientProvider: { _ in JsonApiClient(
@@ -40,7 +40,7 @@ final class BlubberConversationServiceTests: StudIpTestCase {
             ) },
             threadRepository: self.threads,
             commentRepository: self.comments,
-            draftStore: self.drafts,
+            draftStore: draftStore ?? self.drafts,
             sessionEpoch: self.epoch
         )
     }
@@ -522,6 +522,50 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         XCTAssertEqual(stored.map(\.id), ["c-1"])
     }
 
+    /// A step that cannot be noted must not be taken: after a restart nobody
+    /// would know of it and a second chat would follow.
+    func test_start_withoutRoomForTheDraft_sendsNothingAndFixesNothing() async {
+        self.serveFlow()
+        let service = self.makeService(draftStore: FullDraftStore())
+
+        let result = await service.startPrivateChat(self.draft(), orgId: F.orgId)
+
+        XCTAssertEqual(result, .incomplete(draft: self.draft(), status: nil))
+        XCTAssertTrue(self.posts(to: "/blubber-threads").isEmpty)
+    }
+
+    /// The chat of an earlier attempt is gone: the next one starts anew.
+    func test_retry_inAChatThatIsGone_forgetsIt() async {
+        var draft = self.draft()
+        draft.threadId = "t-gone"
+        draft.knownThreadIds = []
+        draft.possiblyInvitedIds = ["user-1"]
+        draft.messageAttempted = true
+        MockURLProtocol.handler = { req in (MockURLProtocol.jsonApiResponse(url: req.url!, status: 404), Data()) }
+
+        let result = await self.service.startPrivateChat(draft, orgId: F.orgId)
+
+        XCTAssertEqual(result, .incomplete(draft: self.draft(), status: 404))
+        XCTAssertEqual(self.drafts.load(forOrgId: F.orgId), self.draft())
+    }
+
+    /// A refused invitation says nothing about the chat itself.
+    func test_retry_withARefusedInvitation_keepsTheChat() async {
+        var draft = self.draft()
+        draft.threadId = "t-1"
+        MockURLProtocol.handler = { req in
+            let isRefused = req.httpMethod == "POST"
+            return (
+                MockURLProtocol.jsonApiResponse(url: req.url!, status: isRefused ? 403 : 200),
+                Data((isRefused ? "" : Self.thread("t-1")).utf8)
+            )
+        }
+
+        let result = await self.service.startPrivateChat(draft, orgId: F.orgId)
+
+        XCTAssertEqual(result, .incomplete(draft: draft, status: 403))
+    }
+
     // MARK: - Participants and following
 
     func test_participants_readNamesFromTheIncludedUsers() async throws {
@@ -573,5 +617,16 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         XCTAssertTrue(thread.isFollowed)
         let stored = try await self.threads.find(id: "t-1", orgId: F.orgId)
         XCTAssertEqual(stored?.localVisitedAt, F.at(10), "following must not reset the read marker")
+    }
+}
+
+/// A draft store on a full device.
+private struct FullDraftStore: BlubberDraftStore {
+    func load(forOrgId _: String) -> BlubberPrivateChatDraft? {
+        nil
+    }
+
+    func save(_: BlubberPrivateChatDraft?, forOrgId _: String) throws {
+        throw CocoaError(.fileWriteOutOfSpace)
     }
 }

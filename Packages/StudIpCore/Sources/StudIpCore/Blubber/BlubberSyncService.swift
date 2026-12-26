@@ -34,6 +34,8 @@ public actor BlubberSyncService {
     /// Session generation; a sync started before a logout persists nothing.
     private let sessionEpoch: SessionEpoch
     private var inFlight: [String: Task<Outcome, Never>] = [:]
+    /// What the running sync of a channel loads, when that is older history.
+    private var historyTriggers: [String: BlubberSyncTrigger] = [:]
     /// Running retention passes per channel key. A pass and a sync of the
     /// same channel never overlap: both read the loaded ranges, suspend and
     /// write them back.
@@ -64,7 +66,9 @@ public actor BlubberSyncService {
 
     // MARK: - Channel
 
-    /// Syncs one channel for `trigger`; concurrent calls join the running sync.
+    /// Syncs one channel for `trigger`. A call joins the running sync of the
+    /// channel, unless it asks for older history that this one does not load:
+    /// then it runs right after it.
     @discardableResult
     public func syncChannel(threadId: String, orgId: String, trigger: BlubberSyncTrigger) async -> Outcome {
         let epoch = self.sessionEpoch.current
@@ -73,6 +77,11 @@ public actor BlubberSyncService {
         while let retention = self.retentions[key] {
             await retention.value
         }
+        while trigger.isHistory, let running = self.inFlight[key], self.historyTriggers[key] != trigger {
+            _ = await running.value
+            if self.inFlight[key] == running { self.inFlight[key] = nil }
+        }
+        if self.inFlight[key] == nil { self.historyTriggers[key] = trigger.isHistory ? trigger : nil }
         return await self.coalesced(key: key) { [self] in
             await self.runChannel(threadId: threadId, orgId: orgId, trigger: trigger, epoch: epoch)
         }
@@ -170,18 +179,29 @@ public actor BlubberSyncService {
             return .synced(fetched: 0)
         }
         guard let client = try? await self.clientProvider(orgId) else { return .failed(status: nil) }
+        // Read before the request: a message sent or received while it runs is
+        // missing in the answer without being gone.
+        let known = await (try? self.commentRepository.all(threadId: threadId, orgId: orgId)) ?? []
+        // A server that refused to sort is not asked to again.
+        let isSorting = state.sinceInstallAnchor == nil
         do {
-            let response = try await self.perform(request, threadId: threadId, orgId: orgId, client: client)
+            let response = try await self.perform(
+                request, threadId: threadId, orgId: orgId, isSorting: isSorting, client: client
+            )
             // Signed out while the request ran: the comments belong to the
             // previous account and must not outlive the wipe.
             try self.sessionEpoch.check(epoch)
-            try await self.persist(request, response: response, threadId: threadId, orgId: orgId, state: &state)
+            try await self.persist(
+                request, response: response, known: known, threadId: threadId, orgId: orgId, state: &state
+            )
             return .synced(fetched: response.comments.count)
-        } catch let error as JsonApiError where BlubberCommentResource.isSortRejection(error) {
+        } catch let error as JsonApiError where isSorting && BlubberCommentResource.isSortRejection(error) {
             let rejection = BlubberSyncResponse(
                 comments: [], requestedLimit: 0, sortRejected: true, receivedAt: self.now()
             )
-            try? await self.persist(request, response: rejection, threadId: threadId, orgId: orgId, state: &state)
+            try? await self.persist(
+                request, response: rejection, known: known, threadId: threadId, orgId: orgId, state: &state
+            )
             return .synced(fetched: 0)
         } catch let error as JsonApiError where error.status == 403 || error.status == 404 {
             try? await self.commentRepository.deleteAll(threadId: threadId, orgId: orgId)
@@ -198,6 +218,7 @@ public actor BlubberSyncService {
         _ request: BlubberSyncRequest,
         threadId: String,
         orgId: String,
+        isSorting: Bool,
         client: JsonApiClient
     ) async throws -> BlubberSyncResponse {
         let (filters, sort, limit) = Self.query(for: request)
@@ -206,7 +227,7 @@ public actor BlubberSyncService {
             at: "blubber-threads/\(threadId)/comments",
             filters: filters,
             includes: ["author"],
-            sort: sort,
+            sort: isSorting ? sort : nil,
             fields: [
                 "blubber-comments": BlubberCommentResource.sparseFields,
                 "users": BlubberCommentResource.authorFields
@@ -237,11 +258,11 @@ public actor BlubberSyncService {
     private func persist(
         _ request: BlubberSyncRequest,
         response: BlubberSyncResponse,
+        known: [BlubberComment],
         threadId: String,
         orgId: String,
         state: inout BlubberChannelSyncState
     ) async throws {
-        let known = try await self.commentRepository.all(threadId: threadId, orgId: orgId)
         for effect in BlubberChannelSyncEngine.apply(request, response: response, known: known, state: &state) {
             switch effect {
             case let .upsert(comments): try await self.commentRepository.upsertAll(comments)

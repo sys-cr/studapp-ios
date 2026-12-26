@@ -53,6 +53,14 @@ public enum BlubberSyncTrigger: Hashable, Sendable {
     case loadOlder
     /// The user asked for the history right before `before` (a gap row).
     case fillGap(before: Date)
+
+    /// Whether the call is about older messages rather than the newest.
+    var isHistory: Bool {
+        switch self {
+        case .open, .poll: false
+        case .loadOlder, .fillGap: true
+        }
+    }
 }
 
 /// A request the caller has to perform against the JSON:API.
@@ -149,8 +157,8 @@ public enum BlubberChannelSyncEngine {
 
     /// Folds a response into `state` and returns what to persist.
     ///
-    /// `known` are the comments currently stored for the channel; the
-    /// refresh diff and the delta de-duplication read from it.
+    /// `known` are the comments stored for the channel when the request went
+    /// out; the refresh diff and the delta de-duplication read from it.
     public static func apply(
         _ request: BlubberSyncRequest,
         response: BlubberSyncResponse,

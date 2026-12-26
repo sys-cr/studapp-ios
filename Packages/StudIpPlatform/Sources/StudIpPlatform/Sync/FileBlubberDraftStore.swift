@@ -41,7 +41,7 @@ public final class FileBlubberDraftStore: BlubberDraftStore, @unchecked Sendable
     }
 
     /// Replaces the unfinished chat; `nil` removes the file.
-    public func save(_ draft: BlubberPrivateChatDraft?, forOrgId orgId: String) {
+    public func save(_ draft: BlubberPrivateChatDraft?, forOrgId orgId: String) throws {
         let file = self.file(forOrgId: orgId)
         guard let draft else {
             try? FileManager.default.removeItem(at: file)
@@ -52,6 +52,7 @@ public final class FileBlubberDraftStore: BlubberDraftStore, @unchecked Sendable
             try JSONEncoder().encode(draft).write(to: file, options: Self.writingOptions)
         } catch {
             Self.logger.error("Unfinished chat not stored: \(error.localizedDescription, privacy: .private)")
+            throw error
         }
     }
 

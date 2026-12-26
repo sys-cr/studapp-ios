@@ -52,6 +52,22 @@ final class PathSanitizerTests: StudIpTestCase {
         XCTAssertFalse(safe.contains("\0"))
     }
 
+    func test_sanitize_removedCharactersLeaveNoDoubleDot() {
+        for hidden in ["\0", "\u{202E}"] {
+            let safe = PathSanitizer.sanitizeName("a.\(hidden).b")
+
+            XCTAssertEqual(safe, "a_b")
+            XCTAssertEqual(PathSanitizer.sanitizeName(safe), safe)
+        }
+    }
+
+    func test_sanitize_noNameReadsBackwards() {
+        XCTAssertEqual(PathSanitizer.sanitizeName("Rechnung\u{202E}fdp.exe"), "Rechnungfdp.exe")
+        XCTAssertEqual(PathSanitizer.sanitizeName("a\u{2066}b\u{2069}\u{200F}.pdf"), "ab.pdf")
+        XCTAssertEqual(PathSanitizer.sanitizeName("a\u{2028}b\u{85}c.pdf"), "a_b_c.pdf")
+        XCTAssertEqual(PathSanitizer.sanitizeName("👩‍💻.pdf"), "👩‍💻.pdf", "a joined emoji stays whole")
+    }
+
     func test_sanitize_dotAndDotDotAreNotPathTraversal() {
         // Core guarantee: neither `.` nor `..` remains as the sole output –
         // either could be read as a self/parent reference on the

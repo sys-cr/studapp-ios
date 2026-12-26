@@ -29,13 +29,14 @@ public enum PathSanitizer {
     /// Sanitizes a folder/file name for local use.
     ///
     /// Rules (in this order):
-    /// 1. Double-dot sequences (`..`) are replaced with `_` – protects
+    /// 1. Null bytes are removed – defensive against C-string API
+    /// truncation – and so are the marks that change the reading direction:
+    /// they make `gpj.exe` read as `exe.jpg`. Every other control character
+    /// and line break becomes `_`.
+    /// 2. Double-dot sequences (`..`) are replaced with `_` – protects
     /// against path traversal even when later components combine the
     /// output into a path (FileProvider, universal links).
-    /// 2. Path separators (`/\`) are replaced with `_`.
-    /// 3. Null bytes (`\0`) are removed – defensive against C-string
-    /// API truncation; every other control character (C0 and DEL) becomes
-    /// `_`, so a name never carries an invisible line break or escape.
+    /// 3. Path separators (`/\`) are replaced with `_`.
     /// 4. Leading/trailing whitespace + dots are removed (Windows
     /// filesystem compatibility, familiar-looking display name).
     /// 5. Names over ``maxNameBytes`` UTF-8 bytes are shortened, keeping
@@ -47,16 +48,12 @@ public enum PathSanitizer {
     /// The result is deterministic and idempotent (sanitizing the output
     /// yields the same output).
     public static func sanitizeName(_ raw: String) -> String {
-        // 1./2./3. Substring replacements – order: `..` first, so the
-        // following `/` replacements do not accidentally split `..`.
-        let replaced = raw
+        // 1./2./3. What disappears goes first: dropped between two dots, it
+        // would otherwise leave a new `..` behind.
+        var cleaned = String(String.UnicodeScalarView(raw.unicodeScalars.compactMap(self.visible)))
             .replacingOccurrences(of: "..", with: "_")
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "\\", with: "_")
-            .replacingOccurrences(of: "\0", with: "")
-        var cleaned = String(String.UnicodeScalarView(replaced.unicodeScalars.map { scalar in
-            scalar.value < 0x20 || scalar.value == 0x7F ? "_" : scalar
-        }))
 
         // 4. Trim leading/trailing whitespace + dots.
         cleaned = cleaned.trimmingCharacters(in: self.trimCharacters)
@@ -66,6 +63,16 @@ public enum PathSanitizer {
 
         // 6. Empty string → defensive default.
         return cleaned.isEmpty ? "unnamed" : cleaned
+    }
+
+    /// `scalar` as it may stand in a name: `nil` for null bytes and direction
+    /// marks, `_` for every other control character and line break.
+    private static func visible(_ scalar: Unicode.Scalar) -> Unicode.Scalar? {
+        if scalar.value == 0 || scalar.properties.isBidiControl { return nil }
+        switch scalar.properties.generalCategory {
+        case .control, .lineSeparator, .paragraphSeparator: return "_"
+        default: return scalar
+        }
     }
 
     private static let trimCharacters = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "."))

@@ -30,10 +30,12 @@ public enum EventTitleCleaner {
     /// Removes the Stud.IP course code from a title.
     ///
     /// Matching rule: a course-code token is a contiguous block of
-    /// `[A-Z][A-Z0-9]*` followed by **at least one** `.` segment
+    /// `[A-Z]{2}[A-Z0-9]*` followed by **at least one** `.` segment
     /// (`\.[A-Z0-9]+`), optionally more `.<segment>` suffixes. The token
     /// must be separated from the rest by whitespace. Optionally preceded
-    /// by a type prefix (`<Word>: `), which is kept.
+    /// by a type prefix (`<Word>: `), which is kept. Two letters at the
+    /// start tell a code from a numbering or a name such as "A.1", "V2.0"
+    /// or "E.ON".
     ///
     /// Keeps:
     ///   - the optional type prefix ("Praktikum: ", "Vorlesung: ")
@@ -60,10 +62,10 @@ public enum EventTitleCleaner {
     public static func clean(_ raw: String) -> String {
         // Pattern:
         //   ^(.*?:\s+)?                          ← optional type prefix
-        //   ([A-Z][A-Z0-9]*\.[A-Z0-9]+(?:\.[A-Z0-9]+)*)  ← Course-Code
+        //   ([A-Z]{2}[A-Z0-9]*\.[A-Z0-9]+(?:\.[A-Z0-9]+)*)  ← Course-Code
         //   \s+                                  ← Separator
         //   (.+)$                                ← Rest
-        let pattern = #"^(.*?:\s+)?([A-Z][A-Z0-9]*\.[A-Z0-9]+(?:\.[A-Z0-9]+)*)\s+(.+)$"#
+        let pattern = #"^(.*?:\s+)?([A-Z]{2}[A-Z0-9]*\.[A-Z0-9]+(?:\.[A-Z0-9]+)*)\s+(.+)$"#
 
         guard let regex = try? NSRegularExpression(pattern: pattern) else {
             return raw
@@ -90,7 +92,7 @@ public enum EventTitleCleaner {
     /// in the title, so a calendar app shows a readable name and the number
     /// stays available to anyone who needs it.
     public static func courseCode(_ raw: String) -> String? {
-        let pattern = #"^(.*?:\s+)?([A-Z][A-Z0-9]*\.[A-Z0-9]+(?:\.[A-Z0-9]+)*)\s+(.+)$"#
+        let pattern = #"^(.*?:\s+)?([A-Z]{2}[A-Z0-9]*\.[A-Z0-9]+(?:\.[A-Z0-9]+)*)\s+(.+)$"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
         let nsraw = raw as NSString
         let range = NSRange(location: 0, length: nsraw.length)

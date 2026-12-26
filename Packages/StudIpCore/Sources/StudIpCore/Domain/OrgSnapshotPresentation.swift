@@ -21,7 +21,8 @@ public struct OrgSnapshotPresentation: Sendable {
     /// raw `mensa` link suppressed when a structured provider takes precedence).
     public let hochschulLinks: [ExternalLink]
 
-    /// Structured mensa provider of the org, or `nil` when none is set.
+    /// Structured mensa provider of the org, or `nil` when none is set or the
+    /// institution does not list the `mensa` feature.
     public let mensaProvider: MensaProvider?
 
     /// Support address of the institution's e-learning / Stud.IP service, or
@@ -39,7 +40,7 @@ public struct OrgSnapshotPresentation: Sendable {
     /// provider then renders the mensa widget instead), and validates the
     /// institution support address before it can reach a `mailto:` URL.
     public static func resolve(from organization: Organization) -> OrgSnapshotPresentation {
-        let mensa = organization.mensaProvider
+        let mensa = MensaCapability.isEnabled(for: organization) ? organization.mensaProvider : nil
         let links = ExternalLinkSanitizer.allowedLinks(
             organization.externalLinks,
             forOrgHost: organization.primaryHost,

@@ -153,7 +153,7 @@ public struct Course: Hashable, Sendable, Codable, Identifiable {
     /// and uppercasing – `"Übung"` → `"U"`.
     public var monogram: String {
         let words = self.title
-            .split(whereSeparator: { $0.isWhitespace || $0 == "–" || $0 == "–" })
+            .split(whereSeparator: { $0.isWhitespace || $0 == "\u{2013}" || $0 == "\u{2014}" })
             .filter(\.isNotEmpty)
         guard let first = words.first?.first else { return "?" }
         let firstChar = Self.foldedUppercase(String(first))

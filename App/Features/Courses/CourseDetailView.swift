@@ -486,7 +486,7 @@ struct CourseDetailView: View {
         path: String,
         root: URL
     ) -> some View {
-        let url = SiteURLs.page("dispatch.php/course/\(path)?cid=\(self.viewModel.courseId)", below: root)
+        let url = SiteURLs.coursePage(path, courseId: self.viewModel.courseId, below: root)
         return self.tile(title, symbol: symbol, badge: nil, id: id) {
             if let url { self.openStudIpWeb(url) }
         }

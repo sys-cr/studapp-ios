@@ -329,6 +329,8 @@ final class CourseTests: StudIpTestCase {
 
         XCTAssertEqual(umlaut.monogram, "U")
         XCTAssertEqual(dashed.monogram, "BP")
+        let long = Course(id: "l", orgId: "nord", title: "Logik \u{2014} Vertiefung", colorGroup: 0)
+        XCTAssertEqual(long.monogram, "LV")
     }
 
     func test_monogram_emptyTitle_returnsQuestionMark() {

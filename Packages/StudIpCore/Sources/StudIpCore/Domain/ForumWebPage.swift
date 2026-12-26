@@ -21,7 +21,7 @@ public enum ForumWebPage {
     /// Address of the course's forum below `root`.
     /// - Parameter studipVersion: as announced by the site, e.g. `"6.0"`.
     public static func url(courseId: String, below root: URL, studipVersion: String?) -> URL? {
-        SiteURLs.page("dispatch.php/course/\(self.path(studipVersion: studipVersion))?cid=\(courseId)", below: root)
+        SiteURLs.coursePage(self.path(studipVersion: studipVersion), courseId: courseId, below: root)
     }
 
     /// Address of the course's forum at `organization`; `nil` without a web root.

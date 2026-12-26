@@ -561,10 +561,12 @@ extension JsonApiClient {
         let crlf = "\r\n"
         var data = Data()
         data.append(Data("--\(boundary)\(crlf)".utf8))
-        // Double-quote the filename – RFC 7578 §4.2; CRLF in the filename
-        // was already rejected upstream (`upload(_:…)`).
+        // Double-quote the filename – RFC 7578 §4.2 – and escape a quote in
+        // it the way browsers do; CRLF was already rejected upstream
+        // (`upload(_:…)`).
+        let filename = payload.filename.replacingOccurrences(of: "\"", with: "%22")
         data.append(Data(
-            #"Content-Disposition: form-data; name="file"; filename="\#(payload.filename)""#.utf8
+            #"Content-Disposition: form-data; name="file"; filename="\#(filename)""#.utf8
         ))
         data.append(Data(crlf.utf8))
         data.append(Data("Content-Type: \(payload.mimeType)\(crlf)\(crlf)".utf8))

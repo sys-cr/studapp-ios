@@ -1092,6 +1092,14 @@ final class JsonApiClientTests: StudIpTestCase {
         )
     }
 
+    func test_multipart_escapesAQuoteInTheFilename() {
+        let payload = MultipartUpload(fileData: Data(), mimeType: "application/pdf", filename: #"Skript "neu".pdf"#)
+
+        let body = String(bytes: JsonApiClient.encodeMultipart(payload, boundary: "b"), encoding: .utf8)
+
+        XCTAssertEqual(body?.contains(#"filename="Skript %22neu%22.pdf""#), true)
+    }
+
     func test_upload_percentEncodesUnicodeFilename_inSlugHeader() async throws {
         let respJson = #"""
         {"data":{"type":"file-refs","id":"fr-2","attributes":{"name":"Übungsblatt 1.pdf","size":1,"mkdate":"2026-05-03T10:00:00+00:00","chdate":"2026-05-03T10:00:00+00:00","mime-type":"application/pdf"}}}

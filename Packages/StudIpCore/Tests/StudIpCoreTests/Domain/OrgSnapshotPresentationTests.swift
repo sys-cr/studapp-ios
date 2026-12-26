@@ -20,7 +20,7 @@ final class OrgSnapshotPresentationTests: StudIpTestCase {
     }
 
     /// Minimal valid org JSON (host `x.example.de`) with `extra` spliced in.
-    private func orgJSON(extra: String) -> String {
+    private func orgJSON(features: [String] = ["courses", "mensa"], extra: String) -> String {
         """
         {
           "id":"x","title":"X-Uni","shortTitle":"X",
@@ -29,7 +29,7 @@ final class OrgSnapshotPresentationTests: StudIpTestCase {
           "oauth2TokenUrl":"https://x.example.de/t",
           "oauth2ClientId":"1","oauth2RedirectUri":"de.studapp2.open:/r",
           "oauth2Scopes":["api"],"studipVersion":"6.2.0",
-          "features":["courses"]\(extra)
+          "features":\(features.description)\(extra)
         }
         """
     }
@@ -48,6 +48,18 @@ final class OrgSnapshotPresentationTests: StudIpTestCase {
         // suppressed, the homepage survives.
         XCTAssertEqual(presentation.hochschulLinks.map(\.type), [.homepage])
         XCTAssertEqual(presentation.mensaProvider?.kind, .openmensa)
+    }
+
+    func test_keepsMensaLink_whenTheFeatureIsOff() throws {
+        let org = try decode(orgJSON(features: ["courses"], extra: """
+        ,"externalLinks":[{"type":"mensa","url":"https://x.example.de/mensa"}],
+        "mensaProvider":{"kind":"openmensa","canteenIds":[6]}
+        """))
+
+        let presentation = OrgSnapshotPresentation.resolve(from: org)
+
+        XCTAssertEqual(presentation.hochschulLinks.map(\.type), [.mensa])
+        XCTAssertNil(presentation.mensaProvider)
     }
 
     func test_keepsMensaLink_whenProviderNotPresentable() throws {

@@ -48,7 +48,10 @@ final class AppAttestTests: XCTestCase {
         super.tearDown()
     }
 
-    private func attestor(now: Date = Date(timeIntervalSince1970: 1_766_491_200)) -> AppAttestDeviceAttestor {
+    private func attestor(
+        now: Date = Date(timeIntervalSince1970: 1_766_491_200),
+        clock: SiteClock? = nil
+    ) -> AppAttestDeviceAttestor {
         let challenges = self.challenges
         return AppAttestDeviceAttestor(
             provider: self.provider,
@@ -58,6 +61,7 @@ final class AppAttestTests: XCTestCase {
                 await challenges.record(url)
                 return Self.challenge
             },
+            clock: clock,
             now: { now },
             sleep: { _ in }
         )
@@ -160,6 +164,42 @@ final class AppAttestTests: XCTestCase {
         XCTAssertNil(fields.attestedKeyId)
         let message = RefreshProofMessage.message(clientId: "7", refreshToken: "rt", time: 1_766_491_200)
         XCTAssertEqual(self.provider.assertedHashes, [Data(SHA256.hash(data: message))])
+    }
+
+    /// The device clock is an hour off; the site refuses a proof that is.
+    func test_refresh_signsWithTheTimeOfTheSite_measuredOnce() async throws {
+        try self.keys.save("key-9", for: Self.orgId)
+        let siteTime = Date(timeIntervalSince1970: 1_766_494_800)
+        let asked = ChallengeRecorder()
+        let attestor = self.attestor(clock: SiteClock { url in
+            await asked.record(url)
+            return siteTime
+        })
+
+        for _ in 0 ..< 2 {
+            let fields = try await attestor.refreshFields(
+                orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: Self.enforce
+            )
+            let time = try XCTUnwrap(TimeInterval(fields.pairs[1].1))
+            XCTAssertEqual(time, siteTime.timeIntervalSince1970, accuracy: 10)
+        }
+        let requests = await asked.urls
+        XCTAssertEqual(requests, [Self.enforce.challengeUrl])
+    }
+
+    func test_siteClock_withoutAnAnswer_usesTheDeviceClock_andAsksAgain() async {
+        let deviceTime = Date(timeIntervalSince1970: 1_000)
+        let asked = ChallengeRecorder()
+        let clock = SiteClock(deviceTime: { deviceTime }, fetch: { url in
+            await asked.record(url)
+            return nil
+        })
+        for _ in 0 ..< 2 {
+            let time = await clock.now(at: Self.enforce.challengeUrl)
+            XCTAssertEqual(time, deviceTime)
+        }
+        let requests = await asked.urls
+        XCTAssertEqual(requests.count, 2)
     }
 
     func test_refresh_withoutAKey_attestsUnderObserveOnly() async throws {

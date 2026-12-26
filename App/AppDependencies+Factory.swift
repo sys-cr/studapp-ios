@@ -60,6 +60,9 @@ extension AppDependencies {
                         using: .studAppHardened,
                         appVersion: AppVersion.current
                     )
+                },
+                clock: SiteClock { url in
+                    await SiteClock.serverTime(at: url, using: .studAppHardened, appVersion: AppVersion.current)
                 }
             )
         #else

@@ -56,23 +56,29 @@ public protocol BrowserAuthSession: Sendable {
     /// The flow above with more fields in the code exchange, asked for once
     /// the browser returned the code: the device of the sign-in and the
     /// app's attestation, whose challenge must not age while the person
-    /// signs in.
+    /// signs in. `discard` gets tokens that arrive after the flow already
+    /// ended, because the person cancelled during the code exchange.
     func authorize(
         configuration: OAuth2Configuration,
         scopes: [String],
-        tokenParameters: @escaping TokenParameters
+        tokenParameters: @escaping TokenParameters,
+        discard: @escaping DiscardTokens
     ) async throws -> OAuth2Tokens
 }
 
 /// The extra fields of a code exchange, produced right before it.
 public typealias TokenParameters = @Sendable () async -> [String: String]
 
+/// Takes tokens nobody waits for any more.
+public typealias DiscardTokens = @Sendable (OAuth2Tokens) -> Void
+
 public extension BrowserAuthSession {
     /// Sessions without extra fields (test doubles) run the plain flow.
     func authorize(
         configuration: OAuth2Configuration,
         scopes: [String],
-        tokenParameters _: @escaping TokenParameters
+        tokenParameters _: @escaping TokenParameters,
+        discard _: @escaping DiscardTokens
     ) async throws -> OAuth2Tokens {
         try await self.authorize(configuration: configuration, scopes: scopes)
     }

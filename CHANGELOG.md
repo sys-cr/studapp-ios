@@ -232,6 +232,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Deine Initialen oben in der Leiste sind in jedem Farbschema gut lesbar.
 - Endet deine Anmeldung ohne dein Zutun, verschwinden auch angeheftete
   Veranstaltungen und die Anordnung der Startseite vom Gerät.
+- Brichst du eine Anmeldung im letzten Moment ab, meldet die App den dabei
+  noch ausgestellten Zugang an der Hochschule wieder ab, wo diese das
+  unterstützt.
 
 ## [1.0.2] – 2026-11-08
 
@@ -606,6 +609,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - Your initials in the top bar are easy to read in every colour scheme.
 - When your sign-in ends without you signing out, pinned courses and the
   arrangement of the home page leave the device as well.
+- If you cancel a sign-in at the last moment, the app also ends the access
+  that was still issued, where the university supports it.
 
 ### [1.0.2] – 2026-11-08
 

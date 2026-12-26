@@ -43,6 +43,41 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
         XCTAssertNil(stored)
     }
 
+    /// The flow itself ends with the cancellation; the exchange already on
+    /// the wire still brings valid tokens.
+    func test_tokensArrivingAfterTheCancelledFlow_areRevoked() async throws {
+        let revoked = self.expectRevocation(of: "refresh-late")
+        let service = try Self.makeService(
+            storage: InMemoryTokenStorage(),
+            browser: LateTokensSession(tokens: Self.tokens("refresh-late"))
+        )
+        let organization = try Self.makeOrganization()
+
+        let result = await Task { try await service.authorize(organization: organization) }.result
+
+        XCTAssertThrowsError(try result.get())
+        await self.fulfillment(of: [revoked], timeout: 5)
+    }
+
+    func test_flowEndedByCancellation_handsLateTokensToDiscard() async throws {
+        let late = Self.tokens("refresh-late")
+        let discarded = self.expectation(description: "tokens discarded")
+        let box = ContinuationBox { tokens in
+            XCTAssertEqual(tokens, late)
+            discarded.fulfill()
+        }
+        let result = await Task {
+            try await withCheckedThrowingContinuation { continuation in
+                box.attach(continuation)
+                box.resume(throwing: AuthError.userCancelled)
+                box.resume(returning: late)
+            }
+        }.result
+
+        XCTAssertThrowsError(try result.get())
+        await self.fulfillment(of: [discarded], timeout: 5)
+    }
+
     func test_signInThatCannotBeStored_isRevoked() async throws {
         let revoked = self.expectRevocation(of: "refresh-new")
         let browser = GatedBrowserSession(tokens: Self.tokens("refresh-new"))
@@ -224,6 +259,25 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
 }
 
 // MARK: - Test doubles
+
+/// A flow cancelled while its code exchange was on the wire.
+private struct LateTokensSession: BrowserAuthSession {
+    let tokens: OAuth2Tokens
+
+    func authorize(configuration _: OAuth2Configuration, scopes _: [String]) async throws -> OAuth2Tokens {
+        throw AuthError.userCancelled
+    }
+
+    func authorize(
+        configuration _: OAuth2Configuration,
+        scopes _: [String],
+        tokenParameters _: @escaping TokenParameters,
+        discard: @escaping DiscardTokens
+    ) async throws -> OAuth2Tokens {
+        discard(self.tokens)
+        throw AuthError.userCancelled
+    }
+}
 
 /// A browser flow that ends when the test says so and ignores cancellation,
 /// like a code exchange that is already on the wire.

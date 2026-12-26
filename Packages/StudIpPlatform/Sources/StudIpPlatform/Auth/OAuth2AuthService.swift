@@ -121,34 +121,40 @@ public actor OAuth2AuthService: AuthService {
         // Scopes come from the domain model (Organization), not from the
         // OAuth2Configuration – the configuration only encapsulates the static
         // endpoints + ClientId + RedirectURI.
-        let tokens: OAuth2Tokens
         let sent = SentAttestation()
-        if let device {
-            let attestor = self.attestor
-            let orgId = organization.id
-            let attestation = organization.attestation
-            tokens = try await browserSession.authorize(
-                configuration: config,
-                scopes: organization.oauth2Scopes,
-                tokenParameters: {
-                    let fields = await attestor.attestationFields(orgId: orgId, attestation: attestation)
-                    sent.set(fields)
-                    var parameters = [
-                        "device_id": device.deviceId,
-                        "device_name": device.name,
-                        "platform": DeviceIdentity.platform
-                    ]
-                    for (name, value) in fields.pairs {
-                        parameters[name] = value
-                    }
-                    return parameters
-                }
-            )
-        } else {
-            tokens = try await browserSession.authorize(configuration: config, scopes: organization.oauth2Scopes)
-        }
+        let tokens = try await browserSession.authorize(
+            configuration: config,
+            scopes: organization.oauth2Scopes,
+            tokenParameters: self.tokenParameters(device: device, organization: organization, sent: sent),
+            discard: { tokens in
+                Task { await self.revokeInBackground(tokens.refreshToken, config: config) }
+            }
+        )
         try await self.keepSignIn(tokens, proof: sent.value, for: organization)
         return tokens
+    }
+
+    /// The fields a code exchange carries for `device`; none without one.
+    private func tokenParameters(
+        device: DeviceIdentity?,
+        organization: Organization,
+        sent: SentAttestation
+    ) -> TokenParameters {
+        guard let device else { return { [:] } }
+        let attestor = self.attestor
+        return {
+            let fields = await attestor.attestationFields(orgId: organization.id, attestation: organization.attestation)
+            sent.set(fields)
+            var parameters = [
+                "device_id": device.deviceId,
+                "device_name": device.name,
+                "platform": DeviceIdentity.platform
+            ]
+            for (name, value) in fields.pairs {
+                parameters[name] = value
+            }
+            return parameters
+        }
     }
 
     /// Redeems a pairing code at the organisation's token endpoint and

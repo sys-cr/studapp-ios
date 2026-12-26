@@ -16406,6 +16406,78 @@
         }
       }
     },
+    "feat.settings.about.license.doc.apache" : {
+      "comment" : "Title of a bundled license text",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apache-Lizenz 2.0 (AppAuth, mhchem)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apache License 2.0 (AppAuth, mhchem)"
+          }
+        }
+      }
+    },
+    "feat.settings.about.license.doc.katex" : {
+      "comment" : "Title of a bundled license text",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIT-Lizenz (KaTeX)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIT License (KaTeX)"
+          }
+        }
+      }
+    },
+    "feat.settings.about.license.doc.katex_fonts" : {
+      "comment" : "Title of a bundled license text",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SIL Open Font License (KaTeX-Schriften)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SIL Open Font License (KaTeX fonts)"
+          }
+        }
+      }
+    },
+    "feat.settings.about.license.doc.lato" : {
+      "comment" : "Title of a bundled license text",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SIL Open Font License (Lato)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SIL Open Font License (Lato)"
+          }
+        }
+      }
+    },
     "feat.settings.about.license.doc.gpl" : {
       "comment" : "Title of the full GPL-3.0 text",
       "extractionState" : "manual",

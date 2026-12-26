@@ -56,8 +56,25 @@ final class ProjectAttributionTests: XCTestCase {
     func test_constant_listsTheLicenseTextsAndTheThirdPartyNotices() {
         XCTAssertEqual(
             self.attribution.documents.map(\.fileName),
-            ["GPL-3.0-or-later.txt", "SUPPLEMENTAL-TERMS.txt", "LICENSE.STORE-EXCEPTION.md", "THIRD-PARTY-NOTICES"]
+            [
+                "GPL-3.0-or-later.txt", "SUPPLEMENTAL-TERMS.txt", "LICENSE.STORE-EXCEPTION.md", "THIRD-PARTY-NOTICES",
+                "legal/Apache-2.0.txt", "legal/KaTeX-LICENSE.txt", "legal/KaTeX-fonts-OFL.txt", "legal/Lato-OFL.txt"
+            ]
         )
+    }
+
+    /// A text added to `legal/` ships with the app; it needs a row as well,
+    /// and the notices have to name it.
+    func test_everyTextOfTheLegalFolder_isShownAndNamedInTheNotices() throws {
+        let folder = try XCTUnwrap(Bundle.main.url(forResource: "legal", withExtension: nil), "legal/ not bundled")
+        let bundled = try FileManager.default.contentsOfDirectory(atPath: folder.path).map { "legal/\($0)" }
+        XCTAssertFalse(bundled.isEmpty)
+        XCTAssertEqual(Set(bundled), Set(LicenseDocument.components.map(\.fileName)))
+
+        let notices = try XCTUnwrap(LicenseDocument.thirdPartyNotices.text())
+        for path in bundled {
+            XCTAssertTrue(notices.contains(path), path)
+        }
     }
 
     func test_thirdPartyNotices_areBundledWithTheirLayout() throws {

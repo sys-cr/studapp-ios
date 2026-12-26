@@ -32,8 +32,8 @@ struct ProjectAttribution: Equatable {
     /// Support of the app itself. Reports about barriers in the app go
     /// here, not to the institution: the app is what they are about.
     let supportEmail: String
-    /// License texts bundled with the app, in display order; the third-party
-    /// notices come last.
+    /// License texts bundled with the app, in display order: the app's own,
+    /// the third-party notices, then the texts those refer to.
     let documents: [LicenseDocument]
 
     static let current = ProjectAttribution(
@@ -42,7 +42,7 @@ struct ProjectAttribution: Equatable {
         website: .assert("https://studapp2.de"),
         licenseIdentifier: "GPL-3.0-or-later",
         supportEmail: "support@studapp2.de",
-        documents: [.gpl, .supplementalTerms, .storeException, .thirdPartyNotices]
+        documents: [.gpl, .supplementalTerms, .storeException, .thirdPartyNotices] + LicenseDocument.components
     )
 
     /// Website as shown in the row: host only, without scheme.
@@ -77,7 +77,8 @@ struct ProjectAttribution: Equatable {
 /// by the app target's Resources phase, so it never drifts from the file
 /// the repository is licensed under).
 struct LicenseDocument: Identifiable, Equatable {
-    /// Resource name in the app bundle, identical to the repo-root file.
+    /// Path in the app bundle, identical to the one below the repo root for
+    /// the files of `legal/`, else the name of the file.
     let fileName: String
     /// `Localizable.xcstrings` key of the row title.
     let titleKey: String
@@ -107,6 +108,16 @@ struct LicenseDocument: Identifiable, Equatable {
         titleKey: "feat.settings.about.license.doc.third_party",
         reflows: false
     )
+    /// The texts in `legal/`. The app target copies the whole folder.
+    static let components = [
+        LicenseDocument(fileName: "legal/Apache-2.0.txt", titleKey: "feat.settings.about.license.doc.apache"),
+        LicenseDocument(fileName: "legal/KaTeX-LICENSE.txt", titleKey: "feat.settings.about.license.doc.katex"),
+        LicenseDocument(
+            fileName: "legal/KaTeX-fonts-OFL.txt",
+            titleKey: "feat.settings.about.license.doc.katex_fonts"
+        ),
+        LicenseDocument(fileName: "legal/Lato-OFL.txt", titleKey: "feat.settings.about.license.doc.lato")
+    ]
 
     /// The bundled text, reflowed for the screen where ``reflows`` is set,
     /// or `nil` if the resource is missing.

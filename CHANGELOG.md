@@ -267,6 +267,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Eine exportierte Kalenderdatei bleibt lesbar, auch wenn ein Termin in
   Stud.IP vor seinem Beginn endet.
 - Nach dem Abmelden weckt iOS die App nicht mehr im Hintergrund.
+- Unter Einstellungen, Über, Lizenz stehen jetzt auch die Lizenztexte der
+  eingebundenen Komponenten.
 
 ## [1.0.2] – 2026-11-08
 
@@ -673,6 +675,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - An exported calendar file stays readable even when a date in Stud.IP ends
   before it starts.
 - After signing out, iOS no longer wakes the app in the background.
+- Settings, About, License now also shows the license texts of the bundled
+  components.
 
 ### [1.0.2] – 2026-11-08
 

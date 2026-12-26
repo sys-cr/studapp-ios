@@ -41,8 +41,9 @@ struct CatalogueCourseDetailView: View {
     /// moment to ask whether it worked – before the background refresh
     /// gets to it a day later.
     @Environment(\.scenePhase) private var scenePhase
-    /// Whether the app went to the background while this page was open,
-    /// which is what the trip to the browser does.
+    /// Whether the app was left while this page was open, which is what the
+    /// trip to the browser does. With the browser beside the app the scene
+    /// may only turn inactive, so any phase but active counts.
     @State private var hasLeftApp = false
     /// `studAppMainNavBar` on the parent (`CoursesRootView`) hides
     /// the system NavigationBar, so the system back chevron never
@@ -71,6 +72,12 @@ struct CatalogueCourseDetailView: View {
                 )
             case let .loaded(snapshot):
                 self.loadedContent(snapshot: snapshot)
+            case .notFound:
+                StudAppEmptyState(
+                    systemImage: "questionmark.folder",
+                    title: "feat.courses.detail.notfound.title",
+                    description: "feat.courses.catalogue.detail.notfound.description"
+                )
             case let .error(messageKey):
                 StudAppErrorState(
                     title: "feat.courses.catalogue.detail.error.title",
@@ -89,7 +96,7 @@ struct CatalogueCourseDetailView: View {
         }
         .task(id: self.scenePhase) {
             guard self.scenePhase == .active else {
-                if self.scenePhase == .background { self.hasLeftApp = true }
+                self.hasLeftApp = true
                 return
             }
             await self.viewModel.refreshMembership(
@@ -245,6 +252,9 @@ final class CatalogueCourseDetailViewModel {
     enum State: Equatable {
         case loading
         case loaded(CatalogueCourseSnapshot)
+        /// The course is gone or closed to the person: asking again would
+        /// not change the answer.
+        case notFound
         case error(messageKey: String)
     }
 
@@ -297,6 +307,9 @@ final class CatalogueCourseDetailViewModel {
                 return
             }
             courseResource = resource
+        } catch let error as JsonApiError where error.status == 404 || error.status == 403 {
+            self.state = .notFound
+            return
         } catch {
             Self.logger
                 .error(

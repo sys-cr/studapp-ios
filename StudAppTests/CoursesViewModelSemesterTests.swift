@@ -86,6 +86,27 @@ final class CoursesViewModelSemesterTests: XCTestCase {
         XCTAssertEqual(remembered, [])
     }
 
+    /// The colours are asked for again a day after the last time, also while
+    /// the app keeps running.
+    func test_colourSync_runsAgainOnceItsEntryExpired() async throws {
+        CannedServer.respond(Self.server)
+        let viewModel = self.makeViewModel()
+        await viewModel.loadCourses()
+        let key = try XCTUnwrap(
+            UserDefaults.standard.dictionaryRepresentation().keys.first { $0.hasPrefix("colorSync.") }
+        )
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        try UserDefaults.standard.set(
+            JSONEncoder().encode(["course-s1": Date(timeIntervalSinceNow: -25 * 60 * 60)]), forKey: key
+        )
+
+        await viewModel.loadCourses()
+
+        let data = try XCTUnwrap(UserDefaults.standard.data(forKey: key))
+        let probed = try JSONDecoder().decode([String: Date].self, from: data)
+        XCTAssertGreaterThan(try XCTUnwrap(probed["course-s1"]), Date(timeIntervalSinceNow: -60))
+    }
+
     // MARK: - Fixtures
 
     private nonisolated static func server(_ request: URLRequest) -> CannedServer.Reply {

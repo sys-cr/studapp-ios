@@ -278,6 +278,11 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Die iPhone-Suche findet Veranstaltungen, Ankündigungen und Dateien schon nach
   dem ersten Besuch der App, nicht erst nach ihrem nächsten Start. Öffnest du
   einen Verbindungslink, während die App startet, geht er nicht mehr verloren.
+- Veranstaltungsseite: Ziehst du nach unten, fragt die App die Veranstaltung neu
+  ab, auch nach einem Fehler. Kommst du von einer Unterseite zurück, bleibt der
+  Inhalt stehen. Die Liste der Teilnehmenden lässt sich nach einem Fehler neu
+  laden. Gibt es eine Veranstaltung aus dem Verzeichnis nicht mehr, sagt die App
+  das, statt die Internetverbindung zu nennen.
 
 ## [1.0.2] – 2026-11-08
 
@@ -695,6 +700,11 @@ project follows [Semantic Versioning](https://semver.org/).
 - The iPhone search finds courses, announcements and files after your first
   visit to the app, not only after its next start. A connect link opened while
   the app starts is no longer lost.
+- Course page: pulling down asks for the course again, also after an error. The
+  content stays in place when you return from a page below. The list of
+  participants can be loaded again after an error. If a course from the
+  catalogue no longer exists, the app says so instead of blaming the internet
+  connection.
 
 ### [1.0.2] – 2026-11-08
 

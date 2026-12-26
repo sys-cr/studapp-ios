@@ -71,6 +71,9 @@ struct CourseDetailView: View {
     /// every change in the sheet.
     @State private var layout: CourseCardLayout = .appDefault
 
+    /// Whether this visit to the course has been counted.
+    @State private var wasViewed = false
+
     /// Whether the sheet for arranging the cards is up.
     @State private var isArrangingCards = false
 
@@ -109,13 +112,14 @@ struct CourseDetailView: View {
                 )
             }
         }
-        // Pull-to-refresh reloads the page data without the full-screen
-        // loading state.
+        // Pull-to-refresh keeps a loaded course on screen.
         .refreshable {
             await self.viewModel.refresh()
         }
         .task {
-            self.onViewed?()
+            // Runs again on every return from a page opened here.
+            if self.wasViewed == false { self.onViewed?() }
+            self.wasViewed = true
             self.refreshLayout()
             await self.viewModel.load()
             self.refreshPinnedState()

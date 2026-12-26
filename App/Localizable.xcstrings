@@ -6126,6 +6126,24 @@
         }
       }
     },
+    "feat.courses.catalogue.detail.notfound.description" : {
+      "comment" : "Catalogue course page: the server says the course does not exist or is closed to the person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Veranstaltung gibt es nicht mehr, oder du darfst sie nicht sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This course no longer exists, or you are not allowed to see it."
+          }
+        }
+      }
+    },
     "feat.courses.catalogue.detail.open_in_studip" : {
       "comment" : "Button on the catalogue detail. Leads to the Stud.IP detail page, which offers direct enrollment, registration procedure, waitlist place or password entry depending on the course type; safe landing place.",
       "extractionState" : "manual",

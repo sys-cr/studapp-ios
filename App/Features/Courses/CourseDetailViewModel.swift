@@ -184,14 +184,41 @@ final class CourseDetailViewModel {
         activeLoadTask = nil
     }
 
-    /// Reloads the widget data (announcements, events, teaching
-    /// staff) **without** the full-screen loading state – keeps the current
-    /// content visible. Drives pull-to-refresh and the auto-refresh after a
-    /// lecturer posts an announcement so it appears immediately.
+    /// Asks the server for the course and the widget data again, with the
+    /// current content on screen. Drives pull-to-refresh and the auto-refresh
+    /// after a lecturer posts an announcement so it appears immediately. A
+    /// page that shows no course yet loads from the start.
     func refresh() async {
+        guard case let .loaded(course, semester) = self.viewState else { return await self.load() }
         guard let sessionRepository,
               let session = try? await sessionRepository.loadCurrentSession() else { return }
-        await self.loadWidgets(orgId: session.orgId)
+        async let widgets: Void = self.loadWidgets(orgId: session.orgId)
+        await self.refreshCourse(course, semester: semester, orgId: session.orgId)
+        await widgets
+    }
+
+    /// Best effort: a failed request keeps the course on screen.
+    private func refreshCourse(_ shown: Course, semester: Semester?, orgId: String) async {
+        guard let factory, let courseRepository else { return }
+        do {
+            let course = try await self.fetchCourseFromApi(
+                orgId: orgId,
+                factory: factory,
+                courseRepository: courseRepository,
+                epoch: SessionEpoch.shared.current,
+                keeping: shown
+            )
+            self.viewState = .loaded(course, semester)
+        } catch {
+            Self.logger.debug("course refresh skipped: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// The page loads again on every return from a page it opened; the
+    /// course stays on screen meanwhile.
+    private var showsCourse: Bool {
+        if case .loaded = self.viewState { return true }
+        return false
     }
 
     private func performLoad() async {
@@ -204,7 +231,7 @@ final class CourseDetailViewModel {
             return
         }
 
-        self.viewState = .loading
+        if self.showsCourse == false { self.viewState = .loading }
 
         let epoch = SessionEpoch.shared.current
         guard let orgId = await self.openSession(sessionRepository) else { return }
@@ -550,11 +577,14 @@ final class CourseDetailViewModel {
 
     // MARK: - Server fetches
 
+    /// The resource names neither the colour nor the semester the course is
+    /// listed under; both come from `shown`, the course stored so far.
     private func fetchCourseFromApi(
         orgId: String,
         factory: JsonApiClientFactory,
         courseRepository: any CourseRepository,
-        epoch: SessionEpoch.Token
+        epoch: SessionEpoch.Token,
+        keeping shown: Course? = nil
     ) async throws -> Course {
         let client = try await factory.make(forOrgId: orgId)
         let document = try await client.fetch(
@@ -563,7 +593,9 @@ final class CourseDetailViewModel {
             includes: ["sem-class"]
         )
         let resource = try Self.singleResource(from: document)
-        let course = Course.from(resource: resource, orgId: orgId)
+        let course = Course.from(
+            resource: resource, orgId: orgId, semesterId: shown?.semesterId, colorGroup: shown?.colorGroup
+        )
         try SessionEpoch.shared.check(epoch)
         try await courseRepository.upsert(course)
         return course

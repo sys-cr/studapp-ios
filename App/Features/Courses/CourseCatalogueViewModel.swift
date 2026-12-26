@@ -453,7 +453,7 @@ final class CourseCatalogueViewModel {
 
         let resources: [StudyAreaResource]
         do {
-            resources = try await client.collectPages(StudyAreaResource.self, at: path)
+            resources = try await client.collectPages(StudyAreaResource.self, at: path, allowsPartial: true)
         } catch {
             BootTimeline.shared.event(
                 BootPhase.featCatalogueBrowse,

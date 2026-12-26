@@ -104,8 +104,8 @@ public actor JsonApiUserSearchRepository: UserSearchRepository {
             }
             // A cancelled consumer sees the stream end without an error.
             try Task.checkCancellation()
-        } catch is CancellationError {
-            throw CancellationError()
+        } catch JsonApiError.incompletePaging {
+            // A search shows what it found.
         }
         // No PII in logs – we only log the hit count.
         self.logger.debug("user-search hits=\(collected.count, privacy: .public)")

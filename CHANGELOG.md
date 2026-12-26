@@ -151,8 +151,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   auch beim Server ab, ebenso eine abgebrochene oder ersetzte Anmeldung,
   auch wenn du die App mittendrin beendet oder dich gleich danach bei einer
   anderen Hochschule angemeldet hast.
-- Ein abgebrochener Abgleich gilt nicht mehr als vollständig und entfernt
-  nichts aus dem Zwischenspeicher.
+- Ein abgebrochener oder unvollständiger Abgleich gilt nicht mehr als
+  vollständig und entfernt nichts aus dem Zwischenspeicher.
 - Wechselst du das Semester, zeigen Veranstaltungen und Vorlesungsverzeichnis
   nicht mehr kurz die Einträge des vorigen Semesters. Die Ergebnisse einer
   früheren Suche ersetzen nicht mehr die der neuen.
@@ -481,8 +481,8 @@ project follows [Semantic Versioning](https://semver.org/).
   device out at the server, and so does a cancelled or replaced sign-in,
   even if you quit the app half-way or signed in to another university right
   after it.
-- A cancelled sync no longer counts as complete and removes nothing from the
-  cache.
+- A cancelled or incomplete sync no longer counts as complete and removes
+  nothing from the cache.
 - When you switch the semester, courses and the course catalogue no longer
   briefly show the entries of the previous one. The results of an earlier
   search no longer replace those of the new one.

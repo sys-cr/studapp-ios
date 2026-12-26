@@ -39,22 +39,23 @@ public extension JsonApiClient {
         guard endSeconds >= startSeconds else { return [] }
         do {
             let userId = try await self.currentUserId()
-            var pages = PaginationGuard()
             var pagesRead = 0
-            var nextURL: URL? = try Self.buildURL(
+            let firstURL = try Self.buildURL(
                 base: self.baseURL,
                 path: "users/\(userId)/activitystream",
                 filters: ["start": String(startSeconds), "end": String(endSeconds)],
                 includes: [],
                 pageSize: Self.activityStreamPageSize
             )
+            var pages = PaginationGuard(first: firstURL)
+            var nextURL: URL? = firstURL
             var result: [Activity] = []
-            while let url = nextURL, pagesRead < Self.activityStreamMaxPages, pages.admit(url) {
+            while let url = nextURL, pagesRead < Self.activityStreamMaxPages {
                 try Task.checkCancellation()
                 let page = try await Self.decodeActivityStream(from: self.getRaw(url), excludingActor: userId)
                 result.append(contentsOf: page.activities)
                 pagesRead += 1
-                nextURL = page.next.flatMap { self.resolvePaginationLink($0) }
+                nextURL = try? self.nextPage(page.next, admittedBy: &pages)
             }
             return result
         } catch {

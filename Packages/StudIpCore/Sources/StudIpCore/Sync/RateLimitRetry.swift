@@ -86,10 +86,12 @@ public extension JsonApiClient {
     /// after that is never requested.
     ///
     /// Without a `limit` the result is always the whole collection: a
-    /// cancelled task throws `CancellationError`, so callers may replace or
-    /// prune cached rows with it. With a `limit` a cancelled task returns
-    /// what arrived so far, which may be nothing; such a result is for
-    /// display only and must never be used to prune.
+    /// cancelled task throws `CancellationError` and a chain of pages that
+    /// ends too soon ``JsonApiError/incompletePaging``, so callers may replace
+    /// or prune cached rows with it. With a `limit` both return what arrived
+    /// so far, which may be nothing; such a result is for display only and
+    /// must never be used to prune. `allowsPartial` does the same for the
+    /// chain without a `limit`.
     func collectPages<R: JsonApiResource>(
         _ resource: R.Type,
         at path: String,
@@ -97,14 +99,19 @@ public extension JsonApiClient {
         includes: [String] = [],
         pageSize: Int = 30,
         limit: Int? = nil,
+        allowsPartial: Bool = false,
         retry: RateLimitRetry = .standard
     ) async throws -> [R] {
         try await retry.run {
             var items: [R] = []
             guard let limit else {
                 let pages = self.paginate(resource, at: path, filters: filters, includes: includes, pageSize: pageSize)
-                for try await item in pages {
-                    items.append(item)
+                do {
+                    for try await item in pages {
+                        items.append(item)
+                    }
+                } catch JsonApiError.incompletePaging where allowsPartial {
+                    // What arrived is shown.
                 }
                 // A cancelled consumer sees the stream end without an error,
                 // so the items may stop in the middle of the collection.
@@ -123,6 +130,8 @@ public extension JsonApiClient {
             } catch is CancellationError where Task.isCancelled {
                 // The searches cancel a running query on every keystroke and
                 // drop its result; an error would surface as a failed search.
+            } catch JsonApiError.incompletePaging {
+                // What arrived is shown.
             }
             return items
         }

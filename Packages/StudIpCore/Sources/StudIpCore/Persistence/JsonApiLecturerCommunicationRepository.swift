@@ -292,7 +292,8 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
                 at: "courses/\(courseId)/memberships",
                 filters: [:],
                 includes: ["user"],
-                pageSize: Self.membershipPageSize
+                pageSize: Self.membershipPageSize,
+                allowsPartial: true
             )
             let nameByUserId = Self.userNameIndex(from: included)
             let emailByUserId = Self.userEmailIndex(from: included)

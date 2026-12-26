@@ -9,12 +9,11 @@
 #                      the section-7 terms (SUPPLEMENTAL-TERMS.txt)
 #      dco             every commit of a pull request is signed off
 #                      (Developer Certificate of Origin 1.1)
-#   2. lint-spm        SwiftFormat + SwiftLint on SPM code (no Xcode needed)
+#   2. lint-spm        SwiftFormat + SwiftLint on SPM code and the structural guards
 #   3. test-linux      `swift test` for the Linux-capable base package
 #   4. test-macos      `swift test` for all 3 SPM packages, the iOS-only
 #                      package tests and the app tests via `xcodebuild test`,
-#                      then the accessibility audit
-#                      for the app target
+#                      then the accessibility audit and the iPad shell
 #
 # The layout is three SPM packages under Packages/ – StudIpCore
 # (platform-neutral, Linux-capable), StudIpPlatform and StudIpUI (iOS,
@@ -160,9 +159,10 @@ jobs:
       - name: SwiftLint (errors block, guidelines do not)
         run: swiftlint
 
-      # SwiftLint has no rule for the depth of control structures.
-      - name: Nesting and reading effort per function
-        run: ./scripts/check-nesting.py
+      # What no linter knows: nesting, signing team, web view navigation,
+      # personal data in the log, string catalogues, toolchain pins.
+      - name: Structural guards
+        run: ./scripts/check.sh --guards
 
   # ----------------------------------------------------------------------
   # 3) SPM tests on Linux – the platform-neutral base package only.
@@ -223,49 +223,55 @@ jobs:
       # The snapshot references are recorded on an iPhone 16 Pro. An image
       # may ship only newer models; the device type is still part of Xcode,
       # so the simulator is created when it is missing.
-      - name: Ensure an iPhone 16 Pro simulator
+      - name: Ensure an iPhone 16 Pro and an iPad simulator
         run: |
           set -euo pipefail
-          if ! xcrun simctl list devices available | grep -q "iPhone 16 Pro ("; then
-            # Newest runtime that supports the model; an image may also carry
-            # device-specific runtimes that refuse it.
-            runtime="$(xcrun simctl list runtimes -j | jq -r '
-              [.runtimes[] | select(.isAvailable and any(.supportedDeviceTypes[]?;
-                .identifier == "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro"))]
-              | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')"
-            xcrun simctl create "iPhone 16 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$runtime"
-          fi
-          xcrun simctl list devices available | grep "iPhone 16 Pro ("
+          ensure() {
+            local name="$1" type="com.apple.CoreSimulator.SimDeviceType.$2" runtime
+            if ! xcrun simctl list devices available | grep -qF "$name ("; then
+              # Newest runtime that supports the model; an image may also carry
+              # device-specific runtimes that refuse it.
+              runtime="$(xcrun simctl list runtimes -j | jq -r --arg type "$type" '
+                [.runtimes[] | select(.isAvailable and any(.supportedDeviceTypes[]?;
+                  .identifier == $type))]
+                | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')"
+              xcrun simctl create "$name" "$type" "$runtime"
+            fi
+            xcrun simctl list devices available | grep -F "$name ("
+          }
+          ensure "iPhone 16 Pro" iPhone-16-Pro
+          ensure "iPad Air 11-inch (M4)" iPad-Air-11-inch-M4
 
       - name: Show Xcode + Swift Version
         run: |
           xcodebuild -version
           swift --version
 
-      - name: swift test – SPM packages (3)
-        run: |
-          set -e
-          for pkg in StudIpCore StudIpPlatform StudIpUI; do
-            echo "=== ${pkg} ==="
-            (cd "Packages/${pkg}" && swift test)
-          done
+      # The same run as on a developer's machine: the package tests on macOS
+      # and, for everything behind `#if os(iOS)`, on the simulator, then the
+      # app tests. A skipped test, a run of zero tests and coverage below
+      # scripts/coverage-minimum.txt fail it.
+      # A failing snapshot writes the image it took to SNAPSHOT_ARTIFACTS
+      # (TEST_RUNNER_ passes it into the simulator); the step below uploads
+      # them, so a difference can be looked at instead of guessed.
+      - name: Tests, skipped tests and coverage
+        env:
+          CHECK_LOG_DIR: ${{ runner.temp }}/check-logs
+          TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ runner.temp }}/snapshot-failures
+        run: ./scripts/check.sh --tests
 
-      # `swift test` builds the packages for macOS, where every test
-      # behind `#if os(iOS)` / `#if canImport(UIKit)` compiles away: the
-      # Core Data repositories and the rendered components are exactly
-      # the parts that only exist on the device. Running the same two
-      # packages against a simulator is what puts them in front of CI.
-      - name: xcodebuild test – iOS-only package tests (simulator)
-        run: |
-          set -e
-          for pkg in StudIpPlatform StudIpUI; do
-            echo "=== ${pkg} (simulator) ==="
-            (cd "Packages/${pkg}" && xcodebuild test \
-              -scheme "${pkg}" \
-              -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest')
-          done
+      - name: Upload failed snapshots and logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-failures
+          path: |
+            ${{ runner.temp }}/snapshot-failures
+            ${{ runner.temp }}/check-logs/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
-      # Every step above builds Debug. Code referring to a Debug-only type
+      # The tests build Debug. Code referring to a Debug-only type
       # compiles there and breaks only the archive, so the shipping
       # configuration is compiled on its own, unsigned.
       - name: xcodebuild build – Release configuration
@@ -286,28 +292,6 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             OTHER_DOCC_FLAGS='--warnings-as-errors'
 
-      # A failing snapshot writes the image it took to SNAPSHOT_ARTIFACTS
-      # (TEST_RUNNER_ passes it into the simulator); the step below uploads
-      # them, so a difference can be looked at instead of guessed.
-      - name: xcodebuild test – app target
-        env:
-          TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ runner.temp }}/snapshot-failures
-        run: |
-          xcodebuild test \
-            -project Stud.App.xcodeproj \
-            -scheme StudApp-Dev \
-            -testPlan UnitAndSnapshot \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'
-
-      - name: Upload failed snapshots
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: snapshot-failures
-          path: ${{ runner.temp }}/snapshot-failures
-          if-no-files-found: ignore
-          retention-days: 7
-
       - name: xcodebuild test – accessibility audit
         run: |
           xcodebuild test \
@@ -315,3 +299,13 @@ jobs:
             -scheme StudApp-Dev \
             -testPlan AccessibilityAudit \
             -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'
+
+      # The iPad shell tests skip themselves on the iPhone.
+      - name: xcodebuild test – iPad shell
+        run: |
+          xcodebuild test \
+            -project Stud.App.xcodeproj \
+            -scheme StudApp-Dev \
+            -testPlan AccessibilityAudit \
+            -only-testing:StudAppAccessibilityUITests/StudAppIPadShellTests \
+            -destination 'platform=iOS Simulator,name=iPad Air 11-inch (M4),OS=latest'

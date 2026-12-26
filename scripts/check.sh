@@ -13,6 +13,7 @@
 #
 #   ./scripts/check.sh            full run
 #   ./scripts/check.sh --guards   structural guards only (seconds)
+#   ./scripts/check.sh --tests    tests only (CI lints in a job of its own)
 #
 #   DESTINATION='platform=iOS Simulator,id=<udid>' to pick a simulator. It has to
 #   run an iOS version the snapshot references fit (SnapshotMatrix.swift).
@@ -25,7 +26,8 @@ cd "$(dirname "$0")/.."
 failed=()
 fail() { failed+=("$1"); printf '\n✗ %s\n' "$1"; }
 ok() { printf '✓ %s\n' "$1"; }
-LOG_DIR="$(mktemp -d)"
+LOG_DIR="${CHECK_LOG_DIR:-$(mktemp -d)}"
+mkdir -p "$LOG_DIR"
 
 # ── Guard 1: toolchain drift ─────────────────────────────────────────────────
 # CI always builds with the newest stable Xcode on the runner
@@ -234,7 +236,7 @@ check_log() {
     fi
 }
 
-run_tests() {
+run_lint() {
     # Same bar as CI: errors fail, warnings are reported. As a gate,
     # --strict would stay red for reasons unrelated to the change and teach
     # everyone to ignore it.
@@ -243,7 +245,9 @@ run_tests() {
     else
         fail "lint (swiftlint / swiftformat --lint)"
     fi
+}
 
+run_tests() {
     local pkg log coverage="$LOG_DIR/coverage.txt"
     : >"$coverage"
     for pkg in StudIpCore StudIpPlatform StudIpUI; do
@@ -269,7 +273,8 @@ run_tests() {
     # test plan does not include the package test targets.
     # Known skips: the keychain tests need an entitlement an unhosted package
     # test bundle cannot have. `KeychainInstallResetTests` covers the first
-    # launch on the same keychain items and skips for the same reason.
+    # launch on the same keychain items and skips for the same reason, as
+    # does the keychain test of `DeviceIdStoreTests`, which runs on macOS.
     local counts
     for pkg in StudIpPlatform StudIpUI; do
         log="$LOG_DIR/$pkg-simulator.log"
@@ -283,7 +288,7 @@ run_tests() {
         counts="$(grep -E 'Executed [0-9]+ tests?' "$log" | tail -1 | sed -E 's/^[[:space:]]*//')"
         printf '    %s: %s\n' "$pkg" "${counts:-no test summary}"
         [ -n "$counts" ] || fail "xcodebuild test $pkg: no test summary (did the tests run?)"
-        check_log "xcodebuild $pkg" "$log" 'KeychainTokenStorageTests|KeychainInstallResetTests'
+        check_log "xcodebuild $pkg" "$log" 'KeychainTokenStorageTests|KeychainInstallResetTests|DeviceIdStoreTests test_keychain'
     done
 
     log="$LOG_DIR/xcode.log"
@@ -306,8 +311,12 @@ run_tests() {
     fi
 }
 
-run_guards
-[ "${1:-}" != "--guards" ] && run_tests
+case "${1:-}" in
+    --guards) run_guards ;;
+    --tests) run_tests ;;
+    '') run_guards; run_lint; run_tests ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+esac
 
 echo
 echo "Logs: $LOG_DIR"

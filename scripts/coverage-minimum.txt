@@ -7,14 +7,14 @@
 # Raise a number when a run beats it by a point or more; never lower it
 # to make a change pass.
 #
-# Measured 2026-09-26 (Xcode 27, iPhone simulator). The UnitAndSnapshot
+# Measured 2026-12-26 (Xcode 27.3, iPhone simulator). The UnitAndSnapshot
 # plan currently runs only StudAppTests on the simulator – the package test
 # targets it lists are not built – so only xcode.StudApp is ratcheted; the
 # packages come from swift test. Whether a package shows up as a target of
 # its own in the xcresult depends on how Xcode links it for the run (StudIpUI
 # was there in one run and folded into the app in the next), so a
 # xcode.<Package> key would make the gate flaky.
-spm.StudIpCore 82.9
-spm.StudIpPlatform 15.1
+spm.StudIpCore 89.9
+spm.StudIpPlatform 21.1
 spm.StudIpUI 3.4
-xcode.StudApp 21.5
+xcode.StudApp 38.3

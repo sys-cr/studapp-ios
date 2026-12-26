@@ -174,6 +174,7 @@ Ein Matomo-Ziel in der Discovery eines Standorts liest die App nicht aus.
 |---|---|
 | `./scripts/check.sh` | alle Prüfungen auf einmal |
 | `./scripts/check.sh --guards` | nur die strukturellen Wächter (Sekunden) |
+| `./scripts/check.sh --tests` | nur die Tests |
 | `swift test` im Ordner eines Pakets | Tests dieses SPM-Pakets |
 | ⌘U in Xcode, Schema `StudApp-Dev` | App-Tests, Testplan `UnitAndSnapshot` |
 | `swiftlint`, `swiftformat --lint .` | Stil (nur prüfend), dieselbe Schwelle wie CI |
@@ -183,7 +184,8 @@ Referenzbilder der Snapshot-Tests liegen in Git LFS (`git lfs pull`).
 
 `scripts/check.sh` ist das Gate für jede Änderung: Lint, alle Pakettests mit Abdeckung, der Simulator-Testplan,
 strukturelle Wächter (Toolchain-Pins, WebView-Navigation, personenbezogene
-Daten mit `privacy: .public` im Log, jeweils mit Selbsttest), die Pakettests
+Daten mit `privacy: .public` im Log, fehlende Texte in den Katalogen, mit
+Selbsttest), die Pakettests
 von StudIpPlatform und StudIpUI im Simulator (`swift test` unter macOS
 kompiliert jeden `#if os(iOS)`-Test weg).
 
@@ -203,9 +205,9 @@ kompiliert jeden `#if os(iOS)`-Test weg).
 `release/**`: SPDX-Prüfung (jede `.swift`-Datei trägt
 `SPDX-License-Identifier: GPL-3.0-or-later`, jeder SPDX-Kopf verweist auf
 `SUPPLEMENTAL-TERMS.txt`), DCO-Prüfung (jeder Commit mit
-Sign-off), Lint, Linux-Tests von `StudIpCore` sowie unter macOS alle
-Pakettests, der Release-Build, die App-Tests mit Snapshots und der
-Barrierefreiheits-Audit.
+Sign-off), Lint mit den strukturellen Wächtern, Linux-Tests von `StudIpCore`
+sowie unter macOS `./scripts/check.sh --tests`, der Release-Build, der
+DocC-Build, der Barrierefreiheits-Audit und die iPad-Tests.
 
 ---
 
@@ -408,6 +410,7 @@ not read a Matomo target from a site's Discovery.
 |---|---|
 | `./scripts/check.sh` | every check at once |
 | `./scripts/check.sh --guards` | structural guards only (seconds) |
+| `./scripts/check.sh --tests` | tests only |
 | `swift test` in a package folder | tests of that SPM package |
 | ⌘U in Xcode, scheme `StudApp-Dev` | app tests, test plan `UnitAndSnapshot` |
 | `swiftlint`, `swiftformat --lint .` | style (read-only), same bar as CI |
@@ -417,7 +420,7 @@ Snapshot reference images are stored with Git LFS (`git lfs pull`).
 
 `scripts/check.sh` is the gate a change has to pass: lint, all package tests with coverage, the simulator test plan,
 structural guards (toolchain pins, web-view navigation, personal data logged
-`privacy: .public`, each with a self-test), the StudIpPlatform and StudIpUI
+`privacy: .public`, missing texts in the catalogues, with a self-test), the StudIpPlatform and StudIpUI
 package tests on the simulator (`swift test` on macOS compiles every
 `#if os(iOS)` test away).
 
@@ -437,8 +440,9 @@ package tests on the simulator (`swift test` on macOS compiles every
 `release/**`: SPDX check (every `.swift` file carries
 `SPDX-License-Identifier: GPL-3.0-or-later`, every SPDX header points to
 `SUPPLEMENTAL-TERMS.txt`), DCO check (every commit signed
-off), lint, Linux tests of `StudIpCore`, and on macOS all package tests, the
-Release build, the app tests with snapshots and the accessibility audit.
+off), lint with the structural guards, Linux tests of `StudIpCore`, and on macOS
+`./scripts/check.sh --tests`, the Release build, the DocC build, the
+accessibility audit and the iPad tests.
 
 ---
 

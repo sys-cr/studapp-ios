@@ -81,12 +81,15 @@ guard_webview_navigation() {
 # `privacy: .public` puts a value into every sysdiagnose in clear text. User
 # and course IDs, JSON:API paths (they carry user, course and message IDs) and
 # `String(describing: error)` (it can carry server `detail` text) must be
-# logged `.private(mask: .hash)`: still correlatable, never readable.
-LOG_PRIVACY_PATTERN='\\\((String\(describing: *err[A-Za-z]*\)|[A-Za-z_.]*([Uu]ser_?[Ii][Dd]|[Pp]ath|[Dd]etail|messageId|msg\.id|message\.id)[A-Za-z_.]*|[A-Za-z_.]*([Cc]ourse\.id|([Cc]ourse|[Ff]older|[Tt]hread|[Nn]ode)Id)), *privacy: *\.public *\)'
+# logged `.private(mask: .hash)`: still correlatable, never readable. So must
+# the organization id, which is the address of the person's university.
+LOG_PRIVACY_PATTERN='\\\((String\(describing: *err[A-Za-z]*\)|[A-Za-z_.]*([Uu]ser_?[Ii][Dd]|[Oo]rg(anization)?Id|[Pp]ath|[Dd]etail|messageId|msg\.id|message\.id)[A-Za-z_.]*|[A-Za-z_.]*([Cc]ourse\.id|([Cc]ourse|[Ff]older|[Tt]hread|[Nn]ode)Id)), *privacy: *\.public *\)'
+# `BootTimeline` writes its `info` in clear text.
+TIMELINE_INFO_PATTERN='info: ".*\\\([^)]*(Id|\.id|[Pp]ath)[ )]'
 
 guard_log_privacy() {
     local hits
-    hits="$(grep -rnE --include='*.swift' --exclude-dir=.build "$LOG_PRIVACY_PATTERN" Packages App Extensions 2>/dev/null || true)"
+    hits="$(grep -rnE --include='*.swift' --exclude-dir=.build -e "$LOG_PRIVACY_PATTERN" -e "$TIMELINE_INFO_PATTERN" Packages App Extensions 2>/dev/null || true)"
     if [ -n "$hits" ]; then
         printf 'personal data logged with privacy: .public – use .private(mask: .hash):\n%s\n' "$hits"
         return 1
@@ -149,7 +152,8 @@ self_test_guards() {
     local bad
     for bad in 'userId=\(userId, privacy: .public)' 'path=\(url.path, privacy: .public)' \
         'error=\(String(describing: error), privacy: .public)' 'id=\(self.currentUserId, privacy: .public)' \
-        'course=\(course.id, privacy: .public)' 'courseId=\(self.courseId, privacy: .public)'; do
+        'course=\(course.id, privacy: .public)' 'courseId=\(self.courseId, privacy: .public)' \
+        'orgId=\(session.orgId, privacy: .public)' '", info: "orgId=\(orgId) skip'; do
         printf 'logger.error("%s")\n' "$bad" >"$tmp/App/Bad.swift"
         if (cd "$tmp" && guard_log_privacy >/dev/null); then
             echo "log privacy guard misses: $bad"

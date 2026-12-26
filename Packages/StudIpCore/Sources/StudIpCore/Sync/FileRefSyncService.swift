@@ -158,7 +158,7 @@ public actor FileRefSyncService {
         } else if self.syncedSemesters.contains(key) {
             BootTimeline.shared.event(
                 BootPhase.syncFileRef,
-                info: "orgId=\(orgId) semesterId=\(semesterId) session-skip"
+                info: "session-skip"
             )
             return await FileRefSyncDiff(isFirstRun: self.isFirstRun(orgId: orgId))
         }
@@ -171,7 +171,7 @@ public actor FileRefSyncService {
         if var existing = self.inFlightSemesterSyncs[key] {
             BootTimeline.shared.event(
                 BootPhase.syncFileRef,
-                info: "orgId=\(orgId) semesterId=\(semesterId) joined-in-flight"
+                info: "joined-in-flight"
             )
             existing.activeWaiters += 1
             self.inFlightSemesterSyncs[key] = existing
@@ -219,8 +219,7 @@ public actor FileRefSyncService {
         epoch: SessionEpoch.Token
     ) async -> SemesterOutcome {
         let timelineToken = BootTimeline.shared.beginInterval(
-            BootPhase.syncFileRef,
-            info: "orgId=\(orgId) semesterId=\(semesterId)"
+            BootPhase.syncFileRef
         )
         defer { BootTimeline.shared.endInterval(timelineToken) }
 

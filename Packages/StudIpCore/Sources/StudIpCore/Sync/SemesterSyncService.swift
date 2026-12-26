@@ -72,7 +72,7 @@ public actor SemesterSyncService {
     /// error.
     @discardableResult
     public func sync(orgId: String) async -> Int {
-        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncSemester, info: "orgId=\(orgId)")
+        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncSemester)
         defer { BootTimeline.shared.endInterval(timelineToken) }
         let epoch = self.sessionEpoch.current
 
@@ -81,7 +81,7 @@ public actor SemesterSyncService {
             client = try await self.clientProvider(orgId)
         } catch {
             Self.logger.error(
-                "Semester sync failed (client): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                "Semester sync failed (client): orgId=\(orgId, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
             )
             return 0
         }
@@ -93,7 +93,7 @@ public actor SemesterSyncService {
             }
         } catch {
             Self.logger.error(
-                "Semester sync failed (paginate): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                "Semester sync failed (paginate): orgId=\(orgId, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
             )
             return 0
         }
@@ -105,13 +105,13 @@ public actor SemesterSyncService {
             try await self.repository.upsertAll(domain)
         } catch {
             Self.logger.error(
-                "Semester sync upsert failed: orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                "Semester sync upsert failed: orgId=\(orgId, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
             )
             return 0
         }
 
         Self.logger.info(
-            "Semester sync done: orgId=\(orgId, privacy: .public) count=\(domain.count, privacy: .public)"
+            "Semester sync done: orgId=\(orgId, privacy: .private(mask: .hash)) count=\(domain.count, privacy: .public)"
         )
         return domain.count
     }

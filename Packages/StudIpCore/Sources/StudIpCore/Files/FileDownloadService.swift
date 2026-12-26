@@ -574,7 +574,7 @@ public actor FileDownloadService {
         }
 
         self.logger.info(
-            "trimCache: org=\(orgId, privacy: .public) trimmed \(totalSize - remaining, privacy: .public) bytes (limit=\(self.maxCacheSize, privacy: .public))"
+            "trimCache: org=\(orgId, privacy: .private(mask: .hash)) trimmed \(totalSize - remaining, privacy: .public) bytes (limit=\(self.maxCacheSize, privacy: .public))"
         )
     }
 

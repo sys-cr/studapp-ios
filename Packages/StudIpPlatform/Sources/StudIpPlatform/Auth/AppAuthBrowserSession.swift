@@ -111,7 +111,7 @@
             )
             Self.logger.info(
                 """
-                Authorize start: org=\(configuration.organizationId, privacy: .public) \
+                Authorize start: org=\(configuration.organizationId, privacy: .private(mask: .hash)) \
                 client_id=\(configuration.clientId, privacy: .public) \
                 redirect_uri=\(configuration.redirectUri.absoluteString, privacy: .public) \
                 host=\(configuration.authorizeUrl.host ?? "-", privacy: .public) \
@@ -330,7 +330,7 @@
                 let named = issuer ?? "-"
                 let host = authorizeUrl.host ?? "-"
                 self.logger.error(
-                    "Authorize refused: iss=\(named, privacy: .public) is not \(host, privacy: .public)"
+                    "Authorize refused: iss=\(named, privacy: .private(mask: .hash)) is not \(host, privacy: .private(mask: .hash))"
                 )
                 throw AuthError.issuerMismatch
             }

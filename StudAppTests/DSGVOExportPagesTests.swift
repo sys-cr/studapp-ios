@@ -74,6 +74,25 @@ final class DSGVOExportPagesTests: XCTestCase {
         XCTAssertTrue(texts.contains("Hallo"))
     }
 
+    func test_pages_showWhomThePersonHid() throws {
+        let bundle = ExportBundle(
+            version: DSGVODataExporter.formatVersion, exportedAt: self.moment, orgId: "demo",
+            userProfile: nil, courseMemberships: [], messages: [], openedFiles: [],
+            hiddenAuthors: [
+                ExportedHiddenAuthor(id: "u7", name: "Erika Beispiel", hiddenAt: self.moment),
+                ExportedHiddenAuthor(id: "u8", name: nil, hiddenAt: self.moment)
+            ],
+            appSettings: ExportedAppSettings(matomoOptIn: false)
+        )
+
+        let pages = buildPages(from: bundle)
+        let cards = self.cards(pages)
+
+        XCTAssertEqual(cards.first { $0.id == "u7" }?.title, "Erika Beispiel")
+        XCTAssertEqual(cards.first { $0.id == "u8" }?.rows.first?.value, "u8")
+        XCTAssertTrue(try self.cover(pages).totals.contains { $0.count == 2 })
+    }
+
     func test_cover_countsTheCoursesAwaitingAPlace() throws {
         let waiting = PendingEnrolment(
             courseId: "c9", courseTitle: "Warteliste Statistik", startedAt: self.moment, lastCheckedAt: nil
@@ -81,7 +100,10 @@ final class DSGVOExportPagesTests: XCTestCase {
 
         let cover = try cover(self.pages(enrolments: [waiting]))
 
-        XCTAssertEqual(cover.totals.count, 8, "profile, courses, messages, files, Blubber, forum, enrolments, settings")
+        XCTAssertEqual(
+            cover.totals.count, 9,
+            "profile, courses, messages, files, Blubber, forum, hidden people, enrolments, settings"
+        )
         XCTAssertEqual(cover.totals.dropLast().last?.count, 1, "the enrolments sit before the settings")
     }
 

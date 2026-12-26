@@ -332,13 +332,17 @@ struct SettingsView: View {
             pinnedCourseIds: PinnedCoursesRepository.shared.pinned()
         )
         let pendingEnrolments = self.pendingEnrolmentStore?.load(forOrgId: currentOrgId) ?? []
+        let hiddenAuthors = HiddenAuthorsStore.all(forOrgId: currentOrgId).map {
+            ExportedHiddenAuthor(id: $0.id, name: $0.name, hiddenAt: $0.hiddenAt)
+        }
 
         let epoch = SessionEpoch.shared.current
         do {
             let bundle = try await dsgvoExporter.exportBundle(
                 forOrgId: currentOrgId,
                 appSettings: appSettings,
-                pendingEnrolments: pendingEnrolments
+                pendingEnrolments: pendingEnrolments,
+                hiddenAuthors: hiddenAuthors
             )
             let url = try await DSGVOExportFileWriter.makeFile(
                 bundle: bundle,

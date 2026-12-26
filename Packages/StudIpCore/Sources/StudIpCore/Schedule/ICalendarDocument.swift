@@ -23,8 +23,8 @@ public enum ICalendarDocument {
     ///   - generatedAt: Creation time of the snapshot, written as `DTSTAMP`
     ///     (RFC 5545 requires it on every event).
     ///   - courseNumberLabel: Renders the localised "course number" line; the
-    ///     number goes into its own description rather than into the title,
-    ///     so a calendar app shows a readable name.
+    ///     number opens the description rather than the title, so a calendar
+    ///     app shows a readable name.
     public static func build(
         events: [Event],
         generatedAt: Date = Date(),
@@ -46,8 +46,17 @@ public enum ICalendarDocument {
             // entry ends when it starts.
             if event.end > event.start { lines.append("DTEND:\(self.stamp(event.end))") }
             lines.append("SUMMARY:\(self.escape(EventTitleCleaner.clean(event.title)))")
-            if let code = EventTitleCleaner.courseCode(event.title) {
-                lines.append("DESCRIPTION:\(self.escape(courseNumberLabel(code)))")
+            let description = [
+                EventTitleCleaner.courseCode(event.title).map(courseNumberLabel),
+                event.descriptionPlain
+            ]
+            .compactMap(\.self).filter { $0.isEmpty == false }
+            if description.isEmpty == false {
+                lines.append("DESCRIPTION:\(self.escape(description.joined(separator: "\n")))")
+            }
+            let categories = event.categories.filter { $0.isEmpty == false }
+            if categories.isEmpty == false {
+                lines.append("CATEGORIES:\(categories.map(self.escape).joined(separator: ","))")
             }
             if let location = event.location, location.isEmpty == false {
                 lines.append("LOCATION:\(self.escape(location))")

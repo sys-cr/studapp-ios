@@ -40,6 +40,33 @@ final class DSGVOExportBlubberTests: StudIpTestCase {
         XCTAssertEqual(comments.first?["threadId"] as? String, BlubberFixtures.threadId)
     }
 
+    /// What the person wrote and only this device has belongs in the export;
+    /// how far the delivery got does not.
+    func test_bundle_encodesUnsentMessagesAndTheUnfinishedChat() throws {
+        let lena = UserSummary(id: "u-2", orgId: "demo", username: "lena", formattedName: "Lena Testfeld")
+        let item = BlubberOutboxItem(
+            id: "o1", orgId: "demo", threadId: "t1", authorId: "me", content: "Wartet noch",
+            createdAt: BlubberFixtures.now, attempt: 0, state: .sending
+        )
+        let bundle = ExportBundle(
+            version: DSGVODataExporter.formatVersion, exportedAt: BlubberFixtures.now, orgId: "demo",
+            userProfile: nil, courseMemberships: [], messages: [], openedFiles: [],
+            unsentMessages: [ExportedUnsentMessage(item)],
+            unfinishedChat: ExportedUnfinishedChat(BlubberPrivateChatDraft(
+                participants: [lena],
+                message: "Hallo Lena"
+            )),
+            appSettings: ExportedAppSettings(matomoOptIn: false)
+        )
+
+        let json = try String(bytes: DSGVODataExporter.encodeJSON(bundle: bundle), encoding: .utf8) ?? ""
+
+        for text in ["Wartet noch", "Hallo Lena", "Lena Testfeld"] {
+            XCTAssertTrue(json.contains(text), text)
+        }
+        XCTAssertFalse(json.contains("sending"))
+    }
+
     func test_bundle_defaultsToNoBlubberData() {
         let bundle = ExportBundle(
             version: 2, exportedAt: BlubberFixtures.now, orgId: "demo", userProfile: nil,

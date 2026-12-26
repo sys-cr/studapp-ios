@@ -27,7 +27,7 @@
 // "What is *not* in this export and why".
 //
 // Bundle content (`ExportBundle`):
-// - version (4)
+// - version (5)
 // - exportedAt (ISO-8601)
 // - orgId (organization slug)
 // - userProfile (UserProfile?) ← PII
@@ -36,6 +36,10 @@
 // - openedFiles ([OpenedFileRef]) ← usage trace (lastOpenedAt)
 // - blubberChannels ([ExportedBlubberChannel]) ← chat channels + local read marker
 // - blubberComments ([BlubberComment]) ← locally kept chat windows
+// - unsentMessages ([ExportedUnsentMessage]) ← own chat messages that
+//   have not reached Stud.IP
+// - unfinishedChat (ExportedUnfinishedChat?) ← a new chat that was not
+//   finished: its people and first message
 // - forumDiscussions ([ForumDiscussion]) ← forum discussions opened or
 //   listed, with the unread count and whether the person wrote in them or
 //   subscribed to them
@@ -63,7 +67,7 @@ import Foundation
 /// the app's corporate design.
 public actor DSGVODataExporter {
     /// Version of the export bundle format written by this exporter.
-    public static let formatVersion = 4
+    public static let formatVersion = 5
 
     /// Max number of `FileRef` entries the repo returns – we then filter
     /// down to those with `lastOpenedAt != nil` (= real usage trace).
@@ -77,6 +81,8 @@ public actor DSGVODataExporter {
     private let fileRefRepository: any FileRefRepository
     private let blubberThreadRepository: any BlubberThreadRepository
     private let blubberCommentRepository: any BlubberCommentRepository
+    private let blubberOutboxRepository: any BlubberOutboxRepository
+    private let blubberDraftStore: any BlubberDraftStore
     private let forumDiscussionRepository: any ForumDiscussionRepository
     private let forumPostingRepository: any ForumPostingRepository
 
@@ -88,6 +94,8 @@ public actor DSGVODataExporter {
         fileRefRepository: any FileRefRepository,
         blubberThreadRepository: any BlubberThreadRepository,
         blubberCommentRepository: any BlubberCommentRepository,
+        blubberOutboxRepository: any BlubberOutboxRepository,
+        blubberDraftStore: any BlubberDraftStore,
         forumDiscussionRepository: any ForumDiscussionRepository,
         forumPostingRepository: any ForumPostingRepository
     ) {
@@ -97,6 +105,8 @@ public actor DSGVODataExporter {
         self.fileRefRepository = fileRefRepository
         self.blubberThreadRepository = blubberThreadRepository
         self.blubberCommentRepository = blubberCommentRepository
+        self.blubberOutboxRepository = blubberOutboxRepository
+        self.blubberDraftStore = blubberDraftStore
         self.forumDiscussionRepository = forumDiscussionRepository
         self.forumPostingRepository = forumPostingRepository
     }
@@ -174,6 +184,8 @@ public actor DSGVODataExporter {
             openedFiles: opened,
             blubberChannels: chats,
             blubberComments: chatComments,
+            unsentMessages: self.blubberOutboxRepository.all(forOrgId: orgId).map(ExportedUnsentMessage.init),
+            unfinishedChat: self.blubberDraftStore.load(forOrgId: orgId).map(ExportedUnfinishedChat.init),
             forumDiscussions: self.forumDiscussionRepository.all(forOrgId: orgId),
             forumPostings: self.forumPostingRepository.all(forOrgId: orgId),
             pendingEnrolments: pendingEnrolments,
@@ -259,6 +271,10 @@ public struct ExportBundle: Codable, Sendable {
     public let blubberChannels: [ExportedBlubberChannel]
     /// Locally kept Blubber comment windows (format version 2).
     public let blubberComments: [BlubberComment]
+    /// Own chat messages that have not reached Stud.IP (format version 5).
+    public let unsentMessages: [ExportedUnsentMessage]
+    /// A new chat that was not finished, if any (format version 5).
+    public let unfinishedChat: ExportedUnfinishedChat?
     /// Locally kept forum discussions (format version 4).
     public let forumDiscussions: [ForumDiscussion]
     /// Locally kept forum postings with their reactions (format version 4).
@@ -278,6 +294,8 @@ public struct ExportBundle: Codable, Sendable {
         openedFiles: [OpenedFileRef],
         blubberChannels: [ExportedBlubberChannel] = [],
         blubberComments: [BlubberComment] = [],
+        unsentMessages: [ExportedUnsentMessage] = [],
+        unfinishedChat: ExportedUnfinishedChat? = nil,
         forumDiscussions: [ForumDiscussion] = [],
         forumPostings: [ForumPosting] = [],
         pendingEnrolments: [PendingEnrolment] = [],
@@ -292,10 +310,46 @@ public struct ExportBundle: Codable, Sendable {
         self.openedFiles = openedFiles
         self.blubberChannels = blubberChannels
         self.blubberComments = blubberComments
+        self.unsentMessages = unsentMessages
+        self.unfinishedChat = unfinishedChat
         self.forumDiscussions = forumDiscussions
         self.forumPostings = forumPostings
         self.pendingEnrolments = pendingEnrolments
         self.appSettings = appSettings
+    }
+}
+
+/// An own chat message that waits on the device.
+public struct ExportedUnsentMessage: Codable, Sendable, Hashable, Identifiable {
+    /// Local ID of the message.
+    public let id: String
+    /// Channel it was written in.
+    public let threadId: String
+    /// The text.
+    public let content: String
+    /// When it was written.
+    public let createdAt: Date
+
+    /// Takes over what the person wrote, not the state of the delivery.
+    public init(_ item: BlubberOutboxItem) {
+        self.id = item.id
+        self.threadId = item.threadId
+        self.content = item.content
+        self.createdAt = item.createdAt
+    }
+}
+
+/// A new private chat that was not finished.
+public struct ExportedUnfinishedChat: Codable, Sendable, Hashable {
+    /// Names of the people it is for.
+    public let participants: [String]
+    /// The first message.
+    public let message: String
+
+    /// Takes over what the person entered, not how far the attempt got.
+    public init(_ draft: BlubberPrivateChatDraft) {
+        self.participants = draft.participants.map(\.formattedName)
+        self.message = draft.message
     }
 }
 

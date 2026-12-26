@@ -17309,6 +17309,42 @@
         }
       }
     },
+    "feat.settings.gdpr.card.unfinished_chat" : {
+      "comment" : "Data export, chat",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angefangener Chat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfinished chat"
+          }
+        }
+      }
+    },
+    "feat.settings.gdpr.card.unsent_message" : {
+      "comment" : "Data export, chat",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht gesendete Nachricht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message not sent yet"
+          }
+        }
+      }
+    },
     "feat.settings.gdpr.card.settings.title" : {
       "comment" : "Card title in the GDPR export",
       "extractionState" : "manual",
@@ -18259,6 +18295,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Of these by you"
+          }
+        }
+      }
+    },
+    "feat.settings.gdpr.row.participants" : {
+      "comment" : "Data export, chat",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People"
           }
         }
       }

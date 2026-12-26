@@ -28,7 +28,7 @@ final class DSGVOExportForumTests: StudIpTestCase {
         let data = try DSGVODataExporter.encodeJSON(bundle: bundle)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
 
-        XCTAssertEqual(json["version"] as? Int, 4)
+        XCTAssertEqual(json["version"] as? Int, DSGVODataExporter.formatVersion)
         let discussions = try XCTUnwrap(json["forumDiscussions"] as? [[String: Any]])
         XCTAssertEqual(discussions.first?["title"] as? String, "discussion-1")
         let posting = try XCTUnwrap((json["forumPostings"] as? [[String: Any]])?.first)

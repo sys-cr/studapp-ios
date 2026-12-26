@@ -53,6 +53,27 @@ final class DSGVOExportPagesTests: XCTestCase {
         }
     }
 
+    func test_pages_showWhatWasWrittenButNotSent() {
+        let item = BlubberOutboxItem(
+            id: "o1", orgId: "demo", threadId: "t1", authorId: "me", content: "Wartet noch",
+            createdAt: self.moment, attempt: 0, state: .sending
+        )
+        let bundle = ExportBundle(
+            version: DSGVODataExporter.formatVersion, exportedAt: self.moment, orgId: "demo",
+            userProfile: nil, courseMemberships: [], messages: [], openedFiles: [],
+            unsentMessages: [ExportedUnsentMessage(item)],
+            unfinishedChat: ExportedUnfinishedChat(BlubberPrivateChatDraft(
+                participants: [.stub("u1")], message: "Hallo"
+            )),
+            appSettings: ExportedAppSettings(matomoOptIn: false)
+        )
+
+        let texts = self.cards(buildPages(from: bundle)).flatMap(\.rows).map(\.value)
+
+        XCTAssertTrue(texts.contains("Wartet noch"))
+        XCTAssertTrue(texts.contains("Hallo"))
+    }
+
     func test_cover_countsTheCoursesAwaitingAPlace() throws {
         let waiting = PendingEnrolment(
             courseId: "c9", courseTitle: "Warteliste Statistik", startedAt: self.moment, lastCheckedAt: nil

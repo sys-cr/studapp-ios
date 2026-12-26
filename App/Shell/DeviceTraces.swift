@@ -8,7 +8,7 @@
 //
 //  What the app leaves outside Core Data, the Keychain and the file cache:
 //  exports and scans in `tmp`, delivered notifications, saved user
-//  activities, per-tenant UserDefaults entries and the cached canteen menus
+//  activities, unfinished chats, per-tenant UserDefaults entries and the cached canteen menus
 //  (public, but they reveal the university). Sign-out promises that local
 //  data is gone, so these go as well.
 //
@@ -22,8 +22,8 @@ enum DeviceTraces {
     /// course colours with the user id in the key, the canteen favourite,
     /// the authors the user hid, when the previous account's background
     /// sync last ran, up to when its activity stream was announced, the
-    /// courses it was waiting on a place in, an unfinished private chat, and
-    /// since when App Attest has been failing.
+    /// courses it was waiting on a place in, and since when App Attest has
+    /// been failing.
     static let tenantKeyPrefixes = [
         "colorSync.",
         "feat.announcements.read_ids.v1.",
@@ -32,7 +32,6 @@ enum DeviceTraces {
         BackgroundSyncSettings.Key.lastSyncAt,
         BackgroundSyncSettings.Key.lastActivityPollPrefix,
         PendingEnrolmentStore.keyPrefix,
-        UserDefaultsBlubberDraftStore.keyPrefix,
         AppAttestOutageLog.keyPrefix,
         CourseLayoutRepository.defaultKeyPrefix,
         CourseLayoutRepository.courseKeyPrefix
@@ -44,6 +43,7 @@ enum DeviceTraces {
     ) async {
         self.removeTenantKeys(from: defaults)
         self.emptyDirectory(temporaryDirectory)
+        FileBlubberDraftStore().removeAll()
         await MensaCacheStore.shared.clearAll()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         // Can take up to a minute on the first call after install; sign-out

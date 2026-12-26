@@ -70,7 +70,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Wer anonym geschrieben hat, bleibt auch in Zitaten anonym. Personen lassen
   sich im Forum ausblenden wie in Blubber und bei Nachrichten, Beiträge melden.
 - Die Datenauskunft und der Datenschutztext der App nennen die Forumsbeiträge,
-  die auf dem Gerät gespeichert sind.
+  die auf dem Gerät gespeichert sind. Die Datenauskunft enthält auch noch nicht
+  gesendete Chat-Nachrichten und einen angefangenen Chat.
 - Die Veranstaltungsliste und das Widget „Aktuelle Veranstaltung“ auf der Startseite
   zeigen das Bild, das eine Veranstaltung in Stud.IP hat. Ohne eigenes Bild
   stehen dort wie bisher die Initialen auf der Kursfarbe.
@@ -415,7 +416,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - Whoever posted anonymously stays anonymous in quotes too. People can be
   hidden in the forum as in Blubber and in messages, and posts reported.
 - The data export and the app's privacy text name the forum posts stored on
-  the device.
+  the device. The export also has chat messages not sent yet and an unfinished
+  chat.
 - The course list and the "Current course" widget on the home screen show the
   picture a course has in Stud.IP. Without one, its initials stand on the
   course colour as before.

@@ -60,6 +60,20 @@ final class ConnectSnapshotTests: XCTestCase {
         }
     }
 
+    /// The end of the host names who runs the site; it has to stay on screen.
+    func testConfirmWithLongHost() {
+        assertSnapshotMatrix("connect_confirm_long_host") {
+            NavigationStack {
+                InstanceConnectView(
+                    step: .confirm(.preview(code: true, address: .previewLong)),
+                    addressText: .constant(""),
+                    message: nil,
+                    notice: nil
+                )
+            }
+        }
+    }
+
     func testRejectedCode() {
         assertSnapshotMatrix("connect_code_rejected") {
             NavigationStack {

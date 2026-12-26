@@ -39,18 +39,18 @@ public struct MensaCard: View {
     }
 
     private let content: Content
-    private let showsAllPrices: Bool
+    private let showsEverything: Bool
     private let onRetry: (() -> Void)?
 
     /// - Parameters:
     ///   - content: The resolved day state.
-    ///   - showsAllPrices: When `true`, every supplied price tier is shown
-    ///     (week full view); when `false`, only the student + employee prices
-    ///     (compact home widget).
+    ///   - showsEverything: When `true`, every supplied price tier and every
+    ///     note is shown (week full view); when `false`, only the student +
+    ///     employee prices and the first notes (compact home widget).
     ///   - onRetry: Retry handler for the `error` state.
-    public init(_ content: Content, showsAllPrices: Bool = false, onRetry: (() -> Void)? = nil) {
+    public init(_ content: Content, showsEverything: Bool = false, onRetry: (() -> Void)? = nil) {
         self.content = content
-        self.showsAllPrices = showsAllPrices
+        self.showsEverything = showsEverything
         self.onRetry = onRetry
     }
 
@@ -75,7 +75,7 @@ public struct MensaCard: View {
     private func menuView(_ meals: [Meal]) -> some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             ForEach(meals) { meal in
-                MensaMealRow(meal: meal, showsAllPrices: self.showsAllPrices)
+                MensaMealRow(meal: meal, showsEverything: self.showsEverything)
                 if meal.id != meals.last?.id {
                     Divider().opacity(0.4)
                 }
@@ -123,10 +123,11 @@ public struct MensaCard: View {
 }
 
 /// One dish row: name, category chip, diet/allergen notes, supplied prices.
+/// The widget shows it short, the week view in full.
 struct MensaMealRow: View {
     let meal: Meal
-    /// Show every supplied price tier (week view) vs. only student + employee.
-    var showsAllPrices: Bool = false
+    /// Show every supplied price tier and note (week view) vs. a short row.
+    var showsEverything: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -134,8 +135,16 @@ struct MensaMealRow: View {
                 .font(StudAppFont.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if !self.meal.category.isEmpty || !self.meal.notes.isEmpty {
-                self.tagFlow
+            if !self.meal.category.isEmpty || !self.compactNotes.isEmpty {
+                self.tagRow
+            }
+
+            // Allergens among them, so the full view cuts none.
+            if self.showsEverything, !self.meal.notes.isEmpty {
+                Text(verbatim: self.meal.notes.joined(separator: " · "))
+                    .font(StudAppFont.caption)
+                    .foregroundStyle(StudAppColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if let prices = self.priceText {
@@ -149,16 +158,27 @@ struct MensaMealRow: View {
         .accessibilityLabel(self.a11yLabel)
     }
 
-    /// Category + up to three note tags on one compact, single-line row.
-    private var tagFlow: some View {
+    /// Notes shown as tags: the first ones in the widget, none in the full
+    /// view, which lists them all as text.
+    private var compactNotes: ArraySlice<String> {
+        self.showsEverything ? [] : self.meal.notes.prefix(3)
+    }
+
+    /// Category + note tags on one compact, single-line row. A count tells
+    /// when the dish has more notes than fit.
+    private var tagRow: some View {
         HStack(spacing: Spacing.xs) {
             if !self.meal.category.isEmpty {
                 self.chip(self.meal.category, emphasized: true)
             }
             // By position: a canteen may list the same note twice, and
             // duplicate ids leave SwiftUI's diffing undefined.
-            ForEach(Array(self.meal.notes.prefix(3).enumerated()), id: \.offset) { _, note in
+            ForEach(Array(self.compactNotes.enumerated()), id: \.offset) { _, note in
                 self.chip(note, emphasized: false)
+            }
+            if !self.showsEverything, self.meal.notes.count > self.compactNotes.count {
+                self.chip("+\(self.meal.notes.count - self.compactNotes.count)", emphasized: false)
+                    .layoutPriority(1)
             }
         }
         .lineLimit(1)
@@ -181,15 +201,16 @@ struct MensaMealRow: View {
     /// keys the feed supplies are shown, in a stable audience order. `nil`
     /// when no price at all. In full mode all supplied tiers are listed.
     private var priceText: String? {
-        let tiers = self.showsAllPrices ? Meal.priceTiers : Meal.compactPriceTiers
+        let tiers = self.showsEverything ? Meal.priceTiers : Meal.compactPriceTiers
         let parts = self.meal.suppliedPrices(in: tiers).map { "\(Self.priceLabel($0.tier)) \(Self.currency($0.price))" }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    private var a11yLabel: String {
-        var label = self.meal.name
-        if let prices = self.priceText { label += ", \(prices)" }
-        return label
+    /// Everything the feed says about the dish, also what the widget cuts.
+    var a11yLabel: String {
+        ([self.meal.name, self.meal.category] + self.meal.notes + [self.priceText ?? ""])
+            .filter { $0.isEmpty == false }
+            .joined(separator: ", ")
     }
 
     // MARK: - Formatting

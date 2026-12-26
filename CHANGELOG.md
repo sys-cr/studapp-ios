@@ -226,6 +226,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Ohne Verbindung erkennen die Nachrichten deine eigenen: Sie stehen unter
   „Gesendet“, zählen nicht als ungelesen und bieten kein Antworten, Melden
   oder Ausblenden an.
+- Mensa: Die Wochenansicht zeigt alle Hinweise zu einem Gericht, auch
+  Allergene, die Karte auf der Startseite nennt die Zahl der weiteren.
+  VoiceOver liest Kategorie und alle Hinweise vor.
 
 ## [1.0.2] – 2026-11-08
 
@@ -594,6 +597,9 @@ project follows [Semantic Versioning](https://semver.org/).
   During a search it used to mark the whole section as read.
 - Without a connection, messages recognise your own: they are listed under
   "Sent", do not count as unread and offer no reply, report or hide.
+- Canteen: the week view shows all notes on a dish, allergens included, and
+  the card on the home page gives the number of further ones. VoiceOver reads
+  the category and all notes.
 
 ### [1.0.2] – 2026-11-08
 

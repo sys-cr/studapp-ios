@@ -329,6 +329,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Antwort zeigt einen Fehler statt „Nichts gefunden“, und jede Fehlermeldung
   nennt die Aktion, die nicht geklappt hat. Der Sprung zu den ungelesenen
   Nachrichten kommt sofort statt erst nach dem Laden.
+- Texte aus Stud.IP (Ankündigungen, Nachrichten, Forum, Termine, Courseware)
+  folgen jetzt der eingestellten Schriftgröße, und E-Mail-Adressen darin lassen
+  sich antippen.
 
 ## [1.0.2] – 2026-11-08
 
@@ -792,6 +795,8 @@ project follows [Semantic Versioning](https://semver.org/).
   once or discard it. A search without an answer shows an error instead of
   "Nothing found", and every error names the action that did not work. The jump
   to unread messages happens at once instead of after loading.
+- Text from Stud.IP (announcements, messages, forum, events, courseware) now
+  follows the text size you have set, and email addresses in it can be tapped.
 
 ### [1.0.2] – 2026-11-08
 

@@ -34,11 +34,35 @@
 //  significantly more code and risk.
 //
 
+import Foundation
+
+/// Which tapped links leave the app.
+enum SafeHtmlLinks {
+    /// Web pages and mail addresses, which open a draft the person sends.
+    /// Dropping every other scheme (custom app schemes, `tel:`, `sms:` …)
+    /// closes a deep-link-hijack vector should one ever survive the body
+    /// sanitizer (defense in depth).
+    static func isOpened(_ url: URL) -> Bool {
+        ["http", "https", "mailto"].contains(url.scheme?.lowercased())
+    }
+}
+
 #if canImport(UIKit)
 
     import SwiftUI
     import UIKit
     import WebKit
+
+    /// Text size of the rendered HTML: the body style at the person's type size.
+    enum SafeHtmlTextSize {
+        /// The size the style sheet is written for, body text at "Large".
+        static let base: CGFloat = 17
+
+        static func points(for size: DynamicTypeSize) -> CGFloat {
+            let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+            return UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).pointSize
+        }
+    }
 
     /// Restricted WKWebView that renders XSS-sanitized HTML and adapts to
     /// the SwiftUI `ScrollView` height.
@@ -63,8 +87,8 @@
         ///     never anything from the server. Fonts must be `data:`.
         ///   - linkHandler: Asked first for every tapped link; returns
         ///     `true` when it handled the link itself. Links it leaves
-        ///     alone follow the default: web links open in the browser,
-        ///     everything else is dropped.
+        ///     alone follow the default: web links open in the browser, mail
+        ///     addresses in the mail app, everything else is dropped.
         ///   - onLoaded: Called each time the web view has laid out a
         ///     document and reported its height, or failed to load it.
         public init(
@@ -98,6 +122,7 @@
         let linkHandler: (@MainActor (URL) -> Bool)?
         let onLoaded: (@MainActor () -> Void)?
         @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.openURL) private var openURL
 
         func makeCoordinator() -> Coordinator {
@@ -131,7 +156,12 @@
         func updateUIView(_ webView: ContentSizingWebView, context: Context) {
             context.coordinator.linkHandler = self.linkHandler
             context.coordinator.onLoaded = self.onLoaded
-            let wrapped = Self.wrappedHtml(self.html, styleSheet: self.styleSheet, scheme: self.colorScheme)
+            let wrapped = Self.wrappedHtml(
+                self.html,
+                styleSheet: self.styleSheet,
+                scheme: self.colorScheme,
+                textSize: SafeHtmlTextSize.points(for: self.dynamicTypeSize)
+            )
             // SwiftUI calls this on every parent update; reloading unchanged
             // content would reset the measured height and flicker.
             guard wrapped != context.coordinator.loadedHtml else { return }
@@ -147,7 +177,12 @@
 
         /// Wraps the body in the `<html>...<body>{...}</body></html>` skeleton.
         /// Sets CSP, viewport, light/dark CSS, and Stud.IP-typical typography.
-        private static func wrappedHtml(_ html: String, styleSheet: String, scheme: ColorScheme) -> String {
+        private static func wrappedHtml(
+            _ html: String,
+            styleSheet: String,
+            scheme: ColorScheme,
+            textSize: CGFloat
+        ) -> String {
             let textColor = scheme == .dark ? "#FFFFFF" : "#000000"
             let linkColor = scheme == .dark ? "#5AC8FA" : "#007AFF"
             let mutedColor = scheme == .dark ? "#A0A0A0" : "#6B6B6B"
@@ -170,6 +205,7 @@
             <meta http-equiv="Content-Security-Policy"
                   content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:">
             <style>
+            html { font-size: \(textSize)px; }
             \(Self.baseStyle(text: textColor, link: linkColor, muted: mutedColor, fill: fillColor))
             \(Self.editorStyle(muted: mutedColor, line: lineColor, fill: fillColor))
             \(styleSheet)
@@ -182,12 +218,18 @@
             """
         }
 
+        /// `size` of the design at the default type size, relative to the
+        /// person's.
+        private static func scaled(_ size: Int) -> String {
+            "calc(\(size)rem / \(Int(SafeHtmlTextSize.base)))"
+        }
+
         /// Type, links, lists, quotes and code.
         private static func baseStyle(text: String, link: String, muted: String, fill: String) -> String {
             """
               body {
                 font-family: -apple-system, system-ui, sans-serif;
-                font-size: 17px;
+                font-size: 1rem;
                 line-height: 1.5;
                 margin: 0;
                 padding: 0;
@@ -205,10 +247,10 @@
               ul, ol { margin: 0 0 1em 1.25em; padding: 0; }
               li { margin: 0 0 0.25em 0; }
               h1, h2, h3, h4, h5, h6 { font-weight: 600; margin: 0 0 0.5em 0; line-height: 1.3; }
-              h1 { font-size: 22px; }
-              h2 { font-size: 20px; }
-              h3 { font-size: 18px; }
-              h4, h5, h6 { font-size: 17px; }
+              h1 { font-size: \(self.scaled(22)); }
+              h2 { font-size: \(self.scaled(20)); }
+              h3 { font-size: \(self.scaled(18)); }
+              h4, h5, h6 { font-size: \(self.scaled(17)); }
               blockquote {
                 margin: 0 0 1em 0;
                 padding: 0.25em 0 0.25em 0.75em;
@@ -217,7 +259,7 @@
               }
               code, pre {
                 font-family: ui-monospace, SFMono-Regular, monospace;
-                font-size: 15px;
+                font-size: \(self.scaled(15));
               }
               pre { white-space: pre-wrap; }
               pre {
@@ -242,7 +284,7 @@
               figure.image img, figure.image_resized img { display: block; width: 100%; }
               figure.image:not(.image_resized) img { width: auto; max-width: 100%; }
               figcaption {
-                font-size: 15px;
+                font-size: \(self.scaled(15));
                 color: \(muted);
                 text-align: center;
                 margin-top: 0.4em;
@@ -261,7 +303,7 @@
               th { font-weight: 600; background: \(fill); }
               td > :last-child, th > :last-child { margin-bottom: 0; }
               td figure, th figure { margin: 0; }
-              .math-tex { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 15px; }
+              .math-tex { font-family: ui-monospace, SFMono-Regular, monospace; font-size: \(self.scaled(15)); }
               /* A typeset formula; a wide one on its own line scrolls sideways. */
               .studapp-formula-display { display: block; overflow-x: auto; }
               /* Pictures of a Courseware text: a placeholder until loaded,
@@ -361,13 +403,7 @@
                         decisionHandler(.cancel)
                         return
                     }
-                    // Only hand web links to the system browser. Dropping
-                    // non-web schemes (custom app schemes, `tel:`, `sms:` …)
-                    // closes a deep-link-hijack vector should a scheme ever
-                    // survive the body sanitizer (defense in depth).
-                    if let url = navigationAction.request.url,
-                       let scheme = url.scheme?.lowercased(),
-                       scheme == "http" || scheme == "https" {
+                    if let url = navigationAction.request.url, SafeHtmlLinks.isOpened(url) {
                         self.openURL(url)
                     }
                     decisionHandler(.cancel)

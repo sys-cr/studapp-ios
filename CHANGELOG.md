@@ -235,6 +235,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Brichst du eine Anmeldung im letzten Moment ab, meldet die App den dabei
   noch ausgestellten Zugang an der Hochschule wieder ab, wo diese das
   unterstützt.
+- Eine falsch gehende Uhr auf dem Gerät beendet die Anmeldung an Hochschulen
+  mit App-Prüfung nicht mehr.
 
 ## [1.0.2] – 2026-11-08
 
@@ -611,6 +613,8 @@ project follows [Semantic Versioning](https://semver.org/).
   arrangement of the home page leave the device as well.
 - If you cancel a sign-in at the last moment, the app also ends the access
   that was still issued, where the university supports it.
+- A wrong clock on the device no longer ends the sign-in at universities that
+  check the app.
 
 ### [1.0.2] – 2026-11-08
 

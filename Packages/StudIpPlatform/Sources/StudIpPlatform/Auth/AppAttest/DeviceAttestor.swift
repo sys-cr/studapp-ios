@@ -97,6 +97,7 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
     private let keys: any AppAttestKeyStore
     private let outages: AppAttestOutageLog
     private let fetchChallenge: ChallengeFetch
+    private let clock: SiteClock?
     private let now: @Sendable () -> Date
     private let sleep: @Sendable (Duration) async -> Void
     /// Keeps ``forget(orgId:)`` apart from what a late answer writes.
@@ -107,11 +108,13 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
     ///   - keys: where the key id of each site is kept.
     ///   - outages: tells a lasting failure from a short one.
     ///   - fetchChallenge: the request to the challenge endpoint.
+    ///   - clock: the site's time for the proof; the device clock without it.
     public init(
         provider: any AppAttestProvider,
         keys: any AppAttestKeyStore,
         outages: AppAttestOutageLog = AppAttestOutageLog(),
         fetchChallenge: @escaping ChallengeFetch,
+        clock: SiteClock? = nil,
         now: @escaping @Sendable () -> Date = Date.init,
         sleep: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
@@ -119,6 +122,7 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
         self.keys = keys
         self.outages = outages
         self.fetchChallenge = fetchChallenge
+        self.clock = clock
         self.now = now
         self.sleep = sleep
     }
@@ -158,7 +162,8 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
     ) async throws -> AttestationFields {
         guard let attestation, self.provider.isSupported else { return .none }
         if let keyId = self.keys.keyId(for: orgId) {
-            let time = Int(self.now().timeIntervalSince1970)
+            let siteTime = await self.clock?.now(at: attestation.challengeUrl) ?? self.now()
+            let time = Int(siteTime.timeIntervalSince1970)
             let message = RefreshProofMessage.message(clientId: clientId, refreshToken: refreshToken, time: time)
             let clientDataHash = Data(SHA256.hash(data: message))
             do {

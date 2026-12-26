@@ -466,7 +466,7 @@ extension JsonApiClient {
     }
 
     /// A date in an HTTP header, e.g. `Sat, 19 Sep 2026 10:00:00 GMT`.
-    static func parseHttpDate(_ value: String) -> Date? {
+    public static func parseHttpDate(_ value: String) -> Date? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "GMT")

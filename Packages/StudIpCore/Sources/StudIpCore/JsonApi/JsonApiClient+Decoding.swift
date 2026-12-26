@@ -334,18 +334,22 @@ extension JsonApiClient {
         return decoder
     }
 
+    /// Epoch seconds of the years 1 to 9999. A date outside, or one that is not
+    /// finite, is a broken value: later conversions to `Int` would trap on it.
+    private static let plausibleEpoch: ClosedRange<Double> = -62_135_596_800...253_402_300_799
+
     private static func decodeDualModeDate(from decoder: Decoder) throws -> Date {
         let container = try decoder.singleValueContainer()
         if let seconds = try? container.decode(Double.self) {
-            return Date(timeIntervalSince1970: seconds)
+            return try Self.epochDate(seconds, in: container)
         }
         if let raw = try? container.decode(String.self) {
             if let parsed = Self.iso8601WithFractional.date(from: raw)
                 ?? Self.iso8601NoFractional.date(from: raw) {
-                return parsed
+                return try Self.epochDate(parsed.timeIntervalSince1970, in: container)
             }
             if let seconds = Double(raw) {
-                return Date(timeIntervalSince1970: seconds)
+                return try Self.epochDate(seconds, in: container)
             }
             throw DecodingError.dataCorruptedError(
                 in: container,
@@ -356,6 +360,16 @@ extension JsonApiClient {
             in: container,
             debugDescription: "Date value is neither a number nor a string"
         )
+    }
+
+    private static func epochDate(_ seconds: Double, in container: SingleValueDecodingContainer) throws -> Date {
+        guard Self.plausibleEpoch.contains(seconds) else {
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Date is not a plausible point in time"
+            )
+        }
+        return Date(timeIntervalSince1970: seconds)
     }
 
     /// Build a rich `JsonApiError` from a `DecodingError`, with the available

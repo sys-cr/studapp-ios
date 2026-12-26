@@ -284,6 +284,25 @@ final class JsonApiClientTests: StudIpTestCase {
         }
     }
 
+    /// An answer without a sane size is refused before it fills the memory.
+    func test_fetch_refusesAnAnswerAboveTheLimit() async throws {
+        let client = self.makeClient(token: "tok")
+        MockURLProtocol.handler = { req in
+            let length = String(JsonApiClient.maxResponseBytes + 1)
+            return (HTTPURLResponse(
+                url: req.url!, statusCode: 200, httpVersion: "HTTP/1.1",
+                headerFields: ["Content-Type": "application/vnd.api+json", "Content-Length": length]
+            )!, Data(#"{"data":[]}"#.utf8))
+        }
+
+        do {
+            _ = try await client.fetch(CourseResource.self, at: "courses/c-1")
+            XCTFail("Expected `too_large`")
+        } catch let error as JsonApiError {
+            XCTAssertEqual(error.code, "too_large")
+        }
+    }
+
     func test_fetch_on429_carriesRetryAfterSeconds() async throws {
         let client = self.makeClient(token: "tok")
         MockURLProtocol.handler = { req in

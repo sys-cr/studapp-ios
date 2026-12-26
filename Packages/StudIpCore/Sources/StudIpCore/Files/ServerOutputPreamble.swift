@@ -57,9 +57,24 @@ enum ServerOutputPreamble {
         return match.range.length
     }
 
+    /// Number of bytes PHP diagnostics of the server take up at the start of
+    /// a file of type `mimeType`. A type that says nothing about the content
+    /// may be a log file, which starts with such lines on its own: there
+    /// they count only when they name the server's own JSON:API code.
+    static func length(in head: Data, mimeType: String) -> Int? {
+        guard self.appliesTo(mimeType: mimeType), let length = self.length(in: head) else { return nil }
+        guard self.isUnspecific(mimeType) else { return length }
+        return head.prefix(length).range(of: Data("/JsonApi/".utf8)) == nil ? nil : length
+    }
+
+    private static func isUnspecific(_ mimeType: String) -> Bool {
+        let lowered = mimeType.lowercased()
+        return lowered.isEmpty || lowered.hasPrefix("application/octet-stream") || lowered.hasPrefix("application/x-")
+    }
+
     /// Whether a file of this MIME type can start with such text on its
     /// own; then its body is taken as it is.
-    static func appliesTo(mimeType: String) -> Bool {
+    private static func appliesTo(mimeType: String) -> Bool {
         let lowered = mimeType.lowercased()
         return lowered.hasPrefix("text/") == false
             && lowered.contains("html") == false

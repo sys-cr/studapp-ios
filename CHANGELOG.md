@@ -259,6 +259,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   verschwindet nicht mehr kurz. Ältere Nachrichten laden auch dann, wenn
   gerade aktualisiert wird. Gibt es einen angefangenen Chat in Stud.IP nicht
   mehr, beginnt der nächste Versuch neu, und dein Text bleibt erhalten.
+- Bricht die Verbindung beim Hochladen einer Datei ab, sieht die App im
+  Ordner nach, ob die Datei angekommen ist, statt sie ein zweites Mal
+  hochzuladen. Reicht der Speicher für eine neue Fassung einer Datei nicht,
+  bleibt die alte lesbar.
 
 ## [1.0.2] – 2026-11-08
 
@@ -657,6 +661,10 @@ project follows [Semantic Versioning](https://semver.org/).
   for a moment. Older messages load even while a refresh is running. When a
   chat you started no longer exists in Stud.IP, the next attempt starts anew
   and keeps your text.
+- When the connection drops while a file uploads, the app looks in the
+  folder whether the file arrived instead of uploading it a second time.
+  When the storage is too full for a new version of a file, the old one
+  stays readable.
 
 ### [1.0.2] – 2026-11-08
 

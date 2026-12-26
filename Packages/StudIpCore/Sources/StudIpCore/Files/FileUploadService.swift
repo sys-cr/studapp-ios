@@ -87,6 +87,8 @@ public actor FileUploadService {
     /// Session generation; an upload finishing after a logout leaves no
     /// local row.
     private let sessionEpoch: SessionEpoch
+    /// Uploads without an answer, with the files the folder held before.
+    private var unanswered: [Attempt: Set<String>] = [:]
     private let logger = Logger(
         subsystem: "de.studapp2.open",
         category: "files.upload"
@@ -138,6 +140,10 @@ public actor FileUploadService {
     ///     `UTType(filenameExtension:)`). Checked against
     ///     ``AllowedMimeTypes``.
     /// - Returns: The server-created ``FileRef``, already upserted locally.
+    ///
+    /// When the answer gets lost, the file may be in the folder nevertheless.
+    /// The service then looks there, right away and before the same file goes
+    /// out again, so nobody ends up with two copies.
     public func upload(
         fileURL: URL,
         to folder: Folder,
@@ -145,26 +151,83 @@ public actor FileUploadService {
         mimeType: String
     ) async throws -> FileRef {
         try Self.assertUploadable(folder: folder, mimeType: mimeType)
-        _ = try Self.resolveFileSize(fileURL, limit: self.maxFileSize)
-        let fileData = try Self.readFileBytes(fileURL)
+        try Self.assertFileSize(of: fileURL, limit: self.maxFileSize)
+        let fileData = try Self.readFileBytes(fileURL, limit: self.maxFileSize)
         let safeName = PathSanitizer.sanitizeName(filename ?? fileURL.lastPathComponent)
 
         // Captured before the request: a sign-out while it runs must keep
         // the previous account's file out of the local store.
         let epoch = self.sessionEpoch.current
-        let document = try await self.performMultipartUpload(
-            folder: folder,
+        let fileRef = try await self.uploadOnce(
+            Attempt(orgId: folder.orgId, folderId: folder.id, name: safeName, size: Int64(fileData.count)),
             fileData: fileData,
             mimeType: mimeType,
-            safeName: safeName
+            folder: folder
         )
-        let fileRef = try Self.decodeUploaded(document: document, folder: folder)
 
         if self.sessionEpoch.isCurrent(epoch) {
             await self.upsertLocally(fileRef)
         }
         await self.trackUpload(mimeType: mimeType)
         return fileRef
+    }
+
+    /// What makes a second upload the repetition of a first one.
+    private struct Attempt: Hashable {
+        let orgId: String
+        let folderId: String
+        let name: String
+        let size: Int64
+    }
+
+    private func uploadOnce(
+        _ attempt: Attempt,
+        fileData: Data,
+        mimeType: String,
+        folder: Folder
+    ) async throws -> FileRef {
+        if let known = self.unanswered[attempt], let arrived = await self.arrived(attempt, notIn: known) {
+            self.unanswered[attempt] = nil
+            return arrived
+        }
+        let listed = await (try? self.fileRefRepository?.forFolder(folder.id, orgId: folder.orgId)) ?? []
+        let known = self.unanswered[attempt] ?? Set(listed.map(\.id))
+        do {
+            let document = try await self.performMultipartUpload(
+                folder: folder, fileData: fileData, mimeType: mimeType, safeName: attempt.name
+            )
+            self.unanswered[attempt] = nil
+            return try Self.decodeUploaded(document: document, folder: folder)
+        } catch let error as UploadError where Self.leavesOutcomeOpen(error) {
+            if let arrived = await self.arrived(attempt, notIn: known) {
+                self.unanswered[attempt] = nil
+                return arrived
+            }
+            self.unanswered[attempt] = known
+            throw error
+        }
+    }
+
+    /// Whether the server may have stored the file although `error` came back.
+    private static func leavesOutcomeOpen(_ error: UploadError) -> Bool {
+        switch error {
+        case let .server(error): error.provesNothingHappened == false
+        case .transport: true
+        default: false
+        }
+    }
+
+    /// The file `attempt` left in its folder, if the server lists one that was
+    /// not there before.
+    private func arrived(_ attempt: Attempt, notIn known: Set<String>) async -> FileRef? {
+        guard let client = try? await self.clientProvider(attempt.orgId),
+              let resources = try? await client.collectPages(
+                  FileRefResource.self, at: "folders/\(attempt.folderId)/file-refs"
+              )
+        else { return nil }
+        return resources
+            .first { $0.name == attempt.name && $0.filesize == attempt.size && known.contains($0.id) == false }
+            .flatMap { FileRef.from(resource: $0, orgId: attempt.orgId, folderId: attempt.folderId) }
     }
 
     /// Block writes the server would reject anyway (server authority).
@@ -178,29 +241,36 @@ public actor FileUploadService {
         }
     }
 
-    /// Reads the file size attribute and rejects oversized uploads (defensive
-    /// guard against accidental huge selections).
-    private static func resolveFileSize(_ fileURL: URL, limit: Int64) throws -> Int64 {
-        let size: Int64
+    /// Rejects oversized uploads before anything is read (defensive guard
+    /// against accidental huge selections). Some file providers name no size;
+    /// ``readFileBytes(_:limit:)`` counts then.
+    private static func assertFileSize(of fileURL: URL, limit: Int64) throws {
+        let size: Int
         do {
-            let values = try fileURL.resourceValues(forKeys: [.fileSizeKey])
-            size = Int64(values.fileSize ?? 0)
+            size = try fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         } catch {
             throw UploadError.fileNotReadable(error.localizedDescription)
         }
         guard size <= limit else {
-            throw UploadError.fileTooLarge(bytes: size, limit: limit)
+            throw UploadError.fileTooLarge(bytes: Int64(size), limit: limit)
         }
-        return size
     }
 
-    /// Reads file bytes into memory (streaming arrives later).
-    private static func readFileBytes(_ fileURL: URL) throws -> Data {
+    /// Reads file bytes into memory (streaming arrives later), one byte more
+    /// than `limit` at most.
+    static func readFileBytes(_ fileURL: URL, limit: Int64) throws -> Data {
+        let data: Data
         do {
-            return try Data(contentsOf: fileURL)
+            let handle = try FileHandle(forReadingFrom: fileURL)
+            defer { try? handle.close() }
+            data = try handle.read(upToCount: Int(limit) + 1) ?? Data()
         } catch {
             throw UploadError.fileNotReadable(error.localizedDescription)
         }
+        guard data.count <= limit else {
+            throw UploadError.fileTooLarge(bytes: Int64(data.count), limit: limit)
+        }
+        return data
     }
 
     private func performMultipartUpload(

@@ -7,7 +7,7 @@
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
 //  Avatar bubble for `StudAppUnifiedNavBar`: the Stud.IP profile picture
-//  when one is loaded, otherwise white initials on the Aurora band; 44 pt
+//  when one is loaded, otherwise white initials on the accent colour; 44 pt
 //  hit target for HIG compliance.
 //
 
@@ -68,7 +68,9 @@ public struct StudAppAvatarBubble: View {
                         .minimumScaleFactor(0.4)
                         .padding(4)
                         .frame(width: size, height: size)
-                        .background(Circle().fill(StudAppGradient.band))
+                        // White is readable on the accent in every scheme,
+                        // on the light end of the gradient in none.
+                        .background(StudAppColor.accent, in: Circle())
                 }
             }
             .contentShape(Circle())

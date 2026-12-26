@@ -44,21 +44,46 @@ final class AppSessionModelRestoreTests: XCTestCase {
         let auth = StubAuthService(tokenRead: .findsNothing)
         let deps = Self.dependencies(authService: auth)
         try await deps.sessionStateRepository.clearCurrentSession()
-        let base = try XCTUnwrap(URL(string: "https://studip.example.org/"))
-        UnfinishedSignIn.begin(Organization(
-            id: Self.orgId, title: "Universität Musterstadt", shortTitle: "UMS",
-            jsonApiBaseUrl: base, oauth2AuthorizeUrl: base, oauth2TokenUrl: base,
-            oauth2ClientId: "7", oauth2RedirectUri: "de.studapp2.open:/oauth2/callback",
-            oauth2Scopes: ["api"], studipVersion: "6.2", features: []
-        ))
-        defer { UnfinishedSignIn.finish() }
+        try UnfinishedSignIn.begin(Self.organization(Self.orgId))
+        try UnfinishedSignIn.begin(Self.organization("other-org"))
+        defer { ["other-org", Self.orgId].forEach { UnfinishedSignIn.finish(orgId: $0) } }
 
         let model = AppSessionModel(dependencies: deps)
         await model.bootstrap()
 
         XCTAssertEqual(model.state, .needsLogin)
         let signedOut = await auth.signedOut
-        XCTAssertEqual(signedOut, [Self.orgId])
+        XCTAssertEqual(signedOut, [Self.orgId, "other-org"])
+    }
+
+    /// The person signed in to another site before the cancelled sign-in was
+    /// cleaned up: only the cancelled one goes.
+    func test_bootstrap_withASession_dropsUnfinishedSignInsToOtherSites() async throws {
+        let auth = StubAuthService(tokenRead: .findsNothing)
+        let deps = Self.dependencies(authService: auth)
+        let now = Date()
+        try await deps.sessionStateRepository.save(SessionState(
+            orgId: Self.orgId, loggedInAt: now, lastForegroundAt: now, orgSnapshot: Data()
+        ))
+        try UnfinishedSignIn.begin(Self.organization("other-org"))
+        try UnfinishedSignIn.begin(Self.organization(Self.orgId))
+        defer { ["other-org", Self.orgId].forEach { UnfinishedSignIn.finish(orgId: $0) } }
+
+        await AppSessionModel(dependencies: deps).bootstrap()
+
+        let signedOut = await auth.signedOut
+        XCTAssertEqual(signedOut.first, "other-org")
+        XCTAssertFalse(UnfinishedSignIn.organizations().contains { $0.id == Self.orgId })
+    }
+
+    private static func organization(_ id: String) throws -> Organization {
+        let base = try XCTUnwrap(URL(string: "https://studip.example.org/"))
+        return Organization(
+            id: id, title: "Universität Musterstadt", shortTitle: "UMS",
+            jsonApiBaseUrl: base, oauth2AuthorizeUrl: base, oauth2TokenUrl: base,
+            oauth2ClientId: "7", oauth2RedirectUri: "de.studapp2.open:/oauth2/callback",
+            oauth2Scopes: ["api"], studipVersion: "6.2", features: []
+        )
     }
 
     private func assertBootstrapTearsDown(tokenRead: StubAuthService.TokenRead) async throws {

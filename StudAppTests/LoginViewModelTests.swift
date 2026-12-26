@@ -483,6 +483,31 @@ final class LoginViewModelTests: XCTestCase {
         XCTAssertEqual(registered, 0)
     }
 
+    /// The late result of a cancelled sign-in is dropped even when the
+    /// person is connected to another site by then, whose session stays.
+    func test_lateResult_afterConnectingAnotherSite_losesItsTokens() async throws {
+        let auth = GatedAuthService()
+        let sessions = RecordingSessionRepository()
+        let viewModel = Self.makeViewModel(auth: auth, sessions: sessions)
+        try await viewModel.openLink(XCTUnwrap(URL(string: Self.link(code: false))))
+        let cancelled = Task { await viewModel.connect() }
+        await auth.waitForCall()
+        viewModel.cancelAuthorization()
+
+        let other = Self.link(code: true).replacingOccurrences(of: "studip.", with: "other.")
+        try await viewModel.openLink(XCTUnwrap(URL(string: other)))
+        await viewModel.connect()
+        viewModel.finish()
+        XCTAssertTrue(viewModel.didCompleteLogin)
+        await auth.finish()
+        await cancelled.value
+
+        let loggedOut = await auth.loggedOutOrgs
+        XCTAssertEqual(loggedOut, ["studip.example.org"])
+        let saved = await sessions.saved
+        XCTAssertEqual(saved.map(\.orgId), ["other.example.org"])
+    }
+
     // MARK: - Fixtures
 
     private static func link(code: Bool) -> String {

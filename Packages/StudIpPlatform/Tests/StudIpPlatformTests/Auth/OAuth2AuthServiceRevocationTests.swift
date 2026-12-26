@@ -20,7 +20,7 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
     override func tearDown() {
         TokenSiteStub.reset()
         FreshSignIn.clear()
-        UnfinishedSignIn.finish()
+        UserDefaults.standard.removeObject(forKey: UnfinishedSignIn.key)
         super.tearDown()
     }
 
@@ -106,7 +106,7 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
         let storage = InMemoryTokenStorage()
         _ = try await Self.makeService(storage: storage, browser: browser)
             .authorize(organization: Self.makeOrganization())
-        let site = try XCTUnwrap(UnfinishedSignIn.organization())
+        let site = try XCTUnwrap(UnfinishedSignIn.organizations().first)
         XCTAssertEqual(site, try Self.makeOrganization())
 
         try await Self.makeService(storage: storage).logout(organization: site)
@@ -114,7 +114,7 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
         await self.fulfillment(of: [revoked], timeout: 5)
         let stored = try await storage.loadTokens(for: Self.orgId)
         XCTAssertNil(stored)
-        XCTAssertNil(UnfinishedSignIn.organization())
+        XCTAssertEqual(UnfinishedSignIn.organizations(), [])
     }
 
     func test_signOutOfAnotherSite_keepsTheUnfinishedOne() async throws {
@@ -125,10 +125,47 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
 
         try await service.logout(for: "another-org")
 
-        XCTAssertEqual(UnfinishedSignIn.organization()?.id, Self.orgId)
+        XCTAssertEqual(UnfinishedSignIn.organizations().map(\.id), [Self.orgId])
+    }
+
+    /// A second sign-in starts while the first one is still being dropped.
+    func test_signInToAnotherSite_keepsTheFirstOneNamed() throws {
+        let defaults = try self.makeDefaults()
+        let first = try Self.makeOrganization()
+        let second = try Self.makeOrganization(id: "second-org")
+
+        UnfinishedSignIn.begin(first, defaults: defaults)
+        UnfinishedSignIn.begin(second, defaults: defaults)
+        UnfinishedSignIn.finish(orgId: second.id, defaults: defaults)
+
+        XCTAssertEqual(UnfinishedSignIn.organizations(defaults: defaults), [first])
+    }
+
+    func test_secondSignInToTheSameSite_isNamedOnce() throws {
+        let defaults = try self.makeDefaults()
+        let site = try Self.makeOrganization()
+
+        UnfinishedSignIn.begin(site, defaults: defaults)
+        UnfinishedSignIn.begin(site, defaults: defaults)
+
+        XCTAssertEqual(UnfinishedSignIn.organizations(defaults: defaults), [site])
+    }
+
+    func test_singleSiteOfAnEarlierVersion_isRead() throws {
+        let defaults = try self.makeDefaults()
+        let site = try Self.makeOrganization()
+        try defaults.set(JSONEncoder().encode(site), forKey: UnfinishedSignIn.key)
+
+        XCTAssertEqual(UnfinishedSignIn.organizations(defaults: defaults), [site])
     }
 
     // MARK: - Helpers
+
+    private func makeDefaults() throws -> UserDefaults {
+        let name = "unfinished-sign-in-\(UUID().uuidString)"
+        self.addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: name) }
+        return try XCTUnwrap(UserDefaults(suiteName: name))
+    }
 
     /// Fulfilled once `token` is revoked. A revocation of the token that has
     /// to stay fails the test.
@@ -167,10 +204,10 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
         )
     }
 
-    private static func makeOrganization() throws -> Organization {
+    private static func makeOrganization(id: String = orgId) throws -> Organization {
         let site = "https://studip.example.org"
         return try Organization(
-            id: self.orgId,
+            id: id,
             title: "Universität Musterstadt",
             shortTitle: "UMS",
             jsonApiBaseUrl: XCTUnwrap(URL(string: "\(site)/jsonapi.php/v1/")),

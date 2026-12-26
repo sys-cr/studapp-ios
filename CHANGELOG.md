@@ -230,6 +230,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Allergene, die Karte auf der Startseite nennt die Zahl der weiteren.
   VoiceOver liest Kategorie und alle Hinweise vor.
 - Deine Initialen oben in der Leiste sind in jedem Farbschema gut lesbar.
+- Endet deine Anmeldung ohne dein Zutun, verschwinden auch angeheftete
+  Veranstaltungen und die Anordnung der Startseite vom Gerät.
 
 ## [1.0.2] – 2026-11-08
 
@@ -602,6 +604,8 @@ project follows [Semantic Versioning](https://semver.org/).
   the card on the home page gives the number of further ones. VoiceOver reads
   the category and all notes.
 - Your initials in the top bar are easy to read in every colour scheme.
+- When your sign-in ends without you signing out, pinned courses and the
+  arrangement of the home page leave the device as well.
 
 ### [1.0.2] – 2026-11-08
 

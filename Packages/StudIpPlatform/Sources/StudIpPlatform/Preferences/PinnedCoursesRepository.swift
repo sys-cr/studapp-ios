@@ -27,6 +27,10 @@ public final class PinnedCoursesRepository {
     /// step, so no later tenant can inherit it.
     private static let legacyKey = "home.quick_actions.pinned_courses.v1"
 
+    /// What every site's key starts with, for a sign-out that runs before
+    /// the store knows its site.
+    public static let keyPrefix = "\(legacyKey)."
+
     /// Org the store currently reads and writes for. `nil` means no
     /// session is active; reads then return empty instead of falling back
     /// to an unscoped key.

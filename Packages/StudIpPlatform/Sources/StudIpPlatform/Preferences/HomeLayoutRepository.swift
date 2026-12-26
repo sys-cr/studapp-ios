@@ -111,8 +111,12 @@ public final class HomeLayoutRepository {
     /// activates adopts their values (an installed app has exactly one
     /// signed-in institution, so the layout belongs to it); the unscoped
     /// keys are removed in the same step so no later tenant inherits them.
-    private static let legacyVisibleKey = "home.layout.visible_slots.v1"
-    private static let legacyOrderKey = "home.layout.slot_order.v1"
+    private static let legacyVisibleKey = "\(keyPrefix)visible_slots.v1"
+    private static let legacyOrderKey = "\(keyPrefix)slot_order.v1"
+
+    /// What every key of the store starts with, for a sign-out that runs
+    /// before the store knows its site.
+    public static let keyPrefix = "home.layout."
 
     /// Org the store currently reads and writes for. `nil` means no
     /// session is active; reads then return the role-neutral defaults.

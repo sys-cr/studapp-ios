@@ -241,7 +241,10 @@ public actor MessageSyncService {
             client = try await self.clientProvider(orgId)
         } catch {
             Self.logger.error(
-                "Message sync failed (client): orgId=\(orgId, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                Message sync failed (client): orgId=\(orgId, privacy: .private(mask: .hash)) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return Result(currentUserId: nil, messageCount: 0, failed: true)
         }
@@ -251,7 +254,10 @@ public actor MessageSyncService {
             userId = try await client.currentUserId()
         } catch {
             Self.logger.error(
-                "Message sync failed (userId): orgId=\(orgId, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                """
+                Message sync failed (userId): orgId=\(orgId, privacy: .private(mask: .hash)) \
+                error=\(String(describing: error), privacy: .private(mask: .hash))
+                """
             )
             return Result(currentUserId: nil, messageCount: 0, failed: true)
         }

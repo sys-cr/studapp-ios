@@ -97,7 +97,10 @@ public actor SyncCapabilityStore {
         guard inserted else { return }
         self.persist()
         Self.logger.notice(
-            "Server rejected updated_since – disabling delta sync: orgId=\(orgId, privacy: .private(mask: .hash)) resource=\(resource.rawValue, privacy: .public)"
+            """
+            Server rejected updated_since – disabling delta sync: orgId=\(orgId, privacy: .private(mask: .hash)) \
+            resource=\(resource.rawValue, privacy: .public)
+            """
         )
     }
 

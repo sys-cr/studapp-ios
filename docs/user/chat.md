@@ -95,8 +95,9 @@ im Arbeitsspeicher und sind beim Beenden der App wieder weg.
 - Geschlossene Kanäle behalten die jüngsten 50 Nachrichten plus alles, was du noch nicht
   gelesen hast; Älteres wird lokal verworfen und bei Bedarf neu geladen.
 - Dein Lesestand bleibt auf dem Gerät.
-- Chat-Nachrichten sind Teil des Datenexports unter „Meine Daten & Konto" und verschwinden
-  beim Abmelden, beim Löschen aller lokalen Daten und beim Entfernen der Chat-Kachel.
+- Chat-Nachrichten sind Teil des Datenexports unter „Meine Daten & Konto", auch noch nicht
+  gesendete und ein angefangener Chat. Sie verschwinden beim Abmelden, beim Löschen aller
+  lokalen Daten und beim Entfernen der Chat-Kachel.
 
 ## Barrierefreiheit
 
@@ -195,8 +196,9 @@ once the app quits.
 - A closed channel keeps its newest 50 messages plus anything you have not read yet; older
   messages are dropped locally and fetched again when needed.
 - Your read position stays on the device.
-- Chat messages are part of the data export under “My data & account” and disappear when you
-  sign out, delete all local data, or remove the chat card.
+- Chat messages, also unsent ones and an unfinished chat, are part of the data export under
+  “My data & account”. They disappear when you sign out, delete all local data, or remove the
+  chat card.
 
 ### Accessibility
 

@@ -124,6 +124,7 @@ final class SessionTeardownStorageTests: XCTestCase {
             self.keychainProbe(),
             self.iCalProbe(deps),
             self.deviceIdProbe(deps),
+            self.unfinishedChatProbe(),
             self.appAttestKeyProbe(deps),
             self.fileCacheProbe(deps, fileRef: fileRef),
             self.tmpProbe(),
@@ -248,6 +249,12 @@ final class SessionTeardownStorageTests: XCTestCase {
         let export = FileManager.default.temporaryDirectory.appendingPathComponent("teardown-probe-export.pdf")
         try Data("%PDF-1.7".utf8).write(to: export)
         return Probe(location: "tmpExports") { FileManager.default.fileExists(atPath: export.path) }
+    }
+
+    private static func unfinishedChatProbe() -> Probe {
+        let store = FileBlubberDraftStore()
+        store.save(BlubberPrivateChatDraft(participants: [], message: "Probe"), forOrgId: self.orgId)
+        return Probe(location: "unfinishedChats") { store.load(forOrgId: self.orgId) != nil }
     }
 
     private static func tenantDefaultsProbe() -> Probe {

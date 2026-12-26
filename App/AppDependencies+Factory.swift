@@ -312,6 +312,7 @@ extension AppDependencies {
 
         // DSGVO data exporter (Art. 15 + Art. 20). Pure read aggregation,
         // no server roundtrips.
+        let blubberDraftStore = FileBlubberDraftStore()
         let dsgvoExporter = DSGVODataExporter(
             userProfileRepository: profileRepo,
             courseRepository: courseRepo,
@@ -319,6 +320,8 @@ extension AppDependencies {
             fileRefRepository: fileRefRepo,
             blubberThreadRepository: blubberThreadRepo,
             blubberCommentRepository: blubberCommentRepo,
+            blubberOutboxRepository: blubberOutboxRepo,
+            blubberDraftStore: blubberDraftStore,
             forumDiscussionRepository: forumDiscussionRepo,
             forumPostingRepository: forumPostingRepo
         )
@@ -337,7 +340,7 @@ extension AppDependencies {
             clientProvider: { orgId in try await clientFactory.make(forOrgId: orgId) },
             threadRepository: blubberThreadRepo,
             commentRepository: blubberCommentRepo,
-            draftStore: UserDefaultsBlubberDraftStore()
+            draftStore: blubberDraftStore
         )
         let forumSyncService = ForumSyncService(
             clientProvider: { orgId in try await clientFactory.make(forOrgId: orgId) },
@@ -403,6 +406,7 @@ extension AppDependencies {
                 let previousOrgId = previous.orgId
                 try? await fileDownloadSvc.purgeCache(forOrgId: previousOrgId)
                 try? icalKeyStore.delete(forOrgId: previousOrgId)
+                blubberDraftStore.save(nil, forOrgId: previousOrgId)
                 await clientFactory.invalidate(orgId: previousOrgId)
                 await SyncCapabilityStore.shared.clear(orgId: previousOrgId)
                 guard previousOrgId != newOrgId else { return }

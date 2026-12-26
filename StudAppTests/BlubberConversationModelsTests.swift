@@ -172,7 +172,7 @@ final class BlubberConversationModelsTests: XCTestCase {
     }
 
     func test_removingTheChatWidget_forgetsTheUnfinishedChat() async {
-        let store = UserDefaultsBlubberDraftStore()
+        let store = FileBlubberDraftStore()
         store.save(BlubberPrivateChatDraft(participants: [.stub("u1")], message: "alt"), forOrgId: "widget-probe")
 
         await AppDependencies.makeDefault().deleteLocalBlubberData(orgId: "widget-probe")

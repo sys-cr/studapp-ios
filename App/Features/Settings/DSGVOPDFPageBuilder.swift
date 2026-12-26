@@ -50,7 +50,7 @@ func buildPages(from bundle: ExportBundle) -> [DSGVOPDFPage] {
         .init(label: String(localized: "feat.settings.gdpr.section.courses"), count: bundle.courseMemberships.count),
         .init(label: String(localized: "feat.settings.gdpr.section.messages"), count: bundle.messages.count),
         .init(label: String(localized: "feat.settings.gdpr.section.files"), count: bundle.openedFiles.count),
-        .init(label: String(localized: "feat.settings.gdpr.section.blubber"), count: bundle.blubberChannels.count),
+        .init(label: String(localized: "feat.settings.gdpr.section.blubber"), count: blubberCards(bundle).count),
         .init(label: String(localized: "feat.settings.gdpr.section.forum"), count: bundle.forumDiscussions.count),
         .init(
             label: String(localized: "feat.settings.gdpr.section.enrolments"),
@@ -139,7 +139,7 @@ func buildPages(from bundle: ExportBundle) -> [DSGVOPDFPage] {
     appendSection(
         title: String(localized: "feat.settings.gdpr.section.blubber"),
         subtitle: String(localized: "feat.settings.gdpr.section.blubber.subtitle"),
-        cards: bundle.blubberChannels.map { blubberChannelCard($0, comments: bundle.blubberComments) },
+        cards: blubberCards(bundle),
         into: &blocks
     )
 
@@ -319,6 +319,30 @@ func openedFileCard(_ f: OpenedFileRef) -> DSGVOPDFCard {
             value: ByteCountFormatter.string(fromByteCount: f.filesize, countStyle: .file)
         ),
         .init(label: String(localized: "feat.settings.gdpr.row.type"), value: f.mimeType.isEmpty ? "–" : f.mimeType)
+    ])
+}
+
+/// The channels, then what the person wrote that is only on this device.
+func blubberCards(_ bundle: ExportBundle) -> [DSGVOPDFCard] {
+    bundle.blubberChannels.map { blubberChannelCard($0, comments: bundle.blubberComments) }
+        + bundle.unsentMessages.map(unsentMessageCard)
+        + (bundle.unfinishedChat.map { [unfinishedChatCard($0)] } ?? [])
+}
+
+func unsentMessageCard(_ message: ExportedUnsentMessage) -> DSGVOPDFCard {
+    DSGVOPDFCard(id: message.id, title: String(localized: "feat.settings.gdpr.card.unsent_message"), rows: [
+        .init(label: String(localized: "feat.settings.gdpr.row.created"), value: dateTimeString(message.createdAt)),
+        .init(label: String(localized: "feat.settings.gdpr.row.content"), value: message.content)
+    ])
+}
+
+func unfinishedChatCard(_ chat: ExportedUnfinishedChat) -> DSGVOPDFCard {
+    DSGVOPDFCard(id: "unfinished-chat", title: String(localized: "feat.settings.gdpr.card.unfinished_chat"), rows: [
+        .init(
+            label: String(localized: "feat.settings.gdpr.row.participants"),
+            value: chat.participants.joined(separator: ", ")
+        ),
+        .init(label: String(localized: "feat.settings.gdpr.row.content"), value: chat.message)
     ])
 }
 

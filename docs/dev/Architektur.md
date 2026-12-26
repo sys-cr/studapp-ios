@@ -128,7 +128,8 @@ Einen Server des Herausgebers gibt es nicht.
   File-Provider-UI).
 - **Auth:** AppAuth-iOS; Tokens liegen **ausschließlich in der Keychain**.
   Abmelden = Keychain leeren + lokale Daten löschen.
-- **Persistenz:** Core Data, rein lokal, vom Backup ausgenommen; Lightweight
+- **Persistenz:** Core Data und für einen angefangenen Chat eine geschützte Datei,
+  rein lokal, vom Backup ausgenommen; Lightweight
   Migration zwischen Modellversionen.
 - **Farbschemata:** `StudAppColorScheme` leitet alle Farb-Tokens (Akzent,
   zarte Töne, das Farbband, neun Veranstaltungstöne je Stud.IP-Farbgruppe) aus
@@ -273,7 +274,8 @@ There is no server operated by the publisher.
   framework requires it (`QLPreviewController`, File Provider UI).
 - **Auth:** AppAuth-iOS; tokens live **exclusively in the Keychain**. Logout =
   Keychain clear + local data clear.
-- **Persistence:** Core Data, purely local, excluded from backups; lightweight
+- **Persistence:** Core Data, and a protected file for an unfinished chat,
+  purely local, excluded from backups; lightweight
   migration between model versions.
 - **Colour schemes:** `StudAppColorScheme` derives every colour token (accent,
   soft tints, the band, nine course tones by Stud.IP colour group) from one

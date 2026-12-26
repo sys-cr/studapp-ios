@@ -23,4 +23,10 @@ nonisolated enum TemporaryExport {
         try data.write(to: url, options: self.writingOptions)
         return url
     }
+
+    /// Removes an export once the share sheet is closed; whoever got it has
+    /// a copy.
+    static func remove(_ url: URL) {
+        try? FileManager.default.removeItem(at: url)
+    }
 }

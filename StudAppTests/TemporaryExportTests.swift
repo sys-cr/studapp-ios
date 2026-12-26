@@ -27,5 +27,8 @@ final class TemporaryExportTests: XCTestCase {
 
         XCTAssertEqual(try Data(contentsOf: url), Data("new".utf8))
         XCTAssertEqual(url.deletingLastPathComponent().path, TemporaryExport.directory.path)
+
+        TemporaryExport.remove(url)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 }

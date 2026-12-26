@@ -42,7 +42,7 @@ import SwiftUI
 /// without reducing real complexity.
 @MainActor
 // swiftlint:disable:next function_body_length
-func buildPages(from bundle: ExportBundle) -> [DSGVOPDFPage] {
+func buildPages(from bundle: ExportBundle) async -> [DSGVOPDFPage] {
     var pages: [DSGVOPDFPage] = []
 
     let totals: [DSGVOPDFSectionTotal] = [
@@ -182,7 +182,7 @@ func buildPages(from bundle: ExportBundle) -> [DSGVOPDFPage] {
         into: &blocks
     )
 
-    pages.append(contentsOf: paginate(blocks: blocks))
+    await pages.append(contentsOf: paginate(blocks: blocks))
     return pages
 }
 
@@ -204,41 +204,98 @@ func appendSection(
 
 /// Greedy pack of the block stream into content pages. Measures each
 /// block at its real height and starts a new page as soon as the next
-/// block would exceed the current page's budget.
+/// block would exceed the current page's budget. A card taller than a page
+/// is continued on the next ones (see ``splitToFit(_:)``).
 ///
-/// Top spacing per block is context-dependent (see
-/// ``spacingBefore(_:after:)``): zero at the top of a page, larger
-/// before a new subheading, otherwise the normal block spacing.
-///
-/// Edge case: a block that is larger than a page on its own is
-/// placed on its own page regardless – it may be truncated at the
-/// bottom. With realistic card sizes (max ~280 character body
-/// excerpt) this does not occur; documented in case someone raises
-/// the truncation limit.
+/// Measuring takes the main actor; it is given back after every block so
+/// the app stays responsive with a large account.
 @MainActor
-func paginate(blocks: [DSGVOPDFContentBlock]) -> [DSGVOPDFPage] {
-    var pages: [DSGVOPDFPage] = []
-    var current: [DSGVOPDFContentBlock] = []
-    var used: CGFloat = 0
-
+func paginate(blocks: [DSGVOPDFContentBlock]) async -> [DSGVOPDFPage] {
+    var packer = DSGVOPDFPagePacker()
     for block in blocks {
         let height = measureBlockHeight(block)
-        let topSpacing = spacingBefore(block, after: current.last)
-        let needed = height + topSpacing
-        if used + needed > pdfContentBudget, !current.isEmpty { // reason: logical NOT on Bool
-            pages.append(.content(current))
-            current = [block]
-            // First block on a new page -> no top spacing.
-            used = height
+        if case let .card(card) = block, height > pdfContentBudget {
+            for part in splitToFit(card) {
+                packer.add(.card(part), height: measureBlockHeight(.card(part)))
+            }
         } else {
-            current.append(block)
-            used += needed
+            packer.add(block, height: height)
+        }
+        await Task.yield()
+    }
+    return packer.finished()
+}
+
+/// The page being filled and the ones before it.
+struct DSGVOPDFPagePacker {
+    private var pages: [DSGVOPDFPage] = []
+    private var current: [DSGVOPDFContentBlock] = []
+    private var used: CGFloat = 0
+
+    /// Top spacing per block is context-dependent (see
+    /// ``spacingBefore(_:after:)``): zero at the top of a page, larger
+    /// before a new subheading, otherwise the normal block spacing.
+    mutating func add(_ block: DSGVOPDFContentBlock, height: CGFloat) {
+        let needed = height + spacingBefore(block, after: self.current.last)
+        if self.used + needed > pdfContentBudget, self.current.isEmpty == false {
+            self.pages.append(.content(self.current))
+            self.current = [block]
+            // First block on a new page -> no top spacing.
+            self.used = height
+        } else {
+            self.current.append(block)
+            self.used += needed
         }
     }
-    if !current.isEmpty { // reason: logical NOT on Bool
-        pages.append(.content(current))
+
+    func finished() -> [DSGVOPDFPage] {
+        self.current.isEmpty ? self.pages : self.pages + [.content(self.current)]
     }
-    return pages
+}
+
+/// A card that is taller than a page as several that each fit one. Nothing
+/// limits the length of an unsent message, and the export has to show it all.
+@MainActor
+func splitToFit(_ card: DSGVOPDFCard) -> [DSGVOPDFCard] {
+    var parts: [DSGVOPDFCard] = []
+    var rows: [DSGVOPDFRow] = []
+    func part(_ rows: [DSGVOPDFRow]) -> DSGVOPDFCard {
+        DSGVOPDFCard(id: parts.isEmpty ? card.id : "\(card.id)-\(parts.count + 1)", title: card.title, rows: rows)
+    }
+    for row in card.rows.flatMap(\.pieces) {
+        if rows.isEmpty == false, measureBlockHeight(.card(part(rows + [row]))) > pdfContentBudget {
+            parts.append(part(rows))
+            rows = []
+        }
+        rows.append(row)
+    }
+    return parts + [part(rows)]
+}
+
+extension DSGVOPDFRow {
+    /// The row as rows of a few lines each; only the first carries the label.
+    var pieces: [DSGVOPDFRow] {
+        var pieces: [DSGVOPDFRow] = []
+        var rest = self.value[...]
+        repeat {
+            let piece = Self.firstPiece(of: rest)
+            pieces.append(DSGVOPDFRow(label: pieces.isEmpty ? self.label : "", value: String(piece)))
+            // The line break or space at the cut is what the new row stands for.
+            rest = rest[piece.endIndex...]
+            if rest.first?.isWhitespace == true { rest = rest.dropFirst() }
+        } while rest.isEmpty == false
+        return pieces
+    }
+
+    private static func firstPiece(of text: Substring) -> Substring {
+        let start = text.prefix(600)
+        let lines = start.split(separator: "\n", maxSplits: 8, omittingEmptySubsequences: false)
+        if lines.count > 8 { return start[..<lines[7].endIndex] }
+        guard start.endIndex < text.endIndex, text[start.endIndex].isWhitespace == false,
+              let space = start.lastIndex(where: \.isWhitespace), space > start.startIndex
+        else { return start }
+        return start[..<space]
+    }
 }
 
 /// Computes the top spacing for `block` relative to its predecessor.

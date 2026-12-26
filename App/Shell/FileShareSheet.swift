@@ -86,6 +86,42 @@ struct FileShareSheet: UIViewControllerRepresentable {
     }
 }
 
+// MARK: - Exports
+
+extension View {
+    /// A share sheet for a file from ``TemporaryExport``, which is removed
+    /// once the sheet is closed.
+    func exportShareSheet<Item: Identifiable & Equatable>(
+        item: Binding<Item?>,
+        url: KeyPath<Item, URL>,
+        @ViewBuilder content: @escaping (Item) -> some View
+    ) -> some View {
+        self.modifier(ExportShareSheet(item: item, url: url, sheet: content))
+    }
+}
+
+private struct ExportShareSheet<Item: Identifiable & Equatable, Sheet: View>: ViewModifier {
+    @Binding var item: Item?
+    let url: KeyPath<Item, URL>
+    @ViewBuilder let sheet: (Item) -> Sheet
+    /// `item` is gone by the time the sheet has closed.
+    @State private var shared: URL?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: self.item) { _, item in
+                if let item { self.shared = item[keyPath: self.url] }
+            }
+            .sheet(item: self.$item, onDismiss: self.removeFile, content: self.sheet)
+    }
+
+    private func removeFile() {
+        guard let shared else { return }
+        self.shared = nil
+        TemporaryExport.remove(shared)
+    }
+}
+
 // MARK: - UIActivityItemSource
 
 /// Explicitly hands the `UIActivityViewController` the UTType + subject

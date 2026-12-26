@@ -22,8 +22,8 @@ final class DSGVOExportPagesTests: XCTestCase {
     private func pages(
         enrolments: [PendingEnrolment] = [],
         settings: ExportedAppSettings = ExportedAppSettings(matomoOptIn: false)
-    ) -> [DSGVOPDFPage] {
-        buildPages(from: ExportBundle(
+    ) async -> [DSGVOPDFPage] {
+        await buildPages(from: ExportBundle(
             version: DSGVODataExporter.formatVersion,
             exportedAt: self.moment,
             orgId: "demo",
@@ -53,7 +53,7 @@ final class DSGVOExportPagesTests: XCTestCase {
         }
     }
 
-    func test_pages_showWhatWasWrittenButNotSent() {
+    func test_pages_showWhatWasWrittenButNotSent() async {
         let item = BlubberOutboxItem(
             id: "o1", orgId: "demo", threadId: "t1", authorId: "me", content: "Wartet noch",
             createdAt: self.moment, attempt: 0, state: .sending
@@ -68,13 +68,39 @@ final class DSGVOExportPagesTests: XCTestCase {
             appSettings: ExportedAppSettings(matomoOptIn: false)
         )
 
-        let texts = self.cards(buildPages(from: bundle)).flatMap(\.rows).map(\.value)
+        let texts = await self.cards(buildPages(from: bundle)).flatMap(\.rows).map(\.value)
 
         XCTAssertTrue(texts.contains("Wartet noch"))
         XCTAssertTrue(texts.contains("Hallo"))
     }
 
-    func test_pages_showTheDatesThePersonMade() throws {
+    /// Nothing limits the length of a message, and the page is not scrolled.
+    func test_pages_continueATextLongerThanAPage() async {
+        let paragraph = String(repeating: "Ein langer Satz mit Inhalt. ", count: 40)
+        let text = (1 ... 30).map { "\($0). \(paragraph)" }.joined(separator: "\n")
+            + String(repeating: "\nkurz", count: 200) + "\nEnde"
+        let item = BlubberOutboxItem(
+            id: "o1", orgId: "demo", threadId: "t1", authorId: "me", content: text,
+            createdAt: self.moment, attempt: 0, state: .sending
+        )
+        let bundle = ExportBundle(
+            version: DSGVODataExporter.formatVersion, exportedAt: self.moment, orgId: "demo",
+            userProfile: nil, courseMemberships: [], messages: [], openedFiles: [],
+            unsentMessages: [ExportedUnsentMessage(item)], appSettings: ExportedAppSettings(matomoOptIn: false)
+        )
+
+        let parts = await self.cards(buildPages(from: bundle)).filter { $0.id.hasPrefix("o1") }
+
+        XCTAssertGreaterThan(parts.count, 1)
+        XCTAssertEqual(Set(parts.map(\.id)).count, parts.count)
+        for part in parts {
+            XCTAssertLessThanOrEqual(measureBlockHeight(.card(part)), pdfContentBudget)
+        }
+        let shown = parts.flatMap(\.rows).dropFirst().map(\.value).joined()
+        XCTAssertEqual(shown.filter { $0.isWhitespace == false }, text.filter { $0.isWhitespace == false })
+    }
+
+    func test_pages_showTheDatesThePersonMade() async throws {
         let slot = try ScheduleSlot(
             id: "s1", orgId: "demo", origin: .personal, title: "Lerngruppe", description: "Bibliothek",
             weekday: 2, start: XCTUnwrap(TimeOfDay(hour: 9, minute: 0)), end: XCTUnwrap(TimeOfDay(hour: 10, minute: 30))
@@ -89,14 +115,14 @@ final class DSGVOExportPagesTests: XCTestCase {
             messages: [], openedFiles: [], appSettings: ExportedAppSettings(matomoOptIn: false)
         )
 
-        let cards = self.cards(buildPages(from: bundle))
+        let cards = await self.cards(buildPages(from: bundle))
 
         XCTAssertEqual(cards.map(\.title).prefix(2), ["Lerngruppe", "Umzug"])
         XCTAssertEqual(cards.first?.rows.map(\.value).suffix(3), ["09:00", "10:30", "Bibliothek"])
         XCTAssertEqual(cards.dropFirst().first?.rows.last?.value, "Musterstadt")
     }
 
-    func test_pages_showWhomThePersonHid() throws {
+    func test_pages_showWhomThePersonHid() async throws {
         let bundle = ExportBundle(
             version: DSGVODataExporter.formatVersion, exportedAt: self.moment, orgId: "demo",
             userProfile: nil, courseMemberships: [], messages: [], openedFiles: [],
@@ -107,7 +133,7 @@ final class DSGVOExportPagesTests: XCTestCase {
             appSettings: ExportedAppSettings(matomoOptIn: false)
         )
 
-        let pages = buildPages(from: bundle)
+        let pages = await buildPages(from: bundle)
         let cards = self.cards(pages)
 
         XCTAssertEqual(cards.first { $0.id == "u7" }?.title, "Erika Beispiel")
@@ -115,12 +141,12 @@ final class DSGVOExportPagesTests: XCTestCase {
         XCTAssertTrue(try self.cover(pages).totals.contains { $0.count == 2 })
     }
 
-    func test_cover_countsTheCoursesAwaitingAPlace() throws {
+    func test_cover_countsTheCoursesAwaitingAPlace() async throws {
         let waiting = PendingEnrolment(
             courseId: "c9", courseTitle: "Warteliste Statistik", startedAt: self.moment, lastCheckedAt: nil
         )
 
-        let cover = try cover(self.pages(enrolments: [waiting]))
+        let cover = try await cover(self.pages(enrolments: [waiting]))
 
         XCTAssertEqual(
             cover.totals.count, 10,
@@ -129,15 +155,15 @@ final class DSGVOExportPagesTests: XCTestCase {
         XCTAssertEqual(cover.totals.dropLast().last?.count, 1, "the enrolments sit before the settings")
     }
 
-    func test_cover_namesTheCalendarKeyAndTheDisplayStateAsLeftOut() throws {
-        let cover = try cover(self.pages())
+    func test_cover_namesTheCalendarKeyAndTheDisplayStateAsLeftOut() async throws {
+        let cover = try await cover(self.pages())
 
         let reasons = cover.exclusions.map(\.reason)
         XCTAssertEqual(cover.exclusions.count, 9)
         XCTAssertTrue(reasons.allSatisfy { !$0.isEmpty }, "every exclusion carries its reason")
     }
 
-    func test_pages_showTheAwaitedCourseWithBothDates() {
+    func test_pages_showTheAwaitedCourseWithBothDates() async {
         let waiting = PendingEnrolment(
             courseId: "c9",
             courseTitle: "Warteliste Statistik",
@@ -145,23 +171,23 @@ final class DSGVOExportPagesTests: XCTestCase {
             lastCheckedAt: self.moment.addingTimeInterval(3_600)
         )
 
-        let card = self.cards(self.pages(enrolments: [waiting])).first { $0.id == "c9" }
+        let card = await self.cards(self.pages(enrolments: [waiting])).first { $0.id == "c9" }
 
         XCTAssertEqual(card?.title, "Warteliste Statistik")
         XCTAssertEqual(card?.rows.count, 3, "course id, enrolled on, last checked")
     }
 
-    func test_pages_leaveOutTheCheckThatNeverHappened() {
+    func test_pages_leaveOutTheCheckThatNeverHappened() async {
         let waiting = PendingEnrolment(
             courseId: "c9", courseTitle: "Warteliste Statistik", startedAt: self.moment, lastCheckedAt: nil
         )
 
-        let card = self.cards(self.pages(enrolments: [waiting])).first { $0.id == "c9" }
+        let card = await self.cards(self.pages(enrolments: [waiting])).first { $0.id == "c9" }
 
         XCTAssertEqual(card?.rows.count, 2, "no empty row before the first look")
     }
 
-    func test_settingsCard_showsEverySwitch() {
+    func test_settingsCard_showsEverySwitch() async {
         let settings = ExportedAppSettings(
             matomoOptIn: true,
             appearance: "dark",
@@ -176,7 +202,7 @@ final class DSGVOExportPagesTests: XCTestCase {
             pinnedCourseIds: ["c1", "c2"]
         )
 
-        let card = self.cards(self.pages(settings: settings)).first { $0.id == "app-settings" }
+        let card = await self.cards(self.pages(settings: settings)).first { $0.id == "app-settings" }
         let values = card?.rows.map(\.value) ?? []
 
         XCTAssertEqual(card?.rows.count, 11, "ten switches plus the reminder lead time")
@@ -186,8 +212,8 @@ final class DSGVOExportPagesTests: XCTestCase {
         XCTAssertTrue(values.contains("c1, c2"))
     }
 
-    func test_settingsCard_dropsTheLeadTimeWhenRemindersAreOff() {
-        let card = self.cards(self.pages()).first { $0.id == "app-settings" }
+    func test_settingsCard_dropsTheLeadTimeWhenRemindersAreOff() async {
+        let card = await self.cards(self.pages()).first { $0.id == "app-settings" }
 
         XCTAssertEqual(card?.rows.count, 10)
     }

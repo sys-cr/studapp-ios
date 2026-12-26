@@ -337,6 +337,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Mail-App zeigt auch „Barriere melden“ die Adresse. Beim Abmelden vergisst die
   App die Sprache des Stud.IP-Profils. Ein entferntes Profilbild verschwindet
   sofort.
+- Datenexport: Sehr lange, noch nicht gesendete Nachrichten stehen im PDF jetzt
+  vollständig statt abgeschnitten, und die App bleibt beim Vorbereiten
+  bedienbar. Dateien zum Teilen (Datenexport, Stundenplan, Termine,
+  Teilnehmendenliste) löscht die App, sobald du das Teilen-Fenster schließt.
 
 ## [1.0.2] – 2026-11-08
 
@@ -806,6 +810,10 @@ project follows [Semantic Versioning](https://semver.org/).
   profile has no matching language yet. Without a mail app, "Report a barrier"
   shows the address, too. Signing out makes the app forget the language of the
   Stud.IP profile. A removed profile picture disappears at once.
+- Data export: very long messages that have not been sent yet appear in full in
+  the PDF instead of being cut off, and the app stays usable while it prepares
+  the export. Files made for sharing (data export, timetable, events,
+  participant list) are deleted as soon as you close the share sheet.
 
 ### [1.0.2] – 2026-11-08
 

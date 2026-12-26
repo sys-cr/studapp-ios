@@ -48,7 +48,7 @@ struct ParticipantListView: View {
                 }
                 .task { await self.viewModel.load() }
                 .exportFailureAlert(isPresented: self.$exportFailed)
-                .sheet(item: self.$shareURL) { url in
+                .exportShareSheet(item: self.$shareURL, url: \.self) { url in
                     FileShareSheet(
                         url: url,
                         subject: self.viewModel.courseTitle,

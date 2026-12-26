@@ -60,18 +60,19 @@ final class FolderTreeViewModel {
     /// (there is no single folder reference there).
     private(set) var currentFolder: Folder?
 
-    /// True while an upload is running (UI: spinner over the FAB).
-    private(set) var uploadInProgress: Bool = false
+    /// The tab's uploads. `nil` makes the folder browse-only.
+    let uploads: FolderUploads?
 
-    /// Translation key for the last upload error. The UI binds alert
-    /// dialogs to it. `nil` = no current error.
-    var uploadErrorKey: String?
+    /// Whether uploading is offered: only where the server allows writing
+    /// and this screen can upload at all.
+    var canUpload: Bool {
+        self.uploads != nil && self.currentFolder?.isWritable == true
+    }
 
     private let folderRepository: (any FolderRepository)?
     private let fileRefRepository: (any FileRefRepository)?
     private let factory: JsonApiClientFactory?
     private let sessionRepository: (any SessionStateRepository)?
-    private let uploadService: FileUploadService?
 
     private static let logger = Logger(
         subsystem: "de.studapp2.open",
@@ -85,23 +86,23 @@ final class FolderTreeViewModel {
         fileRefRepository: any FileRefRepository,
         jsonApiClientFactory: JsonApiClientFactory,
         sessionStateRepository: any SessionStateRepository,
-        uploadService: FileUploadService? = nil
+        uploads: FolderUploads? = nil
     ) {
         self.source = source
         self.folderRepository = folderRepository
         self.fileRefRepository = fileRefRepository
         self.factory = jsonApiClientFactory
         self.sessionRepository = sessionStateRepository
-        self.uploadService = uploadService
+        self.uploads = uploads
     }
 
-    /// Preview init. Optional `currentFolder` for FAB previews and an
-    /// upload service for tests of the upload path.
+    /// Preview init. Optional `currentFolder` and uploads for tests of
+    /// what the folder offers.
     init(
         source: FolderSource,
         initialState: FolderTreeViewState,
         currentFolder: Folder? = nil,
-        uploadService: FileUploadService? = nil
+        uploads: FolderUploads? = nil
     ) {
         self.source = source
         self.viewState = initialState
@@ -110,7 +111,7 @@ final class FolderTreeViewModel {
         self.fileRefRepository = nil
         self.factory = nil
         self.sessionRepository = nil
-        self.uploadService = uploadService
+        self.uploads = uploads
     }
 
     // MARK: - Load path
@@ -133,7 +134,7 @@ final class FolderTreeViewModel {
 
     /// Loads with a request sent after this call. ``load()`` alone would
     /// join a running load, whose answer may predate the caller's change.
-    private func loadAfterRunningLoad() async {
+    func loadAfterRunningLoad() async {
         if let running = self.activeLoadTask {
             await running.value
             if self.activeLoadTask == running { self.activeLoadTask = nil }
@@ -392,69 +393,5 @@ final class FolderTreeViewModel {
         client: JsonApiClient
     ) async throws -> [R] {
         try await client.collectPages(R.self, at: path)
-    }
-
-    // MARK: - Upload
-
-    /// Uploads a local file into the current subfolder and triggers a
-    /// reload. The UI binds `uploadInProgress` for the spinner and
-    /// `uploadErrorKey` for the error alert sheet.
-    ///
-    /// No-op when:
-    ///   - No `uploadService` is injected (preview init).
-    ///   - No `currentFolder` is set (course/user-root source – where
-    ///     upload is not allowed; the FAB is not shown either).
-    ///   - `currentFolder.isWritable == false` (server authority) –
-    ///     the UI should block anyway; this is defense in depth.
-    /// Returns whether the server has the file now.
-    @discardableResult
-    func upload(fileURL: URL, mimeType: String) async -> Bool {
-        guard let uploadService, let folder = currentFolder, folder.isWritable else {
-            return false
-        }
-        self.uploadInProgress = true
-        defer { uploadInProgress = false }
-
-        do {
-            _ = try await uploadService.upload(
-                fileURL: fileURL,
-                to: folder,
-                mimeType: mimeType
-            )
-            // Reload: pulls the newly inserted FileRef from the cache
-            // and runs a background API sync (analogous to pull-to-refresh).
-            await self.loadAfterRunningLoad()
-            return true
-        } catch let error as FileUploadService.UploadError {
-            uploadErrorKey = mapUploadError(error)
-        } catch is CancellationError {
-            return false
-        } catch {
-            self.uploadErrorKey = "feat.files.upload.error.network"
-        }
-        return false
-    }
-
-    /// Uploads a scan written to `tmp` for this purpose. The file is
-    /// removed only once the server has it: after a failed upload it is
-    /// the user's only copy of the scan.
-    func uploadScan(fileURL: URL, mimeType: String) async -> Bool {
-        let uploaded = await self.upload(fileURL: fileURL, mimeType: mimeType)
-        if uploaded {
-            try? FileManager.default.removeItem(at: fileURL)
-        }
-        return uploaded
-    }
-
-    private func mapUploadError(_ error: FileUploadService.UploadError) -> String {
-        switch error {
-        case .folderNotWritable: "feat.files.upload.error.forbidden"
-        case .mimeTypeNotAllowed: "feat.files.upload.error.mime"
-        case .fileTooLarge: "feat.files.upload.error.too_large"
-        case .fileNotReadable: "feat.files.upload.error.read"
-        case .decodeFailed: "feat.files.upload.error.network"
-        case .transport: "feat.files.upload.error.network"
-        case .server: "feat.files.upload.error.network"
-        }
     }
 }

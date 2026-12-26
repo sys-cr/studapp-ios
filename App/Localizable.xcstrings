@@ -181,6 +181,42 @@
         }
       }
     },
+    "feat.files.scan.upload_failed.kept" : {
+      "comment" : "Upload alert, shown again after the share sheet closed without sharing the scan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Scan ist noch nicht gespeichert. Lade ihn erneut hoch, teile ihn oder verwirf ihn."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The scan is not saved yet. Upload it again, share it or discard it."
+          }
+        }
+      }
+    },
+    "feat.files.upload.in_progress" : {
+      "comment" : "Bar in the files tab while a file is uploading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird hochgeladen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploading…"
+          }
+        }
+      }
+    },
     "feat.forum.report" : {
       "comment" : "Menu entry on a forum post: report content",
       "extractionState" : "manual",

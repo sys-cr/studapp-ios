@@ -215,6 +215,11 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   im Vorlesungsverzeichnis gewähltes Semester bleibt beim Wechsel des Bereichs
   erhalten, und VoiceOver liest die Beschreibung einer Veranstaltung vor statt
   nur ihrer Überschrift.
+- Dateien hochladen: Ein Balken zeigt den laufenden Vorgang. Schlägt er fehl,
+  erfährst du das auch, wenn du den Ordner schon verlassen hast. Ein nicht
+  hochgeladener Scan bleibt erhalten, bis du ihn geteilt oder verworfen hast.
+  Unter Veranstaltungen bietet ein Ordner kein Hochladen mehr an, das dort
+  nicht möglich ist.
 
 ## [1.0.2] – 2026-11-08
 
@@ -575,6 +580,10 @@ project follows [Semantic Versioning](https://semver.org/).
 - The schedule of a course no longer gets stuck while loading, a semester
   chosen in the course catalogue stays when you switch sections, and VoiceOver
   reads the description of a course instead of only its heading.
+- Uploading files: a bar shows that it is running. If it fails, you learn
+  about it even after leaving the folder. A scan that was not uploaded stays
+  until you have shared or discarded it. Under Courses, a folder no longer
+  offers an upload that is not possible there.
 
 ### [1.0.2] – 2026-11-08
 

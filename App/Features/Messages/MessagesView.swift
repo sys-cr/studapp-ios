@@ -124,7 +124,7 @@ struct MessagesView: View {
                 if items.isEmpty {
                     self.emptyView(filtered: false)
                 } else {
-                    let filtered = self.locallyFiltered(items, by: self.searchText)
+                    let filtered = MessagesViewModel.matches(in: items, for: self.searchText)
                     if filtered.isEmpty {
                         self.emptyView(filtered: true)
                     } else {
@@ -291,22 +291,6 @@ struct MessagesView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text("feat.messages.list.load_more.a11y_hint"))
-    }
-
-    // MARK: - Local filtering
-
-    private func locallyFiltered(
-        _ items: [Message],
-        by query: String
-    ) -> [Message] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.isEmpty == false else { return items }
-        let needle = trimmed.localizedLowercase
-        return items.filter { item in
-            item.subject.localizedLowercase.contains(needle)
-                || (item.senderName?.localizedLowercase.contains(needle) ?? false)
-                || item.bodyPlain.localizedLowercase.contains(needle)
-        }
     }
 
     private func toggleSelection(_ id: String) {

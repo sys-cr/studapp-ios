@@ -140,12 +140,17 @@ struct MessagesRootView: View {
         // counter increment (idempotent – the view-model filters
         // already-read / own-sent entries internally).
         .onChange(of: self.markAllReadTrigger) { _, _ in
-            Task { await self.viewModel.bulkMarkAllUnreadInFilter() }
+            Task { await self.viewModel.bulkMarkAsRead() }
         }
         // The header menu ends edit mode as well, so the selection is
         // dropped here rather than in the footer's buttons.
         .onChange(of: self.editMode) { _, isEditing in
             if isEditing == false { self.selectedMessageIds.removeAll() }
+        }
+        // A selected message that leaves the list, through the search or the
+        // filter tab, is no longer selected.
+        .onChange(of: self.viewModel.visibleMessages.map(\.id)) { _, visible in
+            self.selectedMessageIds.formIntersection(visible)
         }
         // Header-menu trigger: "Neue Nachricht verfassen". The menu
         // feeds the `composerVM` slot that opens the composer.
@@ -181,13 +186,7 @@ struct MessagesRootView: View {
                     primaryEnabled: self.viewModel.canMarkAsRead(ids: self.selectedMessageIds),
                     primaryAction: {
                         let chosen = self.selectedMessageIds
-                        Task {
-                            if chosen.isEmpty {
-                                await self.viewModel.bulkMarkAllUnreadInFilter()
-                            } else {
-                                await self.viewModel.bulkMarkAsRead(ids: chosen)
-                            }
-                        }
+                        Task { await self.viewModel.bulkMarkAsRead(ids: chosen) }
                         self.editMode = false
                     }
                 )

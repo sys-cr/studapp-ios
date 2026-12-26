@@ -46,59 +46,6 @@
     import StudIpCore
     import UIKit
 
-    /// Lock-protected box around an awaiting OAuth continuation.
-    ///
-    /// Both the AppAuth callback and Task-cancellation can resume the
-    /// awaiting continuation. `withCheckedThrowingContinuation`
-    /// traps on double-resume; this box drops the second attempt
-    /// silently so the cancellation race never crashes the process.
-    /// `@unchecked Sendable`: the continuation is only touched under `lock`.
-    private final class ContinuationBox: @unchecked Sendable {
-        private let lock = NSLock()
-        private var continuation: CheckedContinuation<OAuth2Tokens, Error>?
-        private var finished = false
-        /// The result of a flow that ended before its continuation was
-        /// attached: a task cancelled before it started.
-        private var earlyResult: Result<OAuth2Tokens, Error>?
-
-        func attach(_ continuation: CheckedContinuation<OAuth2Tokens, Error>) {
-            self.lock.lock()
-            let result = self.earlyResult
-            self.earlyResult = nil
-            if result == nil { self.continuation = continuation }
-            self.lock.unlock()
-            if let result { continuation.resume(with: result) }
-        }
-
-        /// `true` once the flow was resumed – by a result or by the caller's
-        /// cancellation. The presenter checks it before opening the sheet:
-        /// a cancel that arrived before the main-actor hop must not be
-        /// followed by a browser sheet nobody waits for.
-        var isFinished: Bool {
-            self.lock.lock()
-            defer { self.lock.unlock() }
-            return self.finished
-        }
-
-        func resume(throwing error: Error) {
-            self.resume(with: .failure(error))
-        }
-
-        func resume(returning value: OAuth2Tokens) {
-            self.resume(with: .success(value))
-        }
-
-        private func resume(with result: Result<OAuth2Tokens, Error>) {
-            self.lock.lock()
-            let cont = self.continuation
-            self.continuation = nil
-            if cont == nil, self.finished == false { self.earlyResult = result }
-            self.finished = true
-            self.lock.unlock()
-            cont?.resume(with: result)
-        }
-    }
-
     /// The authorization response handed to the task that runs the code
     /// exchange. AppAuth's response objects are immutable after creation.
     private struct UncheckedResponse: @unchecked Sendable {
@@ -142,7 +89,12 @@
             configuration: OAuth2Configuration,
             scopes: [String]
         ) async throws -> OAuth2Tokens {
-            try await self.authorize(configuration: configuration, scopes: scopes, tokenParameters: { [:] })
+            try await self.authorize(
+                configuration: configuration,
+                scopes: scopes,
+                tokenParameters: { [:] },
+                discard: { _ in }
+            )
         }
 
         /// The flow with more fields in the code exchange, produced once the
@@ -150,7 +102,8 @@
         public func authorize(
             configuration: OAuth2Configuration,
             scopes: [String],
-            tokenParameters: @escaping TokenParameters
+            tokenParameters: @escaping TokenParameters,
+            discard: @escaping DiscardTokens
         ) async throws -> OAuth2Tokens {
             let request = Self.buildAuthorizationRequest(
                 configuration: configuration,
@@ -170,7 +123,11 @@
             // follow a redirect to another origin with a body.
             OIDURLSessionProvider.setSession(URLSession.studAppHardened)
             // AppAuth automatically sets code_challenge_method=S256 (PKCE).
-            return try await self.runAuthorizationFlow(request: request, tokenParameters: tokenParameters)
+            return try await self.runAuthorizationFlow(
+                request: request,
+                tokenParameters: tokenParameters,
+                box: ContinuationBox(discard: discard)
+            )
         }
 
         private static func buildAuthorizationRequest(
@@ -194,15 +151,14 @@
 
         private func runAuthorizationFlow(
             request: OIDAuthorizationRequest,
-            tokenParameters: @escaping TokenParameters
+            tokenParameters: @escaping TokenParameters,
+            box: ContinuationBox
         ) async throws -> OAuth2Tokens {
             // Once-guard around the continuation. Two paths can resume
             // it: (a) the AppAuth callback, (b) Task-cancellation that
             // tears down the AppAuth session before its callback runs.
             // `withCheckedThrowingContinuation` traps on double-resume,
-            // so we serialise via this small box and silently swallow
-            // the second attempt.
-            let box = ContinuationBox()
+            // so we serialise via this small box.
             let appVersion = self.appVersion
 
             return try await withTaskCancellationHandler {
@@ -331,6 +287,8 @@
             let response = UncheckedResponse(value: authorizationResponse)
             Task {
                 let parameters = await tokenParameters()
+                // Cancelled meanwhile: the code expires unused.
+                guard box.isFinished == false else { return }
                 let tokenRequest: OIDTokenRequest
                 do {
                     tokenRequest = try self.checkedTokenRequest(

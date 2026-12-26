@@ -102,6 +102,13 @@ final class MessageComposerViewModelTests: XCTestCase {
         XCTAssertEqual(CannedServer.requestCount(containing: "POST"), 1)
     }
 
+    func test_replyChip_neverShowsTheRawId() {
+        XCTAssertEqual(
+            self.reply(StubUserSearch(), senderName: "Lisa Müller").recipients.map(\.formattedName), ["Lisa Müller"]
+        )
+        XCTAssertNotEqual(self.reply(StubUserSearch()).recipients.map(\.formattedName), ["sender"])
+    }
+
     private nonisolated static let user = """
     {"data":{"type":"users","id":"me","attributes":{"username":"u","formatted-name":"U",
     "family-name":"U","given-name":"U","permission":"autor","email":"u@example.org"}}}
@@ -118,12 +125,14 @@ final class MessageComposerViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.searchInProgress)
     }
 
-    private func reply(_ search: StubUserSearch) -> MessageComposerViewModel {
+    private func reply(_ search: StubUserSearch, senderName: String? = nil) -> MessageComposerViewModel {
         MessageComposerViewModel(
             factory: CannedClientFactory.make(orgId: "org"),
             sessionRepository: StubSession(orgId: "org"),
             userSearchRepository: search,
-            replyContext: MessageReplyContext(originalSubject: "Klausur", senderId: "sender")
+            replyContext: MessageReplyContext(
+                originalSubject: "Klausur", senderId: "sender", senderName: senderName
+            )
         )
     }
 }

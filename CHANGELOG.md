@@ -310,6 +310,13 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   verschwinden aus dem Speicher. Courseware: VoiceOver nennt Bilder ohne
   Beschreibung beim Dateinamen, das Öffnen einer Datei zeigt eine Ladeanzeige,
   und selbst gewählte Schriftfarben sind auch im dunklen Modus lesbar.
+- Nachrichten: Die Liste bleibt beim Aktualisieren stehen, der Text einer
+  Nachricht wartet nicht mehr auf die Gelesen-Markierung, und Gelesenes springt
+  nicht auf ungelesen zurück. Lassen sich Nachrichten nicht als gelesen
+  markieren, sagt die App das. Antworten zeigen den Namen statt einer Kennung,
+  ausgeblendete Personen verschwinden sofort und stehen mit Namen in den
+  Einstellungen, und Abbrechen fragt auch nach, wenn nur Empfänger:innen gewählt
+  sind.
 
 ## [1.0.2] – 2026-11-08
 
@@ -756,6 +763,12 @@ project follows [Semantic Versioning](https://semver.org/).
   Courseware: VoiceOver reads pictures without a description by their file name,
   opening a file shows a loading indicator, and custom text colours are readable
   in dark mode as well.
+- Messages: the list stays visible while it refreshes, the text of a message no
+  longer waits for the read mark, and read messages do not turn unread again. If
+  messages cannot be marked as read, the app says so. Replies show the name
+  instead of an identifier, hidden people disappear at once and appear by name
+  in the settings, and cancelling also asks when only recipients have been
+  chosen.
 
 ### [1.0.2] – 2026-11-08
 

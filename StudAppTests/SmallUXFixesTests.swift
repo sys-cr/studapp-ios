@@ -71,6 +71,10 @@ final class SmallUXFixesTests: XCTestCase {
         viewModel.subject = "Re: Klausur – Frage"
         XCTAssertTrue(viewModel.hasUnsavedText)
 
+        let new = MessageComposerViewModel()
+        new.addRecipient(UserSummary(id: "u-2", orgId: "org", username: "", formattedName: "Lisa Müller"))
+        XCTAssertTrue(new.hasUnsavedText, "picked people count as well")
+
         let lecturer = LecturerComposerViewModel(mode: .announcement)
         XCTAssertFalse(lecturer.hasUnsavedText)
         lecturer.body = "Text"

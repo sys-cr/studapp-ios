@@ -52,6 +52,9 @@ struct MessageReplyContext: Equatable {
 
     /// Sender ID of the original message (for the recipient relation).
     let senderId: String
+
+    /// Sender's name as the message carries it.
+    var senderName: String?
 }
 
 /// Forward context: what the "Forward" button should prefill.
@@ -136,6 +139,7 @@ final class MessageComposerViewModel: Identifiable {
     /// Subject and body as the composer opened; anything beyond them is
     /// the user's own writing, which cancel must not drop unasked.
     @ObservationIgnored private var openedWith: (subject: String, body: String) = ("", "")
+    @ObservationIgnored private var openedWithRecipients: Set<String> = []
 
     // MARK: - Dependencies
 
@@ -196,8 +200,8 @@ final class MessageComposerViewModel: Identifiable {
 
         if let reply = replyContext {
             // Reply prefill – subject with `"Re: "` prefix (unless
-            // already present), recipient chip with a sender-ID-only
-            // stub (display name follows asynchronously via
+            // already present), recipient chip with the name the message
+            // carries (the full record follows asynchronously via
             // `prefillReplyRecipient`).
             self.subject = Self.prefillSubject(
                 for: reply.originalSubject,
@@ -210,7 +214,7 @@ final class MessageComposerViewModel: Identifiable {
                     id: reply.senderId,
                     orgId: "", // pulled from the session on send
                     username: "",
-                    formattedName: reply.senderId
+                    formattedName: Self.senderLabel(reply)
                 )
             ]
         } else if let forward = forwardContext {
@@ -237,6 +241,7 @@ final class MessageComposerViewModel: Identifiable {
             self.recipients = []
         }
         self.openedWith = (self.subject, self.body)
+        self.openedWithRecipients = self.recipientIds
     }
 
     /// Preview init for previews. `send(_:)` and `searchRecipients(_:)`
@@ -257,6 +262,7 @@ final class MessageComposerViewModel: Identifiable {
         self.replyContext = nil
         self.forwardContext = nil
         self.openedWith = (initialSubject, initialBody)
+        self.openedWithRecipients = self.recipientIds
     }
 
     // A `deinit`-based task cancel would be cross-actor access (Swift 6
@@ -276,13 +282,19 @@ final class MessageComposerViewModel: Identifiable {
             && !self.isSending
     }
 
-    /// Whether cancelling would throw away text the user wrote.
+    private var recipientIds: Set<String> {
+        Set(self.recipients.map(\.id))
+    }
+
+    /// Whether cancelling would throw away text the user wrote or people
+    /// they picked.
     var hasUnsavedText: Bool {
         func normalized(_ text: String) -> String {
             text.trimmingCharacters(in: .whitespacesAndNewlines)
         }
         return normalized(self.subject) != normalized(self.openedWith.subject)
             || normalized(self.body) != normalized(self.openedWith.body)
+            || self.recipientIds.isSubset(of: self.openedWithRecipients) == false
     }
 
     var isSending: Bool {
@@ -326,11 +338,19 @@ final class MessageComposerViewModel: Identifiable {
                 id: reply.senderId,
                 orgId: orgId,
                 username: "",
-                formattedName: reply.senderId
+                formattedName: Self.senderLabel(reply)
             ))
             return
         }
         self.replaceRecipient(with: enriched)
+    }
+
+    /// The sender's name as the message carries it, never the raw id.
+    private static func senderLabel(_ reply: MessageReplyContext) -> String {
+        guard let name = reply.senderName, name.isEmpty == false else {
+            return String(localized: "feat.messages.composer.recipient.sender")
+        }
+        return name
     }
 
     /// Swaps the chip of the same person. Recipients added or removed while

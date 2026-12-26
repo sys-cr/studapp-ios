@@ -47,9 +47,9 @@ extension MessagesViewModel {
     /// limit of 4 to stay below Stud.IP's server-side rate limit and to
     /// keep the device-side request queue shallow.
     ///
-    /// Local state is set optimistically for every item; if the server
-    /// rejects an individual `PATCH`, the local state stays "read"
-    /// (the user *has* read it) – the next `load()` re-syncs.
+    /// Local state is set optimistically for every item. Messages whose
+    /// `PATCH` failed become unread again and are counted in
+    /// `bulkFailedCount`.
     ///
     /// Own sent messages are skipped (they have no unread semantics for
     /// the sender; the server would 403 the PATCH).
@@ -74,12 +74,19 @@ extension MessagesViewModel {
             return
         }
 
-        await self.bulkOptimisticLocalFlip(targets: targets, repository: repository, orgId: orgId)
+        self.bulkFailedCount = nil
+        self.readHereIds.formUnion(targets.map(\.id))
+        await self.bulkSetLocally(true, targets: targets, repository: repository, orgId: orgId)
 
         guard await self.bulkSessionStillMatches(orgId: orgId, sessionRepository: sessionRepository)
         else { return }
 
-        await self.bulkServerPatch(targets: targets, factory: factory, orgId: orgId)
+        let accepted = await self.bulkServerPatch(targets: targets, factory: factory, orgId: orgId)
+        let failed = targets.filter { accepted.contains($0.id) == false }
+        guard failed.isEmpty == false else { return }
+        self.readHereIds.subtract(failed.map(\.id))
+        await self.bulkSetLocally(false, targets: failed, repository: repository, orgId: orgId)
+        self.bulkFailedCount = failed.count
     }
 
     /// Marks what the list shows, or of that only `ids` when some are
@@ -111,15 +118,17 @@ extension MessagesViewModel {
         )
     }
 
-    /// Step 1 – local optimistic flip + UI mirror.
-    private func bulkOptimisticLocalFlip(
+    /// Step 1 – local optimistic flip + UI mirror. Also takes the flip back
+    /// for messages the server refused.
+    private func bulkSetLocally(
+        _ isRead: Bool,
         targets: [Message],
         repository: any MessageRepository,
         orgId: String
     ) async {
         for msg in targets {
             do {
-                try await repository.setRead(true, forId: msg.id, orgId: msg.orgId)
+                try await repository.setRead(isRead, forId: msg.id, orgId: msg.orgId)
             } catch {
                 Self.bulkLogger.error(
                     "Local bulk setRead failed for \(msg.id, privacy: .private(mask: .hash)): \(error.localizedDescription, privacy: .public)"
@@ -130,7 +139,7 @@ extension MessagesViewModel {
             let targetIds = Set(targets.map(\.id))
             let updated = items.map { item in
                 targetIds.contains(item.id) && item.orgId == orgId
-                    ? item.withIsRead(true)
+                    ? item.withIsRead(isRead)
                     : item
             }
             self.viewState = .loaded(updated)
@@ -154,12 +163,13 @@ extension MessagesViewModel {
         return true
     }
 
-    /// Step 3 – server PATCH leg with concurrency limit 4.
+    /// Step 3 – server PATCH leg with concurrency limit 4. Returns the ids
+    /// the server accepted.
     private func bulkServerPatch(
         targets: [Message],
         factory: JsonApiClientFactory,
         orgId: String
-    ) async {
+    ) async -> Set<String> {
         let showProgress = targets.count >= Self.bulkProgressThreshold
         if showProgress {
             self.bulkProgress = BulkProgress(completed: 0, total: targets.count)
@@ -173,7 +183,7 @@ extension MessagesViewModel {
             Self.bulkLogger.error(
                 "Bulk mark-as-read: client factory failed: \(error.localizedDescription, privacy: .public)"
             )
-            return
+            return []
         }
 
         // The PATCH leg runs OFF the main actor – `JsonApiClient` is an
@@ -181,25 +191,26 @@ extension MessagesViewModel {
         // main-actor `self` only hops in once per finish to advance the
         // progress counter. Without this off-actor detour all four
         // "parallel" tasks would serialize on `@MainActor`.
-        await withTaskGroup(of: Void.self) { group in
+        return await withTaskGroup(of: (id: String, isAccepted: Bool).self) { group in
             let concurrencyLimit = 4
             var pending = targets.makeIterator()
             var inFlight = 0
             var completed = 0
+            var accepted: Set<String> = []
 
             // Seed up to N parallel tasks.
             for _ in 0 ..< concurrencyLimit {
                 guard let next = pending.next() else { break }
                 let id = next.id
                 group.addTask {
-                    await Self.patchIsRead(client: client, messageId: id)
+                    await (id, Self.patchIsRead(client: client, messageId: id))
                 }
                 inFlight += 1
             }
 
             // As each finishes, queue the next one.
             while inFlight > 0 {
-                await group.next()
+                if let result = await group.next(), result.isAccepted { accepted.insert(result.id) }
                 inFlight -= 1
                 completed += 1
                 if showProgress {
@@ -208,18 +219,19 @@ extension MessagesViewModel {
                 if let next = pending.next() {
                     let id = next.id
                     group.addTask {
-                        await Self.patchIsRead(client: client, messageId: id)
+                        await (id, Self.patchIsRead(client: client, messageId: id))
                     }
                     inFlight += 1
                 }
             }
+            return accepted
         }
     }
 
     /// Off-main static helper so `addTask` in the bulk loop doesn't
     /// inherit the `@MainActor` isolation of the view model. The
     /// `JsonApiClient` actor handles its own request serialization.
-    private static func patchIsRead(client: JsonApiClient, messageId: String) async {
+    private static func patchIsRead(client: JsonApiClient, messageId: String) async -> Bool {
         do {
             _ = try await client.patch(
                 MessageResource.self,
@@ -228,10 +240,12 @@ extension MessagesViewModel {
                 fields: ["is-read": .boolean(true)],
                 at: "messages/\(messageId)"
             )
+            return true
         } catch {
             self.bulkLogger.error(
                 "Bulk PATCH messages/\(messageId, privacy: .private(mask: .hash)) failed: \(error.localizedDescription, privacy: .public)"
             )
+            return false
         }
     }
 

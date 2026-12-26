@@ -238,13 +238,22 @@ final class BlubberChannelViewModel {
         // The draft stays in place while queueing, so a second tap must
         // not queue it twice.
         guard text.isEmpty == false, self.canSend, self.isQueueing == false else { return }
+        // Only until the text is safe: the delivery can take as long as the
+        // connection does, and the next message must not wait for it.
+        guard await self.queue(text) else { return }
+        await self.outboxWorker.drain(orgId: self.orgId)
+        await self.refreshRows()
+    }
+
+    /// Returns whether a new message is waiting for its delivery.
+    private func queue(_ text: String) async -> Bool {
         self.isQueueing = true
         defer { self.isQueueing = false }
         if let editingComment {
-            guard await self.commit(edit: editingComment, content: text) else { return }
+            guard await self.commit(edit: editingComment, content: text) else { return false }
             self.editingComment = nil
             self.clearDraft(ifStill: text)
-            return
+            return false
         }
         do {
             _ = try await self.outboxWorker.enqueue(
@@ -252,12 +261,11 @@ final class BlubberChannelViewModel {
             )
         } catch {
             self.lastSendFailed = true
-            return
+            return false
         }
         self.clearDraft(ifStill: text)
         await self.refreshRows()
-        await self.outboxWorker.drain(orgId: self.orgId)
-        await self.refreshRows()
+        return true
     }
 
     /// Keeps whatever the user typed while the send was in flight.

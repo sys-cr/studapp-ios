@@ -65,7 +65,7 @@ public struct MockMensaDataProvider: MensaDataProviding {
                 Meal(
                     id: 1,
                     name: "Linseneintopf mit Bockwurst",
-                    category: "FRIENDS",
+                    category: "MEHR",
                     notes: ["enthält Senf", "mit Knoblauch"],
                     prices: ["students": 2.30, "employees": 3.80, "others": 4.60]
                 ),
@@ -108,8 +108,8 @@ public struct MockMensaDataProvider: MensaDataProviding {
             ],
             canteens: [
                 6: Canteen(id: 6, name: "Hauptmensa Musterstadt", city: "Musterstadt"),
-                7: Canteen(id: 7, name: "Contine", city: "Musterstadt"),
-                8: Canteen(id: 8, name: "Mensa PZH Garbsen", city: "Garbsen")
+                7: Canteen(id: 7, name: "Mensa am Park", city: "Musterstadt"),
+                8: Canteen(id: 8, name: "Mensa Neudorf", city: "Neudorf")
             ]
         )
     }

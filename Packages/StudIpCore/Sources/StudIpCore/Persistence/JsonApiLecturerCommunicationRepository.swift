@@ -172,7 +172,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
             )
             let createdId = Self.firstResourceId(in: doc)
             Self.logger.info(
-                "announcement created in course \(input.courseId, privacy: .public)"
+                "announcement created in course \(input.courseId, privacy: .private(mask: .hash))"
             )
             return LecturerSendResult(recipientCount: 1, createdResourceId: createdId)
         } catch let error as JsonApiError {
@@ -263,7 +263,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
             )
             let createdId = Self.firstResourceId(in: doc)
             Self.logger.info(
-                "mass-mail sent: course=\(input.courseId, privacy: .public) recipients=\(recipients.count, privacy: .public)"
+                "mass-mail sent: course=\(input.courseId, privacy: .private(mask: .hash)) recipients=\(recipients.count, privacy: .public)"
             )
             return LecturerSendResult(
                 recipientCount: recipients.count,

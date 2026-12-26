@@ -433,7 +433,7 @@ public actor FileRefSyncService {
                 self.forbiddenCourses.insert("\(orgId)::\(courseId)")
             }
             Self.logger.error(
-                "syncCourse(\(courseId, privacy: .public)) failed – \(error.localizedDescription, privacy: .public)"
+                "syncCourse(\(courseId, privacy: .private(mask: .hash))) failed – \(error.localizedDescription, privacy: .public)"
             )
             return failed
         }

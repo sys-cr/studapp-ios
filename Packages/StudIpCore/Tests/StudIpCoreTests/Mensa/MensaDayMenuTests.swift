@@ -39,7 +39,7 @@ final class MensaDayMenuTests: StudIpTestCase {
     // Decided on the serving counter, not the price. Category names below are
     // the real ones: one canteen's own counters, and the shortened forms
     // OpenMensa actually delivers for those containing an "&"
-    // (PASTA & FRIENDS arrives as "FRIENDS").
+    // (PASTA & MEHR arrives as "MEHR").
 
     /// Same prices on every meal, so only the counter can decide.
     private func meal(_ name: String, _ category: String) -> Meal {
@@ -54,15 +54,15 @@ final class MensaDayMenuTests: StudIpTestCase {
 
     func test_lunchFilter_keepsEveryLunchCounter() {
         for counter in [
-            "PASTA & FRIENDS", "FLEISCH & MEER", "VEGGIE & VEGAN",
-            "EVERGREENS", "QUERBEET", "SÜSSE ECKE"
+            "PASTA & MEHR", "FISCH & FLEISCH", "GRÜN & VEGAN",
+            "KLASSIKER", "TAGESTELLER", "SÜSSE ECKE"
         ] {
             XCTAssertTrue(self.meal("Gericht", counter).isLunchDish, counter)
         }
     }
 
     func test_lunchFilter_keepsTheShortenedCounterNamesOpenMensaDelivers() {
-        for counter in ["FRIENDS", "MEER", "VEGAN"] {
+        for counter in ["MEHR", "FLEISCH", "VEGAN"] {
             XCTAssertTrue(self.meal("Gericht", counter).isLunchDish, counter)
         }
     }
@@ -92,7 +92,7 @@ final class MensaDayMenuTests: StudIpTestCase {
     func test_state_open_exposesOnlyTheDishes() {
         let menu = MensaDayMenu(canteenId: 7, date: Date(), closed: false, meals: [
             self.meal("Baguettebrötchen mit Ei", "Brötchen"),
-            self.meal("Hausgemachte Pasta, cremige Tomatensauce", "FRIENDS"),
+            self.meal("Hausgemachte Pasta, cremige Tomatensauce", "MEHR"),
             self.meal("Amerikaner", "Kuchen und Gebäck"),
             self.meal("Caramell & Cream Dessert", "SÜSSE ECKE")
         ])

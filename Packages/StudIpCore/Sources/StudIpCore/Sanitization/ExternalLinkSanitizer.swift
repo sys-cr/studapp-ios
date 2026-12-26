@@ -35,7 +35,7 @@ public enum ExternalLinkSanitizer {
     /// https and must not embed credentials. Used for the mensa `link`
     /// fallback, whose target is a maintainer-curated, org-bound
     /// *Studierendenwerk* page that legitimately lives on a foreign domain
-    /// (e.g. `studentenwerk-rostock.de`) and therefore cannot be pinned to the
+    /// (e.g. `studierendenwerk.example.org`) and therefore cannot be pinned to the
     /// institution's own registrable domain.
     public static func isSafe(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https" else { return false }

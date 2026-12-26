@@ -639,7 +639,7 @@ private extension CoursesViewModel {
         repository: any CourseRepository
     ) async -> ColorSyncOutcome {
         guard let own else {
-            Self.logger.debug("Color-Sync no-own: course=\(course.id, privacy: .public)")
+            Self.logger.debug("Color-Sync no-own: course=\(course.id, privacy: .private(mask: .hash))")
             return .skippedNoOwn
         }
         // A colour the person chose in the app wins over Stud.IP's.
@@ -650,7 +650,7 @@ private extension CoursesViewModel {
             Self.logger
                 .debug(
                     """
-                    Color-Sync same-group: course=\(course.id, privacy: .public) \
+                    Color-Sync same-group: course=\(course.id, privacy: .private(mask: .hash)) \
                     group=\(own.group, privacy: .public) permission=\(own.permission, privacy: .public)
                     """
                 )
@@ -659,7 +659,8 @@ private extension CoursesViewModel {
         Self.logger
             .info(
                 """
-                Color-Sync update: course=\(course.id, privacy: .public) newGroup=\(own.group, privacy: .public) \
+                Color-Sync update: course=\(course.id, privacy: .private(mask: .hash)) \
+                newGroup=\(own.group, privacy: .public) \
                 prevGroup=\(course.colorGroup.map(String.init) ?? "unknown", privacy: .public)
                 """
             )
@@ -670,7 +671,7 @@ private extension CoursesViewModel {
             Self.logger
                 .error(
                     """
-                    Color-Sync update failed: course=\(course.id, privacy: .public) \
+                    Color-Sync update failed: course=\(course.id, privacy: .private(mask: .hash)) \
                     error=\(String(describing: error), privacy: .private(mask: .hash))
                     """
                 )

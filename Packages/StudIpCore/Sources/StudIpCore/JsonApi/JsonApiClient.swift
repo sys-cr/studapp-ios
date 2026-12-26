@@ -767,7 +767,7 @@ public actor JsonApiClient {
         // First request after launch is a useful proxy for "init / sync
         // wave actually started talking to the server". `eventOnce` is
         // a no-op on every subsequent call so the hot path stays cheap.
-        BootTimeline.shared.eventOnce(BootPhase.firstJsonApiRequest, info: "path=\(url.path)")
+        BootTimeline.shared.eventOnce(BootPhase.firstJsonApiRequest)
 
         // PII-safe logging: only method + path, no query (can contain filters
         // with org / user IDs – not PII by definition, but we log

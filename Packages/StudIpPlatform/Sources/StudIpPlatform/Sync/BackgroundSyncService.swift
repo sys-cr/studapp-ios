@@ -243,7 +243,18 @@
                 return true
             }
             let epoch = self.sessionEpoch.current
-            guard let session = try? await sessionStateRepository.loadCurrentSession() else {
+            let stored: SessionState?
+            do {
+                stored = try await self.sessionStateRepository.loadCurrentSession()
+            } catch {
+                Self.logger
+                    .error("BG cycle skipped – session unreadable: \(error.localizedDescription, privacy: .public)")
+                return true
+            }
+            guard let session = stored else {
+                // Signed out: nothing to refresh until the next sign-in,
+                // which submits a request again.
+                self.scheduler.cancel(taskRequestWithIdentifier: BackgroundSyncIdentifiers.appRefresh)
                 Self.logger.info("BG cycle skipped – no active session.")
                 return true
             }
@@ -330,6 +341,8 @@
         ) -> Bool
 
         func submit(_ taskRequest: BGTaskRequest) throws
+
+        func cancel(taskRequestWithIdentifier identifier: String)
     }
 
     /// Minimal protocol over `BGTask`. Mirrors the two properties + two
@@ -413,6 +426,11 @@
         /// Submits the task request to the underlying scheduler.
         public func submit(_ taskRequest: BGTaskRequest) throws {
             try self.underlying.submit(taskRequest)
+        }
+
+        /// Withdraws a submitted request.
+        public func cancel(taskRequestWithIdentifier identifier: String) {
+            self.underlying.cancel(taskRequestWithIdentifier: identifier)
         }
     }
 

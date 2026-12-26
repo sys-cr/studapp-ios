@@ -291,6 +291,19 @@
             XCTAssertEqual(stored, [item])
         }
 
+        func test_rowWithAnUnreadableState_countsAsFailed_andHidesNoOther() async throws {
+            let controller = PersistenceController(inMemory: true)
+            let repo = CoreDataBlubberOutboxRepository(controller: controller)
+            try await repo.save(Fixture.outboxItem("broken", state: .sending))
+            try await controller.perform { context in
+                let request = NSFetchRequest<NSManagedObject>(entityName: "CDBlubberOutboxItem")
+                try context.fetch(request).first?.setValue("not a state", forKey: "stateJson")
+            }
+            try await repo.save(Fixture.outboxItem("fine", state: .sending))
+            let states = try await repo.all(forOrgId: "dev").reduce(into: [:]) { $0[$1.id] = $1.state }
+            XCTAssertEqual(states, ["broken": .failed(status: 0), "fine": .sending])
+        }
+
         func test_save_thenAll_roundtripsEveryState() async throws {
             let repo = self.makeRepo()
             let items = [

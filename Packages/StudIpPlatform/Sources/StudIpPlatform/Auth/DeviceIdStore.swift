@@ -41,7 +41,11 @@ public final class KeychainDeviceIdStore: DeviceIdStore, @unchecked Sendable {
     public func deviceId(for orgId: String) throws -> String {
         self.lock.lock()
         defer { self.lock.unlock() }
-        if let existing = self.item.load(orgId), UUID(uuidString: existing) != nil { return existing }
+        if let existing = self.item.load(orgId) {
+            if UUID(uuidString: existing) != nil { return existing }
+            // No id at all; it would be in the way of a new one.
+            try self.item.delete(orgId)
+        }
         let created = UUID().uuidString.lowercased()
         try self.item.add(created, for: orgId)
         return created

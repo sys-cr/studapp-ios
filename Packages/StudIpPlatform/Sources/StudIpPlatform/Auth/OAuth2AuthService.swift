@@ -407,16 +407,22 @@ public actor OAuth2AuthService: AuthService {
         let storage = self.storage
         let attestor = self.attestor
         let deviceIds = self.deviceIds
-        let refreshToken = try await self.serializedWrite {
+        let (refreshToken, deletion) = try await self.serializedWrite {
             let stored = try? await storage.loadTokens(for: orgId)?.refreshToken
             attestor.forget(orgId: orgId)
             try? deviceIds?.deleteDeviceId(for: orgId)
-            try await storage.deleteTokens(for: orgId)
-            return stored
+            let deletion: Result<Void, any Error>
+            do {
+                deletion = try await .success(storage.deleteTokens(for: orgId))
+            } catch {
+                deletion = .failure(error)
+            }
+            return (stored, deletion)
         }
+        // A token the Keychain keeps must at least be worth nothing.
+        if let refreshToken { await self.revokeInBackground(refreshToken, config: try? configuration()) }
+        try deletion.get()
         UnfinishedSignIn.finish(orgId: orgId)
-        guard let refreshToken else { return }
-        await self.revokeInBackground(refreshToken, config: try? configuration())
     }
 
     // MARK: - Private

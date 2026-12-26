@@ -83,4 +83,6 @@ private final class RecordingScheduler: BGTaskSchedulerProtocol, @unchecked Send
     }
 
     func submit(_: BGTaskRequest) throws {}
+
+    func cancel(taskRequestWithIdentifier _: String) {}
 }

@@ -16,8 +16,8 @@
 //  sign-out removes it with the other per-tenant keys (`DeviceTraces`).
 //
 //  Nothing here is secret – a course id and its public title – so the
-//  Keychain would buy nothing. The file is excluded from the backup by
-//  the same rule as the rest of the app's defaults.
+//  Keychain would buy nothing. Like all of the app's defaults it is part
+//  of a device backup.
 //
 
 import Foundation

@@ -21,7 +21,11 @@ extension OAuth2AuthService {
     static let deadGrantMarkers = [
         "refresh token is invalid", // invalidRefreshToken, invalidGrant
         "Client authentication failed", // invalidClient
-        "OAuthServerException" // development page with stack trace
+        // The stack trace of a development page. The class alone says
+        // nothing: it also stands for a server error or a malformed request.
+        "OAuthServerException::invalidRefreshToken",
+        "OAuthServerException::invalidGrant",
+        "OAuthServerException::invalidClient"
     ]
 
     /// True when a failed token response means the grant is dead and the

@@ -106,6 +106,17 @@ final class OAuth2AuthServiceRevocationTests: XCTestCase {
         XCTAssertEqual(stored?.refreshToken, "refresh-new")
     }
 
+    /// A Keychain that refuses the deletion must not leave a working token.
+    func test_signOutThatCannotDelete_revokesAndReportsTheFailure() async throws {
+        let revoked = self.expectRevocation(of: "refresh-kept")
+        let service = try Self.makeService(storage: UndeletableTokenStorage(tokens: Self.tokens("refresh-kept")))
+
+        let result = await Task { try await service.logout(for: Self.orgId) }.result
+
+        XCTAssertThrowsError(try result.get())
+        await self.fulfillment(of: [revoked], timeout: 5)
+    }
+
     /// The sign-out revokes the token it finds; the one the server issued
     /// meanwhile arrives afterwards.
     func test_refreshAnsweredAfterSignOut_isRevoked() async throws {
@@ -321,6 +332,20 @@ private struct FailingTokenStorage: TokenStorage {
     }
 
     func deleteTokens(for _: String) async throws {}
+}
+
+private struct UndeletableTokenStorage: TokenStorage {
+    let tokens: OAuth2Tokens
+
+    func saveTokens(_: OAuth2Tokens, for _: String) async throws {}
+
+    func loadTokens(for _: String) async throws -> OAuth2Tokens? {
+        self.tokens
+    }
+
+    func deleteTokens(for _: String) async throws {
+        throw CocoaError(.fileWriteNoPermission)
+    }
 }
 
 /// The token and the revocation endpoint of a site.

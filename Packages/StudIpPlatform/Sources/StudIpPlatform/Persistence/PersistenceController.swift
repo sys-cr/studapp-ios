@@ -16,8 +16,7 @@
 //    - **Lightweight migration enabled** – catches 95% of later schema
 //      changes automatically.
 //    - **NSURLIsExcludedFromBackupKey = true** on the store file: local
-//      persistence is not mirrored into iCloud Backup / iTunes Backup;
-//      only the Keychain stays in the backup (system default).
+//      persistence is not mirrored into iCloud Backup / iTunes Backup.
 //
 //  Constraints:
 //    -  Core Data + Room, local only (no iCloud sync)

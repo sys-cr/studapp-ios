@@ -21,7 +21,7 @@
 //
 // Strict GDPR scope: the bundle contains only *personal data* (Art. 4(1))
 // or data the user provided themselves (Art. 20). Institutional content
-// merely cached (semester definitions, event details, announcements,
+// merely cached (semester definitions, course dates, announcements,
 // file catalog) is excluded – the user can find those on Stud.IP web.
 // The PDF explains this scoping on its cover page under
 // "What is *not* in this export and why".
@@ -32,6 +32,8 @@
 // - orgId (organization slug)
 // - userProfile (UserProfile?) ← PII
 // - courseMemberships ([CourseMembership]) ← membership facts
+// - timetableEntries ([ScheduleSlot]) ← entries the person made themselves
+// - personalEvents ([Event]) ← calendar entries without a course
 // - messages ([Message]) ← personal correspondence
 // - openedFiles ([OpenedFileRef]) ← usage trace (lastOpenedAt)
 // - blubberChannels ([ExportedBlubberChannel]) ← chat channels + local read marker
@@ -56,7 +58,7 @@
 //   not personal data (Art. 4(1)). The key of a calendar subscription
 //   is kept the same way and left out for the same reason.
 // - **SyncOperations** – sync state markers, reproducible from the server.
-// - **Semester / event details / announcements / file catalog** –
+// - **Semester / course dates / announcements / file catalog** –
 //   institutional content, not user-specific; accessible at any time
 //   via Stud.IP web.
 //
@@ -70,14 +72,14 @@ public actor DSGVODataExporter {
     /// Version of the export bundle format written by this exporter.
     public static let formatVersion = 5
 
-    /// Max number of `FileRef` entries the repo returns – we then filter
-    /// down to those with `lastOpenedAt != nil` (= real usage trace).
-    /// 100 000 covers two orders of magnitude beyond a typical university
+    /// Max number of opened files the repo returns. 100 000 covers two orders of magnitude beyond a typical university
     /// cache.
     private static let fileRefScanLimit = 100_000
 
     private let userProfileRepository: any UserProfileRepository
     private let courseRepository: any CourseRepository
+    private let scheduleSlotRepository: any ScheduleSlotRepository
+    private let eventRepository: any EventRepository
     private let messageRepository: any MessageRepository
     private let fileRefRepository: any FileRefRepository
     private let blubberThreadRepository: any BlubberThreadRepository
@@ -91,6 +93,8 @@ public actor DSGVODataExporter {
     public init(
         userProfileRepository: any UserProfileRepository,
         courseRepository: any CourseRepository,
+        scheduleSlotRepository: any ScheduleSlotRepository,
+        eventRepository: any EventRepository,
         messageRepository: any MessageRepository,
         fileRefRepository: any FileRefRepository,
         blubberThreadRepository: any BlubberThreadRepository,
@@ -102,6 +106,8 @@ public actor DSGVODataExporter {
     ) {
         self.userProfileRepository = userProfileRepository
         self.courseRepository = courseRepository
+        self.scheduleSlotRepository = scheduleSlotRepository
+        self.eventRepository = eventRepository
         self.messageRepository = messageRepository
         self.fileRefRepository = fileRefRepository
         self.blubberThreadRepository = blubberThreadRepository
@@ -135,10 +141,10 @@ public actor DSGVODataExporter {
         now: Date = Date()
     ) async throws -> ExportBundle {
         // Read-only, collision-free reads in parallel via `async let`.
-        async let profile = try? await userProfileRepository.find(forOrgId: orgId)
+        async let profile = try await userProfileRepository.find(forOrgId: orgId)
         async let courses = try await courseRepository.all(forOrgId: orgId)
         async let messages = try await messageRepository.all(forOrgId: orgId)
-        async let fileRefs = try await fileRefRepository.recentlyProvided(
+        async let fileRefs = try await fileRefRepository.recentlyOpened(
             orgId: orgId,
             limit: Self.fileRefScanLimit
         )
@@ -184,6 +190,8 @@ public actor DSGVODataExporter {
             orgId: orgId,
             userProfile: profile,
             courseMemberships: memberships,
+            timetableEntries: self.scheduleSlotRepository.all(forOrgId: orgId).filter { $0.origin == .personal },
+            personalEvents: self.eventRepository.all(forOrgId: orgId).filter { $0.courseId == nil },
             messages: messages,
             openedFiles: opened,
             blubberChannels: chats,
@@ -268,6 +276,10 @@ public struct ExportBundle: Codable, Sendable {
     public let userProfile: UserProfile?
     /// Courses the user is a member of.
     public let courseMemberships: [CourseMembership]
+    /// Timetable entries the person made (format version 5).
+    public let timetableEntries: [ScheduleSlot]
+    /// Calendar entries without a course (format version 5).
+    public let personalEvents: [Event]
     /// Locally stored messages.
     public let messages: [Message]
     /// Files the user has opened in the app.
@@ -297,6 +309,8 @@ public struct ExportBundle: Codable, Sendable {
         orgId: String,
         userProfile: UserProfile?,
         courseMemberships: [CourseMembership],
+        timetableEntries: [ScheduleSlot] = [],
+        personalEvents: [Event] = [],
         messages: [Message],
         openedFiles: [OpenedFileRef],
         blubberChannels: [ExportedBlubberChannel] = [],
@@ -314,6 +328,8 @@ public struct ExportBundle: Codable, Sendable {
         self.orgId = orgId
         self.userProfile = userProfile
         self.courseMemberships = courseMemberships
+        self.timetableEntries = timetableEntries
+        self.personalEvents = personalEvents
         self.messages = messages
         self.openedFiles = openedFiles
         self.blubberChannels = blubberChannels

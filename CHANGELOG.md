@@ -195,7 +195,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Liefert das Stud.IP ein unmögliches Datum, zeigt die App einen Fehler, statt
   bei jedem Öffnen der Termine, des Stundenplans oder der Dateien-App
   abzustürzen.
-- Die Datenauskunft nennt die Personen, die du ausgeblendet hast.
+- Die Datenauskunft nennt die Personen, die du ausgeblendet hast, und deine
+  eigenen Termine und Stundenplaneinträge.
 - Bleibt beim Senden einer Nachricht, einer Rundmail oder einer Ankündigung
   die Antwort von Stud.IP aus, sagt die App, dass sie trotzdem angekommen sein
   kann. Bevor sie noch einmal sendet, sieht sie in Stud.IP nach, damit nichts
@@ -263,6 +264,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Ordner nach, ob die Datei angekommen ist, statt sie ein zweites Mal
   hochzuladen. Reicht der Speicher für eine neue Fassung einer Datei nicht,
   bleibt die alte lesbar.
+- Eine exportierte Kalenderdatei bleibt lesbar, auch wenn ein Termin in
+  Stud.IP vor seinem Beginn endet.
 
 ## [1.0.2] – 2026-11-08
 
@@ -607,7 +610,8 @@ project follows [Semantic Versioning](https://semver.org/).
   offers.
 - If Stud.IP delivers an impossible date, the app shows an error instead of
   crashing every time the dates, the timetable or the Files app is opened.
-- The data export names the people you have hidden.
+- The data export names the people you have hidden and your own calendar and
+  timetable entries.
 - When Stud.IP does not answer while a message, a mass mail or an announcement
   is being sent, the app says that it may have arrived nevertheless. Before
   sending again it looks in Stud.IP, so nothing arrives twice.
@@ -665,6 +669,8 @@ project follows [Semantic Versioning](https://semver.org/).
   folder whether the file arrived instead of uploading it a second time.
   When the storage is too full for a new version of a file, the old one
   stays readable.
+- An exported calendar file stays readable even when a date in Stud.IP ends
+  before it starts.
 
 ### [1.0.2] – 2026-11-08
 

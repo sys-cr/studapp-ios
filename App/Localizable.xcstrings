@@ -17802,13 +17802,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurs-Beschreibungen, Termin-Details, Lehrende, Räume und Materialien sind institutionelle Inhalte der Hochschule, kein User-Spezifikum. Du findest sie jederzeit in Stud.IP-Web."
+            "value" : "Kurs-Beschreibungen, Termine der Veranstaltungen, Lehrende, Räume und Materialien sind institutionelle Inhalte der Hochschule, kein User-Spezifikum. Du findest sie jederzeit in Stud.IP-Web."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Course descriptions, event details, teaching staff, rooms and materials are institutional content of the university rather than anything specific to you. They remain available in Stud.IP on the web."
+            "value" : "Course descriptions, course dates, teaching staff, rooms and materials are institutional content of the university rather than anything specific to you. They remain available in Stud.IP on the web."
           }
         }
       }
@@ -18587,6 +18587,60 @@
         }
       }
     },
+    "feat.settings.gdpr.row.weekday" : {
+      "comment" : "Row label in the data export",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochentag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekday"
+          }
+        }
+      }
+    },
+    "feat.settings.gdpr.row.start" : {
+      "comment" : "Row label in the data export: when a calendar entry begins",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginn"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "feat.settings.gdpr.row.end" : {
+      "comment" : "Row label in the data export: when a calendar entry ends",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ende"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        }
+      }
+    },
     "feat.settings.gdpr.row.type" : {
       "comment" : "Row label in the GDPR export",
       "extractionState" : "manual",
@@ -18817,6 +18871,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usage trace: recently opened files, without their content."
+          }
+        }
+      }
+    },
+    "feat.settings.gdpr.section.own_dates" : {
+      "comment" : "Section of the data export: timetable and calendar entries the person made",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Termine und Stundenplaneinträge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Own calendar and timetable entries"
+          }
+        }
+      }
+    },
+    "feat.settings.gdpr.section.own_dates.subtitle" : {
+      "comment" : "Subtitle of the section with own calendar and timetable entries",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einträge ohne Veranstaltung, wie sie auf diesem Gerät gespeichert sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entries that belong to no course, as stored on this device."
           }
         }
       }

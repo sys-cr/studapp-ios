@@ -324,6 +324,8 @@ extension AppDependencies {
         let dsgvoExporter = DSGVODataExporter(
             userProfileRepository: profileRepo,
             courseRepository: courseRepo,
+            scheduleSlotRepository: scheduleSlotRepo,
+            eventRepository: eventRepo,
             messageRepository: messageRepo,
             fileRefRepository: fileRefRepo,
             blubberThreadRepository: blubberThreadRepo,

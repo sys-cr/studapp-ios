@@ -42,7 +42,9 @@ public enum ICalendarDocument {
             lines.append("UID:\(self.escape(event.id))@studapp2")
             lines.append("DTSTAMP:\(self.stamp(generatedAt))")
             lines.append("DTSTART:\(self.stamp(event.start))")
-            lines.append("DTEND:\(self.stamp(event.end))")
+            // An end at or before the start is invalid; without DTEND the
+            // entry ends when it starts.
+            if event.end > event.start { lines.append("DTEND:\(self.stamp(event.end))") }
             lines.append("SUMMARY:\(self.escape(EventTitleCleaner.clean(event.title)))")
             if let code = EventTitleCleaner.courseCode(event.title) {
                 lines.append("DESCRIPTION:\(self.escape(courseNumberLabel(code)))")

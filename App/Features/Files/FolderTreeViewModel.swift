@@ -167,6 +167,7 @@ final class FolderTreeViewModel {
             return
         }
 
+        let epoch = SessionEpoch.shared.current
         guard let orgId = await resolveOrgId(
             sessionRepository: sessionRepository, sourceTag: sourceTag
         ) else { return }
@@ -196,7 +197,7 @@ final class FolderTreeViewModel {
         await self.syncAndApply(
             orgId: orgId, factory: factory,
             folderRepository: folderRepository, fileRefRepository: fileRefRepository,
-            sourceTag: sourceTag
+            sourceTag: sourceTag, epoch: epoch
         )
     }
 
@@ -234,7 +235,8 @@ final class FolderTreeViewModel {
         factory: JsonApiClientFactory,
         folderRepository: any FolderRepository,
         fileRefRepository: any FileRefRepository,
-        sourceTag: String
+        sourceTag: String,
+        epoch: SessionEpoch.Token
     ) async {
         BootTimeline.shared.event(
             BootPhase.featFolderTreeLoad,
@@ -245,7 +247,8 @@ final class FolderTreeViewModel {
                 orgId: orgId,
                 factory: factory,
                 folderRepository: folderRepository,
-                fileRefRepository: fileRefRepository
+                fileRefRepository: fileRefRepository,
+                epoch: epoch
             )
             BootTimeline.shared.event(
                 BootPhase.featFolderTreeLoad,
@@ -317,7 +320,8 @@ final class FolderTreeViewModel {
         orgId: String,
         factory: JsonApiClientFactory,
         folderRepository: any FolderRepository,
-        fileRefRepository: any FileRefRepository
+        fileRefRepository: any FileRefRepository,
+        epoch: SessionEpoch.Token
     ) async throws -> LoadedPair {
         let client = try await factory.make(forOrgId: orgId)
 
@@ -329,6 +333,7 @@ final class FolderTreeViewModel {
                 client: client
             )
             let folders = folderResources.map { Folder.from(resource: $0, orgId: orgId) }
+            try SessionEpoch.shared.check(epoch)
             try await folderRepository.upsertAll(folders)
             return LoadedPair(folders: folders, fileRefs: [])
 
@@ -339,6 +344,7 @@ final class FolderTreeViewModel {
                 client: client
             )
             let folders = folderResources.map { Folder.from(resource: $0, orgId: orgId) }
+            try SessionEpoch.shared.check(epoch)
             try await folderRepository.upsertAll(folders)
             return LoadedPair(folders: folders, fileRefs: [])
 
@@ -360,7 +366,9 @@ final class FolderTreeViewModel {
             let fileRefs = fileRefResources.compactMap {
                 FileRef.from(resource: $0, orgId: orgId, folderId: folderId)
             }
+            try SessionEpoch.shared.check(epoch)
             try await folderRepository.upsertAll(folders)
+            try SessionEpoch.shared.check(epoch)
             try await fileRefRepository.upsertAll(fileRefs)
             // Server authority – the server is the truth about the
             // folder content. If someone deleted a file in the web UI,
@@ -368,6 +376,7 @@ final class FolderTreeViewModel {
             // would, however, remain in the cache and therefore stay
             // visible in "recently opened" / "recently provided". The
             // prune after upsert cleans that up.
+            try SessionEpoch.shared.check(epoch)
             try await fileRefRepository.pruneFolder(
                 folderId,
                 orgId: orgId,

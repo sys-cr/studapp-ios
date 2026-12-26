@@ -94,6 +94,7 @@ final class ProfileViewModel {
             return
         }
 
+        let epoch = SessionEpoch.shared.current
         let session: SessionState?
         do {
             session = try await sessionRepository.loadCurrentSession()
@@ -121,9 +122,10 @@ final class ProfileViewModel {
             let synced = try await syncFromApi(
                 orgId: orgId,
                 profileRepository: profileRepository,
-                factory: factory
+                factory: factory,
+                epoch: epoch
             )
-            await Self.syncStudIpLanguage(session: session, factory: factory)
+            await Self.syncStudIpLanguage(session: session, factory: factory, epoch: epoch)
             self.viewState = .loaded(synced, organizationTitle: orgTitle)
         } catch is CancellationError {
             return
@@ -140,7 +142,8 @@ final class ProfileViewModel {
     private func syncFromApi(
         orgId: String,
         profileRepository: any UserProfileRepository,
-        factory: JsonApiClientFactory
+        factory: JsonApiClientFactory,
+        epoch: SessionEpoch.Token
     ) async throws -> UserProfile {
         let client = try await factory.make(forOrgId: orgId)
         let document = try await client.fetch(UserMeResource.self, at: "users/me")
@@ -159,6 +162,7 @@ final class ProfileViewModel {
             }
         }()
         let profile = UserProfile.from(resource: resource, orgId: orgId)
+        try SessionEpoch.shared.check(epoch)
         try await profileRepository.upsert(profile)
         return profile
     }
@@ -168,11 +172,16 @@ final class ProfileViewModel {
     /// regardless of the setting. Stud.IP's JSON:API does not carry it;
     /// institutions with the app-connect plugin announce a route for it.
     /// Failures keep the last known value.
-    private static func syncStudIpLanguage(session: SessionState, factory: JsonApiClientFactory) async {
+    private static func syncStudIpLanguage(
+        session: SessionState,
+        factory: JsonApiClientFactory,
+        epoch: SessionEpoch.Token
+    ) async {
         guard let organization = session.decodeOrgSnapshot(),
               UserLanguageCapability.isEnabled(for: organization),
               let client = try? await factory.make(forOrgId: session.orgId),
-              let language = try? await client.userLanguage()
+              let language = try? await client.userLanguage(),
+              SessionEpoch.shared.isCurrent(epoch)
         else { return }
         AppLanguagePreference.storeStudIpLanguage(language)
     }

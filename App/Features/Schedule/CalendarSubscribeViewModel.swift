@@ -140,10 +140,14 @@ final class CalendarSubscribeViewModel {
         self.isWorking = true
         defer { self.isWorking = false }
 
+        let epoch = SessionEpoch.shared.current
+        let answer = await self.fetchSubscription(orgId)
+        // The key belongs to the account that has signed out meanwhile.
+        guard SessionEpoch.shared.isCurrent(epoch) else { return nil }
         let subscription: IcalSubscription
-        switch await self.fetchSubscription(orgId) {
-        case let .key(answer):
-            subscription = answer
+        switch answer {
+        case let .key(received):
+            subscription = received
         case .tooManyNewKeys:
             self.errorMessageKey = "feat.schedule.subscribe.error.too_many_keys"
             return nil
@@ -179,7 +183,10 @@ final class CalendarSubscribeViewModel {
         self.isWorking = true
         defer { self.isWorking = false }
 
-        guard await self.resetKeyInStudIp(orgId) else {
+        let epoch = SessionEpoch.shared.current
+        let isReset = await self.resetKeyInStudIp(orgId)
+        guard SessionEpoch.shared.isCurrent(epoch) else { return }
+        guard isReset else {
             self.errorMessageKey = "feat.schedule.subscribe.error.reset_failed"
             return
         }

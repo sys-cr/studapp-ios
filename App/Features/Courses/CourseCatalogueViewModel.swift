@@ -293,13 +293,12 @@ final class CourseCatalogueViewModel {
             )
         } catch {
             Self.logger.error("catalogue: search failed: \(String(describing: error), privacy: .private(mask: .hash))")
-            guard Task.isCancelled == false, semesterId == self.selectedSemesterId else { return }
+            guard self.isCurrentSearch(query: query, semesterId: semesterId) else { return }
             self.searchState = .error(messageKey: "feat.courses.catalogue.search.error.network")
             return
         }
 
-        // A newer query or semester runs its own search.
-        guard Task.isCancelled == false, semesterId == self.selectedSemesterId else { return }
+        guard self.isCurrentSearch(query: query, semesterId: semesterId) else { return }
 
         let collected = resources.map { CourseCatalogueResult(resource: $0, webHomeUrl: webHome) }
         if collected.isEmpty {
@@ -307,6 +306,12 @@ final class CourseCatalogueViewModel {
         } else {
             self.searchState = .results(collected)
         }
+    }
+
+    /// Whether the screen still asks for this search. A newer text or semester
+    /// runs its own, and a cleared field shows no results at all.
+    private func isCurrentSearch(query: String, semesterId: String?) -> Bool {
+        Task.isCancelled == false && query == self.searchText && semesterId == self.selectedSemesterId
     }
 
     private func canSearch(text: String) -> Bool {

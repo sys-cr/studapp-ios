@@ -153,7 +153,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Ein abgebrochener Abgleich gilt nicht mehr als vollständig und entfernt
   nichts aus dem Zwischenspeicher.
 - Wechselst du das Semester, zeigen Veranstaltungen und Vorlesungsverzeichnis
-  nicht mehr kurz die Einträge des vorigen Semesters.
+  nicht mehr kurz die Einträge des vorigen Semesters. Die Ergebnisse einer
+  früheren Suche ersetzen nicht mehr die der neuen.
 - Konnten Termine, Stundenplan, Nachrichten, Ankündigungen oder Teilnehmende
   nicht geladen werden, sagt die App das und bietet einen neuen Versuch an,
   statt eine leere Liste zu zeigen.
@@ -481,7 +482,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - A cancelled sync no longer counts as complete and removes nothing from the
   cache.
 - When you switch the semester, courses and the course catalogue no longer
-  briefly show the entries of the previous one.
+  briefly show the entries of the previous one. The results of an earlier
+  search no longer replace those of the new one.
 - When events, timetable, messages, announcements or participants could not be
   loaded, the app says so and offers another try instead of showing an empty
   list.

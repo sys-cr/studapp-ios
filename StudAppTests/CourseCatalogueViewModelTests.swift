@@ -82,6 +82,41 @@ final class CourseCatalogueViewModelTests: XCTestCase {
         XCTAssertEqual(self.nodeNames(viewModel), ["Leaf", "Tree"])
     }
 
+    /// The search a semester change starts is not the one that typing cancels.
+    func test_lateSearchForAnEarlierText_isDropped() async {
+        CannedServer.respond(Self.directory)
+        let viewModel = self.makeViewModel()
+        await viewModel.loadBrowseLevel()
+        viewModel.searchText = "Algebra"
+        CannedServer.hold("[q]=Algebra")
+        let change = Task { await viewModel.selectSemester("s2") }
+        await CannedServer.waitForRequest(containing: "[q]=Algebra")
+
+        viewModel.searchText = "Botanik"
+        await viewModel.runSearchImmediate(query: "Botanik")
+        CannedServer.release("[q]=Algebra")
+        await change.value
+
+        XCTAssertEqual(viewModel.searchState, .empty(query: "Botanik"))
+    }
+
+    func test_lateSearch_afterClearingTheField_isDropped() async {
+        CannedServer.respond(Self.directory)
+        let viewModel = self.makeViewModel()
+        await viewModel.loadBrowseLevel()
+        viewModel.searchText = "Algebra"
+        CannedServer.hold("[q]=Algebra")
+        let change = Task { await viewModel.selectSemester("s2") }
+        await CannedServer.waitForRequest(containing: "[q]=Algebra")
+
+        viewModel.searchText = ""
+        viewModel.runSearchDebounced()
+        CannedServer.release("[q]=Algebra")
+        await change.value
+
+        XCTAssertEqual(viewModel.searchState, .idle)
+    }
+
     // MARK: - Fixtures
 
     private nonisolated static func directory(_ request: URLRequest) -> CannedServer.Reply {

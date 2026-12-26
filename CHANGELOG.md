@@ -206,6 +206,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Eine Chat-Nachricht, die beim ersten Versuch nicht ankam, geht beim nächsten
   Start der App und beim Zurückkehren in die App hinaus, nicht erst, wenn du
   wieder einen Chat öffnest.
+- Während eine Chat-Nachricht noch unterwegs ist, lässt sich die nächste schon
+  senden.
 
 ## [1.0.2] – 2026-11-08
 
@@ -559,6 +561,7 @@ project follows [Semantic Versioning](https://semver.org/).
   and read the first message.
 - A chat message that did not get through at first goes out when the app
   starts or comes back to the foreground, not only once you open a chat again.
+- While a chat message is still on its way, the next one can already be sent.
 
 ### [1.0.2] – 2026-11-08
 

@@ -47,6 +47,27 @@ final class BlubberChannelViewModelTests: XCTestCase {
         XCTAssertEqual(queued.map(\.content), ["Hallo zusammen"])
     }
 
+    func test_secondMessage_isQueuedWhileTheFirstIsOnItsWay() async {
+        CannedServer.reset()
+        defer { CannedServer.reset() }
+        CannedServer.hold("POST")
+        let client = CannedServer.client()
+        let outbox = InMemoryOutbox()
+        let viewModel = self.makeViewModel(outbox: outbox, clientProvider: { _ in client })
+        viewModel.draft = "A"
+        let first = Task { await viewModel.send() }
+        await CannedServer.waitForRequest(containing: "POST")
+
+        viewModel.draft = "B"
+        await viewModel.send()
+
+        XCTAssertEqual(viewModel.draft, "")
+        let queued = await outbox.items
+        XCTAssertEqual(queued.map(\.content).sorted(), ["A", "B"])
+        CannedServer.release("POST")
+        await first.value
+    }
+
     func test_rejectedEdit_keepsTextAndEditMode() async throws {
         let comments = InMemoryComments()
         let own = self.comment(id: "c1", author: "me", html: "alt")
@@ -224,7 +245,7 @@ final class BlubberChannelViewModelTests: XCTestCase {
                 clientProvider: clientProvider ?? offline, threadRepository: threads, commentRepository: comments
             ),
             outboxWorker: BlubberOutboxWorker(
-                clientProvider: offline, outboxRepository: outbox, commentRepository: comments
+                clientProvider: clientProvider ?? offline, outboxRepository: outbox, commentRepository: comments
             ),
             commentEditor: BlubberCommentEditor(clientProvider: offline, commentRepository: comments),
             conversationService: BlubberConversationService(

@@ -31,7 +31,7 @@ final class BlubberConversationModelsTests: XCTestCase {
 
     func test_retryAfterAFailedStart_sendsTheEditedPeopleAndText() async {
         let bodies = Bodies()
-        Self.serve(failing: "POST https://hs.example/jsonapi.php/v1/blubber-threads", bodies: bodies)
+        Self.serve(failing: "POST https://hs.example/jsonapi.php/v1/blubber-threads", status: 422, bodies: bodies)
         let model = self.newChat()
         model.toggle(.stub("u1"))
         model.toggle(.stub("u2"))
@@ -50,6 +50,28 @@ final class BlubberConversationModelsTests: XCTestCase {
         XCTAssertTrue(bodies.invitations.contains("u2"))
         XCTAssertTrue(bodies.comments.contains("neu"))
         XCTAssertFalse(bodies.comments.contains("alt"))
+    }
+
+    /// Stud.IP may have the chat although it answered with an error; another
+    /// text would create a second one.
+    func test_startWithoutAClearAnswer_locksTheText_alsoInAReopenedForm() async {
+        let bodies = Bodies()
+        Self.serve(failing: "POST https://hs.example/jsonapi.php/v1/blubber-threads", bodies: bodies)
+        let model = self.newChat()
+        model.toggle(.stub("u1"))
+        model.message = "Hallo"
+        _ = await model.send()
+
+        XCTAssertFalse(model.canEditMessage)
+        XCTAssertTrue(model.canEditRecipients)
+        let reopened = self.newChat()
+        await reopened.restore()
+        XCTAssertFalse(reopened.canEditMessage)
+
+        reopened.message = "anders"
+        Self.serve(failing: nil, bodies: bodies)
+        _ = await reopened.send()
+        XCTAssertTrue(bodies.comments.contains("Hallo"))
     }
 
     func test_failedInvitation_locksTheText_butNotThePeople() async {
@@ -160,10 +182,13 @@ final class BlubberConversationModelsTests: XCTestCase {
     "is-writable":true,"mkdate":"2026-09-20T09:04:11+02:00","chdate":"2026-09-20T09:04:11+02:00"}}}
     """
 
-    private static func serve(failing part: String?, bodies: Bodies) {
+    private static func serve(failing part: String?, status: Int = 500, bodies: Bodies) {
         CannedServer.respond { request in
             let text = CannedServer.text(request)
-            if let part, text.contains(part) { return .init(status: 500, json: #"{"errors":[{"status":"500"}]}"#) }
+            if let part, text.contains(part) { return .init(
+                status: status,
+                json: #"{"errors":[{"status":"\#(status)"}]}"#
+            ) }
             if text.hasSuffix("/relationships/mentions") {
                 bodies.note(request, isInvitation: true)
                 return .init(status: 204, json: "")

@@ -275,6 +275,16 @@ public struct JsonApiError: Error, Sendable, Equatable, LocalizedError, CustomSt
     /// safe to log and to show.
     public let reference: String?
 
+    /// ``code`` of a request that never reached a server.
+    static let notSentCode = "not_sent"
+
+    /// Whether the server certainly did not carry the request out: it was
+    /// never sent, or refused. After a timeout, a dropped connection or a
+    /// server error nobody knows.
+    var provesNothingHappened: Bool {
+        self.code == Self.notSentCode || ((400 ..< 500).contains(self.status) && self.status != 408)
+    }
+
     /// Creates an error for the given status and optional error-object fields.
     public init(
         status: Int,

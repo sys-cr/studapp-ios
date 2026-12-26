@@ -412,6 +412,50 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         XCTAssertEqual(self.posts(to: "/blubber-threads").count, 2)
     }
 
+    /// Whether the text may still change depends on whether the server can
+    /// have the chat.
+    func test_failedCreation_fixesTheTextOnlyWhenTheServerMayHaveTheChat() async {
+        let outcomes: [(name: String, answer: Result<Int, URLError>, isFixed: Bool)] = [
+            ("refused", .success(422), false),
+            ("rate limit", .success(429), false),
+            ("offline", .failure(URLError(.notConnectedToInternet)), false),
+            ("request timeout", .success(408), true),
+            ("server error", .success(500), true),
+            ("no answer", .failure(URLError(.timedOut)), true),
+            ("dropped", .failure(URLError(.networkConnectionLost)), true)
+        ]
+        for outcome in outcomes {
+            self.drafts.save(nil, forOrgId: F.orgId)
+            MockURLProtocol.handler = { req in
+                try (MockURLProtocol.jsonApiResponse(url: req.url!, status: outcome.answer.get()), Data())
+            }
+
+            let result = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+
+            guard case let .incomplete(draft, _) = result else { return XCTFail("expected an unfinished draft") }
+            XCTAssertEqual(draft.knownThreadIds != nil, outcome.isFixed, outcome.name)
+            XCTAssertEqual(self.drafts.load(forOrgId: F.orgId), draft, "\(outcome.name): the same after a restart")
+        }
+    }
+
+    /// A refusal of a later attempt says nothing about the first one.
+    func test_refusedRetry_afterALostAnswer_keepsTheTextFixed() async throws {
+        try self.serve(listing: ListedChat(content: "Etwas anderes"), lost: "/blubber-threads")
+        let first = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+        guard case let .incomplete(draft, _) = first else { return XCTFail("expected an unfinished draft") }
+        try self.serve(listing: ListedChat(content: "Etwas anderes"))
+        let flow = try XCTUnwrap(MockURLProtocol.handler)
+        MockURLProtocol.handler = { req in
+            guard req.httpMethod == "POST" else { return try flow(req) }
+            return (MockURLProtocol.jsonApiResponse(url: req.url!, status: 422), Data())
+        }
+
+        let second = await self.service.startPrivateChat(draft, orgId: F.orgId)
+
+        guard case let .incomplete(retried, _) = second else { return XCTFail("expected an unfinished draft") }
+        XCTAssertNotNil(retried.knownThreadIds)
+    }
+
     func test_retry_withoutAnAnswerToTheSearch_createsNothing() async throws {
         try self.serve(listing: ListedChat(), lost: "/blubber-threads")
         let first = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)

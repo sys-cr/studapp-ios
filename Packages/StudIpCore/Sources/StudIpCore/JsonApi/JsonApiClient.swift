@@ -847,7 +847,7 @@ public actor JsonApiClient {
             // into `detail`, but not into the log (PII protection for any URLs).
             throw JsonApiError(
                 status: -1,
-                code: "transport",
+                code: Self.neverSent(error) ? JsonApiError.notSentCode : "transport",
                 title: "Network unavailable",
                 detail: error.localizedDescription
             )
@@ -861,6 +861,15 @@ public actor JsonApiClient {
             )
         }
         return (data, http)
+    }
+
+    /// Whether the connection never came about, so the server cannot have seen
+    /// the request. A timeout or a dropped connection leaves that open.
+    private static func neverSent(_ error: Error) -> Bool {
+        let codes: Set<URLError.Code> = [
+            .notConnectedToInternet, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed
+        ]
+        return (error as? URLError).map { codes.contains($0.code) } ?? false
     }
 
     /// Tells the app about a failed answer it has to act on, here at the

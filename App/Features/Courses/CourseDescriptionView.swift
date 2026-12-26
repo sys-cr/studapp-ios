@@ -68,7 +68,6 @@ struct CourseDescriptionView: View {
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.l)
             .background(self.cardBackground)
-            .accessibilityLabel(Text("feat.courses.detail.description.a11y_label"))
     }
 
     /// Shared card chrome: ultraThinMaterial fill, hairline secondary

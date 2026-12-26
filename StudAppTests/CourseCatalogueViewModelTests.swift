@@ -36,6 +36,20 @@ final class CourseCatalogueViewModelTests: XCTestCase {
         XCTAssertEqual(self.nodeNames(viewModel), ["Leaf", "Tree"])
     }
 
+    func test_chosenSemester_survivesAnotherBootstrap_whileTheListHasIt() async {
+        let both = [Self.semester("s1", isCurrent: true), Self.semester("s2", isCurrent: false)]
+        let viewModel = CourseCatalogueViewModel()
+        viewModel.bootstrap(semesters: both)
+        XCTAssertEqual(viewModel.selectedSemesterId, "s1")
+
+        await viewModel.selectSemester("s2")
+        viewModel.bootstrap(semesters: both)
+        XCTAssertEqual(viewModel.selectedSemesterId, "s2")
+
+        viewModel.bootstrap(semesters: [both[0]])
+        XCTAssertEqual(viewModel.selectedSemesterId, "s1")
+    }
+
     func test_cancelledLoad_goesBackToIdle() async {
         CannedServer.respond(Self.directory)
         CannedServer.hold("study-areas/root")
@@ -74,7 +88,7 @@ final class CourseCatalogueViewModelTests: XCTestCase {
         CannedServer.hold("courses?filter[semester]=s1")
         let open = Task { await viewModel.openBrowseNode(leaf) }
         await CannedServer.waitForRequest(containing: "courses?filter[semester]=s1")
-        await viewModel.selectSemester("s2")
+        await await viewModel.selectSemester("s2")
         CannedServer.release("courses?filter[semester]=s1")
         await open.value
 
@@ -89,7 +103,7 @@ final class CourseCatalogueViewModelTests: XCTestCase {
         await viewModel.loadBrowseLevel()
         viewModel.searchText = "Algebra"
         CannedServer.hold("[q]=Algebra")
-        let change = Task { await viewModel.selectSemester("s2") }
+        let change = Task { await await viewModel.selectSemester("s2") }
         await CannedServer.waitForRequest(containing: "[q]=Algebra")
 
         viewModel.searchText = "Botanik"
@@ -106,7 +120,7 @@ final class CourseCatalogueViewModelTests: XCTestCase {
         await viewModel.loadBrowseLevel()
         viewModel.searchText = "Algebra"
         CannedServer.hold("[q]=Algebra")
-        let change = Task { await viewModel.selectSemester("s2") }
+        let change = Task { await await viewModel.selectSemester("s2") }
         await CannedServer.waitForRequest(containing: "[q]=Algebra")
 
         viewModel.searchText = ""

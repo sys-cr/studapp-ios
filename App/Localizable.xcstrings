@@ -6878,24 +6878,6 @@
         }
       }
     },
-    "feat.courses.detail.description.a11y_label" : {
-      "comment" : "VoiceOver label of the description block in the course detail view",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kursbeschreibung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Course description"
-          }
-        }
-      }
-    },
     "feat.courses.detail.description.back.a11y_label" : {
       "comment" : "VoiceOver label for the back button in the course description header",
       "extractionState" : "manual",

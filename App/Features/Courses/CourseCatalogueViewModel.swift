@@ -151,7 +151,9 @@ final class CourseCatalogueViewModel {
 
     /// Hooks the VM into the live semester list + the live API
     /// client provider. Picks the upcoming semester when one
-    /// exists; falls back to the server-current one. The catalogue
+    /// exists; falls back to the server-current one. A semester already
+    /// selected stays while the list has it: the tab calls this each time
+    /// it appears. The catalogue
     /// search uses the same `clientProvider` the rest of the app
     /// uses, so authorisation + token refresh are free.
     func bootstrap(
@@ -163,7 +165,9 @@ final class CourseCatalogueViewModel {
     ) {
         let providersWereNil = (self.clientProvider == nil || self.orgIdProvider == nil)
         self.availableSemesters = semesters.sorted(by: Semester.chronological)
-        self.selectedSemesterId = Self.defaultSemester(in: self.availableSemesters, now: now)?.id
+        if self.selectedSemesterTitle == nil {
+            self.selectedSemesterId = Self.defaultSemester(in: self.availableSemesters, now: now)?.id
+        }
         if let clientProvider {
             self.clientProvider = clientProvider
         }

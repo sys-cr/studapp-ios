@@ -252,7 +252,7 @@ struct SettingsView: View {
         // Uses `FileShareSheet` (shell-shared) with an explicit PDF UTI
         // + subject – silences OS-log phantom errors from the
         // `com.apple.ShareSheet` subsystem.
-        .sheet(item: self.$dsgvoExportFile) { file in
+        .exportShareSheet(item: self.$dsgvoExportFile, url: \.url) { file in
             FileShareSheet(
                 url: file.url,
                 subject: String(localized: "feat.settings.data.dsgvo_export.share_subject")
@@ -365,7 +365,7 @@ struct SettingsView: View {
 /// the pattern, because multiple exports can share the same path). We
 /// generate a fresh `UUID` for every export so the sheet re-triggers
 /// even with a constant filename.
-struct ExportableFile: Identifiable {
+struct ExportableFile: Identifiable, Equatable {
     let id = UUID()
     let url: URL
 }

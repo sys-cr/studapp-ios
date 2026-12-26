@@ -162,7 +162,7 @@ struct EventsRootView: View {
         .onChange(of: self.exportTrigger) { _, _ in
             self.exportEventsAsCalendar()
         }
-        .sheet(item: self.$calendarExportItem) { item in
+        .exportShareSheet(item: self.$calendarExportItem, url: \.url) { item in
             FileShareSheet(url: item.url, subject: item.subject)
         }
         .exportFailureAlert(isPresented: self.$calendarExportFailed)

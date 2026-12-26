@@ -114,7 +114,7 @@ struct DSGVOPDFRenderer {
     /// Produces the PDF bytes for the given bundle. Yields between pages so
     /// the main actor stays responsive and reports progress in `0...1`.
     func renderPDF(bundle: ExportBundle, onProgress: (Double) -> Void = { _ in }) async -> Data {
-        let pages = buildPages(from: bundle)
+        let pages = await buildPages(from: bundle)
         let total = pages.count
 
         let pdfData = NSMutableData()

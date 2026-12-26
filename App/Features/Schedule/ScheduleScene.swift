@@ -62,7 +62,7 @@ struct ScheduleScene: View {
             case .print: self.printPDF()
             }
         }
-        .sheet(item: self.$pdfShareItem) { item in
+        .exportShareSheet(item: self.$pdfShareItem, url: \.url) { item in
             FileShareSheet(url: item.url, subject: item.subject)
         }
         .exportFailureAlert(isPresented: self.$exportFailed)
@@ -153,7 +153,7 @@ struct ScheduleScene: View {
 /// also triggers the sheet on repeated actions with the same path.
 /// Additionally carries the subject string (mail subject /
 /// AirDrop title) for the ``FileShareSheet`` wiring.
-struct SchedulePDFShareItem: Identifiable {
+struct SchedulePDFShareItem: Identifiable, Equatable {
     let id = UUID()
     let url: URL
     let subject: String?

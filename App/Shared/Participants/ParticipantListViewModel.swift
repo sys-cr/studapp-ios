@@ -93,15 +93,7 @@ final class ParticipantListViewModel: Identifiable {
     /// Writes the CSV to a temp file for sharing. Returns `nil` on failure.
     func csvFileURL() -> URL? {
         guard let text = self.csvText() else { return nil }
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("export", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent("participants.csv")
-        do {
-            try text.data(using: .utf8)?.write(to: url, options: .atomic)
-            return url
-        } catch {
-            return nil
-        }
+        return try? TemporaryExport.write(Data(text.utf8), filename: "participants.csv")
     }
 
     /// RFC-4180 field escaping + CSV-injection defense. Server-controlled

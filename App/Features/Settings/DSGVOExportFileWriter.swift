@@ -62,9 +62,6 @@ enum DSGVOExportFileWriter {
         epoch: SessionEpoch.Token
     ) throws -> URL {
         try SessionEpoch.shared.check(epoch)
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(filename, isDirectory: false)
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
-        return url
+        return try TemporaryExport.write(data, filename: filename)
     }
 }

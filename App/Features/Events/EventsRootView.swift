@@ -281,10 +281,8 @@ struct EventsRootView: View {
         let ics = ICalendarDocument.build(events: events) { code in
             String(localized: "feat.events.export.course_number \(code)")
         }
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("studapp-termine.ics", isDirectory: false)
         do {
-            try Data(ics.utf8).write(to: url, options: [.atomic])
+            let url = try TemporaryExport.write(Data(ics.utf8), filename: "studapp-termine.ics")
             self.calendarExportItem = SchedulePDFShareItem(
                 url: url,
                 subject: String(localized: "feat.events.export.subject")

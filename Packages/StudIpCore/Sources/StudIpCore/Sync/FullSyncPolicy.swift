@@ -68,6 +68,15 @@ public enum FullSyncPolicy {
         return now.timeIntervalSince(lastFull) >= interval
     }
 
+    /// Whether a run at `lastSuccess` is recent enough to skip the next one.
+    /// A clock set back since then ends the cooldown: nobody knows how long
+    /// ago the run was.
+    public static func isCoolingDown(since lastSuccess: Date?, now: Date, seconds: TimeInterval) -> Bool {
+        guard let lastSuccess else { return false }
+        let elapsed = now.timeIntervalSince(lastSuccess)
+        return elapsed >= 0 && elapsed < seconds
+    }
+
     /// Whether a finished run may delete rows missing from its result.
     public static func mayReconcile(wasFullFetch: Bool, anyBranchFailed: Bool) -> Bool {
         wasFullFetch && anyBranchFailed == false

@@ -80,6 +80,17 @@ final class FullSyncPolicyTests: StudIpTestCase {
         XCTAssertNil(FullSyncPolicy.deltaStamp(prior: prior, now: self.now, force: true))
     }
 
+    func test_cooldown_endsWithTimeAndWhenTheClockGoesBack() {
+        func isCoolingDown(_ lastSuccess: Date?) -> Bool {
+            FullSyncPolicy.isCoolingDown(since: lastSuccess, now: self.now, seconds: 60)
+        }
+        XCTAssertFalse(isCoolingDown(nil))
+        XCTAssertTrue(isCoolingDown(self.now))
+        XCTAssertTrue(isCoolingDown(self.now.addingTimeInterval(-59)))
+        XCTAssertFalse(isCoolingDown(self.now.addingTimeInterval(-60)))
+        XCTAssertFalse(isCoolingDown(self.now.addingTimeInterval(2 * self.hour)))
+    }
+
     func test_reconcileOnlyAfterCompleteFullFetch() {
         XCTAssertTrue(FullSyncPolicy.mayReconcile(wasFullFetch: true, anyBranchFailed: false))
         XCTAssertFalse(FullSyncPolicy.mayReconcile(wasFullFetch: true, anyBranchFailed: true))

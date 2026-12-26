@@ -22,13 +22,21 @@ import Foundation
 public actor LecturerAnnouncementEditor {
     private let remote: any LecturerCommunicationRepository
     private let cache: any AnnouncementRepository
+    /// Session generation; an answer that arrives after a sign-out is not
+    /// cached.
+    private let sessionEpoch: SessionEpoch
 
     /// - Parameters:
     ///   - remote: Talks to Stud.IP.
     ///   - cache: Local announcement store, updated after the server confirmed.
-    public init(remote: any LecturerCommunicationRepository, cache: any AnnouncementRepository) {
+    public init(
+        remote: any LecturerCommunicationRepository,
+        cache: any AnnouncementRepository,
+        sessionEpoch: SessionEpoch = .shared
+    ) {
         self.remote = remote
         self.cache = cache
+        self.sessionEpoch = sessionEpoch
     }
 
     /// Loads the stored announcement for the composer. A 404 drops the
@@ -45,6 +53,7 @@ public actor LecturerAnnouncementEditor {
     /// Saves the update and writes the server's answer into the cache.
     /// Returns the announcement as now stored.
     public func save(_ update: LecturerAnnouncementUpdate) async throws -> Announcement {
+        let epoch = self.sessionEpoch.current
         let resource: AnnouncementResource
         do {
             resource = try await self.remote.updateAnnouncement(update)
@@ -53,6 +62,7 @@ public actor LecturerAnnouncementEditor {
             throw LecturerCommunicationError.notFound
         }
         let saved = Announcement.from(resource: resource, orgId: update.orgId, seminarId: update.courseId)
+        guard self.sessionEpoch.isCurrent(epoch) else { return saved }
         // A cache write failing is no reason to report the save as failed:
         // the server holds the change and the next sync brings it in.
         try? await self.cache.upsert(saved)

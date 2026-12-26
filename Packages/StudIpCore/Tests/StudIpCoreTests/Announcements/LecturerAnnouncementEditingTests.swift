@@ -247,6 +247,23 @@ final class LecturerAnnouncementEditingTests: StudIpTestCase {
         XCTAssertEqual(stored?.bodyPlain, "Text")
     }
 
+    /// The answer of a save still in the air at sign-out belongs to the
+    /// previous account.
+    func test_save_answeredAfterSignOut_writesNothing() async throws {
+        let epoch = SessionEpoch()
+        let editor = LecturerAnnouncementEditor(remote: self.repository, cache: self.cache, sessionEpoch: epoch)
+        let body = self.newsDocument(title: "Neu", content: "Text")
+        MockURLProtocol.handler = { request in
+            epoch.advance()
+            return (MockURLProtocol.jsonApiResponse(url: request.url!, status: 200), body)
+        }
+
+        _ = try await editor.save(self.update(title: "Neu"))
+
+        let stored = try await self.cache.find(id: "n1", orgId: self.orgId)
+        XCTAssertNil(stored)
+    }
+
     func test_save_rejected_leavesTheCacheAlone() async throws {
         let before = self.cached()
         try await self.cache.upsert(before)

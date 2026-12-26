@@ -351,6 +351,8 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
                     ids.insert(uid)
                 }
             }
+            // The stream of a cancelled task ends early without an error.
+            try Task.checkCancellation()
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as JsonApiError {

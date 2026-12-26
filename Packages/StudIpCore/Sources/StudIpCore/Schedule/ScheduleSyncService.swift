@@ -69,6 +69,9 @@ public actor ScheduleSyncService: ScheduleSyncing {
     /// ``fetchSchedule(forOrgId:userId:semesterTimestamp:)``, which never
     /// touches the cache.
     ///
+    /// Slots the answer lists in a form the app cannot read keep their cached
+    /// row. An answer in which nothing is readable is an error.
+    ///
     /// - Parameters:
     ///   - orgId: Organization slug. Determines both the JsonApiClient
     ///     (token + base URL) and the tenant scope on reconcile.
@@ -88,11 +91,17 @@ public actor ScheduleSyncService: ScheduleSyncing {
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
         let epoch = self.sessionEpoch.current
-        let merged = try await self.fetchSchedule(forOrgId: orgId, userId: userId, semesterTimestamp: nil)
+        let answer = try await self.readSchedule(forOrgId: orgId, userId: userId, semesterTimestamp: nil)
+        let merged = try await answer.slots + self.cachedSlots(answer.unreadableIds, orgId: orgId)
         // Signed out while the request ran: nothing of it may be stored.
         try self.sessionEpoch.check(epoch)
         try await self.scheduleSlotRepository.replaceAll(forOrgId: orgId, with: merged)
         return merged
+    }
+
+    private func cachedSlots(_ ids: Set<String>, orgId: String) async throws -> [ScheduleSlot] {
+        guard ids.isNotEmpty else { return [] }
+        return try await self.scheduleSlotRepository.all(forOrgId: orgId).filter { ids.contains($0.id) }
     }
 
     /// Fetches a user's schedule for a semester and projects both resource
@@ -109,11 +118,24 @@ public actor ScheduleSyncService: ScheduleSyncing {
         userId: String,
         semesterTimestamp: Int?
     ) async throws -> [ScheduleSlot] {
+        try await self.readSchedule(
+            forOrgId: orgId, userId: userId, semesterTimestamp: semesterTimestamp
+        ).slots
+    }
+
+    private func readSchedule(
+        forOrgId orgId: String,
+        userId: String,
+        semesterTimestamp: Int?
+    ) async throws -> (slots: [ScheduleSlot], unreadableIds: Set<String>) {
         let client = try await self.clientProvider(orgId)
         let response = try await client.fetchUserSchedule(
             userId: userId,
             semesterTimestamp: semesterTimestamp
         )
+        if response.unreadableIds.isNotEmpty, response.personalEntries.isEmpty, response.courseCycles.isEmpty {
+            throw JsonApiError(status: -1, code: "decode", title: "No schedule entry is readable")
+        }
 
         let personal = response.personalEntries.map {
             ScheduleSlot.from(personalResource: $0, orgId: orgId)
@@ -140,10 +162,11 @@ public actor ScheduleSyncService: ScheduleSyncing {
             """
             schedule sync: personal=\(personal.count, privacy: .public) \
             cycles=\(courseSlots.count, privacy: .public) (\(droppedCycles, privacy: .public) dropped of \
-            \(cycleCount, privacy: .public)) weekdays=\(String(describing: weekdayHistogram), privacy: .public)
+            \(cycleCount, privacy: .public)) unreadable=\(response.unreadableIds.count, privacy: .public) \
+            weekdays=\(String(describing: weekdayHistogram), privacy: .public)
             """
         )
 
-        return merged
+        return (merged, response.unreadableIds)
     }
 }

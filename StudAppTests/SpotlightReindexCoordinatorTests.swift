@@ -64,7 +64,7 @@ final class SpotlightReindexCoordinatorTests: XCTestCase {
 }
 
 /// Keeps the titles instead of touching Spotlight.
-private final class TitleRecordingIndex: CSSearchableIndex, @unchecked Sendable {
+final class TitleRecordingIndex: CSSearchableIndex, @unchecked Sendable {
     private let lock = NSLock()
     private var recorded: [String] = []
 

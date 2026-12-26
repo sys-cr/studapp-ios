@@ -152,6 +152,38 @@ final class AppSessionModelConnectTests: XCTestCase {
         XCTAssertEqual(model.linkWhileSignedIn, "other.example.org")
     }
 
+    /// A link that arrived while the session was being restored is answered
+    /// like any other, instead of being forgotten.
+    func test_linkBeforeTheBootstrap_ofASignedInApp_asksToSignOutFirst() async throws {
+        let deps = Self.dependencies(auth: StubAuthService(hasTokens: true))
+        try await deps.sessionStateRepository.save(Self.session(orgId: Self.host, host: Self.host))
+        let model = AppSessionModel(dependencies: deps)
+        try model.handleOpenURL(XCTUnwrap(URL(string: "de.studapp2.open:/connect?host=other.example.org")))
+
+        await model.bootstrap()
+
+        XCTAssertEqual(model.state, .loggedIn)
+        XCTAssertEqual(model.linkWhileSignedIn, "other.example.org")
+    }
+
+    /// What the first visit after a sign-in loaded is in the iPhone search
+    /// once the app is left, not only after the next cold start.
+    func test_leavingTheApp_bringsTheSearchUpToDate() async throws {
+        let index = TitleRecordingIndex(name: "probe.leaving")
+        let deps = Self.dependencies(auth: StubAuthService(hasTokens: true), spotlight: SpotlightIndexer(index: index))
+        try await deps.sessionStateRepository.save(Self.session(orgId: Self.host, host: Self.host))
+        let model = AppSessionModel(dependencies: deps)
+        await model.completeLogin()
+        try await deps.courseRepository.upsert(Course(id: "c-1", orgId: Self.host, title: "Analysis"))
+
+        model.sceneDidEnterBackground()
+
+        for _ in 0 ..< 250 where index.titles.isEmpty {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(index.titles, ["Analysis"])
+    }
+
     func test_linkBeforeTheBootstrap_opensAfterIt() async throws {
         let deps = Self.dependencies(auth: StubAuthService(hasTokens: false))
         let model = AppSessionModel(dependencies: deps)
@@ -329,7 +361,9 @@ final class AppSessionModelConnectTests: XCTestCase {
         }
     }
 
-    private static func dependencies(auth: any AuthService) -> AppDependencies {
+    private static func dependencies(
+        auth: any AuthService, spotlight: SpotlightIndexer? = nil
+    ) -> AppDependencies {
         let deps = AppDependencies.makeDefault()
         return AppDependencies(
             orgDirectoryClient: deps.orgDirectoryClient,
@@ -375,7 +409,7 @@ final class AppSessionModelConnectTests: XCTestCase {
             notificationDispatcher: deps.notificationDispatcher,
             backgroundSyncService: deps.backgroundSyncService,
             matomoClient: deps.matomoClient,
-            spotlightIndexer: deps.spotlightIndexer,
+            spotlightIndexer: spotlight ?? deps.spotlightIndexer,
             colorSchemeProvider: deps.colorSchemeProvider,
             mensaDataProvider: deps.mensaDataProvider,
             discoveryClient: StubDiscovery(),

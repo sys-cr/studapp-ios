@@ -275,6 +275,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Inhalt einer Meldung. Dazu einheitliche Begriffe. Auf Geräten, die weder
   Deutsch noch Englisch eingestellt haben, erscheinen Widget und
   Dateien-Anbindung wie die App auf Englisch
+- Die iPhone-Suche findet Veranstaltungen, Ankündigungen und Dateien schon nach
+  dem ersten Besuch der App, nicht erst nach ihrem nächsten Start. Öffnest du
+  einen Verbindungslink, während die App startet, geht er nicht mehr verloren.
 
 ## [1.0.2] – 2026-11-08
 
@@ -689,6 +692,9 @@ project follows [Semantic Versioning](https://semver.org/).
   report. Terms are consistent. On devices set to neither German nor
   English, the widget and the Files integration appear in English like the
   app
+- The iPhone search finds courses, announcements and files after your first
+  visit to the app, not only after its next start. A connect link opened while
+  the app starts is no longer lost.
 
 ### [1.0.2] – 2026-11-08
 

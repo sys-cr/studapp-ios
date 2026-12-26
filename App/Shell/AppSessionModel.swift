@@ -173,10 +173,14 @@ final class AppSessionModel {
     private func showLogin() {
         self.continuedActivity = nil
         self.state = .needsLogin
-        if let link = self.pendingLink {
-            self.pendingLink = nil
-            Task { await self.loginViewModel?.openLink(link) }
-        }
+        self.openPendingLink()
+    }
+
+    /// Opens the link that arrived before the route was known, now that it is.
+    private func openPendingLink() {
+        guard let link = self.pendingLink else { return }
+        self.pendingLink = nil
+        self.handleOpenURL(link)
     }
 
     /// A session with a pre-discovery site id (`campus`, `nord`, `dev`, …):
@@ -230,6 +234,7 @@ final class AppSessionModel {
             self.dependencies.colorSchemeProvider.apply(from: snapshot)
         }
         self.state = .loggedIn
+        self.openPendingLink()
         // Fire-and-forget so neither the directory nor the indexer can
         // delay the first paint. Each one carries the session epoch: a
         // sign-out before it finishes must not see the Files location, the
@@ -237,15 +242,15 @@ final class AppSessionModel {
         let epoch = SessionEpoch.shared.current
         Task { await FileProviderAppGroupWriter.publish(session: session, epoch: epoch) }
         Task { await self.refreshOrgSnapshotIfChanged(current: session, epoch: epoch) }
-        Task.detached { [orgId = session.orgId, deps = self.dependencies, pendingClear = self.pendingSpotlightClear] in
+        self.reindexSpotlight(epoch: epoch)
+    }
+
+    /// Hands what the signed-in account has stored to the iPhone search.
+    private func reindexSpotlight(epoch: SessionEpoch.Token) {
+        Task.detached { [deps = self.dependencies, pendingClear = self.pendingSpotlightClear] in
             await pendingClear?.value
-            let coordinator = SpotlightReindexCoordinator(
-                courseRepository: deps.courseRepository,
-                announcementRepository: deps.announcementRepository,
-                fileRefRepository: deps.fileRefRepository,
-                indexer: deps.spotlightIndexer
-            )
-            await coordinator.reindex(orgId: orgId, epoch: epoch)
+            guard let session = try? await deps.sessionStateRepository.loadCurrentSession() else { return }
+            await SpotlightReindexCoordinator(dependencies: deps).reindex(orgId: session.orgId, epoch: epoch)
         }
     }
 
@@ -427,6 +432,7 @@ final class AppSessionModel {
         self.loginViewModel = loginViewModel
         self.continuedActivity = nil
         self.transition(to: .needsLogin)
+        self.openPendingLink()
     }
 
     private func makeLoginViewModel() -> LoginViewModel {
@@ -461,6 +467,9 @@ final class AppSessionModel {
         // pending one is replaced, so repeated submits are harmless.
         if self.state == .loggedIn {
             self.dependencies.backgroundSyncService.scheduleNext()
+            // The iPhone search is used outside the app: bring it up to
+            // date with what this visit loaded, the first one included.
+            self.reindexSpotlight(epoch: SessionEpoch.shared.current)
         }
         Task { await self.persistBackgroundStamp() }
         Task { await self.dependencies.matomoClient.track(.appBackground) }

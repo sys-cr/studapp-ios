@@ -7,24 +7,12 @@
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
 //  Pulls the top-100 courses / announcements / file refs out of the
-//  repositories and hands them to ``SpotlightIndexer``. Called at the
-//  three strategic points where the local cache is known to be
-//  current:
+//  repositories and hands them to ``SpotlightIndexer``: when a stored
+//  session is restored, when the app goes to the background with what the
+//  visit loaded, and when the person switches the iPhone search on.
 //
-//    1. Post-login bootstrap (`RootView.bootstrapPostLogin()`).
-//    2. End of a successful background-sync round
-//       (`BackgroundSyncService` completion hook).
-//    3. Manual pull-to-refresh on one of the tabs – fire-and-forget
-//       so the user does not wait on the index update.
-//
-//  Why a coordinator and not a per-VM hook:
-//   - Three different VMs (`CoursesViewModel`, `AnnouncementsViewModel`,
-//     `FolderTreeViewModel`) drive the same data; indexing from each
-//     would duplicate the call site and double-index every item.
-//   - The reindex needs the **whole** cached set, not just the
-//     currently-visible filter slice – putting the wiring next to a
-//     VM would have to bypass the VM's filter logic. A standalone
-//     coordinator reads straight from the repositories.
+//  The reindex needs the whole cached set, not the visible slice of one
+//  screen, so it reads straight from the repositories.
 //
 
 import Foundation
@@ -33,8 +21,7 @@ import StudIpCore
 import StudIpPlatform
 
 /// Pulls top-100 items per category from the repositories and hands
-/// them to the indexer. Idempotent – safe to call from any of the
-/// three trigger points listed in the file header.
+/// them to the indexer. Idempotent.
 public actor SpotlightReindexCoordinator {
     private let courseRepository: any CourseRepository
     private let announcementRepository: any AnnouncementRepository
@@ -59,6 +46,15 @@ public actor SpotlightReindexCoordinator {
         self.fileRefRepository = fileRefRepository
         self.indexer = indexer
         self.sessionEpoch = sessionEpoch
+    }
+
+    init(dependencies: AppDependencies) {
+        self.init(
+            courseRepository: dependencies.courseRepository,
+            announcementRepository: dependencies.announcementRepository,
+            fileRefRepository: dependencies.fileRefRepository,
+            indexer: dependencies.spotlightIndexer
+        )
     }
 
     /// Top-level entry point. Reindexes all three categories for the

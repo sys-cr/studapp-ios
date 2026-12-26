@@ -260,13 +260,7 @@ struct InstanceConnectView: View {
                 Text("connect.confirm.host_label")
                     .font(StudAppFont.caption)
                     .foregroundStyle(StudAppColor.textSecondary)
-                // One line, shrunk if needed: a host broken with a hyphen
-                // would no longer read as the address to check.
-                Text(verbatim: candidate.address.id)
-                    .font(StudAppFont.code)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                    .textSelection(.enabled)
+                self.addressText(candidate.address)
             }
             .accessibilityElement(children: .combine)
         }
@@ -275,6 +269,31 @@ struct InstanceConnectView: View {
         .background(StudAppColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: Radius.card))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("connect.confirm.instance")
+    }
+
+    /// The whole address in full size. Its end names who runs the site, so
+    /// a long one wraps between its parts instead of shrinking or being
+    /// cut there.
+    private func addressText(_ address: InstanceAddress) -> some View {
+        // Zero-width spaces let the line break between the parts. The last two
+        // of the host stay together where the text size leaves room for them.
+        let labels = address.authority.split(separator: ".")
+        let kept = self.dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        let wrapping = labels.dropLast(kept).map { "\($0).\u{200B}" }.joined()
+            + labels.suffix(kept).joined(separator: ".")
+            + address.basePath.replacingOccurrences(of: "/", with: "\u{200B}/")
+        return ViewThatFits(in: .horizontal) {
+            Text(verbatim: address.id)
+                .lineLimit(1)
+                .textSelection(.enabled)
+            Text(verbatim: wrapping)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text(verbatim: address.id))
+        }
+        .font(StudAppFont.code)
+        // No language, no hyphenation: a hyphen that is not in the address
+        // would make it another one.
+        .typesettingLanguage(Locale.Language(identifier: "zxx"))
     }
 
     // MARK: - Connected
@@ -381,9 +400,13 @@ private struct ContinueButtonStyle: ButtonStyle {
 #if DEBUG
     extension ConnectCandidate {
         /// Preview and snapshot fixture on the reserved example domain.
-        static func preview(code: Bool, pairing: Bool = true) -> ConnectCandidate {
+        static func preview(
+            code: Bool,
+            pairing: Bool = true,
+            address: InstanceAddress = .preview
+        ) -> ConnectCandidate {
             ConnectCandidate(
-                address: .preview,
+                address: address,
                 discovery: InstanceDiscovery(organization: .previewInstance, supportsPairing: pairing),
                 code: code ? PairingCode("7K2M9QX4T8WZ3RBN6FJ5HCDV0A") : nil
             )
@@ -393,6 +416,14 @@ private struct ContinueButtonStyle: ButtonStyle {
     extension InstanceAddress {
         // swiftlint:disable:next force_try
         static let preview = try! InstanceAddress(authority: "studip.example.org", allowLoopback: false)
+
+        /// A host that starts like a known one; its end tells the truth.
+        // swiftlint:disable:next force_try
+        static let previewLong = try! InstanceAddress(
+            authority: "studip.uni-musterstadt.de.anmeldung-portal.hochschule-sachsen-anhalt-mitte.example.org",
+            basePath: "/studip",
+            allowLoopback: false
+        )
     }
 
     extension Organization {

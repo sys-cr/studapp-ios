@@ -208,6 +208,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   wieder einen Chat öffnest.
 - Während eine Chat-Nachricht noch unterwegs ist, lässt sich die nächste schon
   senden.
+- Beim Verbinden steht die Adresse der Hochschule immer vollständig und in
+  lesbarer Größe da. Eine lange bricht um, statt schrumpfend ihr Ende zu
+  verlieren: Daran erkennst du, wem die Seite gehört.
 
 ## [1.0.2] – 2026-11-08
 
@@ -562,6 +565,9 @@ project follows [Semantic Versioning](https://semver.org/).
 - A chat message that did not get through at first goes out when the app
   starts or comes back to the foreground, not only once you open a chat again.
 - While a chat message is still on its way, the next one can already be sent.
+- When connecting, the address of the university is always shown in full and
+  in a readable size. A long one wraps instead of shrinking and losing its
+  end, which tells you whose site it is.
 
 ### [1.0.2] – 2026-11-08
 

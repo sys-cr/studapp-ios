@@ -12,6 +12,7 @@
 
 @testable import StudApp
 import StudIpCore
+import StudIpPlatform
 import XCTest
 
 @MainActor
@@ -168,6 +169,15 @@ final class BlubberConversationModelsTests: XCTestCase {
 
         XCTAssertEqual(model.message, "neu")
         XCTAssertFalse(model.isRetry)
+    }
+
+    func test_removingTheChatWidget_forgetsTheUnfinishedChat() async {
+        let store = UserDefaultsBlubberDraftStore()
+        store.save(BlubberPrivateChatDraft(participants: [.stub("u1")], message: "alt"), forOrgId: "widget-probe")
+
+        await AppDependencies.makeDefault().deleteLocalBlubberData(orgId: "widget-probe")
+
+        XCTAssertNil(store.load(forOrgId: "widget-probe"))
     }
 
     // MARK: - Participants

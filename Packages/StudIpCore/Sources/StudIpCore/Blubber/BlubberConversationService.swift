@@ -74,6 +74,9 @@ public actor BlubberConversationService {
     /// The latest attempt of each organisation. A closed form does not end
     /// its attempt, so the next one has to wait for it.
     private var attempts: [String: Task<StartResult, Never>] = [:]
+    /// How often each organisation's chat was discarded; an attempt started
+    /// before the last time stores nothing more.
+    private var discards: [String: Int] = [:]
 
     /// Creates the service.
     public init(
@@ -99,8 +102,10 @@ public actor BlubberConversationService {
         return self.draftStore.load(forOrgId: orgId)
     }
 
-    /// Gives up on the unfinished chat.
+    /// Gives up on the unfinished chat; an attempt that is still running
+    /// stops before its next step.
     public func discardUnfinishedChat(orgId: String) {
+        self.discards[orgId, default: 0] += 1
         self.draftStore.save(nil, forOrgId: orgId)
     }
 
@@ -109,10 +114,11 @@ public actor BlubberConversationService {
     /// its first message.
     public func startPrivateChat(_ draft: BlubberPrivateChatDraft, orgId: String) async -> StartResult {
         let epoch = self.sessionEpoch.current
+        let discards = self.discards[orgId, default: 0]
         let earlier = self.attempts[orgId]
         let attempt = Task {
             _ = await earlier?.value
-            return await self.runAttempt(draft, orgId: orgId, epoch: epoch)
+            return await self.runAttempt(draft, orgId: orgId, epoch: epoch, discards: discards)
         }
         self.attempts[orgId] = attempt
         return await attempt.value
@@ -121,11 +127,12 @@ public actor BlubberConversationService {
     private func runAttempt(
         _ draft: BlubberPrivateChatDraft,
         orgId: String,
-        epoch: SessionEpoch.Token
+        epoch: SessionEpoch.Token,
+        discards: Int
     ) async -> StartResult {
         var draft = draft
         guard let client = try? await self.clientProvider(orgId) else { return .incomplete(draft: draft, status: nil) }
-        let session = Session(orgId: orgId, client: client, epoch: epoch)
+        let session = Session(orgId: orgId, client: client, epoch: epoch, discards: discards)
         do {
             let threadId = try await self.createOrFindThread(for: &draft, in: session)
             draft.threadId = threadId
@@ -138,8 +145,8 @@ public actor BlubberConversationService {
             let comment = try await self.postOrFindFirstMessage(of: &draft, threadId: threadId, in: session)
             draft.postedMessage = comment
             try self.keep(draft, in: session)
-            let thread = try await self.storeThread(threadId, orgId: orgId, client: client, epoch: epoch)
-            try self.sessionEpoch.check(epoch)
+            let thread = try await self.storeThread(threadId, in: session)
+            try self.check(session)
             try await self.commentRepository.upsertAll([comment])
             self.draftStore.save(nil, forOrgId: orgId)
             return .created(thread)
@@ -153,12 +160,18 @@ public actor BlubberConversationService {
         let orgId: String
         let client: JsonApiClient
         let epoch: SessionEpoch.Token
+        let discards: Int
     }
 
-    /// Stores a step before the next request, which the app may not outlive;
-    /// throws once the person signed out.
-    private func keep(_ draft: BlubberPrivateChatDraft, in session: Session) throws {
+    /// Throws once the person signed out or discarded the chat.
+    private func check(_ session: Session) throws {
         try self.sessionEpoch.check(session.epoch)
+        guard self.discards[session.orgId, default: 0] == session.discards else { throw CancellationError() }
+    }
+
+    /// Stores a step before the next request, which the app may not outlive.
+    private func keep(_ draft: BlubberPrivateChatDraft, in session: Session) throws {
+        try self.check(session)
         self.draftStore.save(draft, forOrgId: session.orgId)
     }
 
@@ -355,13 +368,8 @@ public actor BlubberConversationService {
         return thread
     }
 
-    private func storeThread(
-        _ threadId: String,
-        orgId: String,
-        client: JsonApiClient,
-        epoch: SessionEpoch.Token
-    ) async throws -> BlubberThread {
-        let document = try await client.fetch(
+    private func storeThread(_ threadId: String, in session: Session) async throws -> BlubberThread {
+        let document = try await session.client.fetch(
             BlubberThreadResource.self,
             at: "blubber-threads/\(threadId)",
             fields: ["blubber-threads": BlubberThreadResource.sparseFields]
@@ -369,10 +377,10 @@ public actor BlubberConversationService {
         guard case let .single(resource) = document.data else {
             throw JsonApiError(status: -1, code: "decode", title: "Unexpected collection", detail: nil)
         }
-        let thread = BlubberThread.from(resource, orgId: orgId, localVisitedAt: nil)
+        let thread = BlubberThread.from(resource, orgId: session.orgId, localVisitedAt: nil)
         // Signed out while the requests ran: the chat belongs to the previous
         // account and must not outlive the wipe.
-        try self.sessionEpoch.check(epoch)
+        try self.check(session)
         try await self.threadRepository.upsertAll([thread])
         return thread
     }

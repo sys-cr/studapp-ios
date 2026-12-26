@@ -239,6 +239,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   mit App-Prüfung nicht mehr.
 - Stundenplan: Veranstaltungen zur selben Zeit stehen nebeneinander, in der
   App, im PDF und im Ausdruck. Bisher verdeckte eine die andere.
+- Terminerinnerungen und das Widget werden auch im Hintergrund aufgefrischt.
+  Fällt ein Termin aus, erinnert dich die App nicht mehr daran, auch wenn du
+  sie zwischendurch nicht geöffnet hast (sofern die Hintergrund-Aktualisierung
+  an ist).
 
 ## [1.0.2] – 2026-11-08
 
@@ -619,6 +623,9 @@ project follows [Semantic Versioning](https://semver.org/).
   check the app.
 - Timetable: courses at the same time stand side by side in the app, in the
   PDF and in print. One used to cover the other.
+- Session reminders and the widget are also renewed in the background. When a
+  session is cancelled, the app no longer reminds you of it, even if you have
+  not opened it in between (as long as background refresh is on).
 
 ### [1.0.2] – 2026-11-08
 

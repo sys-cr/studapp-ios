@@ -16,6 +16,8 @@
 //      since the previous run and posts at most one summary
 //      notification. It covers new files too, so the file sync below
 //      announces nothing of its own.
+//    - The app's own step renews the sessions, their reminders and the
+//      widget, so a cancelled session does not still remind.
 //    - `FileRefSyncService` from `StudIpCore` then refreshes the
 //      semester's file list for the offline cache (closure-wrap pattern
 //      as with `ScheduleSyncService`).
@@ -51,6 +53,9 @@
     /// `@unchecked Sendable`: instance properties are immutable `Sendable`
     /// references.
     public final class BackgroundSyncService: @unchecked Sendable {
+        /// Renews the sessions of the site and what the app shows from them.
+        public typealias RefreshUpcomingEvents = @Sendable (_ orgId: String, _ epoch: SessionEpoch.Token) async -> Void
+
         // MARK: - Dependencies
 
         private let fileRefSyncService: FileRefSyncService
@@ -58,6 +63,7 @@
         private let semesterRepository: any SemesterRepository
         private let activityPoller: ActivityNotificationPoller
         private let enrolmentPoller: EnrolmentNotificationPoller?
+        private let refreshUpcomingEvents: RefreshUpcomingEvents?
         private let settings: BackgroundSyncSettings
         private let scheduler: any BGTaskSchedulerProtocol
         private let sessionEpoch: SessionEpoch
@@ -95,6 +101,7 @@
             semesterRepository: any SemesterRepository,
             activityPoller: ActivityNotificationPoller,
             enrolmentPoller: EnrolmentNotificationPoller? = nil,
+            refreshUpcomingEvents: RefreshUpcomingEvents? = nil,
             settings: BackgroundSyncSettings,
             scheduler: any BGTaskSchedulerProtocol = BGTaskSchedulerAdapter(),
             earliestRefreshInterval: TimeInterval = 30 * 60,
@@ -108,6 +115,7 @@
             self.semesterRepository = semesterRepository
             self.activityPoller = activityPoller
             self.enrolmentPoller = enrolmentPoller
+            self.refreshUpcomingEvents = refreshUpcomingEvents
             self.settings = settings
             self.scheduler = scheduler
             self.earliestRefreshInterval = earliestRefreshInterval
@@ -250,6 +258,11 @@
             // while a place in a course is news the person waits for.
             let enrolment = await self.enrolmentPoller?.poll(orgId: session.orgId, epoch: epoch)
                 ?? .nothingTracked
+            guard self.sessionEpoch.isCurrent(epoch) else { return false }
+
+            // Before the file sync as well: a reminder of a cancelled session
+            // sends someone to a closed door.
+            await self.refreshUpcomingEvents?(session.orgId, epoch)
             guard self.sessionEpoch.isCurrent(epoch) else { return false }
 
             guard let semesterId = await self.currentSemesterId(orgId: session.orgId) else {

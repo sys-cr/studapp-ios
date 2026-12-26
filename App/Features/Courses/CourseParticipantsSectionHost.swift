@@ -38,7 +38,8 @@ struct CourseParticipantsSectionHost: View {
                     state: self.viewModel.sectionState,
                     initiallyExpanded: self.initiallyExpanded,
                     onMessageMember: self.viewModel.messageMember,
-                    onMessageAll: self.viewModel.messageAll
+                    onMessageAll: self.viewModel.messageAll,
+                    onRetry: self.viewModel.load
                 )
             } else if let failureKey = self.viewModel.failureKey {
                 StudAppErrorState(

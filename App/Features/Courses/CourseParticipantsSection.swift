@@ -31,6 +31,8 @@ struct CourseParticipantsSection: View {
 
     var onMessageMember: (CourseMember) -> Void = { _ in }
     var onMessageAll: () -> Void = {}
+    /// Loads the roster again after it failed.
+    var onRetry: () async -> Void = {}
 
     @State private var isExpanded: Bool
 
@@ -40,11 +42,13 @@ struct CourseParticipantsSection: View {
         state: ParticipantsSectionState,
         initiallyExpanded: Bool = false,
         onMessageMember: @escaping (CourseMember) -> Void = { _ in },
-        onMessageAll: @escaping () -> Void = {}
+        onMessageAll: @escaping () -> Void = {},
+        onRetry: @escaping () async -> Void = {}
     ) {
         self.state = state
         self.onMessageMember = onMessageMember
         self.onMessageAll = onMessageAll
+        self.onRetry = onRetry
         self._isExpanded = State(initialValue: initiallyExpanded)
     }
 
@@ -134,6 +138,9 @@ struct CourseParticipantsSection: View {
                 .foregroundStyle(StudAppColor.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, Spacing.xs)
+            Button("feat.courses.participants.retry") { Task { await self.onRetry() } }
+                .font(StudAppFont.subheadline.weight(.medium))
+                .frame(minHeight: HitTarget.minimum)
 
         case let .loaded(members):
             self.messageAllButton

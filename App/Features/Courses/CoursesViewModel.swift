@@ -132,22 +132,6 @@ final class CoursesViewModel {
     /// The session this list belongs to. Nothing is stored once it ended:
     /// the sign-out has emptied the stores by then.
     private let session = SessionEpoch.shared.current
-
-    /// Per-session memo of courseIds whose color-group we have already
-    /// checked. The colour rarely changes, so once a course has been
-    /// resolved we skip it – without this set, each cold-start and each
-    /// course-list reload re-pulls the own-membership collection just to
-    /// confirm the same answer. It lives as long as this view model, which
-    /// the tab shell drops on sign-out; the persisted copy goes with
-    /// ``DeviceTraces/tenantKeyPrefixes``.
-    ///
-    /// On the **first** call to ``syncColorGroups(for:currentUserId:client:repository:)``
-    /// after process start this set is hydrated from
-    /// ``loadPersistedColorSyncCache(orgId:userId:)`` so a fresh
-    /// cold-start does not re-fetch just to discover nothing changed;
-    /// that would cost several seconds of requests on every launch.
-    private var colorSyncedCourseIds: Set<String> = []
-
     /// Triggers the course list reload.
     func loadCourses() async {
         if let activeLoadTask {
@@ -433,19 +417,13 @@ final class CoursesViewModel {
         )
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
-        // Hydrate the in-memory set from disk on the first call after
-        // process start. Without this, every cold-start re-pulls the
-        // own-membership list against the server even though the answer
-        // hasn't changed in 24 h, which can take several seconds.
-        if self.colorSyncedCourseIds.isEmpty, let orgId = courses.first?.orgId {
-            self.colorSyncedCourseIds = Self.loadPersistedColorSyncCache(
-                orgId: orgId, userId: currentUserId
-            )
-        }
-
-        // Drop courses we already probed (either this session or
-        // persisted within the last 24 h).
-        let coursesToProbe = courses.filter { !self.colorSyncedCourseIds.contains($0.id) }
+        // Skip the courses probed within the last 24 h. Without this, every
+        // reload pulls the own-membership list again, which can take
+        // several seconds.
+        let probed = courses.first.map {
+            Self.loadPersistedColorSyncCache(orgId: $0.orgId, userId: currentUserId)
+        } ?? []
+        let coursesToProbe = courses.filter { !probed.contains($0.id) }
         let skippedFromCache = courses.count - coursesToProbe.count
 
         Self.logger.info(
@@ -475,7 +453,6 @@ final class CoursesViewModel {
                 try SessionEpoch.shared.check(self.session)
                 // The fetch succeeded – mark the course probed regardless
                 // of which branch `applyOwnColorGroup` takes below.
-                self.colorSyncedCourseIds.insert(course.id)
                 Self.appendPersistedColorSyncEntry(
                     courseId: course.id,
                     orgId: course.orgId,
@@ -527,9 +504,7 @@ final class CoursesViewModel {
     /// no-op cold-start storm" against "pick up real role / colour
     /// changes reasonably quickly". A user who *does* change their
     /// own group in Stud.IP sees the new colour on the next day at
-    /// the latest; a pull-to-refresh in the meantime is unaffected
-    /// because we re-decide the skip-list every call (the persisted
-    /// timestamps simply pre-populate it).
+    /// the latest, with the first reload after the entry expired.
     private static let colorSyncTTLSeconds: TimeInterval = 24 * 60 * 60
 
     private static func colorSyncCacheKey(orgId: String, userId: String) -> String {

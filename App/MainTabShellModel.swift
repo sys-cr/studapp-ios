@@ -17,6 +17,14 @@ import StudIpPlatform
 @Observable
 @MainActor
 final class MainTabShellModel {
+    /// The sign-in this shell shows. It exists from the sign-in or app start
+    /// to the sign-out.
+    private let session: SessionEpoch.Token
+
+    init(sessionEpoch: SessionEpoch = .shared) {
+        self.session = sessionEpoch.current
+    }
+
     /// Active org ID, for the DSGVO export button in the SettingsView.
     /// `nil` until a session is loaded.
     private(set) var currentOrgId: String?
@@ -181,6 +189,13 @@ final class MainTabShellModel {
 // MARK: - Blubber
 
 extension MainTabShellModel {
+    /// Sends chat messages an earlier attempt left on the device. An open
+    /// channel does this by itself; without one nobody else would.
+    func sendWaitingChatMessages(with worker: BlubberOutboxWorker) async {
+        guard self.isBlubberAvailable, let orgId = self.currentOrgId else { return }
+        await worker.drain(orgId: orgId, session: self.session)
+    }
+
     /// Re-reads the stored chats and updates the home tile marker. Local
     /// only: no request leaves the app for this.
     func refreshBlubberUnread(_ dependencies: AppDependencies) async {

@@ -720,6 +720,7 @@ struct MainTabView: View {
         .task {
             await self.tabModels.coldStart(shell: self.shell)
             await self.shell.refreshBlubberUnread(self.dependencies)
+            await self.shell.sendWaitingChatMessages(with: self.dependencies.blubberOutboxWorker)
         }
         // A background org-snapshot refresh landed → re-read the
         // snapshot-derived state (campus links, mensa canteens, support
@@ -803,6 +804,7 @@ struct MainTabView: View {
         .onChange(of: self.scenePhase) { oldPhase, newPhase in
             guard newPhase == .active, oldPhase != .active else { return }
             guard let orgId = self.shell.currentOrgId else { return }
+            Task { await self.shell.sendWaitingChatMessages(with: self.dependencies.blubberOutboxWorker) }
             let eventSyncService = self.dependencies.eventSyncService
             let eventRepository = self.dependencies.eventRepository
             let courseRepository = self.dependencies.courseRepository

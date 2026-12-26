@@ -96,12 +96,14 @@ public actor BlubberOutboxWorker {
         }
     }
 
-    /// Sends every due item of `orgId`; concurrent calls for one org are skipped.
-    public func drain(orgId: String) async {
+    /// Sends every due item of `orgId`; concurrent calls for one org are
+    /// skipped. A caller that outlives its session names the `session` it
+    /// belongs to; nothing goes out once that one ended.
+    public func drain(orgId: String, session: SessionEpoch.Token? = nil) async {
         guard self.drains[orgId] == nil else { return }
         // Captured here, not inside the task: a logout between this call and
         // the task's first line must still count as "after the start".
-        let epoch = self.sessionEpoch.current
+        let epoch = session ?? self.sessionEpoch.current
         let task = Task { [self] in await self.runDrain(orgId: orgId, epoch: epoch) }
         self.drains[orgId] = task
         await task.value

@@ -263,7 +263,7 @@ private final class Flag: @unchecked Sendable {
 
 // MARK: - In-memory repositories
 
-private actor InMemoryOutbox: BlubberOutboxRepository {
+actor InMemoryOutbox: BlubberOutboxRepository {
     struct SaveFailed: Error {}
 
     private let failSave: Bool

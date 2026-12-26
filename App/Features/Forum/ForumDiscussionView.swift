@@ -53,6 +53,7 @@ struct ForumDiscussionView: View {
             )
             .task { await self.viewModel.load() }
             .refreshable { await self.viewModel.load() }
+            .onDisappear { self.viewModel.keepDraft() }
             .onReceive(NotificationCenter.default.publisher(for: HiddenAuthorsStore.didChangeNotification)) { _ in
                 self.viewModel.applyHiddenPeople()
             }
@@ -103,6 +104,7 @@ struct ForumDiscussionView: View {
                                 tallies: self.viewModel.tallies(for: posting),
                                 emojis: self.viewModel.reactionEmojis,
                                 canReply: self.viewModel.canReply,
+                                isBusy: self.viewModel.isSending,
                                 onToggle: { emoji in
                                     Task { await self.viewModel.toggleReaction(emoji, on: posting) }
                                 },
@@ -234,6 +236,8 @@ private struct ForumPostingCard: View {
     let tallies: [ForumReactionTally]
     let emojis: [String]
     let canReply: Bool
+    /// A reply or reaction is on its way; the next reaction has to wait.
+    let isBusy: Bool
     let onToggle: (String) -> Void
     let onQuote: () -> Void
     /// `nil` hides the report entry (e.g. the user's own posting).
@@ -268,13 +272,13 @@ private struct ForumPostingCard: View {
     private var reactionBar: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: Spacing.s) {
-                self.reactions
+                self.reactions.disabled(self.isBusy)
                 Spacer(minLength: 0)
                 self.quoteButton
             }
             VStack(alignment: .leading, spacing: 0) {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Spacing.s) { self.reactions }
+                    HStack(spacing: Spacing.s) { self.reactions }.disabled(self.isBusy)
                 }
                 self.quoteButton
             }

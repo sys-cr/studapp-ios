@@ -49,6 +49,8 @@ final class BlubberListViewModel {
     var searchText = ""
     /// Server hits while searching; `nil` when not searching.
     private(set) var searchResults: [Item]?
+    /// The last search got no answer.
+    private(set) var searchFailed = false
 
     private let orgId: String
     private let currentUserId: String
@@ -108,15 +110,16 @@ final class BlubberListViewModel {
     func search() async {
         let term = self.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard term.count >= 3 else {
-            self.searchResults = nil
+            self.clearResults()
             return
         }
         try? await Task.sleep(for: .milliseconds(300))
         guard Task.isCancelled == false else { return }
-        let threads = await self.syncService.searchThreads(orgId: self.orgId, query: term)
+        let threads = try? await self.syncService.searchThreads(orgId: self.orgId, query: term)
         let colorGroups = await self.courseColorGroups()
         guard Task.isCancelled == false else { return }
-        self.searchResults = threads.map { thread in
+        self.searchFailed = threads == nil
+        self.searchResults = threads?.map { thread in
             Item(
                 thread: thread,
                 unreadCount: 0,
@@ -128,7 +131,12 @@ final class BlubberListViewModel {
 
     func clearSearch() {
         self.searchText = ""
+        self.clearResults()
+    }
+
+    private func clearResults() {
         self.searchResults = nil
+        self.searchFailed = false
     }
 
     private func sync(full: Bool) async {

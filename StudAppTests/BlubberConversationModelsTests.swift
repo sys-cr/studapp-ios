@@ -230,6 +230,36 @@ final class BlubberConversationModelsTests: XCTestCase {
         XCTAssertFalse(model.isInviting)
     }
 
+    func test_peopleSearchWithoutAnAnswer_isAnError() async {
+        let offline = StubUserSearch(onSearch: { _ in throw URLError(.notConnectedToInternet) })
+        let participants = self.participants(search: offline)
+        participants.query = "Muster"
+        await participants.search()
+        XCTAssertTrue(participants.searchFailed)
+
+        let form = self.newChat(search: offline)
+        form.query = "Muster"
+        await form.search()
+        XCTAssertTrue(form.searchFailed)
+        form.query = ""
+        await form.search()
+        XCTAssertFalse(form.searchFailed)
+    }
+
+    func test_closingTheForm_asksOnlyWhenSomethingWouldBeLost() async {
+        Self.serve(failing: "/relationships/mentions", bodies: Bodies())
+        let model = self.newChat()
+        XCTAssertFalse(model.hasUnsavedInput)
+        model.toggle(.stub("u1"))
+        XCTAssertTrue(model.hasUnsavedInput)
+        model.message = "Hallo"
+
+        _ = await model.send()
+
+        XCTAssertNotNil(model.draft)
+        XCTAssertFalse(model.hasUnsavedInput, "the attempt is stored and comes back")
+    }
+
     // MARK: - Fixtures
 
     private static let threadJson = """
@@ -277,15 +307,17 @@ final class BlubberConversationModelsTests: XCTestCase {
         )
     }
 
-    private func newChat(_ service: BlubberConversationService? = nil) -> BlubberNewChatModel {
+    private func newChat(
+        _ service: BlubberConversationService? = nil, search: StubUserSearch = StubUserSearch()
+    ) -> BlubberNewChatModel {
         BlubberNewChatModel(
-            conversationService: service ?? self.service(), userSearchRepository: StubUserSearch(), orgId: "org"
+            conversationService: service ?? self.service(), userSearchRepository: search, orgId: "org"
         )
     }
 
-    private func participants() -> BlubberParticipantsModel {
+    private func participants(search: StubUserSearch = StubUserSearch()) -> BlubberParticipantsModel {
         BlubberParticipantsModel(
-            conversationService: self.service(), userSearchRepository: StubUserSearch(), threadId: "t1", orgId: "org"
+            conversationService: self.service(), userSearchRepository: search, threadId: "t1", orgId: "org"
         )
     }
 }

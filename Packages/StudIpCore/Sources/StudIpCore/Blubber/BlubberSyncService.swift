@@ -324,9 +324,9 @@ public actor BlubberSyncService {
 
     /// Channels matching `query` on the server (thread text and comments).
     /// The results are not stored: a search is a view, not a sync.
-    public func searchThreads(orgId: String, query: String) async -> [BlubberThread] {
-        guard let client = try? await self.clientProvider(orgId) else { return [] }
-        let page = try? await client.fetchAllPages(
+    public func searchThreads(orgId: String, query: String) async throws -> [BlubberThread] {
+        let client = try await self.clientProvider(orgId)
+        let page = try await client.fetchAllPages(
             BlubberThreadResource.self,
             at: "blubber-threads",
             filters: ["search": query],
@@ -334,13 +334,13 @@ public actor BlubberSyncService {
             fields: ["blubber-threads": BlubberThreadResource.sparseFields],
             allowsPartial: true
         )
-        return (page?.resources ?? []).map { BlubberThread.from($0, orgId: orgId, localVisitedAt: nil) }
+        return page.resources.map { BlubberThread.from($0, orgId: orgId, localVisitedAt: nil) }
     }
 
     /// Messages of one channel matching `query`, newest first.
-    public func searchComments(threadId: String, orgId: String, query: String) async -> [BlubberComment] {
-        guard let client = try? await self.clientProvider(orgId) else { return [] }
-        let document = try? await client.fetch(
+    public func searchComments(threadId: String, orgId: String, query: String) async throws -> [BlubberComment] {
+        let client = try await self.clientProvider(orgId)
+        let document = try await client.fetch(
             BlubberCommentResource.self,
             at: "blubber-threads/\(threadId)/comments",
             filters: ["search": query],
@@ -352,7 +352,6 @@ public actor BlubberSyncService {
             ],
             pageSize: Self.windowLimit
         )
-        guard let document else { return [] }
         let names = BlubberComment.authorNames(from: document.included)
         let avatars = BlubberComment.authorAvatars(from: document.included)
         return document.data.items.map {

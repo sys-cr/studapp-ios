@@ -28,7 +28,9 @@ struct BlubberChannelSearchSheet: View {
                 )
                 .padding(.horizontal, Spacing.l)
 
-                if let results = self.viewModel.searchResults {
+                if self.viewModel.searchFailed {
+                    BlubberSearchErrorState { @Sendable in await self.viewModel.search() }
+                } else if let results = self.viewModel.searchResults {
                     if results.isEmpty {
                         StudAppEmptyState(
                             systemImage: "magnifyingglass",
@@ -86,5 +88,18 @@ struct BlubberChannelSearchSheet: View {
                 }
             }
         }
+    }
+}
+
+/// Takes the place of the results when a search got no answer.
+struct BlubberSearchErrorState: View {
+    let retry: @Sendable () async -> Void
+
+    var body: some View {
+        StudAppErrorState(
+            title: "feat.blubber.search.error.title",
+            message: "feat.blubber.list.error.message",
+            retry: .init("feat.blubber.list.error.retry") { await self.retry() }
+        )
     }
 }

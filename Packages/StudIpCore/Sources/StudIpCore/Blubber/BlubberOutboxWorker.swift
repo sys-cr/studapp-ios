@@ -222,7 +222,10 @@ public actor BlubberOutboxWorker {
         return BlubberComment.from(resource, orgId: item.orgId, threadId: item.threadId, authorNames: [:])
     }
 
+    /// Not for an item discarded while its request ran.
     private func fail(_ item: BlubberOutboxItem, status: Int?) async {
+        let queued = await (try? self.outboxRepository.all(forOrgId: item.orgId)) ?? []
+        guard queued.contains(where: { $0.id == item.id }) else { return }
         let next = BlubberOutboxPolicy.afterFailure(item, status: status, now: self.now(), jitter: self.jitter())
         try? await self.outboxRepository.save(next)
     }

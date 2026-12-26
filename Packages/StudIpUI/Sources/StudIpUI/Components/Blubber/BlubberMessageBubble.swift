@@ -19,6 +19,8 @@ public enum BlubberSendState: Equatable, Sendable {
     case sent
     /// Queued or in flight.
     case sending
+    /// At least one attempt got no answer; the app tries again by itself.
+    case waiting
     /// Rejected for good; the user decides.
     case failed
 }
@@ -27,6 +29,8 @@ public enum BlubberSendState: Equatable, Sendable {
 public struct BlubberBubbleLabels {
     /// Shown while a message is queued or in flight.
     public let sending: LocalizedStringKey
+    /// Shown while a message waits for the next attempt.
+    public let waiting: LocalizedStringKey
     /// Shown when the server rejected the message for good.
     public let failed: LocalizedStringKey
     /// Action that queues a failed message again.
@@ -48,6 +52,7 @@ public struct BlubberBubbleLabels {
         failed: LocalizedStringKey,
         retry: LocalizedStringKey,
         discard: LocalizedStringKey,
+        waiting: LocalizedStringKey = "feat.blubber.bubble.state.waiting",
         edit: LocalizedStringKey = "feat.blubber.bubble.action.edit",
         delete: LocalizedStringKey = "feat.blubber.bubble.action.delete",
         report: LocalizedStringKey = "feat.blubber.bubble.action.report",
@@ -55,6 +60,7 @@ public struct BlubberBubbleLabels {
     ) {
         self.sending = sending
         self.failed = failed
+        self.waiting = waiting
         self.retry = retry
         self.discard = discard
         self.edit = edit
@@ -183,7 +189,7 @@ public struct BlubberMessageBubble: View {
                 .foregroundStyle(StudAppColor.textSecondary)
             if self.isOwn, self.sendState != .sent { self.stateBadge }
         }
-        if self.sendState == .failed { self.failureActions }
+        if self.sendState == .failed || self.sendState == .waiting { self.failureActions }
     }
 
     private var stateBadge: some View {
@@ -191,10 +197,18 @@ public struct BlubberMessageBubble: View {
             Image(systemName: self.sendState == .failed ? "exclamationmark.circle.fill" : "clock")
                 .imageScale(.small)
                 .accessibilityHidden(true)
-            Text(self.sendState == .failed ? self.labels.failed : self.labels.sending)
+            Text(self.stateLabel)
         }
         .font(StudAppFont.caption.weight(.semibold))
         .foregroundStyle(self.sendState == .failed ? StudAppColor.dangerOnSurface : StudAppColor.textSecondary)
+    }
+
+    private var stateLabel: LocalizedStringKey {
+        switch self.sendState {
+        case .failed: self.labels.failed
+        case .waiting: self.labels.waiting
+        case .sending, .sent: self.labels.sending
+        }
     }
 
     private var failureActions: some View {

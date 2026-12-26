@@ -19,9 +19,13 @@ struct BlubberListView: View {
     let onRetry: @Sendable () async -> Void
     /// Server hits while a search is running; `nil` shows the grouped list.
     var searchResults: [BlubberListViewModel.Item]?
+    /// Set when the search got no answer.
+    var onRetrySearch: (@Sendable () async -> Void)?
 
     var body: some View {
-        if let searchResults {
+        if let onRetrySearch {
+            BlubberSearchErrorState(retry: onRetrySearch)
+        } else if let searchResults {
             self.searchList(searchResults)
         } else {
             self.groupedList

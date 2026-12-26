@@ -24,6 +24,7 @@ struct BlubberParticipantsSheet: View {
     let onClose: () -> Void
 
     @State private var model: BlubberParticipantsModel
+    @State private var personToInvite: UserSummary?
 
     init(
         dependencies: AppDependencies,
@@ -51,7 +52,7 @@ struct BlubberParticipantsSheet: View {
                     if self.model.loadFailed { self.loadFailure }
                     ForEach(self.model.people) { person in
                         StudAppListRow(
-                            title: LocalizedStringKey(person.formattedName),
+                            verbatimTitle: person.formattedName,
                             subtitle: person.id == self.currentUserId ? "feat.blubber.participants.you" : nil,
                             isNavigable: false
                         )
@@ -66,12 +67,13 @@ struct BlubberParticipantsSheet: View {
                         placeholder: "feat.blubber.new_chat.search",
                         clearA11yLabel: "feat.blubber.new_chat.search.clear"
                     )
+                    if self.model.searchFailed { BlubberSearchFailedNote() }
                     ForEach(self.model.results) { person in
                         Button {
-                            Task { await self.model.invite(person) }
+                            self.personToInvite = person
                         } label: {
                             StudAppListRow(
-                                title: LocalizedStringKey(person.formattedName),
+                                verbatimTitle: person.formattedName,
                                 leadingSystemImage: "person.badge.plus",
                                 isNavigable: false
                             )
@@ -111,6 +113,22 @@ struct BlubberParticipantsSheet: View {
             },
             message: { Text("feat.blubber.participants.leave.message") }
         )
+        .confirmationDialog(
+            "feat.blubber.participants.invite.title \(self.personToInvite?.formattedName ?? "")",
+            isPresented: Binding(
+                get: { self.personToInvite != nil },
+                set: { if $0 == false { self.personToInvite = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: self.personToInvite,
+            actions: { person in
+                Button("feat.blubber.participants.invite") {
+                    Task { await self.model.invite(person) }
+                }
+                Button("common.cancel", role: .cancel) {}
+            },
+            message: { _ in Text("feat.blubber.participants.invite.message") }
+        )
         .alert("feat.blubber.participants.failed", isPresented: self.$model.lastActionFailed) {
             Button("common.ok", role: .cancel) {}
         }
@@ -140,6 +158,8 @@ final class BlubberParticipantsModel {
     private(set) var isInviting = false
     private(set) var people: [UserSummary] = []
     private(set) var results: [UserSummary] = []
+    /// The last people search got no answer.
+    private(set) var searchFailed = false
 
     private let conversationService: BlubberConversationService
     private let userSearchRepository: any UserSearchRepository
@@ -181,16 +201,18 @@ final class BlubberParticipantsModel {
 
     func search() async {
         let term = self.query.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.searchFailed = false
         guard term.count >= 3 else {
             self.results = []
             return
         }
         try? await Task.sleep(for: .milliseconds(300))
         guard Task.isCancelled == false else { return }
-        let found = await (try? self.userSearchRepository.search(query: term, orgId: self.orgId, limit: 20)) ?? []
+        let found = try? await self.userSearchRepository.search(query: term, orgId: self.orgId, limit: 20)
         guard Task.isCancelled == false else { return }
+        self.searchFailed = found == nil
         let known = Set(self.people.map(\.id))
-        self.results = found.filter { known.contains($0.id) == false }
+        self.results = (found ?? []).filter { known.contains($0.id) == false }
     }
 
     func invite(_ person: UserSummary) async {

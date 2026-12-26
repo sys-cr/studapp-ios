@@ -22,7 +22,7 @@ import SwiftUI
 /// Concrete feature wrappers (`OrgListRow` etc.) live in feature code,
 /// **not** here – `StudIpUI` knows no domain types.
 public struct StudAppListRow: View {
-    private let title: LocalizedStringKey
+    private let title: Text
     private let subtitle: LocalizedStringKey?
     private let leadingSystemImage: String?
     private let leadingTint: Color?
@@ -44,6 +44,35 @@ public struct StudAppListRow: View {
         isNavigable: Bool = true,
         isSelected: Bool = false
     ) {
+        self.init(
+            title: Text(title), subtitle: subtitle, leadingSystemImage: leadingSystemImage,
+            leadingTint: leadingTint, isNavigable: isNavigable, isSelected: isSelected
+        )
+    }
+
+    /// A row with a title that is data, such as a person's name: shown as it
+    /// is, never looked up or read as Markdown.
+    public init(
+        verbatimTitle: String,
+        subtitle: LocalizedStringKey? = nil,
+        leadingSystemImage: String? = nil,
+        isNavigable: Bool = true,
+        isSelected: Bool = false
+    ) {
+        self.init(
+            title: Text(verbatim: verbatimTitle), subtitle: subtitle, leadingSystemImage: leadingSystemImage,
+            leadingTint: nil, isNavigable: isNavigable, isSelected: isSelected
+        )
+    }
+
+    private init(
+        title: Text,
+        subtitle: LocalizedStringKey?,
+        leadingSystemImage: String?,
+        leadingTint: Color?,
+        isNavigable: Bool,
+        isSelected: Bool
+    ) {
         self.title = title
         self.subtitle = subtitle
         self.leadingSystemImage = leadingSystemImage
@@ -64,7 +93,7 @@ public struct StudAppListRow: View {
             }
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(self.title)
+                self.title
                     .font(StudAppFont.body)
                     .fontWeight(.medium)
                     .foregroundStyle(.primary)

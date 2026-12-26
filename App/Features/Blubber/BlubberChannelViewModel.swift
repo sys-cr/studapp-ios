@@ -23,6 +23,33 @@ struct BlubberRenderedComment {
     let images: [URL]
 }
 
+/// An action in a channel that did not work.
+enum BlubberChannelFailure {
+    /// A new message could not be queued; the text stays in the composer.
+    case send
+    case edit
+    case delete
+    case follow
+
+    var titleKey: String {
+        switch self {
+        case .send: "feat.blubber.channel.send_failed.title"
+        case .edit: "feat.blubber.channel.edit_failed.title"
+        case .delete: "feat.blubber.channel.delete_failed.title"
+        case .follow: "feat.blubber.channel.follow_failed.title"
+        }
+    }
+
+    var messageKey: String {
+        switch self {
+        case .send: "feat.blubber.channel.send_failed.message"
+        case .edit: "feat.blubber.channel.edit_failed.message"
+        case .delete: "feat.blubber.channel.delete_failed.message"
+        case .follow: "feat.blubber.channel.follow_failed.message"
+        }
+    }
+}
+
 @Observable
 @MainActor
 final class BlubberChannelViewModel {
@@ -36,17 +63,18 @@ final class BlubberChannelViewModel {
     private(set) var isFollowed: Bool
     /// Result of the in-channel search; `nil` while not searching.
     private(set) var searchResults: [BlubberComment]?
+    /// The last search got no answer.
+    private(set) var searchFailed = false
     /// Row the view should scroll to after a search hit was chosen.
     private(set) var scrollTarget: String?
     var searchText = ""
     var draft = ""
     /// The own comment currently being edited; the composer shows its text.
     private(set) var editingComment: BlubberComment?
-    /// Set when an edit or delete was rejected; the row is already restored.
-    var lastEditFailed = false
-    /// Set when a new message could not be queued; the text stays in the
-    /// composer.
-    var lastSendFailed = false
+    /// The draft that was in the composer before the edit began.
+    private var draftBeforeEdit = ""
+    /// What did not work last; the timeline shows the state on the server.
+    var failure: BlubberChannelFailure?
     /// Recipient of reports (institution, else app support); `nil` until loaded.
     private(set) var reportRecipient: ContentReport.Recipient?
 
@@ -61,6 +89,7 @@ final class BlubberChannelViewModel {
     private let commentRepository: any BlubberCommentRepository
     private let outboxRepository: any BlubberOutboxRepository
     private let sessionRepository: any SessionStateRepository
+    private let drafts: SessionDrafts<String>
     private var dividerMarker: Date?
     /// Rendered comments keyed by id and edit time. Filled in
     /// `refreshRows()` right before `rows` changes, so observing `rows`
@@ -84,6 +113,7 @@ final class BlubberChannelViewModel {
         let commentRepository: any BlubberCommentRepository
         let outboxRepository: any BlubberOutboxRepository
         let sessionRepository: any SessionStateRepository
+        let drafts: SessionDrafts<String>
 
         init(dependencies: AppDependencies) {
             self.init(
@@ -94,7 +124,8 @@ final class BlubberChannelViewModel {
                 threadRepository: dependencies.blubberThreadRepository,
                 commentRepository: dependencies.blubberCommentRepository,
                 outboxRepository: dependencies.blubberOutboxRepository,
-                sessionRepository: dependencies.sessionStateRepository
+                sessionRepository: dependencies.sessionStateRepository,
+                drafts: UnsentDrafts.blubber
             )
         }
 
@@ -106,7 +137,8 @@ final class BlubberChannelViewModel {
             threadRepository: any BlubberThreadRepository,
             commentRepository: any BlubberCommentRepository,
             outboxRepository: any BlubberOutboxRepository,
-            sessionRepository: any SessionStateRepository
+            sessionRepository: any SessionStateRepository,
+            drafts: SessionDrafts<String>
         ) {
             self.syncService = syncService
             self.outboxWorker = outboxWorker
@@ -116,6 +148,7 @@ final class BlubberChannelViewModel {
             self.commentRepository = commentRepository
             self.outboxRepository = outboxRepository
             self.sessionRepository = sessionRepository
+            self.drafts = drafts
         }
     }
 
@@ -155,6 +188,8 @@ final class BlubberChannelViewModel {
         self.commentRepository = services.commentRepository
         self.outboxRepository = services.outboxRepository
         self.sessionRepository = services.sessionRepository
+        self.drafts = services.drafts
+        self.draft = services.drafts[thread.id, orgId: orgId] ?? ""
     }
 
     /// Whether the user may write into this channel.
@@ -190,8 +225,16 @@ final class BlubberChannelViewModel {
         self.startPolling()
     }
 
+    /// Keeps the unsent text for the next visit; the text of an edit is not
+    /// part of it.
+    private func keepDraft() {
+        let unsent = self.editingComment == nil ? self.draft : self.draftBeforeEdit
+        self.drafts[self.thread.id, orgId: self.orgId] = unsent.isEmpty ? nil : unsent
+    }
+
     func close() {
         self.isOpen = false
+        self.keepDraft()
         self.pollTask?.cancel()
         self.pollTask = nil
         let service = self.syncService
@@ -251,8 +294,8 @@ final class BlubberChannelViewModel {
         defer { self.isQueueing = false }
         if let editingComment {
             guard await self.commit(edit: editingComment, content: text) else { return false }
-            self.editingComment = nil
             self.clearDraft(ifStill: text)
+            self.endEdit()
             return false
         }
         do {
@@ -260,10 +303,11 @@ final class BlubberChannelViewModel {
                 threadId: self.thread.id, orgId: self.orgId, authorId: self.currentUserId, content: text
             )
         } catch {
-            self.lastSendFailed = true
+            self.failure = .send
             return false
         }
         self.clearDraft(ifStill: text)
+        if self.isOpen == false { self.keepDraft() }
         await self.refreshRows()
         return true
     }
@@ -335,7 +379,7 @@ final class BlubberChannelViewModel {
             self.isFollowed = thread.isFollowed
         } catch {
             self.isFollowed = wanted == false
-            self.lastEditFailed = true
+            self.failure = .follow
         }
     }
 
@@ -343,21 +387,27 @@ final class BlubberChannelViewModel {
     func search() async {
         let term = self.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard term.count >= 3 else {
-            self.searchResults = nil
+            self.clearResults()
             return
         }
         try? await Task.sleep(for: .milliseconds(300))
         guard Task.isCancelled == false else { return }
-        let results = await self.syncService.searchComments(
+        let results = try? await self.syncService.searchComments(
             threadId: self.thread.id, orgId: self.orgId, query: term
         )
         guard Task.isCancelled == false else { return }
-        self.searchResults = results.filter { self.isHidden($0) == false }
+        self.searchFailed = results == nil
+        self.searchResults = results?.filter { self.isHidden($0) == false }
     }
 
     func clearSearch() {
         self.searchText = ""
+        self.clearResults()
+    }
+
+    private func clearResults() {
         self.searchResults = nil
+        self.searchFailed = false
     }
 
     /// Brings `comment` on screen, loading the window around it if the
@@ -377,20 +427,28 @@ final class BlubberChannelViewModel {
     // MARK: - Own messages
 
     func beginEdit(_ comment: BlubberComment) {
+        if self.editingComment == nil { self.draftBeforeEdit = self.draft }
         self.editingComment = comment
         self.draft = comment.contentRaw
     }
 
     func cancelEdit() {
-        self.editingComment = nil
         self.draft = ""
+        self.endEdit()
+    }
+
+    /// Brings back what was in the composer before, unless something new is.
+    private func endEdit() {
+        self.editingComment = nil
+        if self.draft.isEmpty { self.draft = self.draftBeforeEdit }
+        self.draftBeforeEdit = ""
     }
 
     func delete(_ comment: BlubberComment) async {
         do {
             try await self.commentEditor.delete(comment)
         } catch {
-            self.lastEditFailed = true
+            self.failure = .delete
         }
         await self.refreshRows()
     }
@@ -401,7 +459,7 @@ final class BlubberChannelViewModel {
             try await self.commentEditor.edit(comment, content: content)
             committed = true
         } catch {
-            self.lastEditFailed = true
+            self.failure = .edit
             committed = false
         }
         await self.refreshRows()

@@ -26,6 +26,7 @@ struct BlubberNewChatSheet: View {
 
     @State private var model: BlubberNewChatModel
     @State private var confirmingDiscard = false
+    @State private var confirmingClose = false
 
     init(
         dependencies: AppDependencies,
@@ -43,7 +44,9 @@ struct BlubberNewChatSheet: View {
     var body: some View {
         StudAppFormSheet(
             title: "feat.blubber.new_chat.title",
-            onCancel: self.onClose,
+            onCancel: {
+                if self.model.hasUnsavedInput { self.confirmingClose = true } else { self.onClose() }
+            },
             primary: .init(
                 titleKey: self.model.isRetry ? "feat.blubber.new_chat.retry" : "feat.blubber.new_chat.send",
                 isEnabled: self.model.canSend,
@@ -67,12 +70,13 @@ struct BlubberNewChatSheet: View {
                             placeholder: "feat.blubber.new_chat.search",
                             clearA11yLabel: "feat.blubber.new_chat.search.clear"
                         )
+                        if self.model.searchFailed { BlubberSearchFailedNote() }
                         ForEach(self.model.results) { person in
                             Button {
                                 self.model.toggle(person)
                             } label: {
                                 StudAppListRow(
-                                    title: LocalizedStringKey(person.formattedName),
+                                    verbatimTitle: person.formattedName,
                                     isNavigable: false,
                                     isSelected: self.model.selected.contains(person)
                                 )
@@ -127,6 +131,15 @@ struct BlubberNewChatSheet: View {
             },
             message: { Text("feat.blubber.new_chat.discard.message") }
         )
+        .confirmationDialog(
+            "feat.messages.composer.discard.title",
+            isPresented: self.$confirmingClose,
+            titleVisibility: .visible
+        ) {
+            Button("feat.messages.composer.discard.confirm", role: .destructive) { self.onClose() }
+            Button("feat.messages.composer.discard.keep", role: .cancel) {}
+        }
+        .interactiveDismissDisabled(self.model.hasUnsavedInput)
         .task { await self.model.restore() }
         .task(id: self.model.query) { await self.model.search() }
     }
@@ -166,6 +179,8 @@ final class BlubberNewChatModel {
     var query = ""
     var message = ""
     private(set) var results: [UserSummary] = []
+    /// The last people search got no answer.
+    private(set) var searchFailed = false
     private(set) var selected: [UserSummary] = []
     private(set) var isSending = false
     /// An attempt from a closed form may still be running; until it ended,
@@ -239,6 +254,13 @@ final class BlubberNewChatModel {
             && self.isBusy == false
     }
 
+    /// Whether closing the form loses people or text: what an attempt left
+    /// behind is stored, everything else is not.
+    var hasUnsavedInput: Bool {
+        self.isSending == false
+            && (self.selected != self.draft?.participants ?? [] || self.message != self.draft?.message ?? "")
+    }
+
     /// Shows the chat an earlier attempt left unfinished, unless a new one is
     /// already being written.
     func restore() async {
@@ -273,15 +295,17 @@ final class BlubberNewChatModel {
 
     func search() async {
         let term = self.query.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.searchFailed = false
         guard term.count >= 3 else {
             self.results = []
             return
         }
         try? await Task.sleep(for: .milliseconds(300))
         guard Task.isCancelled == false else { return }
-        let found = await (try? self.userSearchRepository.search(query: term, orgId: self.orgId, limit: 20)) ?? []
+        let found = try? await self.userSearchRepository.search(query: term, orgId: self.orgId, limit: 20)
         guard Task.isCancelled == false else { return }
-        self.results = found
+        self.searchFailed = found == nil
+        self.results = found ?? []
     }
 
     /// Creates the chat, or keeps the draft when a step failed. A retry takes
@@ -303,5 +327,14 @@ final class BlubberNewChatModel {
             self.draft = pending
             return nil
         }
+    }
+}
+
+/// Shown under a people search that got no answer.
+struct BlubberSearchFailedNote: View {
+    var body: some View {
+        Text("feat.messages.composer.recipients.search_failed")
+            .font(StudAppFont.footnote)
+            .foregroundStyle(StudAppColor.textSecondary)
     }
 }

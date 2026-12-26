@@ -322,6 +322,13 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Datenschutzhinweise in der App sagen das auch.
 - Hat eine Hochschule Schwarz, Weiß oder Grau als Farbe hinterlegt, bleiben die
   Kursfarben unterscheidbar.
+- Chats und Forum: Ein angefangener Text bleibt stehen, wenn du den Chat oder
+  die Diskussion verlässt oder eine Nachricht bearbeitest. Der neue Chat fragt
+  vor dem Schließen nach, das Einladen einer Person ebenso. Kommt eine Nachricht
+  nicht an, kannst du sie sofort erneut senden oder verwerfen. Eine Suche ohne
+  Antwort zeigt einen Fehler statt „Nichts gefunden“, und jede Fehlermeldung
+  nennt die Aktion, die nicht geklappt hat. Der Sprung zu den ungelesenen
+  Nachrichten kommt sofort statt erst nach dem Laden.
 
 ## [1.0.2] – 2026-11-08
 
@@ -779,6 +786,12 @@ project follows [Semantic Versioning](https://semver.org/).
   says so, too.
 - Course colours stay distinguishable when a university has set black, white or
   grey as its colour.
+- Chats and forum: text you have started stays when you leave the chat or
+  discussion or edit a message. The new chat asks before it closes, and so does
+  inviting a person. If a message does not get through, you can send it again at
+  once or discard it. A search without an answer shows an error instead of
+  "Nothing found", and every error names the action that did not work. The jump
+  to unread messages happens at once instead of after loading.
 
 ### [1.0.2] – 2026-11-08
 

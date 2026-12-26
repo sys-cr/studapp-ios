@@ -20,7 +20,7 @@ struct BlubberChannelView: View {
     let dependencies: AppDependencies
 
     @Environment(\.dismiss) private var dismiss
-    @State private var didScrollToDivider = false
+    @State private var didSettlePosition = false
     @State private var commentToDelete: BlubberComment?
     @State private var showingSearch = false
     @State private var showingParticipants = false
@@ -95,15 +95,17 @@ struct BlubberChannelView: View {
             message: { Text("feat.moderation.hide.message") }
         )
         .contentReportMail(self.$report)
-        .alert("feat.blubber.channel.edit_failed.title", isPresented: self.$viewModel.lastEditFailed) {
+        .alert(
+            Text(LocalizedStringKey(self.viewModel.failure?.titleKey ?? "")),
+            isPresented: Binding(
+                get: { self.viewModel.failure != nil },
+                set: { if $0 == false { self.viewModel.failure = nil } }
+            ),
+            presenting: self.viewModel.failure
+        ) { _ in
             Button("common.ok", role: .cancel) {}
-        } message: {
-            Text("feat.blubber.channel.edit_failed.message")
-        }
-        .alert("feat.blubber.channel.send_failed.title", isPresented: self.$viewModel.lastSendFailed) {
-            Button("common.ok", role: .cancel) {}
-        } message: {
-            Text("feat.blubber.channel.send_failed.message")
+        } message: { failure in
+            Text(LocalizedStringKey(failure.messageKey))
         }
         .studAppPushedNavBar(
             verbatimTitle: self.viewModel.thread.name,
@@ -154,12 +156,13 @@ struct BlubberChannelView: View {
                 withAnimation { proxy.scrollTo(target, anchor: .center) }
                 self.viewModel.consumeScrollTarget()
             }
-            .onChange(of: self.viewModel.hasLoadedOnce) { _, loaded in
-                guard loaded, self.didScrollToDivider == false else { return }
-                self.didScrollToDivider = true
-                if self.viewModel.rows.contains(where: Self.isUnreadDivider) {
-                    proxy.scrollTo("unread", anchor: .top)
-                }
+            // The stored messages are on screen before the server answers: jump
+            // as soon as there is something unread, once, and never after the
+            // first load, when the person may be reading.
+            .onChange(of: self.dividerState, initial: true) { _, state in
+                guard self.didSettlePosition == false else { return }
+                if state.hasDivider { proxy.scrollTo("unread", anchor: .top) }
+                self.didSettlePosition = state.hasDivider || state.hasLoaded
             }
         }
         .accessibilityIdentifier("blubber.timeline")
@@ -189,6 +192,18 @@ struct BlubberChannelView: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("feat.blubber.channel.menu.a11y")
+    }
+
+    private struct DividerState: Equatable {
+        let hasDivider: Bool
+        let hasLoaded: Bool
+    }
+
+    private var dividerState: DividerState {
+        DividerState(
+            hasDivider: self.viewModel.rows.contains(where: Self.isUnreadDivider),
+            hasLoaded: self.viewModel.hasLoadedOnce
+        )
     }
 
     private nonisolated static func isUnreadDivider(_ row: BlubberTimelineRow) -> Bool {
@@ -286,10 +301,11 @@ struct BlubberChannelView: View {
     }
 
     private func outboxBubble(_ item: BlubberOutboxItem) -> some View {
-        let state: BlubberSendState = {
-            if case .failed = item.state { return .failed }
-            return .sending
-        }()
+        let state: BlubberSendState = switch item.state {
+        case .failed: .failed
+        case .pending where item.attempt > 0: .waiting
+        case .pending, .sending: .sending
+        }
         return BlubberMessageBubble(
             authorName: nil,
             body: AttributedString(item.content),

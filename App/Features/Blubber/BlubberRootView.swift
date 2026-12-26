@@ -49,7 +49,9 @@ struct BlubberRootView: View {
                             state: listViewModel.state,
                             onSelect: { self.selectedThread = $0 },
                             onRetry: { @Sendable in await listViewModel.refresh() },
-                            searchResults: listViewModel.searchResults
+                            searchResults: listViewModel.searchResults,
+                            onRetrySearch: listViewModel.searchFailed
+                                ? { @Sendable in await listViewModel.search() } : nil
                         )
                         .refreshable { await listViewModel.refresh() }
                     }

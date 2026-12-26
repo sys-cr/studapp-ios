@@ -21,7 +21,9 @@
 //  it fails, the request goes out without a proof and the site decides. The
 //  exception is a refresh at a site that enforces the proof while App Attest
 //  is unavailable for the moment: it is not sent, because the refusal would
-//  end the session.
+//  end the session. Once App Attest has failed for a day, it is sent all the
+//  same: the refusal then tells the person to connect again, where the app
+//  would otherwise look offline for good.
 //
 
 import CryptoKit
@@ -60,7 +62,7 @@ public protocol DeviceAttesting: Sendable {
     /// The proof of a refresh with `refreshToken`.
     ///
     /// - Throws: `AuthError.networkUnavailable` when the site enforces the
-    ///   proof and App Attest cannot make it right now.
+    ///   proof and App Attest cannot make it for the moment.
     func refreshFields(
         orgId: String,
         clientId: String,
@@ -93,6 +95,7 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
 
     private let provider: any AppAttestProvider
     private let keys: any AppAttestKeyStore
+    private let outages: AppAttestOutageLog
     private let fetchChallenge: ChallengeFetch
     private let now: @Sendable () -> Date
     private let sleep: @Sendable (Duration) async -> Void
@@ -100,16 +103,19 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
     /// - Parameters:
     ///   - provider: App Attest, or a stand-in in tests.
     ///   - keys: where the key id of each site is kept.
+    ///   - outages: tells a lasting failure from a short one.
     ///   - fetchChallenge: the request to the challenge endpoint.
     public init(
         provider: any AppAttestProvider,
         keys: any AppAttestKeyStore,
+        outages: AppAttestOutageLog = AppAttestOutageLog(),
         fetchChallenge: @escaping ChallengeFetch,
         now: @escaping @Sendable () -> Date = Date.init,
         sleep: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
         self.provider = provider
         self.keys = keys
+        self.outages = outages
         self.fetchChallenge = fetchChallenge
         self.now = now
         self.sleep = sleep
@@ -157,14 +163,16 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
                 let assertion = try await self.retrying {
                     try await self.provider.generateAssertion(keyId, clientDataHash: clientDataHash)
                 }
+                self.outages.clear(orgId: orgId)
                 return AttestationFields(fields: [
                     .init(name: "device_proof_format", value: "apple-appattest"),
                     .init(name: "device_proof_time", value: String(time)),
                     .init(name: "device_proof", value: Base64Url.encode(assertion))
                 ], attestedKeyId: nil)
             } catch AppAttestFailure.serverUnavailable {
-                Self.logger.info("App Attest assertion unavailable, key kept")
-                guard attestation.mode == .observe else { throw AuthError.networkUnavailable }
+                let isLasting = self.outages.noteFailure(orgId: orgId, at: self.now())
+                Self.logger.info("App Attest assertion unavailable, key kept, lasting: \(isLasting, privacy: .public)")
+                guard isLasting || attestation.mode == .observe else { throw AuthError.networkUnavailable }
                 return .none
             } catch {
                 // A restored backup or a reset Secure Enclave: the key is gone.
@@ -179,11 +187,13 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
     /// Remembers the key the site accepted.
     public func accepted(_ fields: AttestationFields, orgId: String) {
         guard let keyId = fields.attestedKeyId else { return }
+        self.outages.clear(orgId: orgId)
         try? self.keys.save(keyId, for: orgId)
     }
 
     /// Forgets the site's key id.
     public func forget(orgId: String) {
+        self.outages.clear(orgId: orgId)
         try? self.keys.deleteKeyId(for: orgId)
     }
 

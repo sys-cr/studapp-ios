@@ -974,11 +974,18 @@ extension MainTabView {
     func deleteLocalBlubberData() {
         guard let orgId = self.shell.currentOrgId else { return }
         let deps = self.dependencies
-        Task {
-            try? await deps.blubberOutboxRepository.deleteAll(forOrgId: orgId)
-            try? await deps.blubberCommentRepository.deleteAll(forOrgId: orgId)
-            try? await deps.blubberThreadRepository.deleteAll(forOrgId: orgId)
-            await deps.remoteImageLoader.clear()
-        }
+        Task { await deps.deleteLocalBlubberData(orgId: orgId) }
+    }
+}
+
+extension AppDependencies {
+    /// Deletes everything the chat keeps on the device. The unfinished chat
+    /// goes first, so a running attempt stores nothing afterwards.
+    func deleteLocalBlubberData(orgId: String) async {
+        await self.blubberConversationService.discardUnfinishedChat(orgId: orgId)
+        try? await self.blubberOutboxRepository.deleteAll(forOrgId: orgId)
+        try? await self.blubberCommentRepository.deleteAll(forOrgId: orgId)
+        try? await self.blubberThreadRepository.deleteAll(forOrgId: orgId)
+        await self.remoteImageLoader.clear()
     }
 }

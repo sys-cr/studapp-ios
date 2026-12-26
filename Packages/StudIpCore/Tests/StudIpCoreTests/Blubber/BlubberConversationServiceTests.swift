@@ -305,6 +305,37 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         XCTAssertNil(self.drafts.load(forOrgId: F.orgId))
     }
 
+    /// Removing the chat from the home screen discards while an attempt runs.
+    func test_discardDuringAnAttempt_storesNothingAndSendsNoFurtherStep() async throws {
+        self.serveFlow()
+        let flow = try XCTUnwrap(MockURLProtocol.handler)
+        let reached = self.expectation(description: "request sent")
+        let release = DispatchSemaphore(value: 0)
+        MockURLProtocol.handler = { req in
+            reached.fulfill()
+            release.wait()
+            return try flow(req)
+        }
+        let service = try XCTUnwrap(self.service)
+        let draft = self.draft()
+        let attempt = Task { await service.startPrivateChat(draft, orgId: F.orgId) }
+        await self.fulfillment(of: [reached], timeout: 5)
+
+        await service.discardUnfinishedChat(orgId: F.orgId)
+        release.signal()
+        _ = await attempt.value
+
+        XCTAssertNil(self.drafts.load(forOrgId: F.orgId))
+        XCTAssertEqual(MockURLProtocol.recordedRequests.count, 1, "nobody is invited any more")
+        let threads = try await self.threads.all(forOrgId: F.orgId)
+        XCTAssertTrue(threads.isEmpty)
+
+        MockURLProtocol.reset()
+        self.serveFlow()
+        let next = await service.startPrivateChat(draft, orgId: F.orgId)
+        guard case .created = next else { return XCTFail("a new chat starts as usual") }
+    }
+
     // MARK: - Lost answers
 
     /// A chat as the list returns it; the defaults describe the one an

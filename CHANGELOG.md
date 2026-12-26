@@ -147,7 +147,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   lässt sich fortsetzen oder verwerfen, auch wenn du es geschlossen oder die
   App beendet hast. Sein Text steht fest, sobald Stud.IP ihn haben kann.
   Läuft der letzte Versuch noch, wartet das Formular auf ihn; vor dem
-  Verwerfen sagt die App, dass ein schon angelegter Chat in Stud.IP bleibt. Zwei Nachrichten mit demselben Text kommen beide
+  Verwerfen sagt die App, dass ein schon angelegter Chat in Stud.IP bleibt.
+  Entfernst du die Chat-Kachel, verschwindet auch er. Zwei Nachrichten mit demselben Text kommen beide
   an.
 - Kann das Gerät den Echtheitsnachweis einen Tag lang nicht erstellen, fragt
   die App die Hochschule ohne ihn. Verlangt sie den Nachweis, sagt die App, dass
@@ -486,7 +487,8 @@ project follows [Semantic Versioning](https://semver.org/).
   chat is back in the form, where you can continue or discard it, even after
   you closed the form or quit the app. Its text is fixed once Stud.IP may have
   it. While the last attempt is still running, the form waits for it; before
-  discarding, the app says that a chat already created stays in Stud.IP. Two messages
+  discarding, the app says that a chat already created stays in Stud.IP.
+  Removing the chat card removes the unfinished chat as well. Two messages
   with the same text both arrive.
 - When the device cannot make the authenticity check for a day, the app asks
   the university without it. If the university requires the check, the app says

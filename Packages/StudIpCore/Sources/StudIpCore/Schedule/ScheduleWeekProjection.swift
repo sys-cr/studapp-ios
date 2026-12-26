@@ -99,7 +99,7 @@ public enum ScheduleWeekProjection {
                 weekday: position,
                 dayShort: weekdayShort,
                 isToday: position == todayPosition,
-                blocks: blocks
+                blocks: self.sideBySide(blocks)
             )
         }
         return ScheduleWeekRenderModel(
@@ -182,6 +182,43 @@ public enum ScheduleWeekProjection {
                 titleAndLocation
             )
         )
+    }
+
+    // MARK: - Overlaps
+
+    /// Gives blocks that overlap in time a lane each, so none covers another.
+    /// Blocks connected through overlaps share one lane count. `blocks` must
+    /// be sorted by start.
+    static func sideBySide(_ blocks: [ScheduleWeekRenderModel.Block]) -> [ScheduleWeekRenderModel.Block] {
+        var placed = blocks
+        var groupStart = 0
+        // End of the last block in each lane of the current group.
+        var laneEnds: [Int] = []
+        for index in placed.indices {
+            let start = placed[index].startMinutes
+            if laneEnds.allSatisfy({ $0 <= start }) {
+                self.setLaneCount(laneEnds.count, in: &placed[groupStart ..< index])
+                groupStart = index
+                laneEnds = []
+            }
+            // A zero-length block still takes its place.
+            let end = max(placed[index].endMinutes, start + 1)
+            if let free = laneEnds.firstIndex(where: { $0 <= start }) {
+                placed[index].lane = free
+                laneEnds[free] = end
+            } else {
+                placed[index].lane = laneEnds.count
+                laneEnds.append(end)
+            }
+        }
+        self.setLaneCount(laneEnds.count, in: &placed[groupStart...])
+        return placed
+    }
+
+    private static func setLaneCount(_ count: Int, in group: inout ArraySlice<ScheduleWeekRenderModel.Block>) {
+        for index in group.indices {
+            group[index].laneCount = count
+        }
     }
 
     // MARK: - Helpers

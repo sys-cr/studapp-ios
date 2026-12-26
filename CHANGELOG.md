@@ -237,6 +237,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   unterstützt.
 - Eine falsch gehende Uhr auf dem Gerät beendet die Anmeldung an Hochschulen
   mit App-Prüfung nicht mehr.
+- Stundenplan: Veranstaltungen zur selben Zeit stehen nebeneinander, in der
+  App, im PDF und im Ausdruck. Bisher verdeckte eine die andere.
 
 ## [1.0.2] – 2026-11-08
 
@@ -615,6 +617,8 @@ project follows [Semantic Versioning](https://semver.org/).
   that was still issued, where the university supports it.
 - A wrong clock on the device no longer ends the sign-in at universities that
   check the app.
+- Timetable: courses at the same time stand side by side in the app, in the
+  PDF and in print. One used to cover the other.
 
 ### [1.0.2] – 2026-11-08
 

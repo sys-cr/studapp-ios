@@ -281,4 +281,33 @@ enum SnapshotFixtures {
             ]
         )
     }
+
+    /// A week where courses share a slot, as alternating weeks do.
+    static var overlappingWeek: ScheduleWeekRenderModel {
+        func slot(_ id: String, _ title: String, _ from: Int, _ to: Int, weeks: Int = 1) -> ScheduleSlot? {
+            guard let start = TimeOfDay(hour: from, minute: 0), let end = TimeOfDay(hour: to, minute: 0)
+            else { return nil }
+            return ScheduleSlot(
+                id: id, orgId: "org", origin: .course(courseId: id), title: title, weekday: 1,
+                start: start, end: end,
+                recurrence: weeks == 1 ? nil : .init(interval: weeks, dtstart: self.pinnedNow, until: self.pinnedNow),
+                locations: ["3403 012"]
+            )
+        }
+        return ScheduleWeekProjection.project(
+            slots: [
+                slot("k1", "Datenbanksysteme", 10, 12, weeks: 2),
+                slot("k2", "Medieninformatik", 10, 12, weeks: 2),
+                slot("k3", "Kolloquium", 11, 13),
+                slot("k4", "Empirische Methoden", 14, 16)
+            ].compactMap(\.self),
+            today: self.pinnedNow,
+            calendar: Calendar(identifier: .gregorian),
+            configuration: .init(
+                courseColorLookup: { ["k1": 1, "k2": 3, "k3": 5, "k4": 7][$0] },
+                voiceOverFormat: "%1$@, %2$@, %3$@, %4$@",
+                weekdayShortSymbols: ["Mo", "Di", "Mi", "Do", "Fr"]
+            )
+        )
+    }
 }

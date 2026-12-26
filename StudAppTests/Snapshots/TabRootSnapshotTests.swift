@@ -181,4 +181,10 @@ final class TabRootSnapshotTests: XCTestCase {
             ScheduleWeekView(model: SnapshotFixtures.scheduleWeek)
         }
     }
+
+    func testOverlappingTimetable() {
+        assertSnapshotMatrix("overlapping_timetable") {
+            ScheduleWeekView(model: SnapshotFixtures.overlappingWeek)
+        }
+    }
 }

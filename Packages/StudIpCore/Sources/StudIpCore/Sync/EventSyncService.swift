@@ -175,7 +175,7 @@ public actor EventSyncService {
            let lastSuccess = self.lastSuccessfulSyncAt[orgId],
            self.now().timeIntervalSince(lastSuccess) < Self.cooldownSeconds {
             BootTimeline.shared.event(
-                BootPhase.syncEvent, info: "orgId=\(orgId) cooldown-skip"
+                BootPhase.syncEvent, info: "cooldown-skip"
             )
             return
         }
@@ -186,7 +186,7 @@ public actor EventSyncService {
         // wins the slot, all others join.
         if let existing = self.inFlightSyncTasks[orgId] {
             BootTimeline.shared.event(
-                BootPhase.syncEvent, info: "orgId=\(orgId) joined-in-flight"
+                BootPhase.syncEvent, info: "joined-in-flight"
             )
             await existing.value
             return
@@ -228,13 +228,13 @@ public actor EventSyncService {
            let lastSuccess = self.lastUserFeedSuccessAt[orgId],
            Date().timeIntervalSince(lastSuccess) < Self.userFeedCooldownSeconds {
             BootTimeline.shared.event(
-                BootPhase.syncEvent, info: "orgId=\(orgId) userOnly cooldown-skip"
+                BootPhase.syncEvent, info: "userOnly cooldown-skip"
             )
             return
         }
         if let existing = self.inFlightUserFeedTasks[orgId] {
             BootTimeline.shared.event(
-                BootPhase.syncEvent, info: "orgId=\(orgId) userOnly joined-in-flight"
+                BootPhase.syncEvent, info: "userOnly joined-in-flight"
             )
             await existing.value
             return
@@ -251,7 +251,7 @@ public actor EventSyncService {
     }
 
     private func runAggregatedSync(orgId: String, epoch: SessionEpoch.Token) async {
-        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncEvent, info: "orgId=\(orgId)")
+        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncEvent)
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
         // Capture stamp before the network call (see
@@ -270,7 +270,7 @@ public actor EventSyncService {
         } catch {
             Self.logger.error(
                 """
-                Event aggregation failed (client): orgId=\(orgId, privacy: .public) \
+                Event aggregation failed (client): orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -287,7 +287,7 @@ public actor EventSyncService {
         } catch {
             Self.logger.error(
                 """
-                Event aggregation failed (userId): orgId=\(orgId, privacy: .public) \
+                Event aggregation failed (userId): orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -307,7 +307,7 @@ public actor EventSyncService {
         )
         if rejected, !filters.isEmpty {
             Self.logger.notice(
-                "Event aggregation retry without updated_since: orgId=\(orgId, privacy: .public)"
+                "Event aggregation retry without updated_since: orgId=\(orgId, privacy: .private(mask: .hash))"
             )
             result = await self.aggregateBranches(
                 client: client, userId: userId, orgId: orgId, filters: [:]
@@ -317,7 +317,7 @@ public actor EventSyncService {
 
         Self.logger.info(
             """
-            Event aggregation done: orgId=\(orgId, privacy: .public) \
+            Event aggregation done: orgId=\(orgId, privacy: .private(mask: .hash)) \
             totalCount=\(result.events.count, privacy: .public) failed=\(result.failed, privacy: .public) \
             full=\(wasFullFetch, privacy: .public)
             """
@@ -352,7 +352,7 @@ public actor EventSyncService {
         } catch {
             Self.logger.error(
                 """
-                Event aggregation store failed: orgId=\(orgId, privacy: .public) \
+                Event aggregation store failed: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -361,7 +361,7 @@ public actor EventSyncService {
         if result.unanswered == false { self.answeredRuns.insert(orgId) }
         guard result.failed == false else {
             Self.logger.notice(
-                "Event aggregation: branch failure(s) – delta watermark NOT advanced: orgId=\(orgId, privacy: .public)"
+                "Event aggregation: branch failure(s) – delta watermark NOT advanced: orgId=\(orgId, privacy: .private(mask: .hash))"
             )
             return
         }
@@ -425,7 +425,7 @@ public actor EventSyncService {
         let path = "courses/\(courseId)/events"
         Self.logger.info(
             """
-            Event sync (single) starting: orgId=\(orgId, privacy: .public) \
+            Event sync (single) starting: orgId=\(orgId, privacy: .private(mask: .hash)) \
             path=\(path, privacy: .private(mask: .hash))
             """
         )
@@ -522,14 +522,14 @@ public actor EventSyncService {
             courseIds = ids
             Self.logger.info(
                 """
-                Event aggregation course list: orgId=\(orgId, privacy: .public) \
+                Event aggregation course list: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 courseCount=\(courseIds.count, privacy: .public)
                 """
             )
         } catch {
             Self.logger.error(
                 """
-                Event aggregation course list failed: orgId=\(orgId, privacy: .public) \
+                Event aggregation course list failed: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -576,7 +576,7 @@ public actor EventSyncService {
 extension EventSyncService {
     private func runUserFeedOnlySync(orgId: String, epoch: SessionEpoch.Token) async {
         let timelineToken = BootTimeline.shared.beginInterval(
-            BootPhase.syncEvent, info: "orgId=\(orgId) userOnly"
+            BootPhase.syncEvent, info: "userOnly"
         )
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
@@ -586,7 +586,7 @@ extension EventSyncService {
         } catch {
             Self.logger.error(
                 """
-                Event user-feed failed (client): orgId=\(orgId, privacy: .public) \
+                Event user-feed failed (client): orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -608,7 +608,7 @@ extension EventSyncService {
             } catch {
                 Self.logger.error(
                     """
-                    Event user-feed failed (userId): orgId=\(orgId, privacy: .public) \
+                    Event user-feed failed (userId): orgId=\(orgId, privacy: .private(mask: .hash)) \
                     error=\(String(describing: error), privacy: .private(mask: .hash))
                     """
                 )
@@ -626,7 +626,7 @@ extension EventSyncService {
             ).events
         }
         Self.logger.info(
-            "Event user-feed done: orgId=\(orgId, privacy: .public) count=\(collected.count, privacy: .public)"
+            "Event user-feed done: orgId=\(orgId, privacy: .private(mask: .hash)) count=\(collected.count, privacy: .public)"
         )
         do {
             // Signed out meanwhile: the rows belong to the previous account.
@@ -638,7 +638,7 @@ extension EventSyncService {
         } catch {
             Self.logger.error(
                 """
-                Event user-feed upsert failed: orgId=\(orgId, privacy: .public) \
+                Event user-feed upsert failed: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -715,7 +715,7 @@ extension EventSyncService {
         let (events, colorGroups) = Self.merge(resources, orgId: orgId)
         Self.logger.info(
             """
-            Event calendar route: orgId=\(orgId, privacy: .public) \
+            Event calendar route: orgId=\(orgId, privacy: .private(mask: .hash)) \
             count=\(events.count, privacy: .public) failed=\(failed, privacy: .public)
             """
         )
@@ -745,7 +745,7 @@ extension EventSyncService {
         } catch let error as JsonApiError where error.isAppConnectRouteSwitchedOff || error.status == 401 {
             Self.logger.notice(
                 """
-                Event calendar route gone, core path for this run: orgId=\(orgId, privacy: .public) \
+                Event calendar route gone, core path for this run: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -753,7 +753,7 @@ extension EventSyncService {
         } catch {
             Self.logger.error(
                 """
-                Event calendar route window failed: orgId=\(orgId, privacy: .public) \
+                Event calendar route window failed: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -800,7 +800,7 @@ extension EventSyncService {
         } catch {
             Self.logger.error(
                 """
-                Event calendar route store failed: orgId=\(orgId, privacy: .public) \
+                Event calendar route store failed: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )

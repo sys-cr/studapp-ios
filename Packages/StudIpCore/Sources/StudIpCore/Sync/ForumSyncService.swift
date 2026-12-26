@@ -110,7 +110,7 @@ public actor ForumSyncService {
         try self.sessionEpoch.check(epoch)
         try await self.store(domain, courseId: courseId, orgId: orgId)
         Self.logger.info(
-            "Forum discussions synced: orgId=\(orgId, privacy: .public) count=\(domain.count, privacy: .public)"
+            "Forum discussions synced: orgId=\(orgId, privacy: .private(mask: .hash)) count=\(domain.count, privacy: .public)"
         )
     }
 

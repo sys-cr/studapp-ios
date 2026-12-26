@@ -222,7 +222,8 @@ final class AppSessionModel {
         HomeLayoutRepository.shared.activate(orgId: session.orgId)
         CourseLayoutRepository.shared.activate(orgId: session.orgId)
 
-        Self.logger.info("Bootstrap: cold start with session \(session.orgId, privacy: .public) → MainTabView")
+        Self.logger
+            .info("Bootstrap: cold start with session \(session.orgId, privacy: .private(mask: .hash)) → MainTabView")
         BootTimeline.shared.event(BootPhase.mainTabPresented, info: "cold_start")
         // School colours before the first paint.
         if let snapshot = session.decodeOrgSnapshot() {
@@ -283,7 +284,7 @@ final class AppSessionModel {
             await FileProviderAppGroupWriter.publish(session: updated, epoch: epoch)
             self.dependencies.colorSchemeProvider.apply(from: fresh)
             self.orgSnapshotRefreshToken &+= 1
-            Self.logger.info("Org snapshot refreshed for \(session.orgId, privacy: .public)")
+            Self.logger.info("Org snapshot refreshed for \(session.orgId, privacy: .private(mask: .hash))")
         } catch {
             Self.logger.debug("Org snapshot persist skipped: \(error.localizedDescription, privacy: .public)")
         }

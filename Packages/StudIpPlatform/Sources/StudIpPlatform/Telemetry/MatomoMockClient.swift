@@ -63,10 +63,8 @@ public actor MatomoMockClient: MatomoClient {
     /// Sets the custom dimensions attached to subsequent events.
     public func setDimensions(_ dimensions: MatomoDimensions) async {
         self.dimensions = dimensions
-        // `orgId` is an opaque UUID / slug without personal reference
-        // – may be logged with `privacy: .public`.
         self.logger.debug(
-            "dimensions: orgId=\(dimensions.orgId ?? "<none>", privacy: .public), version=\(dimensions.appVersion, privacy: .public)"
+            "dimensions: orgId=\(dimensions.orgId ?? "<none>", privacy: .private(mask: .hash)), version=\(dimensions.appVersion, privacy: .public)"
         )
     }
 

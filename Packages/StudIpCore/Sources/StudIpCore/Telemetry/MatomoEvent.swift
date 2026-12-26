@@ -109,8 +109,8 @@ public enum MatomoEvent: Hashable, Sendable {
 /// Custom dimensions from the SDK configuration (cd1 + cd2).
 /// Sent with every event, not unique per event type.
 public struct MatomoDimensions: Hashable, Sendable {
-    /// `cd1 = org_id` (Stud.IP organization ID, opaque UUID – **not**
-    /// personal data).
+    /// `cd1 = org_id`: the site address (host and base path), so it names the
+    /// university.
     public let orgId: String?
     /// `cd2 = app_version` (bundle short version, e.g. `2.0.0`).
     public let appVersion: String

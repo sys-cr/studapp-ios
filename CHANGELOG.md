@@ -249,6 +249,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   tarnen, dass ihre Endung falsch erscheint.
 - Verlinkt die Hochschule ihre Mensa, ohne den Speiseplan für die App
   freizugeben, erscheint der Link in den Einstellungen.
+- In den Protokollen des Geräts steht nicht mehr im Klartext, an welcher
+  Hochschule du angemeldet bist.
 
 ## [1.0.2] – 2026-11-08
 
@@ -638,6 +640,8 @@ project follows [Semantic Versioning](https://semver.org/).
   extension.
 - When the university links its canteen without enabling the menu for the
   app, the link appears in the settings.
+- The device logs no longer show in clear text which university you are
+  signed in to.
 
 ### [1.0.2] – 2026-11-08
 

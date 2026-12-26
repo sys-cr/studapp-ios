@@ -165,13 +165,13 @@ public actor MessageSyncService {
            self.now().timeIntervalSince(lastSuccess) < Self.cooldownSeconds,
            let cached = self.lastResults[orgId] {
             BootTimeline.shared.event(
-                BootPhase.syncMessage, info: "orgId=\(orgId) cooldown-skip"
+                BootPhase.syncMessage, info: "cooldown-skip"
             )
             return cached
         }
         if let existing = self.inFlightSyncTasks[orgId] {
             BootTimeline.shared.event(
-                BootPhase.syncMessage, info: "orgId=\(orgId) joined-in-flight"
+                BootPhase.syncMessage, info: "joined-in-flight"
             )
             return await existing.value
         }
@@ -222,7 +222,7 @@ public actor MessageSyncService {
     }
 
     private func runAggregatedSync(orgId: String, epoch: SessionEpoch.Token) async -> Result {
-        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncMessage, info: "orgId=\(orgId)")
+        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncMessage)
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
         let runStartedAt = self.now()
@@ -240,7 +240,7 @@ public actor MessageSyncService {
             client = try await self.clientProvider(orgId)
         } catch {
             Self.logger.error(
-                "Message sync failed (client): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                "Message sync failed (client): orgId=\(orgId, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
             )
             return Result(currentUserId: nil, messageCount: 0, failed: true)
         }
@@ -250,7 +250,7 @@ public actor MessageSyncService {
             userId = try await client.currentUserId()
         } catch {
             Self.logger.error(
-                "Message sync failed (userId): orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                "Message sync failed (userId): orgId=\(orgId, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
             )
             return Result(currentUserId: nil, messageCount: 0, failed: true)
         }
@@ -280,7 +280,7 @@ public actor MessageSyncService {
         )
         if rejected, !filters.isEmpty {
             Self.logger.notice(
-                "Message sync retry without updated_since: orgId=\(orgId, privacy: .public)"
+                "Message sync retry without updated_since: orgId=\(orgId, privacy: .private(mask: .hash))"
             )
             batch = await self.aggregateBranches(
                 client: client, userId: userId, orgId: orgId, filters: [:], known: known, now: runStartedAt
@@ -290,7 +290,7 @@ public actor MessageSyncService {
 
         Self.logger.info(
             """
-            Message sync done: orgId=\(orgId, privacy: .public) \
+            Message sync done: orgId=\(orgId, privacy: .private(mask: .hash)) \
             totalCount=\(batch.resources.count, privacy: .public) \
             failed=\(batch.failed, privacy: .public) \
             full=\(wasFullFetch, privacy: .public)
@@ -373,13 +373,13 @@ public actor MessageSyncService {
             }
         } catch {
             Self.logger.error(
-                "Message sync store failed: orgId=\(orgId, privacy: .public) error=\(String(describing: error), privacy: .private(mask: .hash))"
+                "Message sync store failed: orgId=\(orgId, privacy: .private(mask: .hash)) error=\(String(describing: error), privacy: .private(mask: .hash))"
             )
             return false
         }
         guard batch.failed == false else {
             Self.logger.notice(
-                "Message sync: branch failure(s) – delta watermark NOT advanced: orgId=\(orgId, privacy: .public)"
+                "Message sync: branch failure(s) – delta watermark NOT advanced: orgId=\(orgId, privacy: .private(mask: .hash))"
             )
             return false
         }

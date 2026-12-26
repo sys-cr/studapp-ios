@@ -125,7 +125,7 @@ final class ScheduleWeekViewModel {
         self.otherSemesterSlots = nil
         self.currentSemesterSync = .pending
         Self.logger.info(
-            "Schedule bind: orgId=\(orgId, privacy: .public) userId=\(userId, privacy: .private(mask: .hash))"
+            "Schedule bind: orgId=\(orgId, privacy: .private(mask: .hash)) userId=\(userId, privacy: .private(mask: .hash))"
         )
     }
 

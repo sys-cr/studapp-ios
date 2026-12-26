@@ -84,7 +84,7 @@ public actor ScheduleSyncService: ScheduleSyncing {
         forOrgId orgId: String,
         userId: String
     ) async throws -> [ScheduleSlot] {
-        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncSchedule, info: "orgId=\(orgId)")
+        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncSchedule)
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
         let epoch = self.sessionEpoch.current

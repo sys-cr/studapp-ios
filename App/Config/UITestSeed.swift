@@ -54,7 +54,7 @@
             let logger = Logger(subsystem: "de.studapp2.open", category: "uitest.seed")
             let organization = self.organization
             let orgId = organization.id
-            logger.info("UI-test seed: seeding \(orgId, privacy: .public)")
+            logger.info("UI-test seed: seeding \(orgId, privacy: .private(mask: .hash))")
             HomeLayoutRepository.shared.activate(orgId: orgId)
             // Volatile on purpose: the run needs the chat card, but it is
             // the same app container the person uses on this simulator.

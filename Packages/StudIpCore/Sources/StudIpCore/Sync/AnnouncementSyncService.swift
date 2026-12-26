@@ -122,13 +122,13 @@ public actor AnnouncementSyncService {
            let lastSuccess = self.lastSuccessfulSyncAt[orgId],
            self.now().timeIntervalSince(lastSuccess) < Self.cooldownSeconds {
             BootTimeline.shared.event(
-                BootPhase.syncAnnouncement, info: "orgId=\(orgId) cooldown-skip"
+                BootPhase.syncAnnouncement, info: "cooldown-skip"
             )
             return
         }
         if let existing = self.inFlightSyncTasks[orgId] {
             BootTimeline.shared.event(
-                BootPhase.syncAnnouncement, info: "orgId=\(orgId) joined-in-flight"
+                BootPhase.syncAnnouncement, info: "joined-in-flight"
             )
             await existing.value
             return
@@ -168,13 +168,13 @@ public actor AnnouncementSyncService {
            let lastSuccess = self.lastUserFeedSuccessAt[orgId],
            Date().timeIntervalSince(lastSuccess) < Self.userFeedCooldownSeconds {
             BootTimeline.shared.event(
-                BootPhase.syncAnnouncement, info: "orgId=\(orgId) userOnly cooldown-skip"
+                BootPhase.syncAnnouncement, info: "userOnly cooldown-skip"
             )
             return
         }
         if let existing = self.inFlightUserFeedTasks[orgId] {
             BootTimeline.shared.event(
-                BootPhase.syncAnnouncement, info: "orgId=\(orgId) userOnly joined-in-flight"
+                BootPhase.syncAnnouncement, info: "userOnly joined-in-flight"
             )
             await existing.value
             return
@@ -192,7 +192,7 @@ public actor AnnouncementSyncService {
 
     private func runUserFeedOnlySync(orgId: String, epoch: SessionEpoch.Token) async {
         let timelineToken = BootTimeline.shared.beginInterval(
-            BootPhase.syncAnnouncement, info: "orgId=\(orgId) userOnly"
+            BootPhase.syncAnnouncement, info: "userOnly"
         )
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
@@ -202,7 +202,7 @@ public actor AnnouncementSyncService {
         } catch {
             Self.logger.error(
                 """
-                News user-feed failed (client): orgId=\(orgId, privacy: .public) \
+                News user-feed failed (client): orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -214,7 +214,7 @@ public actor AnnouncementSyncService {
         } catch {
             Self.logger.error(
                 """
-                News user-feed failed (userId): orgId=\(orgId, privacy: .public) \
+                News user-feed failed (userId): orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -245,7 +245,7 @@ public actor AnnouncementSyncService {
         )
         let collected = await Announcement.mergingAssignments(userFeed.announcements + globalFeed.announcements)
         Self.logger.info(
-            "News user-feed done: orgId=\(orgId, privacy: .public) count=\(collected.count, privacy: .public)"
+            "News user-feed done: orgId=\(orgId, privacy: .private(mask: .hash)) count=\(collected.count, privacy: .public)"
         )
         do {
             // Signed out meanwhile: the rows belong to the previous account.
@@ -257,7 +257,7 @@ public actor AnnouncementSyncService {
         } catch {
             Self.logger.error(
                 """
-                News user-feed upsert failed: orgId=\(orgId, privacy: .public) \
+                News user-feed upsert failed: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -265,7 +265,7 @@ public actor AnnouncementSyncService {
     }
 
     private func runAggregatedSync(orgId: String, force: Bool = false, epoch: SessionEpoch.Token) async {
-        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncAnnouncement, info: "orgId=\(orgId)")
+        let timelineToken = BootTimeline.shared.beginInterval(BootPhase.syncAnnouncement)
         defer { BootTimeline.shared.endInterval(timelineToken) }
 
         // Capture the stamp **before** the network call so the next
@@ -286,7 +286,7 @@ public actor AnnouncementSyncService {
         } catch {
             Self.logger.error(
                 """
-                News aggregation failed (client): orgId=\(orgId, privacy: .public) \
+                News aggregation failed (client): orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -299,7 +299,7 @@ public actor AnnouncementSyncService {
         } catch {
             Self.logger.error(
                 """
-                News aggregation failed (userId): orgId=\(orgId, privacy: .public) \
+                News aggregation failed (userId): orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -316,7 +316,7 @@ public actor AnnouncementSyncService {
         )
         if rejected, !filters.isEmpty {
             Self.logger.notice(
-                "News aggregation retry without updated_since: orgId=\(orgId, privacy: .public)"
+                "News aggregation retry without updated_since: orgId=\(orgId, privacy: .private(mask: .hash))"
             )
             result = await self.aggregateBranches(
                 client: client, userId: userId, orgId: orgId, filters: [:]
@@ -326,7 +326,7 @@ public actor AnnouncementSyncService {
 
         Self.logger.info(
             """
-            News aggregation done: orgId=\(orgId, privacy: .public) \
+            News aggregation done: orgId=\(orgId, privacy: .private(mask: .hash)) \
             totalCount=\(result.announcements.count, privacy: .public) failed=\(result.failed, privacy: .public) \
             full=\(wasFullFetch, privacy: .public)
             """
@@ -360,7 +360,7 @@ public actor AnnouncementSyncService {
         } catch {
             Self.logger.error(
                 """
-                News aggregation store failed: orgId=\(orgId, privacy: .public) \
+                News aggregation store failed: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )
@@ -368,7 +368,7 @@ public actor AnnouncementSyncService {
         }
         guard result.failed == false else {
             Self.logger.notice(
-                "News aggregation: branch failure(s) – delta watermark NOT advanced: orgId=\(orgId, privacy: .public)"
+                "News aggregation: branch failure(s) – delta watermark NOT advanced: orgId=\(orgId, privacy: .private(mask: .hash))"
             )
             return
         }
@@ -448,7 +448,7 @@ public actor AnnouncementSyncService {
         let client = try await clientProvider(orgId)
         let path = "courses/\(seminarId)/news"
         Self.logger.info(
-            "News sync (single) starting: orgId=\(orgId, privacy: .public) path=\(path, privacy: .private(mask: .hash))"
+            "News sync (single) starting: orgId=\(orgId, privacy: .private(mask: .hash)) path=\(path, privacy: .private(mask: .hash))"
         )
 
         var resources: [AnnouncementResource] = []
@@ -572,14 +572,14 @@ public actor AnnouncementSyncService {
             courseIds = ids
             Self.logger.info(
                 """
-                News aggregation course list: orgId=\(orgId, privacy: .public) \
+                News aggregation course list: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 courseCount=\(courseIds.count, privacy: .public)
                 """
             )
         } catch {
             Self.logger.error(
                 """
-                News aggregation course list failed: orgId=\(orgId, privacy: .public) \
+                News aggregation course list failed: orgId=\(orgId, privacy: .private(mask: .hash)) \
                 error=\(String(describing: error), privacy: .private(mask: .hash))
                 """
             )

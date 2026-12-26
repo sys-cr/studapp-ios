@@ -52,7 +52,7 @@ final class MainTabBootstrapModel {
         await shell.loadSessionState(self.dependencies)
         BootTimeline.shared.event(
             BootPhase.mainTabAvatarLoaded,
-            info: "initials=\(shell.avatarInitials.isEmpty ? "empty" : "set") orgId=\(shell.currentOrgId ?? "nil")"
+            info: "initials=\(shell.avatarInitials.isEmpty ? "empty" : "set")"
         )
         await self.ensureViewModels(shell: shell)
         BootTimeline.shared.event(

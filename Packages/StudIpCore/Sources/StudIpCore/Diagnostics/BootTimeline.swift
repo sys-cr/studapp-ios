@@ -24,7 +24,9 @@
 // receive an injected recorder. We intentionally trade a bit of
 // architectural purity for a tiny instrumentation surface that
 // disappears entirely if removed. The class has no app-visible side
-// effects and produces no PII output.
+// effects. Names and infos are written in clear text, so callers pass
+// states and counts, never an id: an organization id names the university
+// (`scripts/check.sh` looks for it).
 
 import Foundation
 #if canImport(OSLog)

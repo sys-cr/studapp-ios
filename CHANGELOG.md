@@ -168,6 +168,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Wechselst du das Semester, zeigen Veranstaltungen und Vorlesungsverzeichnis
   nicht mehr kurz die Einträge des vorigen Semesters. Die Ergebnisse einer
   früheren Suche ersetzen nicht mehr die der neuen.
+- Eine Teilnehmerliste, die nicht vollständig ankam, zeigt einen Fehler, statt
+  als ganze Liste in den CSV-Export zu gehen.
 - Konnten Termine, Stundenplan, Nachrichten, Ankündigungen oder Teilnehmende
   nicht geladen werden, sagt die App das und bietet einen neuen Versuch an,
   statt eine leere Liste zu zeigen.
@@ -510,6 +512,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - When you switch the semester, courses and the course catalogue no longer
   briefly show the entries of the previous one. The results of an earlier
   search no longer replace those of the new one.
+- A list of participants that did not arrive completely shows an error instead
+  of going into the CSV export as the whole list.
 - When events, timetable, messages, announcements or participants could not be
   loaded, the app says so and offers another try instead of showing an empty
   list.

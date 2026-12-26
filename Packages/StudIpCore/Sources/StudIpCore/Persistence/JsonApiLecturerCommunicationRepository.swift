@@ -276,7 +276,9 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
 
     // MARK: - Helpers
 
-    /// Loads the course's participants, excluding lecturers and tutors, in one paged sweep.
+    /// Loads the course's participants, excluding lecturers and tutors, in one
+    /// paged sweep. All or an error: the list is exported as a file, where
+    /// nobody could see that people are missing.
     public func courseMembers(courseId: String, orgId: String) async throws -> [CourseMember] {
         let client = try await self.clientProvider(orgId)
         var members: [CourseMember] = []
@@ -292,8 +294,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
                 at: "courses/\(courseId)/memberships",
                 filters: [:],
                 includes: ["user"],
-                pageSize: Self.membershipPageSize,
-                allowsPartial: true
+                pageSize: Self.membershipPageSize
             )
             let nameByUserId = Self.userNameIndex(from: included)
             let emailByUserId = Self.userEmailIndex(from: included)

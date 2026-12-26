@@ -131,6 +131,21 @@ final class IncompletePagingTests: StudIpTestCase {
         XCTAssertNil(etag)
     }
 
+    /// The list goes into a CSV file.
+    func test_courseMembers_areAllOrAnError() async {
+        self.serve(
+            #"{"type":"course-memberships","id":"c-1_u-1","attributes":{"permission":"autor"}}"#,
+            at: "/memberships", next: Self.refusedLinks[0]
+        )
+        let repository = JsonApiLecturerCommunicationRepository(clientProvider: { _ in Self.client() })
+        do {
+            let members = try await repository.courseMembers(courseId: "c-1", orgId: Self.orgId)
+            XCTFail("\(members.count) people passed as all")
+        } catch {
+            XCTAssertTrue(error is LecturerCommunicationError, "\(error)")
+        }
+    }
+
     // MARK: - Callers that prune
 
     func test_channelList_keepsWhatItDidNotSee() async throws {

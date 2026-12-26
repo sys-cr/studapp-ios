@@ -94,6 +94,12 @@ final class FileUploadServiceTests: StudIpTestCase {
         }
     }
 
+    func test_allowList_refusesPicturesThatCarryScripts() {
+        XCTAssertFalse(AllowedMimeTypes.isAllowed("image/svg+xml"))
+        XCTAssertFalse(AllowedMimeTypes.isAllowed("Image/SVG+XML"))
+        XCTAssertTrue(AllowedMimeTypes.isAllowed("image/webp"))
+    }
+
     func test_upload_acceptsImageStarPrefix() async throws {
         // image/* is allowed by the MIME check – test that no
         // hardcoded `image/png` is required (image pickers often deliver
@@ -243,6 +249,92 @@ final class FileUploadServiceTests: StudIpTestCase {
         }
     }
 
+    // MARK: - Lost answers
+
+    func test_lostAnswer_findsTheFileInTheFolder() async throws {
+        self.serveFolder(postStatus: 504, listedAfterPosts: 1)
+        let service = self.makeService(client: self.makeStubClient(handlerAlreadySet: true))
+
+        let fileRef = try await self.uploadProbe(with: service)
+
+        XCTAssertEqual(fileRef.id, "fr-lost")
+        XCTAssertEqual(self.posts, 1)
+    }
+
+    /// The file shows up only later: the repeated upload finds it.
+    func test_retryAfterALostAnswer_sendsNothingTwice() async throws {
+        self.serveFolder(postStatus: 504, listedAfterPosts: nil)
+        let service = self.makeService(client: self.makeStubClient(handlerAlreadySet: true))
+        do {
+            _ = try await self.uploadProbe(with: service)
+            XCTFail("nobody knows yet whether the file arrived")
+        } catch is FileUploadService.UploadError {}
+
+        self.serveFolder(postStatus: 201, listedAfterPosts: 0)
+        let fileRef = try await self.uploadProbe(with: service)
+
+        XCTAssertEqual(fileRef.id, "fr-lost")
+        XCTAssertEqual(self.posts, 1)
+    }
+
+    /// The same file was there before: it says nothing about this upload.
+    func test_lostAnswer_doesNotTakeAnEarlierFileForTheUpload() async throws {
+        self.serveFolder(postStatus: 504, listedAfterPosts: 0)
+        let earlier = FileRef(
+            id: "fr-lost", orgId: Self.orgId, folderId: "folder-1", name: "Probe.pdf", filesize: 12,
+            mimeType: "application/pdf", mkdate: Date(timeIntervalSince1970: 0), chdate: Date(timeIntervalSince1970: 0)
+        )
+        let service = self.makeService(
+            client: self.makeStubClient(handlerAlreadySet: true),
+            fileRefRepository: SpyFileRefRepository(folder: [earlier])
+        )
+
+        do {
+            _ = try await self.uploadProbe(with: service)
+            XCTFail("the listed file is an older one")
+        } catch is FileUploadService.UploadError {}
+    }
+
+    /// A file provider that names no size does not get around the limit.
+    func test_readFileBytes_countsForItself() throws {
+        let fileURL = try writeTempFile(name: "Big.pdf", bytes: 64)
+        XCTAssertEqual(try FileUploadService.readFileBytes(fileURL, limit: 64).count, 64)
+        XCTAssertThrowsError(try FileUploadService.readFileBytes(fileURL, limit: 16)) { error in
+            XCTAssertEqual(error as? FileUploadService.UploadError, .fileTooLarge(bytes: 17, limit: 16))
+        }
+    }
+
+    private var posts: Int {
+        MockURLProtocol.recordedRequests.count { $0.httpMethod == "POST" }
+    }
+
+    private func uploadProbe(with service: FileUploadService) async throws -> FileRef {
+        let fileURL = try writeTempFile(name: "Probe.pdf", bytes: 12)
+        return try await service.upload(
+            fileURL: fileURL, to: self.makeFolder(isWritable: true), mimeType: "application/pdf"
+        )
+    }
+
+    /// Answers uploads with `postStatus` and lists `Probe.pdf` in the folder
+    /// once `listedAfterPosts` uploads came in; `nil` never lists it.
+    private func serveFolder(postStatus: Int, listedAfterPosts: Int?) {
+        let resource = #"""
+        {"type":"file-refs","id":"fr-lost","attributes":{"name":"Probe.pdf","filesize":12,
+        "mime-type":"application/pdf","downloads":0,"is-readable":true,"is-downloadable":true,
+        "mkdate":"2026-05-04T10:00:00+00:00","chdate":"2026-05-04T10:00:00+00:00"}}
+        """#
+        let posts = LockedValue(0)
+        MockURLProtocol.handler = { req in
+            if req.httpMethod == "POST" {
+                posts.mutate { $0 += 1 }
+                return (MockURLProtocol.jsonApiResponse(url: req.url!, status: postStatus), Data())
+            }
+            let isListed = listedAfterPosts.map { posts.value >= $0 } ?? false
+            let body = #"{"data":[\#(isListed ? resource : "")]}"#
+            return (MockURLProtocol.jsonApiResponse(url: req.url!, status: 200), Data(body.utf8))
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeService(
@@ -343,6 +435,11 @@ final class FileUploadServiceTests: StudIpTestCase {
 
 private actor SpyFileRefRepository: FileRefRepository {
     var upsertedRecords: [FileRef] = []
+    private let folder: [FileRef]
+
+    init(folder: [FileRef] = []) {
+        self.folder = folder
+    }
 
     func upsert(_ fileRef: FileRef) async throws {
         self.upsertedRecords.append(fileRef)
@@ -357,7 +454,7 @@ private actor SpyFileRefRepository: FileRefRepository {
     }
 
     func forFolder(_ folderId: String, orgId: String) async throws -> [FileRef] {
-        []
+        self.folder
     }
 
     func markOpened(id: String, orgId: String) async throws {}

@@ -168,6 +168,34 @@ final class FileCacheFreshnessTests: StudIpTestCase {
         XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "legacy")
     }
 
+    /// A new version that cannot be stored must not cost the old copy.
+    func test_failingMove_keepsTheOldCopy_andCleansUp() async throws {
+        let files = StuckFileManager()
+        let service = FileDownloadService(
+            session: MockURLProtocol.makeSession(), baseDir: self.tmpRoot, fileManager: files
+        )
+        Self.serve("version 1")
+        let fileRef = Self.fileRef(chdate: Self.v1Date)
+        _ = try await service.download(fileRef, jsonApiBaseUrl: Self.baseURL)
+
+        files.isStuck = true
+        Self.serve("version 2")
+        do {
+            _ = try await service.download(Self.fileRef(chdate: Self.v2Date), jsonApiBaseUrl: Self.baseURL)
+            XCTFail("the new version was not stored")
+        } catch let error as FileDownloadError {
+            guard case .localStorage = error else { return XCTFail("unexpected error \(error)") }
+        }
+
+        let copy = await service.localUrl(for: fileRef)
+        XCTAssertEqual(try copy.map { try String(contentsOf: $0, encoding: .utf8) }, "version 1")
+        XCTAssertEqual(try self.stampText(for: fileRef), String(Self.v1Date.timeIntervalSinceReferenceDate))
+        let source = try XCTUnwrap(files.refused)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: source.path), "the download stays behind")
+        let orgDir = service.orgDirectory(for: fileRef.orgId)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: orgDir.path), [fileRef.id])
+    }
+
     func test_unreadableStamp_refetches() async throws {
         let service = self.makeService()
         let fileRef = Self.fileRef(chdate: Self.v1Date)
@@ -651,5 +679,18 @@ final class FileCacheFreshnessTests: StudIpTestCase {
         } catch {
             check(error)
         }
+    }
+}
+
+/// Refuses every move once stuck, as a full device does.
+/// `@unchecked Sendable`: written by the test only between downloads.
+private final class StuckFileManager: FileManager, @unchecked Sendable {
+    var isStuck = false
+    private(set) var refused: URL?
+
+    override func moveItem(at srcURL: URL, to dstURL: URL) throws {
+        guard self.isStuck else { return try super.moveItem(at: srcURL, to: dstURL) }
+        self.refused = srcURL
+        throw CocoaError(.fileWriteOutOfSpace)
     }
 }

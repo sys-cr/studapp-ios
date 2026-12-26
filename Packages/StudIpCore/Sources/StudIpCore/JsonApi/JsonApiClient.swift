@@ -127,6 +127,10 @@ public actor JsonApiClient {
     /// others stop asking.
     private static let preferredPageSize = 200
     private static let documentedPageSize = 30
+
+    /// Upper bound of any answer. Far above a full page of the largest
+    /// resources; it keeps a broken server from filling the memory.
+    static let maxResponseBytes = 32 * 1_024 * 1_024
     private var negotiatedPageSize = JsonApiClient.preferredPageSize
 
     // MARK: - Init
@@ -752,14 +756,14 @@ public actor JsonApiClient {
     }
 
     /// ``send(method:url:body:extraHeaders:)`` that also hands back the
-    /// response headers and, with `limit`, stops reading a body that grows
-    /// beyond `limit` bytes (thrown as `JsonApiError` with code `too_large`).
+    /// response headers and stops reading a body that grows beyond `limit`
+    /// bytes (thrown as `JsonApiError` with code `too_large`).
     func sendDetailed(
         method: String,
         url: URL,
         body: Data?,
         extraHeaders: [String: String],
-        limit: Int? = nil
+        limit: Int = JsonApiClient.maxResponseBytes
     ) async throws -> (status: Int, body: Data, response: HTTPURLResponse) {
         let epoch = self.sessionEpoch.current
         let request = try await self.makeRequest(method: method, url: url, body: body, extraHeaders: extraHeaders)
@@ -824,7 +828,7 @@ public actor JsonApiClient {
 
     /// Loads `request` and maps what went wrong on the way: a cancelled task,
     /// a body above `limit`, or a server that could not be reached.
-    private func transport(_ request: URLRequest, limit: Int?) async throws -> (Data, HTTPURLResponse) {
+    private func transport(_ request: URLRequest, limit: Int) async throws -> (Data, HTTPURLResponse) {
         let data: Data
         let response: URLResponse
         do {
@@ -836,6 +840,8 @@ public actor JsonApiClient {
             // can distinguish this from a transport error (`try await`
             // typically swallows `CancellationError` with
             // `catch is CancellationError { return }`).
+            throw CancellationError()
+        } catch is CancellationError {
             throw CancellationError()
         } catch let tooLarge as JsonApiError where tooLarge.code == "too_large" {
             // A body above the caller's limit is rejected content, not a
@@ -889,9 +895,8 @@ public actor JsonApiClient {
         }
     }
 
-    /// One transfer, bounded by `limit` when set.
-    private func load(_ request: URLRequest, limit: Int?) async throws -> (Data, URLResponse) {
-        guard let limit else { return try await self.session.loadData(for: request) }
+    /// One transfer, bounded by `limit`.
+    private func load(_ request: URLRequest, limit: Int) async throws -> (Data, URLResponse) {
         do {
             return try await self.session.loadData(for: request, limit: limit)
         } catch is ResponseTooLarge {

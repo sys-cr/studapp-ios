@@ -47,6 +47,9 @@ public enum AllowedMimeTypes {
         "video/" // video/mp4, video/quicktime – lecture recordings
     ]
 
+    /// Members of an allowed family that can carry scripts.
+    static let refused: Set<String> = ["image/svg+xml"]
+
     /// Returns `true` if the MIME type is allowed in upload.
     ///
     /// Case-insensitive comparison (RFC 2045 §5.1: MIME types are case-
@@ -55,6 +58,7 @@ public enum AllowedMimeTypes {
     public static func isAllowed(_ mimeType: String) -> Bool {
         let normalized = mimeType.lowercased()
         guard normalized.contains("/") else { return false }
+        guard self.refused.contains(normalized) == false else { return false }
         if self.exact.contains(normalized) { return true }
         return self.prefixes.contains(where: { normalized.hasPrefix($0) })
     }

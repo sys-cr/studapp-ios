@@ -438,17 +438,16 @@ public actor FileDownloadService {
     /// Length of the PHP warnings at the start of the file at `url`, or
     /// `nil` when it starts with the file itself.
     nonisolated static func serverOutputLength(at url: URL, fileRef: FileRef) -> Int? {
-        guard ServerOutputPreamble.appliesTo(mimeType: fileRef.mimeType),
-              let handle = try? FileHandle(forReadingFrom: url)
-        else { return nil }
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
         defer { try? handle.close() }
         guard let head = try? handle.read(upToCount: ServerOutputPreamble.scanLimit) else { return nil }
-        return ServerOutputPreamble.length(in: head)
+        return ServerOutputPreamble.length(in: head, mimeType: fileRef.mimeType)
     }
 
-    /// Move the temporary download into the org cache. Move is atomic within
-    /// the same volume – `download` returns `tmp` in NSTemporary, which on
-    /// iOS is in the same sandbox as AppSupport.
+    /// Moves the temporary download into the org cache. The new entry is
+    /// built next to the old one and takes its place only when it is
+    /// complete, so a failure – a full device, for one – leaves the old copy
+    /// readable and no half entry behind.
     ///
     /// A new version replaces the whole per-file-ref entry: a copy stored
     /// under the file's former name would otherwise linger next to it and
@@ -465,12 +464,21 @@ public actor FileDownloadService {
         }
         let destination = self.localPath(for: fileRef)
         let entryDir = destination.deletingLastPathComponent()
+        let incoming = self.orgDirectory(for: fileRef.orgId)
+            .appendingPathComponent(".incoming-\(UUID().uuidString)", isDirectory: true)
         do {
-            try? self.fileManager.removeItem(at: entryDir)
-            try self.ensureDirectory(entryDir)
-            try self.fileManager.moveItem(at: tmp, to: destination)
-            try self.setBackupExclusion(on: destination)
+            try self.ensureDirectory(incoming)
+            let file = incoming.appendingPathComponent(destination.lastPathComponent)
+            try self.fileManager.moveItem(at: tmp, to: file)
+            try self.setBackupExclusion(on: file)
+            if self.fileManager.fileExists(atPath: entryDir.path) {
+                _ = try self.fileManager.replaceItemAt(entryDir, withItemAt: incoming)
+            } else {
+                try self.fileManager.moveItem(at: incoming, to: entryDir)
+            }
         } catch {
+            try? self.fileManager.removeItem(at: tmp)
+            try? self.fileManager.removeItem(at: incoming)
             throw FileDownloadError.localStorage(error.localizedDescription)
         }
         return destination

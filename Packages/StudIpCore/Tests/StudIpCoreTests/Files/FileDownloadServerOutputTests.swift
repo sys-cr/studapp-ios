@@ -143,6 +143,19 @@ final class FileDownloadServerOutputTests: StudIpTestCase {
         XCTAssertEqual(MockURLProtocol.recordedRequests.count, 2)
     }
 
+    /// A log file the server knows no type for starts with such lines on its
+    /// own. Lines that name the server's JSON:API code are still not the file.
+    func test_unspecificType_isTakenAsItIs_unlessTheLinesNameTheRoute() async throws {
+        let log = Data("Warning: Undefined variable $x in /srv/homework/index.php on line 3\ndone\n".utf8)
+        Self.serve(log, contentType: "application/octet-stream")
+        let file = self.picture(mimeType: "application/octet-stream", filesize: Int64(log.count))
+        let local = try await self.service().download(file, jsonApiBaseUrl: Self.baseURL)
+        XCTAssertEqual(try Data(contentsOf: local), log)
+
+        let body = Data(Self.textWarnings.utf8)
+        XCTAssertEqual(ServerOutputPreamble.length(in: body, mimeType: "application/octet-stream"), body.count)
+    }
+
     /// A text file may start with such lines on its own.
     func test_textFile_isTakenAsItIs() async throws {
         let text = Data(Self.textWarnings.utf8)

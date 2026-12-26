@@ -5042,6 +5042,24 @@
         }
       }
     },
+    "feat.blubber.new_chat.discard" : {
+      "comment" : "Button that gives up on an unfinished chat",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf verwerfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard draft"
+          }
+        }
+      }
+    },
     "feat.blubber.new_chat.footer" : {
       "comment" : "Notice below the new chat form",
       "extractionState" : "manual",
@@ -5157,13 +5175,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Schritt ist fehlgeschlagen. Der Versuch wird fortgesetzt, es entsteht kein zweiter Chat."
+            "value" : "Dieser Chat ist noch nicht fertig. Der Versuch wird fortgesetzt, es entsteht kein zweiter Chat."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A step failed. The attempt continues where it stopped; no second chat is created."
+            "value" : "This chat is not finished yet. The attempt continues where it stopped; no second chat is created."
           }
         }
       }

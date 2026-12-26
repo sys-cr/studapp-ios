@@ -9,8 +9,9 @@
 // Starting a private chat: pick people, write the first message, send.
 // The chat only exists on the server once that message is out, and a
 // failed attempt keeps its draft so a retry continues instead of
-// leaving a second empty conversation behind. What the server already has
-// is locked for the retry; everything else stays editable.
+// leaving a second empty conversation behind, also after the form was
+// closed. What the server already has is locked for the retry; everything
+// else stays editable.
 //
 
 import StudIpCore
@@ -92,8 +93,16 @@ struct BlubberNewChatSheet: View {
                         Text("feat.blubber.new_chat.footer")
                     }
                 }
+
+                if self.model.isRetry {
+                    Button("feat.blubber.new_chat.discard", role: .destructive) {
+                        Task { await self.model.discard() }
+                    }
+                    .disabled(self.model.isSending)
+                }
             }
         }
+        .task { await self.model.restore() }
         .task(id: self.model.query) { await self.model.search() }
     }
 
@@ -178,6 +187,26 @@ final class BlubberNewChatModel {
             && self.isSending == false
     }
 
+    /// Shows the chat an earlier attempt left unfinished, unless a new one is
+    /// already being written.
+    func restore() async {
+        guard let unfinished = await self.conversationService.unfinishedChat(orgId: self.orgId) else { return }
+        guard self.draft == nil, self.isSending == false, self.selected.isEmpty, self.message.isEmpty else { return }
+        self.draft = unfinished
+        self.selected = unfinished.participants
+        self.message = unfinished.message
+    }
+
+    /// Gives up on an unfinished chat and starts with an empty form.
+    func discard() async {
+        guard self.isSending == false else { return }
+        self.draft = nil
+        self.selected = []
+        self.message = ""
+        self.query = ""
+        await self.conversationService.discardUnfinishedChat(orgId: self.orgId)
+    }
+
     func toggle(_ person: UserSummary) {
         guard self.canEditRecipients else { return }
         if let index = self.selected.firstIndex(of: person) {
@@ -206,10 +235,9 @@ final class BlubberNewChatModel {
         guard self.canSend else { return nil }
         self.isSending = true
         defer { self.isSending = false }
-        let participantIds = self.selected.map(\.id)
         let message = self.message.trimmingCharacters(in: .whitespacesAndNewlines)
-        var draft = self.draft ?? BlubberPrivateChatDraft(participantIds: participantIds, message: message)
-        if draft.invited == false { draft.participantIds = participantIds }
+        var draft = self.draft ?? BlubberPrivateChatDraft(participants: self.selected, message: message)
+        if draft.invited == false { draft.participants = self.selected }
         if draft.threadId == nil { draft.message = message }
         let result = await self.conversationService.startPrivateChat(draft, orgId: self.orgId)
         switch result {

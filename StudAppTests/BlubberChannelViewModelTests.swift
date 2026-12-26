@@ -228,7 +228,8 @@ final class BlubberChannelViewModelTests: XCTestCase {
             ),
             commentEditor: BlubberCommentEditor(clientProvider: offline, commentRepository: comments),
             conversationService: BlubberConversationService(
-                clientProvider: offline, threadRepository: threads, commentRepository: comments
+                clientProvider: offline, threadRepository: threads, commentRepository: comments,
+                draftStore: StubDraftStore()
             ),
             threadRepository: threads,
             commentRepository: comments,

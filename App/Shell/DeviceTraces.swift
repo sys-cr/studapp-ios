@@ -21,8 +21,8 @@ enum DeviceTraces {
     /// UserDefaults key prefixes that carry per-tenant data – read state,
     /// course colours with the user id in the key, the canteen favourite,
     /// the authors the user hid, when the previous account's background
-    /// sync last ran, up to when its activity stream was announced, and
-    /// the courses it was waiting on a place in.
+    /// sync last ran, up to when its activity stream was announced, the
+    /// courses it was waiting on a place in, and an unfinished private chat.
     static let tenantKeyPrefixes = [
         "colorSync.",
         "feat.announcements.read_ids.v1.",
@@ -31,6 +31,7 @@ enum DeviceTraces {
         BackgroundSyncSettings.Key.lastSyncAt,
         BackgroundSyncSettings.Key.lastActivityPollPrefix,
         PendingEnrolmentStore.keyPrefix,
+        UserDefaultsBlubberDraftStore.keyPrefix,
         CourseLayoutRepository.defaultKeyPrefix,
         CourseLayoutRepository.courseKeyPrefix
     ]

@@ -15,6 +15,7 @@ final class BlubberConversationServiceTests: StudIpTestCase {
     private let baseURL = URL(string: "https://hs.example/jsonapi.php/v1/")!
     private var threads: InMemoryBlubberThreadRepository!
     private var comments: InMemoryBlubberCommentRepository!
+    private var drafts: InMemoryBlubberDraftStore!
     private var service: BlubberConversationService!
     private var epoch: SessionEpoch!
 
@@ -23,9 +24,15 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         MockURLProtocol.reset()
         self.threads = InMemoryBlubberThreadRepository()
         self.comments = InMemoryBlubberCommentRepository()
+        self.drafts = InMemoryBlubberDraftStore()
         self.epoch = SessionEpoch()
+        self.service = self.makeService()
+    }
+
+    /// Everything but the repositories starts anew, as after a restart.
+    private func makeService() -> BlubberConversationService {
         let base = self.baseURL
-        self.service = BlubberConversationService(
+        return BlubberConversationService(
             clientProvider: { _ in JsonApiClient(
                 baseURL: base,
                 tokenProvider: { "tok" },
@@ -33,6 +40,7 @@ final class BlubberConversationServiceTests: StudIpTestCase {
             ) },
             threadRepository: self.threads,
             commentRepository: self.comments,
+            draftStore: self.drafts,
             sessionEpoch: self.epoch
         )
     }
@@ -99,7 +107,8 @@ final class BlubberConversationServiceTests: StudIpTestCase {
     }
 
     private func draft() -> BlubberPrivateChatDraft {
-        BlubberPrivateChatDraft(participantIds: ["user-1"], message: "Hallo")
+        let lena = UserSummary(id: "user-1", orgId: F.orgId, username: "lena", formattedName: "Lena Testfeld")
+        return BlubberPrivateChatDraft(participants: [lena], message: "Hallo")
     }
 
     // MARK: - Starting a chat
@@ -193,6 +202,107 @@ final class BlubberConversationServiceTests: StudIpTestCase {
         XCTAssertTrue(threads.isEmpty)
         let comments = try await self.comments.all(threadId: "t-1", orgId: F.orgId)
         XCTAssertTrue(comments.isEmpty)
+    }
+
+    func test_start_logoutDuringTheRequests_doesNotStoreTheDraftAgain() async throws {
+        self.serveFlow()
+        let flow = try XCTUnwrap(MockURLProtocol.handler)
+        let epoch = try XCTUnwrap(self.epoch)
+        let drafts = try XCTUnwrap(self.drafts)
+        MockURLProtocol.handler = { req in
+            if req.url?.path.hasSuffix("/blubber-threads") == true {
+                epoch.advance()
+                drafts.save(nil, forOrgId: F.orgId)
+            }
+            return try flow(req)
+        }
+
+        _ = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+
+        XCTAssertNil(self.drafts.load(forOrgId: F.orgId))
+        XCTAssertEqual(MockURLProtocol.recordedRequests.count, 1, "no invitation for a session that ended")
+    }
+
+    // MARK: - After a restart
+
+    /// What the store held when the server got the request is what a restarted
+    /// app knows; the answer never reached it.
+    private func draftWhenQuit(at suffix: String) async throws -> BlubberPrivateChatDraft {
+        let flow = try XCTUnwrap(MockURLProtocol.handler)
+        let drafts = try XCTUnwrap(self.drafts)
+        let atRequest = InMemoryBlubberDraftStore()
+        MockURLProtocol.handler = { req in
+            if req.httpMethod == "POST", req.url?.path.hasSuffix(suffix) == true {
+                atRequest.save(drafts.load(forOrgId: F.orgId), forOrgId: F.orgId)
+                throw URLError(.networkConnectionLost)
+            }
+            return try flow(req)
+        }
+        _ = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+        return try XCTUnwrap(atRequest.load(forOrgId: F.orgId))
+    }
+
+    func test_restart_beforeTheCreateAnswer_continuesInTheCreatedChat() async throws {
+        self.serveFlow()
+        let left = try await self.draftWhenQuit(at: "/blubber-threads")
+        self.drafts.save(left, forOrgId: F.orgId)
+        try self.serve(listing: ListedChat())
+        let restarted = self.makeService()
+
+        let stored = await restarted.unfinishedChat(orgId: F.orgId)
+        let result = try await restarted.startPrivateChat(XCTUnwrap(stored), orgId: F.orgId)
+
+        guard case .created = result else { return XCTFail("retry should finish the chat") }
+        XCTAssertEqual(self.posts(to: "/blubber-threads").count, 1, "no second chat")
+        XCTAssertNil(self.drafts.load(forOrgId: F.orgId), "a finished chat is no draft any more")
+    }
+
+    func test_restart_beforeTheMessageAnswer_looksForTheMessageFirst() async throws {
+        self.serveFlow()
+        let left = try await self.draftWhenQuit(at: "/comments")
+
+        XCTAssertEqual(left.threadId, "t-1")
+        XCTAssertTrue(left.invited)
+        XCTAssertTrue(left.messageAttempted)
+        XCTAssertEqual(left.participants.map(\.formattedName), ["Lena Testfeld"])
+    }
+
+    /// A closed form does not end its attempt; one opened meanwhile must not
+    /// continue from a state that is about to change.
+    func test_unfinishedChat_waitsForARunningAttempt() async throws {
+        self.serveFlow()
+        let flow = try XCTUnwrap(MockURLProtocol.handler)
+        let reached = self.expectation(description: "request sent")
+        let release = DispatchSemaphore(value: 0)
+        MockURLProtocol.handler = { req in
+            if req.url?.path.hasSuffix("/blubber-threads") == true {
+                reached.fulfill()
+                release.wait()
+            }
+            return try flow(req)
+        }
+        let service = try XCTUnwrap(self.service)
+        let draft = self.draft()
+        let attempt = Task { await service.startPrivateChat(draft, orgId: F.orgId) }
+        await self.fulfillment(of: [reached], timeout: 5)
+        XCTAssertNotNil(self.drafts.load(forOrgId: F.orgId))
+
+        async let unfinished = service.unfinishedChat(orgId: F.orgId)
+        release.signal()
+
+        let found = await unfinished
+        XCTAssertNil(found, "the attempt finished the chat")
+        _ = await attempt.value
+    }
+
+    func test_discard_forgetsTheChat() async {
+        self.serveFlow(failAt: 2)
+        _ = await self.service.startPrivateChat(self.draft(), orgId: F.orgId)
+        XCTAssertNotNil(self.drafts.load(forOrgId: F.orgId))
+
+        await self.service.discardUnfinishedChat(orgId: F.orgId)
+
+        XCTAssertNil(self.drafts.load(forOrgId: F.orgId))
     }
 
     // MARK: - Lost answers

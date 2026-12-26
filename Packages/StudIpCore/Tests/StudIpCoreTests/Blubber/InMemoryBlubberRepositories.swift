@@ -119,3 +119,17 @@ actor InMemoryBlubberCommentRepository: BlubberCommentRepository {
         self.rows = self.rows.filter { $0.value.orgId != orgId }
     }
 }
+
+/// `@unchecked Sendable`: `drafts` is guarded by `lock`.
+final class InMemoryBlubberDraftStore: BlubberDraftStore, @unchecked Sendable {
+    private let lock = NSLock()
+    private var drafts: [String: BlubberPrivateChatDraft] = [:]
+
+    func load(forOrgId orgId: String) -> BlubberPrivateChatDraft? {
+        self.lock.withLock { self.drafts[orgId] }
+    }
+
+    func save(_ draft: BlubberPrivateChatDraft?, forOrgId orgId: String) {
+        self.lock.withLock { self.drafts[orgId] = draft }
+    }
+}

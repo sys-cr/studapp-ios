@@ -143,7 +143,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Ging nur die Antwort des Servers verloren, sendet die App eine
   Blubber-Nachricht nicht noch einmal, auch nicht nach einem Neustart oder
   bei falsch gehender Uhr. Auch ein neuer Chat und seine erste Nachricht
-  entstehen nicht doppelt. Zwei Nachrichten mit demselben Text kommen beide
+  entstehen nicht doppelt: Ein angefangener Chat steht wieder im Formular und
+  lässt sich fortsetzen oder verwerfen, auch wenn du es geschlossen oder die
+  App beendet hast. Zwei Nachrichten mit demselben Text kommen beide
   an.
 - Nach dem Abmelden schreibt eine noch laufende Anfrage keine Daten des
   vorigen Kontos mehr auf das Gerät, auch nicht Profil, Ordner oder den
@@ -473,11 +475,13 @@ project follows [Semantic Versioning](https://semver.org/).
   countdown runs in the last hour before the start.
 - When only the server’s answer was lost, the app does not send a Blubber
   message a second time, not even after a restart or when the clock is wrong.
-  A new chat and its first message are not created twice either. Two messages
+  A new chat and its first message are not created twice either: an unfinished
+  chat is back in the form, where you can continue or discard it, even after
+  you closed the form or quit the app. Two messages
   with the same text both arrive.
 - After signing out, a request that is still running no longer writes data of
-  the previous account to the device, nor the profile, folders or the calendar
-  key. Every way out of the app also signs the
+  the previous account to the device. This includes the profile, folders and
+  the calendar key. Every way out of the app also signs the
   device out at the server, and so does a cancelled or replaced sign-in,
   even if you quit the app half-way or signed in to another university right
   after it.

@@ -109,7 +109,7 @@ enum StorageInventory {
         // Per-account UserDefaults entries, among them the activity-stream
         // baseline of the background refresh (`BackgroundSyncSettings`) and
         // the courses whose enrolment is still open
-        // (`PendingEnrolmentStore`).
+        // (`PendingEnrolmentStore`), and an unfinished private chat.
         Location(
             id: "tenantDefaults",
             sources: [
@@ -119,7 +119,8 @@ enum StorageInventory {
                 "App/Shell/DeviceTraces.swift",
                 "Packages/StudIpPlatform/Sources/StudIpPlatform/Mensa/MensaPreferenceRepository.swift",
                 "Packages/StudIpPlatform/Sources/StudIpPlatform/Sync/BackgroundSyncSettings.swift",
-                "Packages/StudIpPlatform/Sources/StudIpPlatform/Sync/PendingEnrolmentStore.swift"
+                "Packages/StudIpPlatform/Sources/StudIpPlatform/Sync/PendingEnrolmentStore.swift",
+                "Packages/StudIpPlatform/Sources/StudIpPlatform/Sync/UserDefaultsBlubberDraftStore.swift"
             ],
             lifecycle: .clearedAtLogout(step: "deviceTraces")
         ),

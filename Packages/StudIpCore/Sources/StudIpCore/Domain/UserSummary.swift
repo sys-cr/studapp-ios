@@ -9,9 +9,10 @@
 // Thin domain type for recipient pickers (composer + replies).
 //
 // Deliberately separate from UserProfile (one instance per org,
-// persisted): UserSummary is a **transient** search result – held only
-// in ViewModel state, not stored in Core Data. Tenant isolation via
-// `orgId`.
+// persisted): UserSummary is a **transient** search result – held in
+// ViewModel state, not stored in Core Data. Only the draft of an unfinished
+// private chat keeps the chosen people, until it is finished. Tenant
+// isolation via `orgId`.
 //
 // Security note: `formattedName` and `username` are visible Stud.IP
 // profile data – not a PII leak, but never write them to logs.
@@ -25,7 +26,7 @@ import Foundation
 /// UserSearchRepository). Contains enough to uniquely show a person in
 /// a list and to reference them as a JSON:API relation when sending –
 /// nothing more.
-public struct UserSummary: Hashable, Sendable, Identifiable {
+public struct UserSummary: Hashable, Sendable, Identifiable, Codable {
     /// Stud.IP user ID (JSON:API `id`).
     public let id: String
 

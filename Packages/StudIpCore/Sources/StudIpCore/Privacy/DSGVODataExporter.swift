@@ -47,6 +47,7 @@
 //   and reactions
 // - pendingEnrolments ([PendingEnrolment]) ← courses awaited, with the
 //   day the person signed up and the day the app last looked
+// - hiddenAuthors ([ExportedHiddenAuthor]) ← people the person hid
 // - appSettings (ExportedAppSettings) ← set by the user
 //
 // **Intentionally not included** (see the PDF cover page for the full
@@ -123,11 +124,14 @@ public actor DSGVODataExporter {
     ///   - pendingEnrolments: Courses this device is waiting for a place
     ///     in. Kept in `UserDefaults` by the app layer and passed in for
     ///     the same reason as `appSettings`.
+    ///   - hiddenAuthors: People the person hid. Kept in `UserDefaults` by
+    ///     the app layer as well.
     ///   - now: Optional timestamp source for tests.
     public func exportBundle(
         forOrgId orgId: String,
         appSettings: ExportedAppSettings,
         pendingEnrolments: [PendingEnrolment] = [],
+        hiddenAuthors: [ExportedHiddenAuthor] = [],
         now: Date = Date()
     ) async throws -> ExportBundle {
         // Read-only, collision-free reads in parallel via `async let`.
@@ -189,6 +193,7 @@ public actor DSGVODataExporter {
             forumDiscussions: self.forumDiscussionRepository.all(forOrgId: orgId),
             forumPostings: self.forumPostingRepository.all(forOrgId: orgId),
             pendingEnrolments: pendingEnrolments,
+            hiddenAuthors: hiddenAuthors,
             appSettings: appSettings
         )
     }
@@ -281,6 +286,8 @@ public struct ExportBundle: Codable, Sendable {
     public let forumPostings: [ForumPosting]
     /// Courses this device is waiting for a place in (format version 3).
     public let pendingEnrolments: [PendingEnrolment]
+    /// People the person hid in the app (format version 5).
+    public let hiddenAuthors: [ExportedHiddenAuthor]
     public let appSettings: ExportedAppSettings
 
     /// Creates a bundle from already collected export data.
@@ -299,6 +306,7 @@ public struct ExportBundle: Codable, Sendable {
         forumDiscussions: [ForumDiscussion] = [],
         forumPostings: [ForumPosting] = [],
         pendingEnrolments: [PendingEnrolment] = [],
+        hiddenAuthors: [ExportedHiddenAuthor] = [],
         appSettings: ExportedAppSettings
     ) {
         self.version = version
@@ -315,6 +323,7 @@ public struct ExportBundle: Codable, Sendable {
         self.forumDiscussions = forumDiscussions
         self.forumPostings = forumPostings
         self.pendingEnrolments = pendingEnrolments
+        self.hiddenAuthors = hiddenAuthors
         self.appSettings = appSettings
     }
 }
@@ -350,6 +359,23 @@ public struct ExportedUnfinishedChat: Codable, Sendable, Hashable {
     public init(_ draft: BlubberPrivateChatDraft) {
         self.participants = draft.participants.map(\.formattedName)
         self.message = draft.message
+    }
+}
+
+/// A person whose posts and messages the person hid in the app.
+public struct ExportedHiddenAuthor: Codable, Sendable, Hashable, Identifiable {
+    /// Stud.IP user ID.
+    public let id: String
+    /// Display name at the time of hiding, where the app knew one.
+    public let name: String?
+    /// When the person was hidden.
+    public let hiddenAt: Date
+
+    /// Creates an export row.
+    public init(id: String, name: String?, hiddenAt: Date) {
+        self.id = id
+        self.name = name
+        self.hiddenAt = hiddenAt
     }
 }
 

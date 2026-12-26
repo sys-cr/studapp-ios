@@ -82,6 +82,23 @@ final class DSGVOExportSettingsTests: StudIpTestCase {
         XCTAssertNotNil(rows.first?["lastCheckedAt"])
     }
 
+    func test_bundle_carriesWhomThePersonHid() throws {
+        let bundle = ExportBundle(
+            version: DSGVODataExporter.formatVersion, exportedAt: self.moment, orgId: "demo",
+            userProfile: nil, courseMemberships: [], messages: [], openedFiles: [],
+            hiddenAuthors: [ExportedHiddenAuthor(id: "u7", name: "Erika Beispiel", hiddenAt: self.moment)],
+            appSettings: ExportedAppSettings(matomoOptIn: false)
+        )
+
+        let data = try DSGVODataExporter.encodeJSON(bundle: bundle)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let row = try XCTUnwrap((json["hiddenAuthors"] as? [[String: Any]])?.first)
+
+        XCTAssertEqual(row["id"] as? String, "u7")
+        XCTAssertEqual(row["name"] as? String, "Erika Beispiel")
+        XCTAssertEqual(row["hiddenAt"] as? String, "2027-01-15T08:00:00Z")
+    }
+
     func test_bundle_withoutAnyOfThisStaysEmptyRatherThanAbsent() throws {
         let data = try DSGVODataExporter.encodeJSON(
             bundle: self.bundle(settings: ExportedAppSettings(matomoOptIn: false))

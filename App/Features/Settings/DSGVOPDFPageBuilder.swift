@@ -52,6 +52,7 @@ func buildPages(from bundle: ExportBundle) -> [DSGVOPDFPage] {
         .init(label: String(localized: "feat.settings.gdpr.section.files"), count: bundle.openedFiles.count),
         .init(label: String(localized: "feat.settings.gdpr.section.blubber"), count: blubberCards(bundle).count),
         .init(label: String(localized: "feat.settings.gdpr.section.forum"), count: bundle.forumDiscussions.count),
+        .init(label: String(localized: "feat.settings.hidden_authors.title"), count: bundle.hiddenAuthors.count),
         .init(
             label: String(localized: "feat.settings.gdpr.section.enrolments"),
             count: bundle.pendingEnrolments.count
@@ -149,6 +150,13 @@ func buildPages(from bundle: ExportBundle) -> [DSGVOPDFPage] {
         cards: bundle.forumDiscussions.map {
             forumDiscussionCard($0, postings: bundle.forumPostings, userId: bundle.userProfile?.id)
         },
+        into: &blocks
+    )
+
+    appendSection(
+        title: String(localized: "feat.settings.hidden_authors.title"),
+        subtitle: String(localized: "feat.settings.gdpr.section.hidden_authors.subtitle"),
+        cards: bundle.hiddenAuthors.map(hiddenAuthorCard),
         into: &blocks
     )
 
@@ -388,6 +396,17 @@ func pendingEnrolmentCard(_ e: PendingEnrolment) -> DSGVOPDFCard {
         )
     }
     return DSGVOPDFCard(id: e.courseId, title: e.courseTitle, rows: rows)
+}
+
+func hiddenAuthorCard(_ author: ExportedHiddenAuthor) -> DSGVOPDFCard {
+    DSGVOPDFCard(
+        id: author.id,
+        title: author.name ?? String(localized: "feat.settings.hidden_authors.unnamed"),
+        rows: [
+            .init(label: String(localized: "feat.settings.gdpr.row.user_id"), value: author.id),
+            .init(label: String(localized: "feat.settings.gdpr.row.hidden_at"), value: dateTimeString(author.hiddenAt))
+        ]
+    )
 }
 
 /// Every switch the person has set. One row each, so the reader sees

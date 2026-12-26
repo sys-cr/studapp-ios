@@ -2500,6 +2500,42 @@
         }
       }
     },
+    "feat.settings.gdpr.row.hidden_at" : {
+      "comment" : "Row label in the GDPR export: when a person was hidden",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeblendet am"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden on"
+          }
+        }
+      }
+    },
+    "feat.settings.gdpr.section.hidden_authors.subtitle" : {
+      "comment" : "Subtitle of the section in the GDPR export that lists hidden people",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personen, deren Beiträge und Nachrichten du auf diesem Gerät ausgeblendet hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People whose posts and messages you have hidden on this device."
+          }
+        }
+      }
+    },
     "feat.settings.privacy.policy.attestation.body" : {
       "comment" : "Privacy policy card: the app check (App Attest) for sites that switched it on",
       "extractionState" : "manual",

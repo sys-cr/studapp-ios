@@ -345,6 +345,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   großer Schrift, die Hilfe lässt sich scrollen. Das Leeren-Symbol im Suchfeld
   ist leichter zu treffen. VoiceOver liest die Anzahl an den Karten und die
   E-Mail-Adresse im Profil vor.
+- Blubber: Direkt nach dem Anmelden kennt der Chat dich auch dann, wenn dein
+  Profil noch nicht gespeichert ist: Eigene Nachrichten lassen sich nicht mehr
+  melden, und das Senden erkennt sie wieder.
 
 ## [1.0.2] – 2026-11-08
 
@@ -821,6 +824,9 @@ project follows [Semantic Versioning](https://semver.org/).
 - Accessibility: the selection bar and the help texts grow with large text, and
   the help scrolls. The clear button in search fields is easier to hit.
   VoiceOver reads the counts on the cards and the email address in the profile.
+- Blubber: right after signing in, the chat knows you even when your profile has
+  not been stored yet: you can no longer report your own messages, and sending
+  recognises them again.
 
 ### [1.0.2] – 2026-11-08
 

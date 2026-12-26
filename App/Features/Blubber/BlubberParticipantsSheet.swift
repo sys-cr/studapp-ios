@@ -230,6 +230,10 @@ final class BlubberParticipantsModel {
     }
 
     func leave(userId: String) async -> Bool {
+        guard userId.isEmpty == false else {
+            self.lastActionFailed = true
+            return false
+        }
         do {
             try await self.conversationService.leave(threadId: self.threadId, orgId: self.orgId, userId: userId)
             return true

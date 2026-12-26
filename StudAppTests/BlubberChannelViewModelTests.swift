@@ -281,6 +281,39 @@ final class BlubberChannelViewModelTests: XCTestCase {
         XCTAssertEqual(HiddenAuthorsStore.all(forOrgId: self.orgId).first?.name, "Name u-other")
     }
 
+    // MARK: - Own user
+
+    /// Opened before the profile was stored, such as right after signing in.
+    func test_unknownOwnUser_isAskedFor_beforeAnythingIsQueuedOrOffered() async {
+        CannedServer.reset()
+        defer { CannedServer.reset() }
+        let own = self.comment(id: "c1", author: "me", html: "x")
+        let outbox = InMemoryOutbox()
+        let offline = self.makeViewModel(outbox: outbox, currentUserId: "")
+        offline.draft = "Hallo"
+        await offline.send()
+        XCTAssertFalse(offline.isForeign(own))
+        XCTAssertEqual(offline.failure, .send)
+        XCTAssertEqual(offline.draft, "Hallo")
+        let queued = await outbox.items
+        XCTAssertTrue(queued.isEmpty)
+
+        CannedServer.respond { request in
+            CannedServer.text(request).hasSuffix("/users/me")
+                ? .init(json: #"{"data":{"type":"users","id":"me","attributes":{"username":"me"}}}"#)
+                : .offline
+        }
+        let client = CannedServer.client()
+        let online = self.makeViewModel(outbox: outbox, currentUserId: "", clientProvider: { _ in client })
+        online.draft = "Hallo"
+        await online.send()
+
+        XCTAssertFalse(online.isForeign(own))
+        XCTAssertTrue(online.isForeign(self.comment(id: "c2", author: "u-other", html: "y")))
+        let sent = await outbox.items
+        XCTAssertEqual(sent.map(\.authorId), ["me"])
+    }
+
     // MARK: - Fixtures
 
     private static func comments(in viewModel: BlubberChannelViewModel) -> [BlubberComment] {
@@ -294,6 +327,7 @@ final class BlubberChannelViewModelTests: XCTestCase {
         outbox: InMemoryOutbox = InMemoryOutbox(),
         comments: InMemoryComments = InMemoryComments(),
         drafts: SessionDrafts<String>? = nil,
+        currentUserId: String = "me",
         clientProvider: (@Sendable (String) async throws -> JsonApiClient)? = nil
     ) -> BlubberChannelViewModel {
         let threads = EmptyThreads()
@@ -322,7 +356,7 @@ final class BlubberChannelViewModelTests: XCTestCase {
             mkdate: Date(), chdate: Date(), serverUnseenCount: nil, localVisitedAt: nil
         )
         return BlubberChannelViewModel(
-            thread: thread, orgId: self.orgId, currentUserId: "me",
+            thread: thread, orgId: self.orgId, currentUserId: currentUserId,
             pollIntervals: .defaults, services: services
         )
     }

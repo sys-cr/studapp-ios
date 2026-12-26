@@ -320,6 +320,14 @@ public actor BlubberSyncService {
         return stored.compactMap(\.latestActivity).max()
     }
 
+    // MARK: - Own user
+
+    /// The signed-in user's id, for a channel opened before the profile was
+    /// stored.
+    public func currentUserId(orgId: String) async throws -> String {
+        try await self.clientProvider(orgId).currentUserId()
+    }
+
     // MARK: - Search
 
     /// Channels matching `query` on the server (thread text and comments).

@@ -79,7 +79,8 @@ final class BlubberChannelViewModel {
     private(set) var reportRecipient: ContentReport.Recipient?
 
     private let orgId: String
-    private let currentUserId: String
+    /// Empty while the profile has not been stored; see ``resolveCurrentUser()``.
+    private var currentUserId: String
     private let intervals: BlubberPollIntervals
     private let syncService: BlubberSyncService
     private let outboxWorker: BlubberOutboxWorker
@@ -219,6 +220,7 @@ final class BlubberChannelViewModel {
         self.dividerMarker = stored?.localVisitedAt
         self.reportRecipient = await ContentReport.recipient(from: self.sessionRepository)
         await self.refreshRows()
+        _ = await self.resolveCurrentUser()
         await self.sync(.open)
         self.hasLoadedOnce = true
         guard self.isOpen, self.isUnavailable == false else { return }
@@ -230,6 +232,15 @@ final class BlubberChannelViewModel {
     private func keepDraft() {
         let unsent = self.editingComment == nil ? self.draft : self.draftBeforeEdit
         self.drafts[self.thread.id, orgId: self.orgId] = unsent.isEmpty ? nil : unsent
+    }
+
+    /// Asks the server who is signed in when the stored profile did not say.
+    /// Returns whether it is known now.
+    private func resolveCurrentUser() async -> Bool {
+        if self.currentUserId.isEmpty {
+            self.currentUserId = await (try? self.syncService.currentUserId(orgId: self.orgId)) ?? ""
+        }
+        return self.currentUserId.isEmpty == false
     }
 
     func close() {
@@ -298,6 +309,11 @@ final class BlubberChannelViewModel {
             self.endEdit()
             return false
         }
+        // Without its author the message could not be recognised on the server.
+        guard await self.resolveCurrentUser() else {
+            self.failure = .send
+            return false
+        }
         do {
             _ = try await self.outboxWorker.enqueue(
                 threadId: self.thread.id, orgId: self.orgId, authorId: self.currentUserId, content: text
@@ -353,9 +369,10 @@ final class BlubberChannelViewModel {
         return ContentReportRequest(recipient: reportRecipient, subject: .blubberThread(threadId: self.thread.id))
     }
 
-    /// Whether `comment` offers report and hide: someone else wrote it.
+    /// Whether `comment` offers report and hide: someone else wrote it. Not
+    /// while the own user is unknown.
     func isForeign(_ comment: BlubberComment) -> Bool {
-        guard let authorId = comment.authorId else { return false }
+        guard let authorId = comment.authorId, self.currentUserId.isEmpty == false else { return false }
         return authorId != self.currentUserId
     }
 

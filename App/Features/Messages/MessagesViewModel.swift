@@ -100,7 +100,7 @@ final class MessagesViewModel {
     private(set) var hiddenSenderIds: Set<String> = []
 
     /// Recipient of reports (institution, else app support); `nil` until loaded.
-    private(set) var reportAddress: String?
+    private(set) var reportRecipient: ContentReport.Recipient?
 
     /// Messages read here. A sync that asked before the server knew still
     /// reports them as unread, so they stay read until the server refuses.
@@ -296,7 +296,7 @@ final class MessagesViewModel {
 
         let orgId = session.orgId
         self.hiddenSenderIds = HiddenAuthorsStore.hiddenIds(forOrgId: orgId)
-        self.reportAddress = await ContentReport.supportAddress(from: sessionRepository)
+        self.reportRecipient = await ContentReport.recipient(from: sessionRepository)
 
         await self.readStoredUserId(orgId: orgId)
 
@@ -379,8 +379,8 @@ final class MessagesViewModel {
 
     /// The report draft for `message`; `nil` until the recipient is loaded.
     func reportRequest(for message: Message) -> ContentReportRequest? {
-        guard let reportAddress, self.isForeign(message) else { return nil }
-        return ContentReportRequest(address: reportAddress, subject: .message(id: message.id))
+        guard let reportRecipient, self.isForeign(message) else { return nil }
+        return ContentReportRequest(recipient: reportRecipient, subject: .message(id: message.id))
     }
 
     /// Stops showing the sender's messages on this device. The name is kept

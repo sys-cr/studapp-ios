@@ -317,6 +317,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   ausgeblendete Personen verschwinden sofort und stehen mit Namen in den
   Einstellungen, und Abbrechen fragt auch nach, wenn nur Empfänger:innen gewählt
   sind.
+- Meldungen: Hat eine Hochschule keine Support-Adresse hinterlegt, nennt der
+  Entwurf an den Support von Stud.App jetzt die Hochschule. Die
+  Datenschutzhinweise in der App sagen das auch.
 
 ## [1.0.2] – 2026-11-08
 
@@ -769,6 +772,9 @@ project follows [Semantic Versioning](https://semver.org/).
   instead of an identifier, hidden people disappear at once and appear by name
   in the settings, and cancelling also asks when only recipients have been
   chosen.
+- Reports: if a university has not set up a support address, the draft to the
+  Stud.App support now names the university. The privacy information in the app
+  says so, too.
 
 ### [1.0.2] – 2026-11-08
 

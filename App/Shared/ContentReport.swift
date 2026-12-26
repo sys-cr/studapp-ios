@@ -41,16 +41,26 @@ enum ContentReport {
         }
     }
 
+    /// Who receives a report.
+    struct Recipient: Equatable {
+        let address: String
+        /// Name and host of the institution when the report goes to the
+        /// app's support instead of it.
+        var siteWithoutAddress: String?
+    }
+
     /// The prefilled draft; `nil` when the address does not form a URL.
-    static func mailtoURL(to address: String, about subject: Subject) -> URL? {
+    static func mailtoURL(to recipient: Recipient, about subject: Subject) -> URL? {
+        let site = recipient.siteWithoutAddress.map { String(localized: "feat.moderation.report.mail.site \($0)") }
+        let reference = [subject.reference, site].compactMap(\.self).joined(separator: "\n\n")
         var components = URLComponents()
         components.scheme = "mailto"
-        components.path = address
+        components.path = recipient.address
         components.queryItems = [
             URLQueryItem(name: "subject", value: String(localized: "feat.moderation.report.mail.subject")),
             URLQueryItem(
                 name: "body",
-                value: String(localized: "feat.moderation.report.mail.body \(subject.reference)")
+                value: String(localized: "feat.moderation.report.mail.body \(reference)")
             )
         ]
         return components.url
@@ -59,20 +69,24 @@ enum ContentReport {
     /// Recipient of reports: the validated support address of the
     /// signed-in org, else the app's support address
     /// (``ProjectAttribution/supportEmail``), so reporting stays available.
-    static func supportAddress(from sessionRepository: any SessionStateRepository) async -> String {
+    static func recipient(from sessionRepository: any SessionStateRepository) async -> Recipient {
         guard let session = try? await sessionRepository.loadCurrentSession(),
               let snapshot = session.decodeOrgSnapshot()
-        else { return self.recipient(institutionAddress: nil) }
-        return self.recipient(institutionAddress: OrgSnapshotPresentation.resolve(from: snapshot).supportEmail)
+        else { return self.recipient(organization: nil) }
+        return self.recipient(organization: snapshot)
     }
 
-    /// `institutionAddress` (already validated), or the app's support
-    /// address when the institution names none.
-    static func recipient(institutionAddress: String?) -> String {
-        guard let institutionAddress, institutionAddress.isEmpty == false else {
-            return ProjectAttribution.current.supportEmail
+    /// The support of `organization`, or the app's when it names none. The
+    /// app's support cannot tell the institution from the ids, so the draft
+    /// then names it.
+    static func recipient(organization: Organization?) -> Recipient {
+        if let organization, let address = OrgSnapshotPresentation.resolve(from: organization).supportEmail {
+            return Recipient(address: address)
         }
-        return institutionAddress
+        return Recipient(
+            address: ProjectAttribution.current.supportEmail,
+            siteWithoutAddress: organization.map { "\($0.title) (\($0.jsonApiBaseUrl.host ?? $0.id))" }
+        )
     }
 }
 
@@ -88,7 +102,7 @@ extension View {
 
 /// One tap on "Report".
 struct ContentReportRequest: Equatable {
-    let address: String
+    let recipient: ContentReport.Recipient
     let subject: ContentReport.Subject
 }
 
@@ -102,9 +116,9 @@ private struct ContentReportMailModifier: ViewModifier {
             .onChange(of: self.report) { _, request in
                 guard let request else { return }
                 self.report = nil
-                guard let url = ContentReport.mailtoURL(to: request.address, about: request.subject) else { return }
+                guard let url = ContentReport.mailtoURL(to: request.recipient, about: request.subject) else { return }
                 self.openURL(url) { accepted in
-                    if accepted == false { self.unreachableAddress = request.address }
+                    if accepted == false { self.unreachableAddress = request.recipient.address }
                 }
             }
             .alert(

@@ -15471,6 +15471,24 @@
         }
       }
     },
+    "feat.moderation.report.mail.site %@" : {
+      "comment" : "Part of a report mail to the app support; %@ is name and host of the institution",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochschule: %@\nIn der App ist für sie keine Adresse für Meldungen hinterlegt. Deshalb geht diese Meldung an den Support von Stud.App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "University: %@\nThe app knows no address for reports there, so this report goes to the Stud.App support."
+          }
+        }
+      }
+    },
     "feat.moderation.report.mail.subject" : {
       "comment" : "Subject of the report mail to the university support",
       "extractionState" : "manual",
@@ -21005,13 +21023,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verantwortlich für die Verarbeitung deiner Daten ist deine Hochschule als Betreiberin ihrer Stud.IP-Instanz; ihre Datenschutzerklärung gilt auch für die Nutzung über die App. Die App verarbeitet deine Daten auf deinem Gerät und kommuniziert direkt mit dieser Instanz, der Herausgeber der App erhält keine Daten, außer E-Mails, die du selbst an support@studapp2.de schickst (Support, Barrieren, Anbindungswünsche, Meldungen). Hat deine Hochschule keine Support-Adresse hinterlegt, gehen Meldungen per E-Mail an support@studapp2.de. Sie enthalten nur Art und Kennungen des Inhalts und was du dazuschreibst; du schickst die Mail selbst ab. Bietet deine Hochschule den Speiseplan an, lädt die App ihn von OpenMensa (openmensa.org); dabei werden deine IP-Adresse und die Kennung der Mensa übertragen. Öffnest du Inhalte, kann iOS deren Titel per Handoff an deine anderen Geräte mit derselben Apple-ID weitergeben."
+            "value" : "Verantwortlich für die Verarbeitung deiner Daten ist deine Hochschule als Betreiberin ihrer Stud.IP-Instanz; ihre Datenschutzerklärung gilt auch für die Nutzung über die App. Die App verarbeitet deine Daten auf deinem Gerät und kommuniziert direkt mit dieser Instanz, der Herausgeber der App erhält keine Daten, außer E-Mails, die du selbst an support@studapp2.de schickst (Support, Barrieren, Anbindungswünsche, Meldungen). Hat deine Hochschule keine Support-Adresse hinterlegt, gehen Meldungen per E-Mail an support@studapp2.de. Sie enthalten nur Art und Kennungen des Inhalts, den Namen deiner Hochschule und was du dazuschreibst; du schickst die Mail selbst ab. Bietet deine Hochschule den Speiseplan an, lädt die App ihn von OpenMensa (openmensa.org); dabei werden deine IP-Adresse und die Kennung der Mensa übertragen. Öffnest du Inhalte, kann iOS deren Titel per Handoff an deine anderen Geräte mit derselben Apple-ID weitergeben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your university, as the operator of its Stud.IP instance, is responsible for processing your data; its privacy policy also covers use through the app. The app processes your data on your device and communicates directly with that instance; the publisher of the app receives no data, except emails you send to support@studapp2.de yourself (support, accessibility, connection requests, reports). If your university has not set up a support address, reports go by email to support@studapp2.de. They contain only the type and identifiers of the content and what you add; you send the email yourself. If your university offers the cafeteria menu, the app loads it from OpenMensa (openmensa.org), which receives your IP address and the cafeteria's identifier. When you open content, iOS may pass its title via Handoff to your other devices signed in with the same Apple ID."
+            "value" : "Your university, as the operator of its Stud.IP instance, is responsible for processing your data; its privacy policy also covers use through the app. The app processes your data on your device and communicates directly with that instance; the publisher of the app receives no data, except emails you send to support@studapp2.de yourself (support, accessibility, connection requests, reports). If your university has not set up a support address, reports go by email to support@studapp2.de. They contain only the type and identifiers of the content, the name of your university and what you add; you send the email yourself. If your university offers the cafeteria menu, the app loads it from OpenMensa (openmensa.org), which receives your IP address and the cafeteria's identifier. When you open content, iOS may pass its title via Handoff to your other devices signed in with the same Apple ID."
           }
         }
       }

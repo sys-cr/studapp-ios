@@ -283,6 +283,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Inhalt stehen. Die Liste der Teilnehmenden lässt sich nach einem Fehler neu
   laden. Gibt es eine Veranstaltung aus dem Verzeichnis nicht mehr, sagt die App
   das, statt die Internetverbindung zu nennen.
+- Verzeichnis: Ein Studienbereich zeigt alle seine Veranstaltungen, auch solche,
+  die neben weiteren Unterbereichen stehen. Findet die Suche mehr als 30
+  Treffer, weist die App darauf hin.
 
 ## [1.0.2] – 2026-11-08
 
@@ -705,6 +708,9 @@ project follows [Semantic Versioning](https://semver.org/).
   participants can be loaded again after an error. If a course from the
   catalogue no longer exists, the app says so instead of blaming the internet
   connection.
+- Course catalogue: a study area shows all of its courses, including those
+  listed beside further areas. When the search finds more than 30 matches, the
+  app says so.
 
 ### [1.0.2] – 2026-11-08
 

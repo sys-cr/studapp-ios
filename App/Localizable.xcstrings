@@ -6349,6 +6349,24 @@
         }
       }
     },
+    "feat.courses.catalogue.search.more_results %lld" : {
+      "comment" : "Below the last of the first %lld search results in the course catalogue; there are more.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind die ersten %lld Treffer. Mit einem genaueren Suchbegriff findest du weitere."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are the first %lld results. A more specific search finds others."
+          }
+        }
+      }
+    },
     "feat.courses.catalogue.search.placeholder" : {
       "extractionState" : "manual",
       "localizations" : {

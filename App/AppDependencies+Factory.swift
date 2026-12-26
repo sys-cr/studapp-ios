@@ -336,7 +336,8 @@ extension AppDependencies {
         let blubberConversationService = BlubberConversationService(
             clientProvider: { orgId in try await clientFactory.make(forOrgId: orgId) },
             threadRepository: blubberThreadRepo,
-            commentRepository: blubberCommentRepo
+            commentRepository: blubberCommentRepo,
+            draftStore: UserDefaultsBlubberDraftStore()
         )
         let forumSyncService = ForumSyncService(
             clientProvider: { orgId in try await clientFactory.make(forOrgId: orgId) },

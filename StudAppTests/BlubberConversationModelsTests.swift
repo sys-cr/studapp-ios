@@ -16,8 +16,11 @@ import XCTest
 
 @MainActor
 final class BlubberConversationModelsTests: XCTestCase {
+    private var drafts = StubDraftStore()
+
     override func setUp() async throws {
         CannedServer.reset()
+        self.drafts = StubDraftStore()
     }
 
     override func tearDown() async throws {
@@ -79,6 +82,40 @@ final class BlubberConversationModelsTests: XCTestCase {
         XCTAssertFalse(model.canEditRecipients)
         model.toggle(.stub("u1"))
         XCTAssertEqual(model.selected.map(\.id), ["u1"], "an invited person cannot be taken back")
+    }
+
+    func test_reopenedForm_showsTheUnfinishedChat() async {
+        Self.serve(failing: "/comments", bodies: Bodies())
+        let closed = self.newChat()
+        closed.toggle(.stub("u1"))
+        closed.message = "Hallo"
+        _ = await closed.send()
+
+        let reopened = self.newChat()
+        await reopened.restore()
+
+        XCTAssertTrue(reopened.isRetry)
+        XCTAssertEqual(reopened.selected, [.stub("u1")])
+        XCTAssertEqual(reopened.message, "Hallo")
+        XCTAssertFalse(reopened.canEditRecipients)
+
+        await reopened.discard()
+        XCTAssertFalse(reopened.isRetry)
+        XCTAssertTrue(reopened.selected.isEmpty && reopened.message.isEmpty)
+        let next = self.newChat()
+        await next.restore()
+        XCTAssertFalse(next.isRetry)
+    }
+
+    func test_restore_leavesAChatBeingWrittenAlone() async {
+        self.drafts.save(BlubberPrivateChatDraft(participants: [.stub("u1")], message: "alt"), forOrgId: "org")
+        let model = self.newChat()
+        model.message = "neu"
+
+        await model.restore()
+
+        XCTAssertEqual(model.message, "neu")
+        XCTAssertFalse(model.isRetry)
     }
 
     // MARK: - Participants
@@ -150,7 +187,8 @@ final class BlubberConversationModelsTests: XCTestCase {
         return BlubberConversationService(
             clientProvider: { _ in client },
             threadRepository: EmptyThreads(),
-            commentRepository: InMemoryComments()
+            commentRepository: InMemoryComments(),
+            draftStore: self.drafts
         )
     }
 
@@ -164,6 +202,19 @@ final class BlubberConversationModelsTests: XCTestCase {
         BlubberParticipantsModel(
             conversationService: self.service(), userSearchRepository: StubUserSearch(), threadId: "t1", orgId: "org"
         )
+    }
+}
+
+/// Used from the service's actor while the test waits for it.
+final class StubDraftStore: BlubberDraftStore, @unchecked Sendable {
+    private var draft: BlubberPrivateChatDraft?
+
+    func load(forOrgId _: String) -> BlubberPrivateChatDraft? {
+        self.draft
+    }
+
+    func save(_ draft: BlubberPrivateChatDraft?, forOrgId _: String) {
+        self.draft = draft
     }
 }
 

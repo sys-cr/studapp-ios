@@ -10,13 +10,16 @@
 // channel. A private chat is three server calls – create, invite, first
 // message – and the JSON:API has no DELETE for threads, so a half-done
 // attempt must never start over: the draft remembers what already
-// happened and a retry continues where it stopped.
+// happened and a retry continues where it stopped. Every step is stored
+// before the next request goes out, so this also holds after the form was
+// closed or the app was quit.
 //
 
 import Foundation
 
-/// A private chat in the making; carried between attempts.
-public struct BlubberPrivateChatDraft: Sendable, Equatable {
+/// A private chat in the making; carried between attempts and stored until the
+/// chat is finished or the draft discarded.
+public struct BlubberPrivateChatDraft: Sendable, Equatable, Codable {
     /// Set once the thread exists on the server.
     public var threadId: String?
     /// Set once the invitations went through.
@@ -31,7 +34,7 @@ public struct BlubberPrivateChatDraft: Sendable, Equatable {
     /// Set once the first message went out: the comment the server created.
     public var postedMessage: BlubberComment?
     /// Who takes part besides the author.
-    public var participantIds: [String]
+    public var participants: [UserSummary]
     /// The first message; a chat without one is never created.
     public var message: String
 
@@ -40,13 +43,13 @@ public struct BlubberPrivateChatDraft: Sendable, Equatable {
         threadId: String? = nil,
         invited: Bool = false,
         postedMessage: BlubberComment? = nil,
-        participantIds: [String],
+        participants: [UserSummary],
         message: String
     ) {
         self.threadId = threadId
         self.invited = invited
         self.postedMessage = postedMessage
-        self.participantIds = participantIds
+        self.participants = participants
         self.message = message
     }
 }
@@ -64,70 +67,119 @@ public actor BlubberConversationService {
     private let clientProvider: @Sendable (String) async throws -> JsonApiClient
     private let threadRepository: any BlubberThreadRepository
     private let commentRepository: any BlubberCommentRepository
+    private let draftStore: any BlubberDraftStore
     /// Session generation; a call started before a logout stores nothing.
     private let sessionEpoch: SessionEpoch
+    /// The latest attempt of each organisation. A closed form does not end
+    /// its attempt, so the next one has to wait for it.
+    private var attempts: [String: Task<StartResult, Never>] = [:]
 
     /// Creates the service.
     public init(
         clientProvider: @Sendable @escaping (String) async throws -> JsonApiClient,
         threadRepository: any BlubberThreadRepository,
         commentRepository: any BlubberCommentRepository,
+        draftStore: any BlubberDraftStore,
         sessionEpoch: SessionEpoch = .shared
     ) {
         self.clientProvider = clientProvider
         self.threadRepository = threadRepository
         self.commentRepository = commentRepository
+        self.draftStore = draftStore
         self.sessionEpoch = sessionEpoch
     }
 
     // MARK: - Private chat
+
+    /// The private chat that was not finished, to continue from. Waits for an
+    /// attempt that is still running.
+    public func unfinishedChat(orgId: String) async -> BlubberPrivateChatDraft? {
+        _ = await self.attempts[orgId]?.value
+        return self.draftStore.load(forOrgId: orgId)
+    }
+
+    /// Gives up on the unfinished chat.
+    public func discardUnfinishedChat(orgId: String) {
+        self.draftStore.save(nil, forOrgId: orgId)
+    }
 
     /// Runs the three steps of ``BlubberPrivateChatDraft``, resuming the
     /// unfinished ones. The thread is stored locally only once it carries
     /// its first message.
     public func startPrivateChat(_ draft: BlubberPrivateChatDraft, orgId: String) async -> StartResult {
         let epoch = self.sessionEpoch.current
+        let earlier = self.attempts[orgId]
+        let attempt = Task {
+            _ = await earlier?.value
+            return await self.runAttempt(draft, orgId: orgId, epoch: epoch)
+        }
+        self.attempts[orgId] = attempt
+        return await attempt.value
+    }
+
+    private func runAttempt(
+        _ draft: BlubberPrivateChatDraft,
+        orgId: String,
+        epoch: SessionEpoch.Token
+    ) async -> StartResult {
         var draft = draft
         guard let client = try? await self.clientProvider(orgId) else { return .incomplete(draft: draft, status: nil) }
+        let session = Session(orgId: orgId, client: client, epoch: epoch)
         do {
-            let threadId = try await self.createOrFindThread(for: &draft, orgId: orgId, client: client)
+            let threadId = try await self.createOrFindThread(for: &draft, in: session)
             draft.threadId = threadId
+            try self.keep(draft, in: session)
             if draft.invited == false {
-                try await self.invite(draft.participantIds, to: threadId, client: client)
+                try await self.invite(draft.participants.map(\.id), to: threadId, client: client)
                 draft.invited = true
+                try self.keep(draft, in: session)
             }
-            let comment = try await self.postOrFindFirstMessage(
-                of: &draft, threadId: threadId, orgId: orgId, client: client
-            )
+            let comment = try await self.postOrFindFirstMessage(of: &draft, threadId: threadId, in: session)
             draft.postedMessage = comment
+            try self.keep(draft, in: session)
             let thread = try await self.storeThread(threadId, orgId: orgId, client: client, epoch: epoch)
             try self.sessionEpoch.check(epoch)
             try await self.commentRepository.upsertAll([comment])
+            self.draftStore.save(nil, forOrgId: orgId)
             return .created(thread)
         } catch {
             return .incomplete(draft: draft, status: (error as? JsonApiError)?.status)
         }
     }
 
+    /// What every step of one attempt works with.
+    private struct Session {
+        let orgId: String
+        let client: JsonApiClient
+        let epoch: SessionEpoch.Token
+    }
+
+    /// Stores a step before the next request, which the app may not outlive;
+    /// throws once the person signed out.
+    private func keep(_ draft: BlubberPrivateChatDraft, in session: Session) throws {
+        try self.sessionEpoch.check(session.epoch)
+        self.draftStore.save(draft, forOrgId: session.orgId)
+    }
+
     private func createOrFindThread(
         for draft: inout BlubberPrivateChatDraft,
-        orgId: String,
-        client: JsonApiClient
+        in session: Session
     ) async throws -> String {
         if let threadId = draft.threadId { return threadId }
         if let known = draft.knownThreadIds {
             let created = try await self.createdThread(
                 message: draft.message,
                 notIn: known,
-                orgId: orgId,
-                client: client
+                orgId: session.orgId,
+                client: session.client
             )
             if let created { return created }
         } else {
-            let stored = await (try? self.threadRepository.all(forOrgId: orgId)) ?? []
+            let stored = await (try? self.threadRepository.all(forOrgId: session.orgId)) ?? []
             draft.knownThreadIds = Set(stored.map(\.id))
         }
-        return try await self.createThread(client: client, message: draft.message)
+        try self.keep(draft, in: session)
+        return try await self.createThread(client: session.client, message: draft.message)
     }
 
     /// The chat an earlier attempt created although its answer was lost. Only
@@ -192,21 +244,23 @@ public actor BlubberConversationService {
     private func postOrFindFirstMessage(
         of draft: inout BlubberPrivateChatDraft,
         threadId: String,
-        orgId: String,
-        client: JsonApiClient
+        in session: Session
     ) async throws -> BlubberComment {
         if let posted = draft.postedMessage { return posted }
         if draft.messageAttempted {
             let message = draft.message
-            let userId = try await client.currentUserId()
-            let sent = try await client.blubberComments(threadId: threadId, orgId: orgId).first {
+            let userId = try await session.client.currentUserId()
+            let sent = try await session.client.blubberComments(threadId: threadId, orgId: session.orgId).first {
                 $0.authorId == userId
                     && BlubberOutboxPolicy.isSameText(message, raw: $0.contentRaw, plain: $0.bodyPlain)
             }
             if let sent { return sent }
         }
         draft.messageAttempted = true
-        return try await self.postFirstMessage(draft.message, threadId: threadId, orgId: orgId, client: client)
+        try self.keep(draft, in: session)
+        return try await self.postFirstMessage(
+            draft.message, threadId: threadId, orgId: session.orgId, client: session.client
+        )
     }
 
     private func postFirstMessage(

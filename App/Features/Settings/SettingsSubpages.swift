@@ -67,6 +67,7 @@ struct NotificationSettingsView: View {
     @AppStorage(BackgroundSyncSettings.Key.notificationsEnabled) private var notificationsEnabled = false
     @AppStorage(SessionReminders.Key.enabled) private var remindersEnabled = false
     @AppStorage(SessionReminders.Key.leadMinutes) private var leadMinutes = SessionReminders.defaultLeadMinutes
+    @State private var notificationsRefused = false
     @State private var remindersRefused = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -95,14 +96,19 @@ struct NotificationSettingsView: View {
                 )
                 .disabled(!self.backgroundSyncEnabled)
                 .onChange(of: self.notificationsEnabled) { _, newValue in
+                    if newValue { self.notificationsRefused = false }
                     guard let onRequestNotificationPermission else { return }
                     Task {
                         let effective = await onRequestNotificationPermission(newValue)
                         // A refused permission must not look like a success.
-                        if newValue, !effective { self.notificationsEnabled = false }
+                        if newValue, !effective {
+                            self.notificationsEnabled = false
+                            self.notificationsRefused = true
+                        }
                     }
                 }
                 .accessibilityHint("feat.settings.sync.notifications.a11y_hint")
+                if self.notificationsRefused { self.refusedNote }
             }
 
             StudAppSettingsGroup("feat.settings.reminders.header", footer: "feat.settings.reminders.footer") {
@@ -120,15 +126,18 @@ struct NotificationSettingsView: View {
                     StudAppSettingsDivider()
                     self.leadTimeRow
                 }
-                if self.remindersRefused {
-                    Text("feat.settings.reminders.refused")
-                        .font(StudAppFont.footnote)
-                        .foregroundStyle(StudAppColor.dangerOnSurface)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, Spacing.xs)
-                }
+                if self.remindersRefused { self.refusedNote }
             }
         }
+    }
+
+    /// Why a switch went back to off: the system permission is missing.
+    private var refusedNote: some View {
+        Text("feat.settings.reminders.refused")
+            .font(StudAppFont.footnote)
+            .foregroundStyle(StudAppColor.dangerOnSurface)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, Spacing.xs)
     }
 
     private var leadTimeRow: some View {
@@ -314,6 +323,7 @@ struct LanguageSettingsView: View {
 
     /// Takes effect on the next launch, when `StudAppApp` sets the language.
     @AppStorage(AppLanguagePreference.followKey) private var followStudIpLanguage = false
+    @AppStorage(AppLanguagePreference.resolvedKey) private var studIpLanguage: String?
 
     var body: some View {
         SettingsSubpage(title: "feat.settings.language.header") {
@@ -336,7 +346,7 @@ struct LanguageSettingsView: View {
                 // the Stud.IP language is followed it would be overwritten on
                 // the next launch, so the way there is closed meanwhile.
                 SystemSettingsLinkRow("feat.settings.language.open_system")
-                    .disabled(self.followStudIpLanguage)
+                    .disabled(self.followStudIpLanguage && self.studIpLanguage != nil)
                     .accessibilityIdentifier("settings.language.open_system")
                 StudAppSettingsDivider()
                 SettingsToggle(
@@ -351,7 +361,9 @@ struct LanguageSettingsView: View {
 
     /// Explains why the way to the iOS language is closed while it is.
     private var footer: LocalizedStringKey {
-        self.followStudIpLanguage ? "feat.settings.language.footer.follow" : "feat.settings.language.footer"
+        guard self.followStudIpLanguage else { return "feat.settings.language.footer" }
+        return self.studIpLanguage == nil
+            ? "feat.settings.language.footer.unknown" : "feat.settings.language.footer.follow"
     }
 }
 

@@ -137,6 +137,7 @@ final class ShellSnapshotTests: XCTestCase {
     func testLanguageFollowingStudIp() {
         let store = Self.freshDefaults()
         store.set(true, forKey: AppLanguagePreference.followKey)
+        store.set("de", forKey: AppLanguagePreference.resolvedKey)
         assertSnapshotMatrix("settings_language_follow") {
             NavigationStack {
                 LanguageSettingsView(currentLanguageCode: "de")

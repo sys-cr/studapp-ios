@@ -125,8 +125,8 @@ final class ProfileViewModel {
                 factory: factory,
                 epoch: epoch
             )
-            await Self.syncStudIpLanguage(session: session, factory: factory, epoch: epoch)
             self.viewState = .loaded(synced, organizationTitle: orgTitle)
+            await Self.syncStudIpLanguage(session: session, factory: factory, epoch: epoch)
         } catch is CancellationError {
             return
         } catch {

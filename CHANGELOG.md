@@ -332,6 +332,11 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Texte aus Stud.IP (Ankündigungen, Nachrichten, Forum, Termine, Courseware)
   folgen jetzt der eingestellten Schriftgröße, und E-Mail-Adressen darin lassen
   sich antippen.
+- Einstellungen: Die App sagt, wenn dir für Benachrichtigungen die Erlaubnis
+  fehlt oder dein Stud.IP-Profil noch keine passende Sprache liefert. Ohne
+  Mail-App zeigt auch „Barriere melden“ die Adresse. Beim Abmelden vergisst die
+  App die Sprache des Stud.IP-Profils. Ein entferntes Profilbild verschwindet
+  sofort.
 
 ## [1.0.2] – 2026-11-08
 
@@ -797,6 +802,10 @@ project follows [Semantic Versioning](https://semver.org/).
   to unread messages happens at once instead of after loading.
 - Text from Stud.IP (announcements, messages, forum, events, courseware) now
   follows the text size you have set, and email addresses in it can be tapped.
+- Settings: the app says so when notifications are not allowed or your Stud.IP
+  profile has no matching language yet. Without a mail app, "Report a barrier"
+  shows the address, too. Signing out makes the app forget the language of the
+  Stud.IP profile. A removed profile picture disappears at once.
 
 ### [1.0.2] – 2026-11-08
 

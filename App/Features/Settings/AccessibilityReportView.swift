@@ -35,6 +35,9 @@ struct AccessibilityReportView: View {
     /// The app's own support; barriers in the app are reported there.
     var supportEmail: String = ProjectAttribution.current.supportEmail
 
+    @Environment(\.openURL) private var openURL
+    @State private var unreachableAddress: String?
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
@@ -65,7 +68,11 @@ struct AccessibilityReportView: View {
                         .foregroundStyle(.primary)
 
                     if let reportURL = self.reportMailtoURL {
-                        Link(destination: reportURL) {
+                        Button {
+                            self.openURL(reportURL) { accepted in
+                                if accepted == false { self.unreachableAddress = self.supportEmail }
+                            }
+                        } label: {
                             HStack(spacing: Spacing.s) {
                                 Image(systemName: "envelope.badge")
                                     .accessibilityHidden(true)
@@ -84,6 +91,7 @@ struct AccessibilityReportView: View {
                             .background(StudAppColor.brand.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(StudAppColor.brand)
                         }
+                        .buttonStyle(.plain)
                         .accessibilityHint(Text("feat.settings.legal.accessibility.report.a11y_hint"))
                     }
                 }
@@ -101,6 +109,7 @@ struct AccessibilityReportView: View {
             .padding(.vertical, Spacing.l)
         }
         .background(StudAppColor.background.ignoresSafeArea())
+        .noMailAppAlert(address: self.$unreachableAddress)
         .studAppPushedNavBar(title: "feat.settings.legal.accessibility.title", backTitle: "tab.settings.title")
     }
 

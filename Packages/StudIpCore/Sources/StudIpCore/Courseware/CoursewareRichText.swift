@@ -204,7 +204,10 @@ struct CoursewareHtmlImages {
             if self.seen.insert(fileId).inserted { self.images.append(image) }
             // An `alt` that only repeats the address is not read out either.
             let captioned = Self.replacing("alt", in: tag, with: alt)
-            return Self.replacing("src", in: captioned, with: image.placeholderSource)
+            // The placeholder is the only source; a candidate list could win
+            // over it.
+            let single = Self.removing("srcset", from: Self.removing("sizes", from: captioned))
+            return Self.replacing("src", in: single, with: image.placeholderSource)
         }
         let url = URL(string: source).flatMap { ExternalLinkSanitizer.isSafe($0) ? $0 : nil }
         let label = Self.escape(alt.isEmpty ? (url?.host ?? "") : alt)
@@ -251,6 +254,14 @@ struct CoursewareHtmlImages {
               let end = tag[start.upperBound...].firstIndex(of: "\"")
         else { return tag }
         return String(tag[..<start.upperBound]) + Self.escape(value) + String(tag[end...])
+    }
+
+    /// The tag without one of its attributes.
+    private static func removing(_ attribute: String, from tag: String) -> String {
+        guard let start = tag.range(of: " \(attribute)=\"", options: .caseInsensitive),
+              let end = tag[start.upperBound...].firstIndex(of: "\"")
+        else { return tag }
+        return String(tag[..<start.lowerBound]) + String(tag[tag.index(after: end)...])
     }
 
     /// Attribute values of a canonical tag (`name="value"`), entities decoded.

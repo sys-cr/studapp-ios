@@ -132,6 +132,16 @@ final class CoursewareRichTextTests: StudIpTestCase {
         XCTAssertEqual(rich.images.count, 1)
     }
 
+    func test_internalImage_keepsNoOtherSource() {
+        let html = "<p><img srcset=\"/sendfile.php?big=1 2x\" src=\"\(self.src())\" sizes=\"100vw\" alt=\"x\"></p>"
+        let rich = CoursewareRichText.parse(html, instanceHost: self.host)
+        XCTAssertEqual(rich.images.count, 1)
+        XCTAssertFalse(rich.html.contains("srcset"), rich.html)
+        XCTAssertFalse(rich.html.contains("sizes"), rich.html)
+        XCTAssertTrue(rich.html.contains("src=\"\(self.placeholder)\""))
+        XCTAssertTrue(rich.html.contains("alt=\"x\""))
+    }
+
     func test_theSameFile_isLoadedOnce() {
         let tag = "<img src=\"\(self.src())\" alt=\"x\">"
         let rich = CoursewareRichText.parse("<p>\(tag)</p><p>\(tag)</p>", instanceHost: self.host)

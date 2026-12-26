@@ -45,6 +45,11 @@ public enum CoursewareLimits {
     public static let unitListLifetime: TimeInterval = 15 * 60
     /// Units asked for per page of the unit list.
     public static let unitPageSize = 50
+    /// Units kept per course.
+    public static let maxUnits = 500
+    /// Entries of a list block (timeline, folder, gallery, cards) shown in
+    /// the app; a longer list opens in the web.
+    public static let maxListEntries = 300
     /// Pages asked for per page of the tree.
     public static let treePageSize = 200
     /// Length of a unit description in the list.

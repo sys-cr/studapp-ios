@@ -68,8 +68,15 @@ enum CoursewareBlockDecoder {
         let type = (resource.attributes["block-type"] as? String) ?? ""
         let title = CoursewareValue.plain(resource.attributes["title"])
         let context = Context(type: type, title: title, instanceHost: instanceHost)
-        let content = self.decoders[type].map { $0(resource.payload, context) } ?? context.fallback(.unsupportedType)
+        let decoder = self.isListTooLong(resource.payload) ? { $1.fallback() } : self.decoders[type]
+        let content = decoder.map { $0(resource.payload, context) } ?? context.fallback(.unsupportedType)
         return CoursewareBlock(id: resource.id, type: type, title: title, content: content)
+    }
+
+    private static func isListTooLong(_ payload: [String: Any]) -> Bool {
+        ["items", "files", "cards"].contains {
+            (payload[$0] as? [Any] ?? []).count > CoursewareLimits.maxListEntries
+        }
     }
 
     // MARK: - Text and headings

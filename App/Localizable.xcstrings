@@ -73,6 +73,24 @@
         }
       }
     },
+    "feat.blubber.new_chat.people.fixed_hint" : {
+      "comment" : "Footer in the new chat form after an invitation without an answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wen Stud.IP vielleicht schon eingeladen hat, kannst du hier nicht mehr entfernen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People Stud.IP may already have invited cannot be removed here any more."
+          }
+        }
+      }
+    },
     "feat.composer.error.unconfirmed" : {
       "comment" : "Alert text: a message or announcement may have arrived although no answer came",
       "extractionState" : "manual",

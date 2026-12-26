@@ -24,9 +24,10 @@ public struct BlubberPrivateChatDraft: Sendable, Equatable, Codable {
     public var threadId: String?
     /// Set once the invitations went through.
     public var invited: Bool
-    /// Chats known before the first attempt to create this one; `nil` until
-    /// then. A later attempt first looks for a chat the server created
-    /// although its answer was lost.
+    /// Chats known before the first attempt to create this one; `nil` while
+    /// the server certainly has no chat of this draft. A later attempt first
+    /// looks for a chat the server created although its answer was lost, by
+    /// its text, so the message must not change any more once this is set.
     public var knownThreadIds: Set<String>?
     /// Set before the first message is sent for the first time; a later
     /// attempt first looks for it in the chat.
@@ -174,12 +175,18 @@ public actor BlubberConversationService {
                 client: session.client
             )
             if let created { return created }
-        } else {
-            let stored = await (try? self.threadRepository.all(forOrgId: session.orgId)) ?? []
-            draft.knownThreadIds = Set(stored.map(\.id))
+            return try await self.createThread(client: session.client, message: draft.message)
         }
+        let stored = await (try? self.threadRepository.all(forOrgId: session.orgId)) ?? []
+        draft.knownThreadIds = Set(stored.map(\.id))
         try self.keep(draft, in: session)
-        return try await self.createThread(client: session.client, message: draft.message)
+        do {
+            return try await self.createThread(client: session.client, message: draft.message)
+        } catch let error as JsonApiError where error.provesNothingHappened {
+            draft.knownThreadIds = nil
+            try self.keep(draft, in: session)
+            throw error
+        }
     }
 
     /// The chat an earlier attempt created although its answer was lost. Only

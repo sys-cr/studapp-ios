@@ -87,7 +87,9 @@ struct BlubberNewChatSheet: View {
                 } header: {
                     Text("feat.blubber.new_chat.message.header")
                 } footer: {
-                    if self.model.isRetry {
+                    if self.model.isMessageFixed {
+                        Text("feat.blubber.new_chat.retry.fixed_hint").foregroundStyle(StudAppColor.dangerOnSurface)
+                    } else if self.model.isRetry {
                         Text("feat.blubber.new_chat.retry.hint").foregroundStyle(StudAppColor.dangerOnSurface)
                     } else {
                         Text("feat.blubber.new_chat.footer")
@@ -175,10 +177,16 @@ final class BlubberNewChatModel {
         self.isSending == false && self.draft?.invited != true
     }
 
-    /// The text can change until the chat exists: Stud.IP stores the first
-    /// message with it, where the invited people can read it.
+    /// The text can change until Stud.IP may have the chat: it stores the
+    /// first message with it, and an attempt whose answer was lost finds the
+    /// chat again by that text.
     var canEditMessage: Bool {
-        self.isSending == false && self.draft?.threadId == nil
+        self.isSending == false && self.isMessageFixed == false
+    }
+
+    /// Whether Stud.IP may already have the first message.
+    var isMessageFixed: Bool {
+        self.draft?.threadId != nil || self.draft?.knownThreadIds != nil
     }
 
     var canSend: Bool {
@@ -238,7 +246,7 @@ final class BlubberNewChatModel {
         let message = self.message.trimmingCharacters(in: .whitespacesAndNewlines)
         var draft = self.draft ?? BlubberPrivateChatDraft(participants: self.selected, message: message)
         if draft.invited == false { draft.participants = self.selected }
-        if draft.threadId == nil { draft.message = message }
+        if self.isMessageFixed == false { draft.message = message }
         let result = await self.conversationService.startPrivateChat(draft, orgId: self.orgId)
         switch result {
         case let .created(thread):

@@ -360,7 +360,7 @@ final class JsonApiClientTests: StudIpTestCase {
     func test_fetch_throwsTransportError_onNetworkFailure() async throws {
         let client = self.makeClient(token: "tok")
         MockURLProtocol.handler = { _ in
-            throw URLError(.notConnectedToInternet)
+            throw URLError(.timedOut)
         }
 
         do {

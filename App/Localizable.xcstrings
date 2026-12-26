@@ -5168,6 +5168,24 @@
         }
       }
     },
+    "feat.blubber.new_chat.retry.fixed_hint" : {
+      "comment" : "Notice after a failed attempt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Chat ist noch nicht fertig. Der Versuch wird fortgesetzt, es entsteht kein zweiter Chat. Der Text steht fest, weil Stud.IP ihn vielleicht schon hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This chat is not finished yet. The attempt continues where it stopped; no second chat is created. The text is fixed because Stud.IP may already have it."
+          }
+        }
+      }
+    },
     "feat.blubber.new_chat.retry.hint" : {
       "comment" : "Notice after a failed attempt",
       "extractionState" : "manual",
@@ -5175,13 +5193,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Chat ist noch nicht fertig. Der Versuch wird fortgesetzt, es entsteht kein zweiter Chat."
+            "value" : "Der Chat ist nicht entstanden. Du kannst Personen und Text noch ändern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This chat is not finished yet. The attempt continues where it stopped; no second chat is created."
+            "value" : "The chat was not created. You can still change the people and the text."
           }
         }
       }

@@ -67,7 +67,8 @@ zurück und sagt dir Bescheid.
 Über das Stift-Symbol oben rechts in der Übersicht suchst du Personen und sammelst sie als Chips.
 Der Chat entsteht **erst mit deiner ersten Nachricht** – brichst du vorher ab, bleibt kein
 leerer Chat zurück. Schlägt ein Schritt fehl, setzt der nächste Versuch dort an, wo es
-hakte.
+hakte. Kann Stud.IP den Chat schon angelegt haben, steht der Text der ersten Nachricht fest,
+damit kein zweiter Chat entsteht.
 
 Im geöffneten Chat kannst du über das Menü oben rechts **Teilnehmende einladen**, die
 **Benachrichtigungen** deiner Hochschule für diesen Kanal ein- oder ausschalten oder den
@@ -166,6 +167,8 @@ final say; if it refuses, the app rolls the change back and tells you.
 The pencil button at the top right of the list lets you search for people and collect them as chips. The chat
 is only created **with your first message** – if you back out before that, no empty chat is
 left behind. If a step fails, the next attempt resumes where it stopped.
+Once Stud.IP may have created the chat, the text of the first message is fixed, so no
+second chat is created.
 
 Inside a chat, the menu at the top right lets you **invite participants**, turn your
 institution’s **notifications** for this channel on or off, or **leave the chat**. Stud.IP does not

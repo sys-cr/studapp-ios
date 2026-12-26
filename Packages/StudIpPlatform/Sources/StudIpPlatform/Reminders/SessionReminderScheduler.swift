@@ -148,8 +148,10 @@ public actor SessionReminderScheduler {
         content.threadIdentifier = "session-reminders"
         content.categoryIdentifier = Self.categoryIdentifier
         content.userInfo = ["type": "session-reminder"]
+        // With its time zone the trigger is a moment, so a reminder stays
+        // right when the device changes the zone before the app runs again.
         let components = Calendar.current.dateComponents(
-            [.year, .month, .day, .hour, .minute, .second],
+            [.timeZone, .year, .month, .day, .hour, .minute, .second],
             from: reminder.fireDate
         )
         return UNNotificationRequest(

@@ -15939,6 +15939,24 @@
         }
       }
     },
+    "feat.schedule.subscribe.error.not_subscribable" : {
+      "comment" : "Shown when Stud.IP gave the key but runs on an address the iOS calendar cannot subscribe to (a port of its own).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iOS-Kalender kann dieses Stud.IP nicht abonnieren. Exportiere deine Termine stattdessen als Kalenderdatei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iOS Calendar cannot subscribe to this Stud.IP. Export your events as a calendar file instead."
+          }
+        }
+      }
+    },
     "feat.schedule.subscribe.error.reset_failed" : {
       "comment" : "Notice when the calendar key could not be reset",
       "extractionState" : "manual",
@@ -16241,6 +16259,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ends every existing subscription to this calendar"
+          }
+        }
+      }
+    },
+    "feat.schedule.subscribe.reset.done" : {
+      "comment" : "Shown below the reset button once the calendar key was reset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel ist zurückgesetzt. Bisherige Abos zeigen keine Termine mehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key has been reset. Subscriptions so far no longer show events."
+          }
+        }
+      }
+    },
+    "feat.schedule.subscribe.reset.confirm.title" : {
+      "comment" : "Question before resetting the calendar key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender-Schlüssel zurücksetzen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset the calendar key?"
+          }
+        }
+      }
+    },
+    "feat.schedule.subscribe.reset.confirm.message" : {
+      "comment" : "Explains the question before resetting the calendar key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Kalender, die deine Termine abonniert haben, erhalten danach nichts mehr. Du kannst sie neu abonnieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every calendar subscribed to your events stops receiving them. You can subscribe again."
           }
         }
       }

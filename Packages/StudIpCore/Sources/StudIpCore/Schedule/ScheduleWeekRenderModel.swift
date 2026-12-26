@@ -88,6 +88,15 @@ public struct ScheduleWeekRenderModel: Equatable, Sendable {
             self.isToday = isToday
             self.blocks = blocks
         }
+
+        /// Minutes `block` takes up on the grid: its length, or `minimum`
+        /// for a shorter one as far as the next block leaves the room.
+        public func displayedMinutes(of block: Block, atLeast minimum: Int) -> Int {
+            let nextStart = self.blocks
+                .filter { $0.id != block.id && $0.startMinutes >= block.endMinutes }
+                .map(\.startMinutes).min() ?? .max
+            return max(block.durationMinutes, min(minimum, nextStart - block.startMinutes))
+        }
     }
 
     /// One slot rendered as a block in a day column.

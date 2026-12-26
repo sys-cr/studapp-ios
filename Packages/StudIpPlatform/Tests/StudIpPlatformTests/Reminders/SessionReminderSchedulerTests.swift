@@ -47,6 +47,7 @@
             XCTAssertEqual(requests[1].content.body, "in 30")
             let trigger = requests[0].trigger as? UNCalendarNotificationTrigger
             XCTAssertEqual(trigger?.nextTriggerDate(), self.now.addingTimeInterval(3_600))
+            XCTAssertEqual(trigger?.dateComponents.timeZone, Calendar.current.timeZone)
             XCTAssertEqual(trigger?.repeats, false)
         }
 

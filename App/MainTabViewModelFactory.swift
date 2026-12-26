@@ -83,7 +83,17 @@ enum MainTabViewModelFactory {
             scheduleSlotRepository: deps.scheduleSlotRepository,
             courseRepository: deps.courseRepository,
             semesterRepository: deps.semesterRepository,
-            scheduleSync: deps.scheduleSyncService
+            scheduleSync: deps.scheduleSyncService,
+            // Without a stored profile the server names the user, so "try
+            // again" works after the profile failed to load.
+            resolveAccount: {
+                guard
+                    let orgId = await (try? deps.sessionStateRepository.loadCurrentSession())?.orgId,
+                    let client = try? await deps.jsonApiClientFactory.make(forOrgId: orgId),
+                    let userId = try? await client.currentUserId()
+                else { return nil }
+                return (orgId, userId)
+            }
         )
     }
 }

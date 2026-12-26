@@ -61,11 +61,45 @@ final class CalendarSubscribeFallbackTests: XCTestCase {
         XCTAssertNotEqual(Bundle.main.localizedString(forKey: key, value: nil, table: nil), key)
     }
 
-    private func boundModel(answer: IcalKeyAnswer) async -> CalendarSubscribeViewModel {
+    /// The calendar app only knows the standard port. The plugin then sends
+    /// no address, and neither has the app one.
+    func test_siteOnAPortOfItsOwn_saysThatItCannotBeSubscribed() async {
+        let model = await self.boundModel(
+            answer: .key(IcalSubscription(key: "abcdefgh", subscribeUrl: nil)), host: "studip.example.org:8443"
+        )
+
+        let url = await model.subscriptionFromStudIp()
+
+        XCTAssertNil(url)
+        XCTAssertEqual(model.errorMessageKey, "feat.schedule.subscribe.error.not_subscribable")
+    }
+
+    func test_openingTheSheetAgain_dropsTheHintsOfTheLastVisit() async {
+        let model = await self.boundModel(answer: .unavailable)
+        _ = await model.subscriptionFromStudIp()
+
+        await model.bind(orgId: Self.orgId)
+
+        XCTAssertNil(model.errorMessageKey)
+    }
+
+    func test_reset_isConfirmedUntilTheNextSubscription() async {
+        let model = await self.boundModel(answer: .unavailable)
+        await model.resetKey()
+        XCTAssertTrue(model.isKeyReset)
+
+        _ = await model.subscriptionFromStudIp()
+        XCTAssertFalse(model.isKeyReset)
+    }
+
+    private func boundModel(
+        answer: IcalKeyAnswer, host: String = "studip.example.org"
+    ) async -> CalendarSubscribeViewModel {
         let model = CalendarSubscribeViewModel(
             icalKeyStore: ICalKeyStore(),
-            sessionStateRepository: OrgSessionRepository(orgId: Self.orgId),
-            fetchSubscription: { _ in answer }
+            sessionStateRepository: OrgSessionRepository(orgId: Self.orgId, host: host),
+            fetchSubscription: { _ in answer },
+            resetKey: { _ in true }
         )
         await model.bind(orgId: Self.orgId)
         return model
@@ -74,9 +108,11 @@ final class CalendarSubscribeFallbackTests: XCTestCase {
 
 private actor OrgSessionRepository: SessionStateRepository {
     private let orgId: String
+    private let host: String
 
-    init(orgId: String) {
+    init(orgId: String, host: String) {
         self.orgId = orgId
+        self.host = host
     }
 
     func loadCurrentSession() async throws -> SessionState? {
@@ -84,7 +120,7 @@ private actor OrgSessionRepository: SessionStateRepository {
             id: self.orgId,
             title: "Universität Musterstadt",
             shortTitle: "UMS",
-            jsonApiBaseUrl: URL(string: "https://studip.example.org/jsonapi.php/v1/")!,
+            jsonApiBaseUrl: URL(string: "https://\(self.host)/jsonapi.php/v1/")!,
             oauth2AuthorizeUrl: URL(string: "https://studip.example.org/dispatch.php/api/oauth2/authorize")!,
             oauth2TokenUrl: URL(string: "https://studip.example.org/jsonapi.php/v1/app-connect/token")!,
             oauth2ClientId: "7",

@@ -99,6 +99,8 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
     private let fetchChallenge: ChallengeFetch
     private let now: @Sendable () -> Date
     private let sleep: @Sendable (Duration) async -> Void
+    /// Keeps ``forget(orgId:)`` apart from what a late answer writes.
+    private let lock = NSLock()
 
     /// - Parameters:
     ///   - provider: App Attest, or a stand-in in tests.
@@ -170,14 +172,16 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
                     .init(name: "device_proof", value: Base64Url.encode(assertion))
                 ], attestedKeyId: nil)
             } catch AppAttestFailure.serverUnavailable {
-                let isLasting = self.outages.noteFailure(orgId: orgId, at: self.now())
+                let isLasting = try self.ifCurrent(keyId, orgId: orgId) {
+                    self.outages.noteFailure(orgId: orgId, at: self.now())
+                }
                 Self.logger.info("App Attest assertion unavailable, key kept, lasting: \(isLasting, privacy: .public)")
                 guard isLasting || attestation.mode == .observe else { throw AuthError.networkUnavailable }
                 return .none
             } catch {
                 // A restored backup or a reset Secure Enclave: the key is gone.
                 Self.logger.info("App Attest assertion failed, key dropped")
-                try? self.keys.deleteKeyId(for: orgId)
+                try self.ifCurrent(keyId, orgId: orgId) { try? self.keys.deleteKeyId(for: orgId) }
             }
         }
         guard attestation.mode == .observe else { return .none }
@@ -193,8 +197,19 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
 
     /// Forgets the site's key id.
     public func forget(orgId: String) {
-        self.outages.clear(orgId: orgId)
-        try? self.keys.deleteKeyId(for: orgId)
+        self.lock.withLock {
+            self.outages.clear(orgId: orgId)
+            try? self.keys.deleteKeyId(for: orgId)
+        }
+    }
+
+    /// Runs `write` while `keyId` still belongs to the session. After a
+    /// sign-out or a new sign-in the answer concerns a session that is over.
+    private func ifCurrent<Value>(_ keyId: String, orgId: String, write: () -> Value) throws -> Value {
+        try self.lock.withLock {
+            guard self.keys.keyId(for: orgId) == keyId else { throw AuthError.notAuthenticated }
+            return write()
+        }
     }
 
     /// Runs `call` again, with the same key and hash, while App Attest is

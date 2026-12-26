@@ -120,6 +120,28 @@ final class OAuth2AuthServiceLogoutTests: XCTestCase {
         XCTAssertNil(remaining)
     }
 
+    /// An abandoned sign-in goes through no teardown that would do it.
+    func test_logoutOfAnOrganization_forgetsTheDeviceIdAndTheAppAttestKey() async throws {
+        let deviceIds = InMemoryDeviceIdStore()
+        let deviceId = try deviceIds.deviceId(for: Self.orgId)
+        let keys = InMemoryAppAttestKeyStore()
+        try keys.save("key-1", for: Self.orgId)
+        let service = OAuth2AuthService(
+            storage: InMemoryTokenStorage(),
+            urlSession: RevokeStubURLProtocol.makeSession(),
+            attestor: AppAttestDeviceAttestor(
+                provider: MockAppAttestProvider(), keys: keys, fetchChallenge: { _ in "" }
+            ),
+            deviceIds: deviceIds,
+            configurationProvider: { _ in throw AuthError.notAuthenticated }
+        )
+
+        try await service.logout(organization: Self.makeOrganization())
+
+        XCTAssertNil(keys.keyId(for: Self.orgId))
+        XCTAssertNotEqual(try deviceIds.deviceId(for: Self.orgId), deviceId)
+    }
+
     /// URLProtocol hands the body over as a stream.
     private static func body(of request: URLRequest) -> String {
         guard let stream = request.httpBodyStream else {

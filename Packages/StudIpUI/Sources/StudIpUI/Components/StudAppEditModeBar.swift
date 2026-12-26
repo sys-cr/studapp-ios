@@ -61,38 +61,48 @@ public struct StudAppEditModeBar: View {
 
     /// The bar with its two actions on a translucent or opaque background.
     public var body: some View {
-        ZStack(alignment: .top) {
-            // Aurora wash, so the edit bar reads as part of the app's
-            // chrome. Suppressed under Reduce Transparency in
-            // favor of an opaque base.
-            if !self.reduceTransparency {
-                StudAppGradient.band
-                    .opacity(StudAppAuroraWash.editBar)
-                    .blur(radius: 10)
-                    .allowsHitTesting(false)
+        self.actions
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.xs)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background { self.surface }
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .frame(height: 0.5)
+                    .foregroundStyle(.secondary.opacity(0.25))
             }
-            Rectangle()
-                .fill(self.reduceTransparency
-                    ? AnyShapeStyle(StudAppColor.backgroundSecondary)
-                    : AnyShapeStyle(.ultraThinMaterial))
-                .allowsHitTesting(false)
+    }
 
-            HStack(spacing: Spacing.m) {
+    /// Side by side; below each other where the texts are too wide for that.
+    private var actions: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
                 self.leadingButton
-                Spacer()
+                Spacer(minLength: Spacing.m)
                 self.primaryPill
             }
-            .padding(.horizontal, Spacing.l)
-            .padding(.top, Spacing.s)
-            .padding(.bottom, Spacing.s)
-            .frame(maxWidth: .infinity)
+            VStack(spacing: 0) {
+                self.primaryPill
+                self.leadingButton
+            }
         }
-        .frame(height: 56)
-        .overlay(alignment: .top) {
-            Rectangle()
-                .frame(height: 0.5)
-                .foregroundStyle(.secondary.opacity(0.25))
+    }
+
+    @ViewBuilder private var surface: some View {
+        // Aurora wash, so the edit bar reads as part of the app's
+        // chrome. Suppressed under Reduce Transparency in
+        // favor of an opaque base.
+        if !self.reduceTransparency {
+            StudAppGradient.band
+                .opacity(StudAppAuroraWash.editBar)
+                .blur(radius: 10)
+                .allowsHitTesting(false)
         }
+        Rectangle()
+            .fill(self.reduceTransparency
+                ? AnyShapeStyle(StudAppColor.backgroundSecondary)
+                : AnyShapeStyle(.ultraThinMaterial))
+            .allowsHitTesting(false)
     }
 
     private var leadingButton: some View {
@@ -104,10 +114,10 @@ public struct StudAppEditModeBar: View {
                     .studAppSymbolFont(size: 15, weight: .semibold, relativeTo: .subheadline)
                 Text(self.leadingTitle)
                     .font(StudAppFont.lato(size: 15, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
             }
             .foregroundStyle(self.leadingEnabled ? Color.primary : Color.secondary)
+            .frame(minHeight: HitTarget.minimum)
+            .contentShape(Rectangle())
         }
         .disabled(self.leadingEnabled == false)
         .accessibilityAddTraits(.isButton)
@@ -127,6 +137,8 @@ public struct StudAppEditModeBar: View {
                         ? AnyShapeStyle(self.activeAccent)
                         : AnyShapeStyle(Color.secondary.opacity(0.4)))
                 )
+                .frame(minHeight: HitTarget.minimum)
+                .contentShape(Rectangle())
         }
         .disabled(self.primaryEnabled == false)
         .accessibilityAddTraits(.isButton)

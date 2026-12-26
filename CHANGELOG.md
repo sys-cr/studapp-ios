@@ -341,6 +341,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   vollständig statt abgeschnitten, und die App bleibt beim Vorbereiten
   bedienbar. Dateien zum Teilen (Datenexport, Stundenplan, Termine,
   Teilnehmendenliste) löscht die App, sobald du das Teilen-Fenster schließt.
+- Barrierefreiheit: Die Leiste zum Auswählen und die Hilfetexte wachsen mit
+  großer Schrift, die Hilfe lässt sich scrollen. Das Leeren-Symbol im Suchfeld
+  ist leichter zu treffen. VoiceOver liest die Anzahl an den Karten und die
+  E-Mail-Adresse im Profil vor.
 
 ## [1.0.2] – 2026-11-08
 
@@ -814,6 +818,9 @@ project follows [Semantic Versioning](https://semver.org/).
   the PDF instead of being cut off, and the app stays usable while it prepares
   the export. Files made for sharing (data export, timetable, events,
   participant list) are deleted as soon as you close the share sheet.
+- Accessibility: the selection bar and the help texts grow with large text, and
+  the help scrolls. The clear button in search fields is easier to hit.
+  VoiceOver reads the counts on the cards and the email address in the profile.
 
 ### [1.0.2] – 2026-11-08
 

@@ -7,7 +7,7 @@
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
 //  Smoke tests for the unified SubBar vocabulary
-//  (`StudAppSegmented`, `StudAppPickerButton`, `StudAppSearchField`,
+//  (`StudAppPickerButton`, `StudAppSearchField`,
 //  `StudAppStepperButton`).
 //
 //  Same testing posture as `StudAppMainNavBarTests`: render each
@@ -25,15 +25,6 @@
 
     @MainActor
     final class StudAppSubBarControlsTests: XCTestCase {
-        // MARK: - StudAppSegmented
-
-        func test_segmented_rendersWithoutCrash() {
-            let view = SegmentedHost()
-            let host = UIHostingController(rootView: view)
-            host.view.layoutIfNeeded()
-            XCTAssertNotNil(host.view, "Segmented muss ohne Crash rendern")
-        }
-
         // MARK: - StudAppPickerButton
 
         func test_pickerButton_rendersWithoutCrash() {
@@ -76,23 +67,6 @@
 
     // MARK: - Test host views
 
-    private struct SegmentedHost: View {
-        @State private var mode: TestMode = .day
-
-        var body: some View {
-            StudAppSegmented(
-                selection: self.$mode,
-                options: [.day, .week],
-                label: { mode in
-                    switch mode {
-                    case .day: "Tag"
-                    case .week: "Woche"
-                    }
-                }
-            )
-        }
-    }
-
     private struct SearchFieldHost: View {
         @State private var query: String = ""
 
@@ -104,7 +78,5 @@
             )
         }
     }
-
-    private enum TestMode: Hashable { case day, week }
 
 #endif

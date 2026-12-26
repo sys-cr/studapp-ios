@@ -274,6 +274,26 @@ final class BlubberOutboxWorkerTests: StudIpTestCase {
         XCTAssertEqual(MockURLProtocol.recordedRequests.map(\.httpMethod), ["GET", "POST"])
     }
 
+    /// Someone gives up on a message while an attempt is running.
+    func test_discardDuringAnAttemptWithoutAnswer_staysDiscarded() async throws {
+        let item = try await self.worker.enqueue(threadId: F.threadId, orgId: F.orgId, authorId: F.me, content: "x")
+        let worker = try XCTUnwrap(self.worker)
+        MockURLProtocol.handler = { req in
+            let discarded = DispatchSemaphore(value: 0)
+            Task {
+                try? await worker.discard(id: item.id, orgId: F.orgId)
+                discarded.signal()
+            }
+            discarded.wait()
+            return (MockURLProtocol.jsonApiResponse(url: req.url!, status: 503), Data())
+        }
+
+        await self.worker.drain(orgId: F.orgId)
+
+        let remaining = try await self.outbox.all(forOrgId: F.orgId)
+        XCTAssertTrue(remaining.isEmpty)
+    }
+
     func test_retryAndDiscard_changeTheItemState() async throws {
         MockURLProtocol.handler = { req in
             (

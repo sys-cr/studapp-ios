@@ -409,7 +409,8 @@ private struct CourseForumDiscussionDestination: View {
             discussion: discussion,
             repository: dependencies.forumPostingRepository,
             syncService: dependencies.forumSyncService,
-            sessionStateRepository: dependencies.sessionStateRepository
+            sessionStateRepository: dependencies.sessionStateRepository,
+            drafts: UnsentDrafts.forum
         ))
     }
 

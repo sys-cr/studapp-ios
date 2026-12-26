@@ -4225,6 +4225,24 @@
         }
       }
     },
+    "feat.blubber.bubble.state.waiting" : {
+      "comment" : "State of a message after an attempt without an answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht gesendet, die App versucht es weiter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent yet, the app keeps trying"
+          }
+        }
+      }
+    },
     "feat.blubber.channel.delete.confirm" : {
       "comment" : "Confirm button when deleting",
       "extractionState" : "manual",
@@ -4257,6 +4275,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete message?"
+          }
+        }
+      }
+    },
+    "feat.blubber.channel.delete_failed.title" : {
+      "comment" : "Alert title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht nicht gelöscht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message not deleted"
+          }
+        }
+      }
+    },
+    "feat.blubber.channel.delete_failed.message" : {
+      "comment" : "Alert text",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nachricht konnte nicht gelöscht werden. Bitte versuche es später noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The message could not be deleted. Please try again later."
+          }
+        }
+      }
+    },
+    "feat.blubber.channel.follow_failed.title" : {
+      "comment" : "Alert title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigungen nicht geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications not changed"
+          }
+        }
+      }
+    },
+    "feat.blubber.channel.follow_failed.message" : {
+      "comment" : "Alert text",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellung konnte nicht gespeichert werden. Bitte versuche es später noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The setting could not be saved. Please try again later."
           }
         }
       }
@@ -5597,6 +5687,42 @@
         }
       }
     },
+    "feat.blubber.participants.invite.title %@" : {
+      "comment" : "Confirmation before inviting; %@ is the name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ einladen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite %@?"
+          }
+        }
+      }
+    },
+    "feat.blubber.participants.invite.message" : {
+      "comment" : "Confirmation before inviting",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wen du einlädst, kannst du nicht wieder entfernen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot remove a person again once you have invited them."
+          }
+        }
+      }
+    },
     "feat.blubber.participants.leave" : {
       "comment" : "Button: leave chat",
       "extractionState" : "manual",
@@ -5719,6 +5845,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You"
+          }
+        }
+      }
+    },
+    "feat.blubber.search.error.title" : {
+      "comment" : "Search in chats got no answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nicht möglich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search not possible"
           }
         }
       }

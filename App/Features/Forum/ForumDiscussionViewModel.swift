@@ -44,6 +44,14 @@ struct ForumQuoteTarget: Equatable, Identifiable {
     let plainText: String
 }
 
+/// What the composer of a discussion holds, kept while it is closed.
+struct ForumReplyDraft: Equatable {
+    var text: String
+    var quote: ForumQuoteTarget?
+    /// A reply whose answer is missing.
+    var unconfirmed: ForumReplyAttempt?
+}
+
 /// What a write reports back to the person.
 enum ForumActionNotice: Equatable {
     /// The server turned the reply down; nothing was posted.
@@ -111,6 +119,7 @@ final class ForumDiscussionViewModel {
     private let repository: (any ForumPostingRepository)?
     private let syncService: ForumSyncService?
     private let sessionRepository: (any SessionStateRepository)?
+    private let drafts: SessionDrafts<ForumReplyDraft>?
 
     private var cachedOrgId: String?
     /// Every posting, including those of hidden people.
@@ -139,12 +148,19 @@ final class ForumDiscussionViewModel {
         discussion: ForumDiscussion,
         repository: any ForumPostingRepository,
         syncService: ForumSyncService,
-        sessionStateRepository: any SessionStateRepository
+        sessionStateRepository: any SessionStateRepository,
+        drafts: SessionDrafts<ForumReplyDraft>
     ) {
         self.discussion = discussion
         self.repository = repository
         self.syncService = syncService
         self.sessionRepository = sessionStateRepository
+        self.drafts = drafts
+        if let kept = drafts[discussion.id, orgId: discussion.orgId] {
+            self.draft = kept.text
+            self.quoteTarget = kept.quote
+            self.unconfirmedReply = kept.unconfirmed
+        }
     }
 
     /// Preview init for previews and snapshots. `load` is a no-op.
@@ -159,6 +175,7 @@ final class ForumDiscussionViewModel {
         self.repository = nil
         self.syncService = nil
         self.sessionRepository = nil
+        self.drafts = nil
         self.currentUserId = currentUserId
     }
 
@@ -374,11 +391,22 @@ final class ForumDiscussionViewModel {
         self.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
     }
 
+    /// Keeps the composer's content for the next visit.
+    func keepDraft() {
+        let isEmpty = self.draft.isEmpty && self.quoteTarget == nil && self.unconfirmedReply == nil
+        self.drafts?[self.discussion.id, orgId: self.discussion.orgId] = isEmpty ? nil : ForumReplyDraft(
+            text: self.draft, quote: self.quoteTarget, unconfirmed: self.unconfirmedReply
+        )
+    }
+
     /// Posts the reply, quoting when a target is set.
     func send() async {
         guard let syncService, let orgId = self.cachedOrgId, self.canSend, self.isSending == false else { return }
         self.isSending = true
-        defer { self.isSending = false }
+        defer {
+            self.isSending = false
+            self.keepDraft()
+        }
 
         let text = self.draft
         let quote = self.quoteTarget
@@ -392,22 +420,26 @@ final class ForumDiscussionViewModel {
         let attempt = ForumReplyAttempt(
             content: content, parentId: quote?.id, knownPostingIds: Set(self.postings.map(\.id))
         )
+        // Unconfirmed until the answer is there, also when the person leaves
+        // the discussion in the meantime.
+        self.unconfirmedReply = attempt
         do {
             let posting = try await syncService.reply(
                 discussionId: self.discussion.id, content: content, parentId: quote?.id, orgId: orgId
             )
+            self.unconfirmedReply = nil
             self.clearComposer(ifStill: text, quote: quote)
             self.show(self.postings.filter { $0.id != posting.id } + [posting])
             _ = await self.reload(orgId: orgId)
         } catch {
             Self.logger.error("Reply failed: \(error.localizedDescription, privacy: .public)")
             if let error = error as? JsonApiError, (400 ..< 500).contains(error.status) {
+                self.unconfirmedReply = nil
                 self.notice = .replyFailed
                 return
             }
             // Timeout, dropped connection, 5xx or an unreadable answer: the
             // posting may exist nevertheless.
-            self.unconfirmedReply = attempt
             guard await self.reload(orgId: orgId), await self.canRecogniseOwnPostings(orgId: orgId) else {
                 self.notice = .replyUnconfirmed
                 return

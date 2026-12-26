@@ -130,6 +130,34 @@ final class ForumViewModelTests: XCTestCase {
         XCTAssertEqual(ForumServer.replyCount, 2)
     }
 
+    /// Leaving the discussion loses neither the text nor the knowledge that
+    /// an answer is missing, so the reply is not posted twice.
+    func test_leavingTheDiscussion_keepsTextQuoteAndTheMissingAnswer() async {
+        let drafts = SessionDrafts<ForumReplyDraft>(sessionEpoch: SessionEpoch())
+        ForumServer.postings = [.init(id: "p1", author: "u-other", text: "Frage")]
+        ForumServer.replyMode = .storeWithoutAnswer
+        let first = self.discussionViewModel(drafts: drafts)
+        await first.load()
+        if let quoted = self.postings(first).first { first.startQuote(quoted) }
+        first.draft = "Bin dabei"
+        ForumServer.failsReads = true
+        await first.send()
+        XCTAssertEqual(first.notice, .replyUnconfirmed)
+        first.keepDraft()
+
+        let second = self.discussionViewModel(drafts: drafts)
+        XCTAssertEqual(second.draft, "Bin dabei")
+        XCTAssertEqual(second.quoteTarget?.id, "p1")
+        ForumServer.failsReads = false
+        ForumServer.replyMode = .accept
+        await second.load()
+        await second.send()
+
+        XCTAssertEqual(ForumServer.replyCount, 1)
+        XCTAssertEqual(second.draft, "")
+        XCTAssertNil(drafts["d1", orgId: self.orgId])
+    }
+
     func test_changedTextAfterALostAnswer_isKeptAndNotSent() async {
         ForumServer.replyMode = .storeWithoutAnswer
         let viewModel = self.discussionViewModel()
@@ -342,13 +370,15 @@ final class ForumViewModelTests: XCTestCase {
 
     private func discussionViewModel(
         discussion: ForumDiscussion? = nil,
-        postings: ForumPostingStore = ForumPostingStore()
+        postings: ForumPostingStore = ForumPostingStore(),
+        drafts: SessionDrafts<ForumReplyDraft>? = nil
     ) -> ForumDiscussionViewModel {
         ForumDiscussionViewModel(
             discussion: discussion ?? self.discussion("d1"),
             repository: postings,
             syncService: self.syncService(discussions: ForumDiscussionStore(), postings: postings),
-            sessionStateRepository: FixedSession(orgId: self.orgId)
+            sessionStateRepository: FixedSession(orgId: self.orgId),
+            drafts: drafts ?? SessionDrafts()
         )
     }
 

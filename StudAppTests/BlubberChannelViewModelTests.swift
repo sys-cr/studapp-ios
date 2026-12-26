@@ -32,7 +32,7 @@ final class BlubberChannelViewModelTests: XCTestCase {
         await viewModel.send()
 
         XCTAssertEqual(viewModel.draft, "Hallo zusammen")
-        XCTAssertTrue(viewModel.lastSendFailed)
+        XCTAssertEqual(viewModel.failure, .send)
     }
 
     func test_queuedMessage_clearsTheDraft() async {
@@ -80,7 +80,52 @@ final class BlubberChannelViewModelTests: XCTestCase {
 
         XCTAssertEqual(viewModel.draft, "neu")
         XCTAssertEqual(viewModel.editingComment?.id, "c1")
-        XCTAssertTrue(viewModel.lastEditFailed)
+        XCTAssertEqual(viewModel.failure, .edit)
+    }
+
+    func test_cancelledEdit_bringsTheUnsentTextBack() {
+        let viewModel = self.makeViewModel()
+        viewModel.draft = "halb fertig"
+        viewModel.beginEdit(self.comment(id: "c1", author: "me", html: "alt"))
+        XCTAssertEqual(viewModel.draft, "alt")
+
+        viewModel.cancelEdit()
+
+        XCTAssertEqual(viewModel.draft, "halb fertig")
+        XCTAssertNil(viewModel.editingComment)
+    }
+
+    func test_unsentText_isThereOnTheNextVisit_withoutTheTextOfAnEdit() {
+        let drafts = SessionDrafts<String>(sessionEpoch: SessionEpoch())
+        let viewModel = self.makeViewModel(drafts: drafts)
+        viewModel.draft = "halb fertig"
+        viewModel.beginEdit(self.comment(id: "c1", author: "me", html: "alt"))
+
+        viewModel.close()
+
+        XCTAssertEqual(self.makeViewModel(drafts: drafts).draft, "halb fertig")
+    }
+
+    func test_drafts_endWithTheSession() {
+        let epoch = SessionEpoch()
+        let drafts = SessionDrafts<String>(sessionEpoch: epoch)
+        drafts["t1", orgId: "org"] = "privat"
+        XCTAssertNil(drafts["t1", orgId: "other"])
+
+        epoch.advance()
+
+        XCTAssertNil(drafts["t1", orgId: "org"])
+    }
+
+    func test_failure_namesTheActionThatFailed() async {
+        let viewModel = self.makeViewModel()
+
+        await viewModel.toggleFollow()
+        XCTAssertEqual(viewModel.failure, .follow)
+        XCTAssertFalse(viewModel.isFollowed)
+
+        await viewModel.delete(self.comment(id: "c1", author: "me", html: "alt"))
+        XCTAssertEqual(viewModel.failure, .delete)
     }
 
     // MARK: - Polling
@@ -162,6 +207,18 @@ final class BlubberChannelViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.searchResults)
     }
 
+    func test_searchWithoutAnAnswer_isAnError_notAnEmptyResult() async {
+        let viewModel = self.makeViewModel()
+        viewModel.searchText = "Klausur"
+
+        await viewModel.search()
+
+        XCTAssertTrue(viewModel.searchFailed)
+        XCTAssertNil(viewModel.searchResults)
+        viewModel.clearSearch()
+        XCTAssertFalse(viewModel.searchFailed)
+    }
+
     // MARK: - Rendering
 
     func test_rowsRefresh_preparesBodyAndImages() async throws {
@@ -236,6 +293,7 @@ final class BlubberChannelViewModelTests: XCTestCase {
     private func makeViewModel(
         outbox: InMemoryOutbox = InMemoryOutbox(),
         comments: InMemoryComments = InMemoryComments(),
+        drafts: SessionDrafts<String>? = nil,
         clientProvider: (@Sendable (String) async throws -> JsonApiClient)? = nil
     ) -> BlubberChannelViewModel {
         let threads = EmptyThreads()
@@ -255,7 +313,8 @@ final class BlubberChannelViewModelTests: XCTestCase {
             threadRepository: threads,
             commentRepository: comments,
             outboxRepository: outbox,
-            sessionRepository: NoSession()
+            sessionRepository: NoSession(),
+            drafts: drafts ?? SessionDrafts()
         )
         let thread = BlubberThread(
             id: "t1", orgId: self.orgId, contextType: .public, contextId: nil, name: "Chat", bodyHtml: nil,

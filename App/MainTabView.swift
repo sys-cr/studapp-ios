@@ -211,13 +211,23 @@ struct MainTabView: View {
         self.horizontalSizeClass == .regular && self.columnVisibility == .detailOnly
     }
 
+    /// Set by the avatar of a cover: the settings open once it has closed,
+    /// since one cover cannot present another.
+    @State private var opensSettingsAfterCover = false
+
+    private func openSettingsAfterCover() {
+        guard self.opensSettingsAfterCover else { return }
+        self.opensSettingsAfterCover = false
+        self.openSettings()
+    }
+
     private func openSettings() {
         self.settingsPresentation = self.horizontalSizeClass == .regular ? .sheet : .cover
     }
 
     /// Header config for the surfaces presented over the tabs (chats,
-    /// announcements, recent files): the avatar closes the surface and
-    /// then opens the settings, since one cover cannot present another.
+    /// announcements, recent files): the avatar closes the surface, whose
+    /// `onDismiss` then opens the settings.
     /// The menu stays with each surface.
     private func coverToolbarConfig(closing close: @escaping () -> Void) -> StudAppMainToolbarConfig {
         StudAppMainToolbarConfig(
@@ -228,11 +238,8 @@ struct MainTabView: View {
                         loader: self.dependencies.remoteImageLoader,
                         allowedHost: self.shell.blubberMediaHost,
                         action: {
+                            self.opensSettingsAfterCover = true
                             close()
-                            Task {
-                                try? await Task.sleep(for: .milliseconds(500))
-                                self.openSettings()
-                            }
                         }
                     )
                 )
@@ -268,13 +275,7 @@ struct MainTabView: View {
         Task.detached {
             guard enabled else { return await deps.spotlightIndexer.deleteAll() }
             guard let orgId else { return }
-            await SpotlightReindexCoordinator(
-                courseRepository: deps.courseRepository,
-                announcementRepository: deps.announcementRepository,
-                fileRefRepository: deps.fileRefRepository,
-                indexer: deps.spotlightIndexer
-            )
-            .reindex(orgId: orgId, epoch: epoch)
+            await SpotlightReindexCoordinator(dependencies: deps).reindex(orgId: orgId, epoch: epoch)
         }
     }
 
@@ -745,7 +746,7 @@ struct MainTabView: View {
             Task { await self.shell.refreshBlubberUnread(self.dependencies) }
         }
         // Blubber chats – opt-in entry via the home widget; own NavigationStack.
-        .fullScreenCover(isPresented: self.$showingBlubber) {
+        .fullScreenCover(isPresented: self.$showingBlubber, onDismiss: self.openSettingsAfterCover) {
             if let orgId = self.shell.currentOrgId {
                 BlubberRootView(
                     dependencies: self.dependencies,
@@ -757,7 +758,7 @@ struct MainTabView: View {
                 .environment(\.studAppMainToolbar, self.coverToolbarConfig { self.showingBlubber = false })
             }
         }
-        .fullScreenCover(isPresented: self.$showingAnnouncementsSheet) {
+        .fullScreenCover(isPresented: self.$showingAnnouncementsSheet, onDismiss: self.openSettingsAfterCover) {
             if let announcementsVM = self.tabModels.announcementsVM {
                 AnnouncementsRootView(viewModel: announcementsVM)
                     .environment(
@@ -778,6 +779,7 @@ struct MainTabView: View {
             isPresented: self.$showingRecentFilesSheet,
             onDismiss: {
                 Task { await self.tabModels.homeVM?.load() }
+                self.openSettingsAfterCover()
             }
         ) {
             RecentFilesScene(

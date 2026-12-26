@@ -235,6 +235,17 @@ struct SessionTeardownService {
 }
 
 extension SessionTeardownService {
+    /// What an account leaves on the device besides its rows, tokens and
+    /// files. For a sign-in over an account whose sign-out was cut short:
+    /// the session epoch and the new account's tokens stay untouched.
+    static func clearTracesOfReplacedAccount(spotlight: SpotlightIndexer) async {
+        CourseColorChoices().clearAll()
+        WidgetAppGroupWriter.clear()
+        SessionReminders.clearAtSignOut()
+        await DeviceTraces.clear()
+        Task(priority: .utility) { await spotlight.deleteAll() }
+    }
+
     /// Production wiring.
     init(dependencies deps: AppDependencies) {
         self.init(operations: Operations(

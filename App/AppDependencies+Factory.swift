@@ -405,6 +405,12 @@ extension AppDependencies {
             repository: semesterRepo
         )
 
+        // CoreSpotlight indexer on the app's own, completely protected
+        // index. Builds before it indexed into the system default index;
+        // clearing still empties that one, so a sign-out leaves nothing
+        // behind there either.
+        let spotlightIndexer = SpotlightIndexer(formerIndexes: [.default()])
+
         // A sign-in that replaces another account's session (another org,
         // or another user of the same org) after a teardown that did not
         // run through: the repository wipes that account's Core Data rows,
@@ -419,7 +425,10 @@ extension AppDependencies {
                 try? blubberDraftStore.save(nil, forOrgId: previousOrgId)
                 await clientFactory.invalidate(orgId: previousOrgId)
                 await SyncCapabilityStore.shared.clear(orgId: previousOrgId)
+                await SessionTeardownService.clearTracesOfReplacedAccount(spotlight: spotlightIndexer)
                 guard previousOrgId != newOrgId else { return }
+                try? deviceIds.deleteDeviceId(for: previousOrgId)
+                try? attestKeys.deleteKeyId(for: previousOrgId)
                 // The stored session already names the new site, so the
                 // endpoint for the revocation comes from the replaced one.
                 if let organization = previous.decodeOrgSnapshot(),
@@ -501,12 +510,6 @@ extension AppDependencies {
             },
             settings: bgSyncSettings
         )
-
-        // CoreSpotlight indexer on the app's own, completely protected
-        // index. Builds before it indexed into the system default index;
-        // clearing still empties that one, so a sign-out leaves nothing
-        // behind there either.
-        let spotlightIndexer = SpotlightIndexer(formerIndexes: [.default()])
 
         // Theme provider. Starts on Campus Indigo; updated by
         // `RootView.bootstrap` once the session snapshot is available.

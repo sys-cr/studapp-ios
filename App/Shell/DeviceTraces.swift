@@ -22,8 +22,8 @@ enum DeviceTraces {
     /// course colours with the user id in the key, the canteen favourite,
     /// the authors the user hid, when the previous account's background
     /// sync last ran, up to when its activity stream was announced, the
-    /// courses it was waiting on a place in, and since when App Attest has
-    /// been failing.
+    /// courses it was waiting on a place in, since when App Attest has been
+    /// failing, pinned courses and the arrangement of the home page.
     static let tenantKeyPrefixes = [
         "colorSync.",
         "feat.announcements.read_ids.v1.",
@@ -34,7 +34,9 @@ enum DeviceTraces {
         PendingEnrolmentStore.keyPrefix,
         AppAttestOutageLog.keyPrefix,
         CourseLayoutRepository.defaultKeyPrefix,
-        CourseLayoutRepository.courseKeyPrefix
+        CourseLayoutRepository.courseKeyPrefix,
+        PinnedCoursesRepository.keyPrefix,
+        HomeLayoutRepository.keyPrefix
     ]
 
     static func clear(

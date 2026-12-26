@@ -71,6 +71,21 @@ final class SessionTeardownStorageTests: XCTestCase {
         )
     }
 
+    /// Without tokens the session ends before the stores know their site.
+    func test_pinsAndLayout_goAlsoWhileTheirStoresAreInactive() {
+        let probe = Self.pinsAndLayoutProbe()
+        PinnedCoursesRepository.shared.deactivate()
+        HomeLayoutRepository.shared.deactivate()
+
+        DeviceTraces.removeTenantKeys(from: .standard)
+
+        PinnedCoursesRepository.shared.activate(orgId: Self.orgId)
+        XCTAssertEqual(PinnedCoursesRepository.shared.pinned(), [])
+        for key in ["home.layout.visible_slots.v1", "home.layout.slot_order.v1"] {
+            XCTAssertNil(UserDefaults.standard.object(forKey: "\(key).\(Self.orgId)"), "\(probe.location) \(key)")
+        }
+    }
+
     // MARK: - Backup exclusion
 
     /// SQLite in WAL mode keeps recent transactions in `-wal`/`-shm`; a

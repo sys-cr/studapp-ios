@@ -143,6 +143,17 @@ final class MensaWeekModelTests: XCTestCase {
         XCTAssertNil(model.selectedStaleAsOf)
     }
 
+    func test_failedWeek_isAskedForAgain() async {
+        let provider = RecordingMensaProvider(base: MockMensaDataProvider(error: .transport))
+        let model = self.makeModel(today: self.day(16, hour: 12), provider: provider)
+        await model.load()
+
+        await model.load()
+
+        let calls = await provider.calls
+        XCTAssertEqual(calls, 2)
+    }
+
     func test_canteenSwitch_keepsWeekAndLoadsOnlyThatWeek() async {
         let provider = RecordingMensaProvider()
         let model = self.makeModel(today: self.day(16, hour: 12), provider: provider)

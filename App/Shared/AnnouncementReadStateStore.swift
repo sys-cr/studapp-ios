@@ -28,6 +28,13 @@ enum AnnouncementReadStateStore {
         Set(defaults.stringArray(forKey: self.storageKey(forOrgId: orgId)) ?? [])
     }
 
+    /// Adds one announcement that was opened outside the announcements list.
+    static func markRead(_ id: String, orgId: String, defaults: UserDefaults = .standard) {
+        let readIds = self.loadReadIds(forOrgId: orgId, defaults: defaults)
+        guard readIds.contains(id) == false else { return }
+        self.persistReadIds(readIds.union([id]), forOrgId: orgId, defaults: defaults)
+    }
+
     static func persistReadIds(_ ids: Set<String>, forOrgId orgId: String, defaults: UserDefaults = .standard) {
         defaults.set(Array(ids), forKey: self.storageKey(forOrgId: orgId))
         NotificationCenter.default.post(

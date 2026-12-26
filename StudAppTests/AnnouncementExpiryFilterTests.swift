@@ -67,6 +67,23 @@ final class AnnouncementExpiryFilterTests: XCTestCase {
         XCTAssertEqual(viewModel.viewState, .loaded([]))
     }
 
+    func test_abandonedRefresh_keepsTheListOnScreen() async {
+        let repository = StubAnnouncementRepository(announcements: [])
+        let viewModel = AnnouncementsViewModel(
+            repository: repository,
+            syncService: AnnouncementSyncService(
+                clientProvider: { _ in throw CancellationError() }, repository: repository
+            ),
+            sessionStateRepository: StubSessionStateRepository(orgId: Self.orgId),
+            seminarId: "c1"
+        )
+        viewModel.viewState = .loaded([])
+
+        await viewModel.load()
+
+        XCTAssertEqual(viewModel.viewState, .loaded([]))
+    }
+
     private static func offlineViewModel(operations: StubSyncOperations) -> AnnouncementsViewModel {
         let repository = StubAnnouncementRepository(announcements: [])
         return AnnouncementsViewModel(

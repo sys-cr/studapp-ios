@@ -130,7 +130,8 @@ final class AnnouncementsViewModel {
             return
         }
 
-        self.viewState = .loading
+        // A refresh keeps the list on screen.
+        if case .loaded = self.viewState {} else { self.viewState = .loading }
 
         guard let orgId = await self.currentOrgId(sessionRepository) else { return }
         self.cachedOrgId = orgId
@@ -227,20 +228,18 @@ final class AnnouncementsViewModel {
         AnnouncementReadStateStore.persistReadIds(self.readIds, forOrgId: orgId)
     }
 
-    /// Returns every unread announcement currently visible – used by the
-    /// edit-mode "Mark all unread" footer button. Honors the
-    /// `seminarId`-scoped view: if the view model represents a single
-    /// course, only that course's unread items are returned.
-    var unreadVisible: [Announcement] {
+    /// Every unread announcement of the list, whatever the search field
+    /// says. Honors the `seminarId`-scoped view: if the view model
+    /// represents a single course, only that course's items are returned.
+    var unreadAnnouncements: [Announcement] {
         guard case let .loaded(items) = self.viewState else { return [] }
         return items.filter { self.isRead($0) == false }
     }
 
-    /// Convenience: count of unread visible items. Drives the
-    /// edit-mode footer's "primary enabled" flag and the
-    /// "Mark all as read" menu entry.
-    var unreadVisibleCount: Int {
-        self.unreadVisible.count
+    /// Number of unread announcements. Drives the edit-mode footer's
+    /// "primary enabled" flag and the "Mark all as read" menu entry.
+    var unreadCount: Int {
+        self.unreadAnnouncements.count
     }
 
     /// Looks the announcements up by ID and runs the bulk mark – used
@@ -252,10 +251,9 @@ final class AnnouncementsViewModel {
         self.bulkMarkAsRead(picks)
     }
 
-    /// Convenience for the menu entry: marks every visible-unread
-    /// announcement as read in one UserDefaults write.
-    func bulkMarkAllUnreadInFilter() {
-        self.bulkMarkAsRead(self.unreadVisible)
+    /// Marks every announcement as read in one UserDefaults write.
+    func bulkMarkAllUnread() {
+        self.bulkMarkAsRead(self.unreadAnnouncements)
     }
 
     // MARK: - Course title resolution

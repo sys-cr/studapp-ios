@@ -232,6 +232,15 @@ public final class HomeLayoutRepository {
         return stored + HomeWidgetSlot.allCases.filter { stored.contains($0) == false }
     }
 
+    /// `order` with the slots in `shown` rearranged among their own places.
+    /// A slot that currently renders nothing keeps its position.
+    public static func order(
+        _ order: [HomeWidgetSlot], withShownSlots shown: [HomeWidgetSlot]
+    ) -> [HomeWidgetSlot] {
+        var remaining = shown[...]
+        return order.map { shown.contains($0) ? remaining.removeFirst() : $0 }
+    }
+
     /// Stores the slot order for the active organization.
     public func setSlotOrder(_ order: [HomeWidgetSlot]) {
         guard let key = self.orderKey else { return }

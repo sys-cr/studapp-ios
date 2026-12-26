@@ -90,9 +90,11 @@ final class MensaWidgetModel {
         self.currentCanteenId != nil && self.currentCanteenId == self.favoriteCanteenId
     }
 
-    /// Fetches every page once a day. Safe to call repeatedly (`onAppear`).
+    /// Fetches every page once a day, and again while one of them failed.
+    /// Safe to call repeatedly (`onAppear`).
     func loadIfNeeded() async {
-        guard self.loadedDay != Calendar.current.startOfDay(for: self.now()) else { return }
+        let isCurrent = self.loadedDay == Calendar.current.startOfDay(for: self.now())
+        guard isCurrent == false || self.pages.contains(where: { $0.content == .error }) else { return }
         await self.reload()
     }
 

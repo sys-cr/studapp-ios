@@ -162,7 +162,12 @@ struct CourseAnnouncementsPage: View {
             .studAppAuroraRim()
         }
         .navigationDestination(item: self.$selected) { announcement in
-            AnnouncementDetailView(announcement: announcement, editing: self.editing, onChange: self.onChange)
+            AnnouncementDetailView(
+                announcement: announcement,
+                onAppear: { AnnouncementReadStateStore.markRead(announcement.id, orgId: announcement.orgId) },
+                editing: self.editing,
+                onChange: self.onChange
+            )
         }
         .announcementActions(self.actions)
         .task(id: self.editing?.courseId) {

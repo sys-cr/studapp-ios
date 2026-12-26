@@ -48,6 +48,7 @@ struct MensaWeekView: View {
                 }
                 .padding(Spacing.l)
             }
+            .refreshable { await self.model.load() }
             .navigationTitle("feat.mensa.week.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

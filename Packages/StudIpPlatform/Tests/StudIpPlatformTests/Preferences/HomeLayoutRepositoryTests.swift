@@ -50,6 +50,18 @@ final class HomeLayoutRepositoryTests: XCTestCase {
         XCTAssertEqual(Array(repository.slotOrder().prefix(3)), [.mensa, .today, .announcements])
     }
 
+    /// A tile without content right now is not on the list being sorted and
+    /// must not sink to its end.
+    func test_rearrangingTheShownSlots_leavesTheOthersInPlace() {
+        XCTAssertEqual(
+            HomeLayoutRepository.order(
+                [.today, .recentCourses, .announcements, .forum, .mensa],
+                withShownSlots: [.mensa, .today, .announcements]
+            ),
+            [.mensa, .recentCourses, .today, .forum, .announcements]
+        )
+    }
+
     func test_slotsMissingFromAStoredOrder_followAtTheEnd() {
         let repository = self.makeActiveRepository()
         repository.setSlotOrder(HomeWidgetSlot.allCases.filter { $0 != .forum }.reversed())

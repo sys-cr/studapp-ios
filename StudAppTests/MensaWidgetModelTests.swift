@@ -106,6 +106,17 @@ final class MensaWidgetModelTests: XCTestCase {
         XCTAssertFalse(model.pages.contains { $0.content == .error })
     }
 
+    func test_returningToTheTile_triesAFailedMenuAgain() async {
+        let provider = RecordingMensaProvider(isOffline: true)
+        let model = self.makeModel(provider)
+        await model.loadIfNeeded()
+        await provider.goOnline()
+
+        await model.loadIfNeeded()
+
+        XCTAssertFalse(model.pages.contains { $0.content == .error })
+    }
+
     // MARK: - Source notice
 
     func test_sourceNotice_linksToOpenMensaOverHttps() {

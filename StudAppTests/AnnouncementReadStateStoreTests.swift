@@ -30,6 +30,12 @@ final class AnnouncementReadStateStoreTests: XCTestCase {
         XCTAssertTrue(AnnouncementReadStateStore.loadReadIds(forOrgId: "org2", defaults: self.defaults).isEmpty)
     }
 
+    func test_markRead_addsToTheStoredSet() {
+        AnnouncementReadStateStore.persistReadIds(["a"], forOrgId: "org1", defaults: self.defaults)
+        AnnouncementReadStateStore.markRead("b", orgId: "org1", defaults: self.defaults)
+        XCTAssertEqual(AnnouncementReadStateStore.loadReadIds(forOrgId: "org1", defaults: self.defaults), ["a", "b"])
+    }
+
     func test_persistPostsChangeNotificationWithOrg() {
         let expectation = expectation(
             forNotification: AnnouncementReadStateStore.readStateDidChangeNotification,

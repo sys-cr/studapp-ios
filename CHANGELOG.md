@@ -299,6 +299,11 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   sagt sie das. Erinnerungen vor Terminen kommen auch nach einem Wechsel der
   Zeitzone zur richtigen Zeit, und das Widget zeigt Titel ohne
   Veranstaltungsnummer.
+- Ankündigungen: Was du auf der Seite einer Veranstaltung öffnest, gilt auch auf
+  der Startseite als gelesen, und beim Aktualisieren bleibt die Liste stehen.
+  Ein Speiseplan, der nicht geladen werden konnte, wird beim nächsten Anzeigen
+  erneut geholt. Beim Sortieren der Kacheln behalten gerade leere Kacheln ihren
+  Platz.
 
 ## [1.0.2] – 2026-11-08
 
@@ -735,6 +740,10 @@ project follows [Semantic Versioning](https://semver.org/).
   confirms it afterwards. If the iOS Calendar cannot subscribe to a Stud.IP, the
   app says so. Reminders before events also arrive on time after a change of
   time zone, and the widget shows titles without the course number.
+- Announcements: what you open on a course page also counts as read on the home
+  screen, and the list stays visible while it refreshes. A canteen menu that
+  could not be loaded is fetched again the next time it is shown. When you
+  rearrange the tiles, tiles that are empty at the moment keep their place.
 
 ### [1.0.2] – 2026-11-08
 

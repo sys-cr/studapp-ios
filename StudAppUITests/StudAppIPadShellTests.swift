@@ -94,13 +94,12 @@ final class StudAppIPadShellTests: XCTestCase {
         body.typeText("Halb geschrieben")
         self.shoot("composer-wide")
 
+        self.hideKeyboard()
         try self.resizeWindow(narrow: true)
         self.shoot("composer-narrow")
         XCTAssertEqual(self.app.textViews.firstMatch.value as? String, "Halb geschrieben")
 
-        // The keyboard covers the corner of the window.
-        self.app.keyboards.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.92)).tap()
-        XCTAssertTrue(self.app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+        self.hideKeyboard()
         try self.resizeWindow(narrow: false)
         self.shoot("composer-wide-again")
         XCTAssertEqual(self.app.textViews.firstMatch.value as? String, "Halb geschrieben")
@@ -186,6 +185,14 @@ final class StudAppIPadShellTests: XCTestCase {
         self.app.buttons.matching(identifier: "navbar.action_menu").firstMatch.tap()
         self.app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'verfassen' OR label CONTAINS[c] 'message'"))
             .firstMatch.tap()
+    }
+
+    /// The keyboard covers the corner of the window; its last key puts it away.
+    private func hideKeyboard() {
+        let keyboard = self.app.keyboards.firstMatch
+        guard keyboard.exists else { return }
+        keyboard.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.92)).tap()
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
     }
 
     /// Drags the window's corner: narrow enough for the compact size class,

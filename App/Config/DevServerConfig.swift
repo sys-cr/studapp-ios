@@ -11,7 +11,7 @@
 // nothing is fixed in the code. They come from the environment of the
 // scheme you run:
 //
-//   STUDIP_BASE_URL_DEV    e.g. http://localhost:8062 (the default of the
+//   STUDIP_BASE_URL_DEV    e.g. http://localhost:8062 (the example in the
 //                          shared scheme); plain http only for
 //                          localhost / 127.0.0.1, anything else needs https
 //                          and no port; an instance below a path is given

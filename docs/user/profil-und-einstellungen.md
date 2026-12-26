@@ -18,7 +18,7 @@ siehst, zum Beispiel die Teilnehmendenliste für Lehrende.
 ## Einstellungen
 
 - **Erscheinungsbild** – Hell, Dunkel oder wie das iPhone; das **Farbschema** (Standard ist das
-  deiner Hochschule, wenn sie eine Farbe hinterlegt hat, sonst Aurora; acht weitere zur Wahl, jedes
+  deiner Hochschule, wenn sie eine Farbe hinterlegt hat, sonst Aurora; neun weitere zur Wahl, jedes
   mit eigenen Tönen für deine Veranstaltungen); der **Barrierearm-Modus**
   mit kräftigeren Kontrasten. Farbschema und Hell/Dunkel bleiben auch nach dem Abmelden erhalten.
 - **Mitteilungen & Aktualisierung** – Aktualisierung im Hintergrund und Mitteilungen über neue
@@ -44,11 +44,8 @@ Zuerst kommen die Kacheln deiner Hochschule, dann die von Stud.App:
 
 ## Nutzungsstatistik
 
-Eine anonyme Nutzungsstatistik gibt es nur, wenn deine Hochschule sie über ihr
-eigenes Matomo anbietet. Dann erscheint unter „Privatsphäre“ ein Schalter; er
-ist standardmäßig **aus**. Ohne Cookies, mit anonymisierter IP, keine externen
-Tracker, keine Werbe-SDKs. Bietet deine Hochschule keine Statistik an, fehlt
-der Schalter und es werden keine Daten gesendet.
+Es gibt keine. Die App sendet keine Nutzungsdaten, weder an den Herausgeber noch
+an deine Hochschule, und enthält keine Tracker und keine Werbe-SDKs.
 
 ## Rechtliches & Daten
 
@@ -96,7 +93,7 @@ participant list for lecturers.
 ### Settings
 
 - **Appearance** – light, dark or like the iPhone; the **colour scheme** (your university's by
-  default when it provides a colour, otherwise Aurora; eight more to choose from, each with its own
+  default when it provides a colour, otherwise Aurora; nine more to choose from, each with its own
   tones for your courses); the **low-barrier mode** with stronger
   contrasts. The colour scheme and light/dark stay after signing out.
 - **Notifications & refresh** – background refresh and notifications about new content. iOS decides
@@ -121,10 +118,8 @@ Your university's tiles come first, then those of Stud.App:
 
 ### Usage statistics
 
-Anonymous usage statistics exist only if your university offers them through its
-own Matomo. A switch then appears under "Privacy"; it is **off** by default.
-Cookieless, with anonymised IP, no third-party trackers, no ad SDKs. If your
-university offers no statistics, the switch is not shown and no data is sent.
+There are none. The app sends no usage data, neither to the publisher nor to your
+university, and contains no trackers and no ad SDKs.
 
 ### Legal & data
 

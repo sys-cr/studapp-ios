@@ -24,7 +24,7 @@ Im **Verzeichnis**-Tab kannst du:
 - per **Volltext** suchen (Titel, Veranstaltungs-Nummer)
 - per **Studienbereich-Baum** stöbern (Fakultät → Studiengang → Modul → Veranstaltung)
 
-Tipp auf eine Veranstaltung öffnet eine Lese-Detail-Ansicht. Über den Button **„In Stud.IP öffnen"** kommst du zur Bewerbung / zum Beitrittsformular im Browser.
+Tipp auf eine Veranstaltung öffnet eine Lese-Detail-Ansicht. Über den Knopf **„In Stud.IP beitreten“** kommst du zur Bewerbung / zum Beitrittsformular im Browser.
 
 Danach behält die App die Veranstaltung im Blick: Einmal am Tag sieht sie nach, ob du inzwischen teilnimmst, und meldet sich, sobald der Platz da ist. Statt des Knopfes steht dann der Hinweis, dass du teilnimmst. Beobachtet werden höchstens zehn Veranstaltungen – die älteste fällt heraus –, und das Abmelden beendet die Beobachtung.
 
@@ -45,9 +45,10 @@ Tipp auf eine Veranstaltung in „Meine" oder auf eine angepinnte Kachel in Aktu
    Lehrende zusätzlich **Teilnehmende** mit Nachricht an Einzelne oder alle.
 5. **Chat der Veranstaltung** – wenn du den Chat in Aktuelles eingeschaltet hast und die
    Veranstaltung einen Kanal hat.
-6. **Werkzeuge** – die Karte zeigt nur, was in dieser Veranstaltung eingeschaltet ist: Wiki,
-   Forum, Blubber, Fragebögen, Courseware. Courseware und das Forum zeigt die App selbst; die
-   übrigen Werkzeuge öffnet **„In Stud.IP öffnen"** auf der Website deiner Hochschule.
+6. **Weitere Werkzeuge**: Forum, Wiki und Courseware. Courseware und das Forum zeigt die App
+   selbst, das Wiki öffnet sich auf der Website deiner Hochschule. Die App erkennt nicht sicher,
+   welche Werkzeuge eine Veranstaltung eingeschaltet hat, und bietet sie deshalb alle an; fehlt
+   eins, sagt das die Website. **„Stud.IP öffnen“** führt zu allem Übrigen.
 
 ## Forum
 
@@ -118,7 +119,7 @@ Veranstaltungsliste oder auf einen Block im Stundenplan wählst du eine andere. 
 
 The **Courses tab** is split in two:
 
-- **My courses** – the courses you're enrolled in, filtered by semester. Default when you open the tab.
+- **Mine** – the courses you're enrolled in, filtered by semester. Default when you open the tab.
 - **Catalogue** – the full course catalogue of your university (for search and browsing). Lecturers don't see this tab – it's primarily for joining a course.
 
 Use the semester picker at the top to filter the list to a specific semester.
@@ -132,13 +133,13 @@ Inside the **Catalogue** tab you can:
 - search by **full-text** (title, course number)
 - browse the **study-area tree** (faculty → degree → module → course)
 
-Tap a course to open a read-only detail view. The **"Open in Stud.IP"** button takes you to the join / application form in the browser.
+Tap a course to open a read-only detail view. The **"Join in Stud.IP"** button takes you to the join / application form in the browser.
 
 After that the app keeps an eye on the course: once a day it looks whether you are taking part by now, and tells you as soon as the place has arrived. The button is then replaced by a note that you take part. At most ten courses are watched – the oldest drops out – and signing out ends the watching.
 
 ### Course detail
 
-Tap a course in "My courses" or a pinned tile in Latest to open the **course-detail page**:
+Tap a course in "Mine" or a pinned tile in Latest to open the **course-detail page**:
 
 1. **Head in the course colour** – course type, title, lecturers · semester · location. If the
    course has a description, tapping the head opens it ("Description ›").
@@ -151,9 +152,10 @@ Tap a course in "My courses" or a pinned tile in Latest to open the **course-det
    **Files**, **Announcements** (all of the course's announcements) and, for lecturers,
    **Participants** with messages to one person or everyone.
 5. **Course chat** – when you have switched the chat on in Latest and the course has a channel.
-6. **Tools** – the card shows only what is switched on in this course: wiki, forum, Blubber,
-   questionnaires, Courseware. The app shows Courseware and the forum itself; for the other tools
-   **"Open in Stud.IP"** goes to your university's website.
+6. **More tools**: forum, wiki and Courseware. The app shows Courseware and the forum itself, the
+   wiki opens on your university's website. The app cannot tell reliably which tools a course has
+   switched on, so it offers all of them; if one is missing, the website says so. **"Open
+   Stud.IP"** leads to everything else.
 
 ### Forum
 
@@ -189,7 +191,7 @@ Stud.IP 6.1 on, as far as your Stud.IP offers it to the app. Otherwise the app o
 
 ### Managing the cards
 
-Which cards the detail page shows, and in which order, is up to you: **"Manage cards …"** in the
+Which cards the detail page shows, and in which order, is up to you: **"Arrange cards …"** in the
 menu at the top right. You move the cards there and hide what you do not need – either for this
 course alone or for all of them. The arrangement applies in the app on this device.
 

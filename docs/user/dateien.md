@@ -1,4 +1,4 @@
-# Neueste Dateien · Kurs-Widgets · Persönliche Dateien
+# Neueste Dateien · Dateien einer Veranstaltung · Persönliche Dateien
 
 **Deutsch** · [English](#english)
 
@@ -19,16 +19,12 @@ Jede Sektion zeigt bis zu drei Einträge. Tipp auf den **Sektions-Titel**, um di
 
 ## Datei öffnen
 
-- Tipp auf eine Datei → die App lädt sie herunter (kurzer Spinner-Banner oben) und öffnet sie in der iOS-System-Vorschau.
-- Schließt du die Vorschau, erscheint ein **Bestätigungs-Banner „Heruntergeladen"**.
-- Tipp auf das Banner oder warte drei Sekunden – die App geht automatisch zurück zur vorherigen Ansicht.
+- Tipp auf eine Datei: Die App lädt sie herunter und zeigt sie in der iOS-Vorschau.
+- Der Knopf unter der Vorschau sichert eine Kopie in der Dateien-App und bestätigt es dort.
 
-## Kurs-Detail-Widgets
+## Dateien einer Veranstaltung
 
-Öffnest du einen Kurs (Tab **Kurse** → Kurs antippen), siehst du unter der Beschreibung zwei zusätzliche Sektionen:
-
-- **Nächste Termine** – bis zu drei kommende Veranstaltungstermine. Tipp öffnet die Termin-Detailansicht.
-- **Dateien** – die Top-Level-Ordner des Kurses. Tipp öffnet den Ordner; dort findest du Unterordner und einzelne Dateien.
+Öffnest du eine Veranstaltung (Tab **Veranstaltungen**), führt die Kachel **Dateien** zu ihren Ordnern; dort findest du Unterordner und einzelne Dateien. Was die Seite sonst zeigt, steht unter [Kurse & Kursdetail](kurse-und-kursdetail.md).
 
 ## Persönliche Dateien (Tab „Dateien")
 
@@ -65,16 +61,12 @@ Each section shows up to three items. Tap a **section header** to see the full l
 
 ### Opening a file
 
-- Tap a file → the app downloads it (short spinner banner at the top) and opens it in the iOS preview.
-- When you close the preview, a **„Downloaded" confirmation banner** appears.
-- Tap the banner, or wait three seconds – the app automatically goes back to the previous view.
+- Tap a file: the app downloads it and shows it in the iOS preview.
+- The button below the preview saves a copy to the Files app and confirms it there.
 
-### Course detail widgets
+### Files of a course
 
-Open a course (Tab **Courses** → tap a course) and you’ll see two additional sections below the description:
-
-- **Upcoming events** – up to three upcoming course events. Tapping one opens its detail view.
-- **Files** – the top-level folders of that course. Tapping a folder drills down into its sub-folders and files.
+Open a course (tab **Courses**): the **Files** tile leads to its folders, with sub-folders and single files. What else the page shows is described under [Courses & course detail](kurse-und-kursdetail.md#english).
 
 ### Personal files (Tab „Files")
 

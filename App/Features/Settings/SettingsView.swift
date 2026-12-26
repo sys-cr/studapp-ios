@@ -14,8 +14,7 @@
 //  Constraints:
 //    - Logout = token clear + SessionState clear
 //    - GDPR Art. 17, "Delete all data" as an app function
-//    - No external trackers; usage-statistics opt-in (default off),
-//      shown only when the site provides a Matomo target
+//    - No trackers and no usage statistics; the opt-in stays hidden
 //    - VoiceOver, hit targets >= 44 pt
 //    - All strings via `Localizable.xcstrings`
 //
@@ -113,9 +112,9 @@ struct SettingsView: View {
     /// app-wide, not per org – telemetry identities are anonymous).
     @AppStorage("analytics.matomo.enabled") var matomoOptIn: Bool = false
 
-    /// Whether the usage-statistics opt-in is shown. true once the site's
-    /// Discovery provides a Matomo target; until then the switch stays
-    /// hidden and the wired mock client sends nothing.
+    /// Whether the usage-statistics opt-in is shown. The app has no
+    /// statistics: the wired client sends nothing and no Matomo target is
+    /// read from the site's Discovery.
     static let showsUsageStatistics = false
 
     /// App-level light/dark override, for the summary.

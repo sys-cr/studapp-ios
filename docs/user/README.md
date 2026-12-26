@@ -39,9 +39,10 @@ Hochschule (OAuth 2.0). Der Zugangs-Token liegt sicher in der iOS-Keychain.
 
 | Tab | Was du dort findest |
 |---|---|
-| **Aktuelles** | Deine nächsten Termine, der nächste hervorgehoben, darunter die Bereiche, die du wählst: Ankündigungen, Nachrichten, Dateien, Forum, Mensa, angepinnte Veranstaltungen. |
+| **Aktuelles** | Deine nächsten Termine, der nächste hervorgehoben, darunter die Bereiche, die du wählst: Ankündigungen, Nachrichten, Dateien, Blubber-Chats, Forum, Mensa, angepinnte Veranstaltungen. |
 | **Veranstaltungen** | „Meine" eingeschriebenen Kurse und das „Verzeichnis" zum Stöbern und Beitreten. → [Kurse & Kursdetail](kurse-und-kursdetail.md) |
 | **Termine** | Stundenplan und Veranstaltungs­termine. → [Termine & Stundenplan](termine-und-stundenplan.md) |
+| **Dateien** | Die Dateien deiner Veranstaltungen und dein persönlicher Bereich. → [Dateien](dateien.md) |
 | **Nachrichten** | Deine Stud.IP-Postfach-Nachrichten (siehe unten). |
 | **Chat** (kein eigener Tab) | Blubber-Unterhaltungen – erreichbar über die Kachel „Blubber-Chats", sobald du sie in Aktuelles hinzufügst. → [Chat (Blubber)](chat.md) |
 | **Profil / Einstellungen** (kein eigener Tab) | Über dein Profilbild oben links in Aktuelles oder das Menü oben rechts. Profil, Erscheinungsbild und Farbschema, Barrierearm-Modus, Daten. → [Profil & Einstellungen](profil-und-einstellungen.md) |
@@ -169,9 +170,10 @@ university (OAuth 2.0). The access token is kept securely in the iOS Keychain.
 
 | Tab | What you find there |
 |---|---|
-| **Latest** | Your upcoming sessions with the next one highlighted, followed by the areas you choose: announcements, messages, files, forum, mensa, pinned courses. |
-| **Courses** | "My" enrolled courses and the "Directory" for browsing and joining. → [Courses & course detail](kurse-und-kursdetail.md#english) |
+| **Latest** | Your upcoming sessions with the next one highlighted, followed by the areas you choose: announcements, messages, files, Blubber chats, forum, cafeteria, pinned courses. |
+| **Courses** | Your enrolled courses under "Mine" and the "Catalogue" for browsing and joining. → [Courses & course detail](kurse-und-kursdetail.md#english) |
 | **Schedule** | Timetable and event dates. → [Events, schedule & schedule plan](termine-und-stundenplan.md#english) |
+| **Files** | Your courses' files and your personal area. → [Files](dateien.md#english) |
 | **Messages** | Your Stud.IP inbox messages (see below). |
 | **Chat** (not a tab of its own) | Blubber conversations – reached through the “Blubber chats” card once you add it to Latest. → [Chat (Blubber)](chat.md#english) |
 | **Profile / Settings** (not a tab of its own) | Through your profile picture at the top left of Latest or the menu top right. Profile, appearance and colour scheme, low-barrier mode, data. → [Profile & settings](profil-und-einstellungen.md#english) |
@@ -185,9 +187,9 @@ stays as it is.
 
 ### Courses
 
-Under **Courses → My** you see your enrolled courses, filtered by semester. Tap a
+Under **Courses → Mine** you see your enrolled courses, filtered by semester. Tap a
 course to open its detail pages, schedule plan, files and announcements. Via the
-**Directory** you search your university's full course catalogue.
+**Catalogue** you search your university's full course catalogue.
 
 → More: [Courses & course detail](kurse-und-kursdetail.md#english)
 

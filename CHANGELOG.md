@@ -62,7 +62,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   auf Diskussionen eingrenzen, in denen du geschrieben oder die du in Stud.IP
   abonniert hast.
 - Forum, Forum-Kacheln und Forum-Widget erscheinen nur, wenn die Hochschule das Forum in
-  app-connect eingeschaltet hat (`APP_CONNECT_FEATURE_FORUM`, ab Werk aus).
+  app-connect eingeschaltet hat (`APP_CONNECT_FEATURE_FORUM`, ab app-connect
+  1.3.1, ab Werk aus).
 - Das Widget „Neues im Forum“ für „Aktuelles“ zeigt die drei Diskussionen mit
   den neuesten Beiträgen und markiert ungelesene. Es führt direkt in die
   Diskussion oder zu den Foren aller Veranstaltungen. Du schaltest es über
@@ -372,7 +373,7 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Ankündigungen ihrer Veranstaltungen; über jede Anfrage entscheidet Stud.IP,
   eine Ablehnung wird angezeigt.
 - Farbschemata unter Einstellungen → Erscheinungsbild: das eigene der
-  Hochschule (aus ihrem app-connect-Erscheinungsbild), Aurora und acht
+  Hochschule (aus ihrem app-connect-Erscheinungsbild), Aurora und neun
   weitere, jedes mit Kurstönen nach Stud.IP-Farbgruppe und kontraststärkeren
   Varianten für den barrierearmen Modus. Die Wahl bleibt nach dem Abmelden.
 - Die Farbe einer Veranstaltung lässt sich in der App ändern – aus der Liste,
@@ -382,8 +383,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   sichert oder druckt den Plan als PDF, mit dem Semester im Titel.
 - Kalender-Abonnement: Die App übergibt den Stundenplan als iCal-Feed an die
   Kalender-App – den persönlichen Schlüssel holt sie bei der Hochschule ab,
-  wenn ihr app-connect das anbietet, sonst trägst du die Adresse der
-  Veröffentlichungsseite ein. Das Abo läuft nach dem Abmelden weiter, und der
+  wenn ihr app-connect das anbietet, sonst trägst du den Schlüssel
+  von der Veröffentlichungsseite ein. Das Abo läuft nach dem Abmelden weiter, und der
   Schlüssel lässt sich zurücksetzen.
 - In Stud.IP abgesagte Sitzungen sind als ausgefallen gekennzeichnet und
   werden als nächste Sitzung übersprungen – in Aktuelles, auf der Kursseite
@@ -494,7 +495,8 @@ project follows [Semantic Versioning](https://semver.org/).
   courses in one list, newest first. It can be narrowed down to discussions you
   have posted in or subscribed to in Stud.IP.
 - The forum, its tiles and its widget appear only if the institution has switched the forum on in
-  app-connect (`APP_CONNECT_FEATURE_FORUM`, off by default).
+  app-connect (`APP_CONNECT_FEATURE_FORUM`, from app-connect 1.3.1 on, off by
+  default).
 - The "New in the forums" widget for the Latest tab shows the three discussions
   with the newest posts and marks unread ones. It leads straight into the
   discussion or to the forums of all courses. Switch it on with "Add widget".
@@ -777,7 +779,7 @@ project follows [Semantic Versioning](https://semver.org/).
   all at once as well. Lecturers and tutors edit and delete the announcements
   of their courses; Stud.IP decides each request, a refusal is shown.
 - Colour schemes under Settings → Appearance: the university's own (from its
-  app-connect branding), Aurora and eight more, each with course tones by
+  app-connect branding), Aurora and nine more, each with course tones by
   Stud.IP colour group and increased-contrast variants for the low-barrier
   mode. The choice stays after sign-out.
 - A course's colour can be changed in the app – from the course list, the
@@ -788,8 +790,9 @@ project follows [Semantic Versioning](https://semver.org/).
   title.
 - Calendar subscription: the app hands the timetable to the Calendar app as an
   iCal feed – it fetches the personal key from the university where its
-  app-connect offers that, otherwise you enter the address of the publication
-  page. The subscription continues after sign-out, and the key can be reset.
+  app-connect offers that, otherwise you enter the key from the
+  publication page. The subscription continues after sign-out, and the key can
+  be reset.
 - Sessions cancelled in Stud.IP are marked as cancelled and skipped as the
   next session – on Latest, the course page and the widget.
 - The room of a session opens Apple Maps or the university's room finder when

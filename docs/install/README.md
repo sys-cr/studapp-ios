@@ -76,7 +76,7 @@ Die App enthält keine Standortdaten. Für eine eigene Testinstanz (Stud.IP ab
 
 | Variable | Bedeutung |
 |---|---|
-| `STUDIP_BASE_URL_DEV` | Adresse der Instanz, Standard `http://localhost:8062` |
+| `STUDIP_BASE_URL_DEV` | Adresse der Instanz, im geteilten Schema als Beispiel `http://localhost:8062` |
 | `OAUTH2_CLIENT_ID_DEV` | optional: OAuth2-Client der Instanz, nur ohne `app-connect` |
 
 Die App liest `STUDIP_BASE_URL_DEV` und `OAUTH2_CLIENT_ID_DEV` im Debug-Build
@@ -84,7 +84,7 @@ aus der Umgebung des Xcode-Schemas und bietet auf dem Verbinden-Bildschirm
 „Lokale Testinstanz“ an. Mit installiertem `app-connect` wird die Instanz wie
 jede andere über ihre Discovery verbunden; ohne Plugin nutzt die App
 `OAUTH2_CLIENT_ID_DEV` und die OAuth2-Endpunkte des Kerns (nur
-Browser-Anmeldung). `http` ist nur für `localhost` und `127.0.0.1` erlaubt. Das geteilte Schema `StudApp-Dev` setzt den Projektstandard
+Browser-Anmeldung). `http` ist nur für `localhost` und `127.0.0.1` erlaubt. Das geteilte Schema `StudApp-Dev` enthält nur ein Beispiel
 (Port 8062). Läuft dein Stud.IP auf einem anderen Port oder Host, unter einem
 Pfad (`https://example.org/studip`) oder mit einem anderen OAuth-Client, dupliziere das Schema (Product → Scheme → Manage Schemes,
 „Shared“ aus) und trage dort deine Werte ein. So bleibt nichts Lokales im Repo.
@@ -180,7 +180,7 @@ later) there are two variables:
 
 | Variable | Meaning |
 |---|---|
-| `STUDIP_BASE_URL_DEV` | address of the instance, default `http://localhost:8062` |
+| `STUDIP_BASE_URL_DEV` | address of the instance, in the shared scheme as an example `http://localhost:8062` |
 | `OAUTH2_CLIENT_ID_DEV` | optional: OAuth2 client of the instance, only without `app-connect` |
 
 In debug builds the app reads `STUDIP_BASE_URL_DEV` and `OAUTH2_CLIENT_ID_DEV`
@@ -188,8 +188,8 @@ from the environment of the Xcode scheme and offers "Local test instance" on the
 connect screen. With `app-connect` installed the instance is connected through
 its Discovery like any other; without the plugin the app falls back to
 `OAUTH2_CLIENT_ID_DEV` and the core OAuth2 endpoints (browser sign-in only).
-Plain `http` is accepted only for `localhost` and `127.0.0.1`. The shared scheme `StudApp-Dev` carries the project
-default (port 8062). If your Stud.IP runs on another port or host, below a path
+Plain `http` is accepted only for `localhost` and `127.0.0.1`. The shared scheme `StudApp-Dev` carries only an
+example (port 8062). If your Stud.IP runs on another port or host, below a path
 (`https://example.org/studip`) or uses a different OAuth client, duplicate the scheme (Product → Scheme → Manage
 Schemes, "Shared" off) and enter your values there, so nothing local ends up
 in the repo. The app remembers the last values for launches without Xcode.

@@ -9,7 +9,7 @@
 ## Chat einschalten
 
 Der Chat ist **freiwillig** und zunächst nicht sichtbar. Du schaltest ihn ein, indem du
-in **Aktuelles** über „Kacheln anpassen" die Kachel **„Blubber-Chats"** hinzufügst. Erst danach
+in **Aktuelles** über „Widget hinzufügen“ die Kachel **„Blubber-Chats"** hinzufügst. Erst danach
 ruft die App Chat-Daten ab. Bietet deine Hochschule Blubber nicht an, erscheint die Kachel
 gar nicht erst.
 
@@ -21,7 +21,7 @@ gespeicherten Chat-Daten.
 Die Liste ist in derselben Reihenfolge aufgebaut, in der du normalerweise suchst:
 
 1. **Öffentliche Kanäle** – für alle an deiner Hochschule sichtbar. Ganz oben steht der
-   **Globale Blubber**, der Stud.IP-weite Stream. Darunter stehen einzelne öffentliche
+   **Stud.IP-weite Stream**, der globale Blubber. Darunter stehen einzelne öffentliche
    Kanäle, die jemand im Stream aufgemacht hat; hat der Kanal keinen eigenen Namen, nennt
    Stud.IP ihn „Blubber von …" plus dem Namen der Person, die ihn angelegt hat. Das ist
    **kein** Chat mit dieser Person und auch kein privates Notizbuch: Jede und jeder an
@@ -95,7 +95,7 @@ im Arbeitsspeicher und sind beim Beenden der App wieder weg.
 - Geschlossene Kanäle behalten die jüngsten 50 Nachrichten plus alles, was du noch nicht
   gelesen hast; Älteres wird lokal verworfen und bei Bedarf neu geladen.
 - Dein Lesestand bleibt auf dem Gerät.
-- Chat-Nachrichten sind Teil des Datenexports unter „Meine Daten & Konto", auch noch nicht
+- Chat-Nachrichten sind Teil des Datenexports unter „Rechtliches & Daten“, auch noch nicht
   gesendete und ein angefangener Chat. Sie verschwinden beim Abmelden, beim Löschen aller
   lokalen Daten und beim Entfernen der Chat-Kachel.
 
@@ -114,7 +114,7 @@ Kanalzeilen wechseln dann ebenfalls in eine gestapelte Darstellung.
 ### Turning chat on
 
 Chat is **optional** and hidden at first. Add the **“Blubber chats”** card to **Latest** via
-“Customise cards” to switch it on; only then does the app fetch any chat data. If your
+“Add widget” to switch it on; only then does the app fetch any chat data. If your
 institution does not offer Blubber, the card is not offered at all.
 
 If you remove the card again, the app asks for confirmation and then deletes all locally
@@ -124,8 +124,8 @@ stored chat data.
 
 The list follows the order you would look in anyway:
 
-1. **Public channels** – visible to everyone at your institution. The **global Blubber**,
-   the institution-wide stream, comes first. Below it are individual public channels someone
+1. **Public channels** – visible to everyone at your institution. The **institution-wide stream**,
+   the global Blubber, comes first. Below it are individual public channels someone
    opened inside that stream; if a channel has no name of its own, Stud.IP calls it
    “Blubber von …” followed by the name of the person who opened it. That is **not** a chat
    with that person, and not a private notebook either: everyone at your institution can read
@@ -197,7 +197,7 @@ once the app quits.
   messages are dropped locally and fetched again when needed.
 - Your read position stays on the device.
 - Chat messages, also unsent ones and an unfinished chat, are part of the data export under
-  “My data & account”. They disappear when you sign out, delete all local data, or remove the
+  “Legal & data”. They disappear when you sign out, delete all local data, or remove the
   chat card.
 
 ### Accessibility

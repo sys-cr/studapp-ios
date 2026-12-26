@@ -57,9 +57,9 @@ keine Erinnerung. Beim Abmelden werden alle geplanten Erinnerungen gelöscht.
 
 ## Kalender-Abonnement
 
-In den **Termin-Einstellungen** (Aktionsmenü oben rechts) findest du die Option **„In Kalender abonnieren"**. Sie schreibt deinen Stundenplan als iCal-Feed in deine iOS-Kalender-App – Änderungen in Stud.IP kommen automatisch an.
+Im **Aktionsmenü** der Termine (oben rechts) findest du **„Kalender abonnieren …“**. Das schreibt deinen Stundenplan als iCal-Feed in deine iOS-Kalender-App – Änderungen in Stud.IP kommen automatisch an.
 
-Bietet deine Hochschule das über das `app-connect`-Plugin an, genügt eine Aktion: Die App holt deinen persönlichen Schlüssel ab und übergibt den Kalender an iOS. Sonst führt der Weg über die Veröffentlichungsseite in Stud.IP, deren Adresse du in die App einträgst.
+Bietet deine Hochschule das über das `app-connect`-Plugin an, genügt eine Aktion: Die App holt deinen persönlichen Schlüssel ab und übergibt den Kalender an iOS. Sonst führt der Weg über die Veröffentlichungsseite in Stud.IP: Dort kopierst du den Schlüssel und fügst ihn in der App ein.
 
 Das Abo läuft auch weiter, wenn du dich in der App abmeldest – das Abmelden löscht nur den Schlüssel in der App. Beenden kannst du es in der Kalender-App. Damit der alte Schlüssel nicht weitergilt, setzt du ihn in der App zurück (**„Schlüssel zurücksetzen"** im selben Blatt).
 
@@ -126,11 +126,11 @@ When you open a course from the **Courses tab**, the **next session** sits right
 
 ### Calendar subscription
 
-In the **schedule action menu** (top right) you'll find **"Subscribe in Calendar"**. It writes your schedule as an iCal feed into iOS Calendar – changes in Stud.IP arrive automatically.
+In the **schedule action menu** (top right) you'll find **"Subscribe to calendar …"**. It writes your schedule as an iCal feed into iOS Calendar – changes in Stud.IP arrive automatically.
 
-Where your university offers this through the `app-connect` plugin, one action is enough: the app fetches your personal key and hands the calendar to iOS. Otherwise the way leads through the publishing page in Stud.IP, whose address you enter in the app.
+Where your university offers this through the `app-connect` plugin, one action is enough: the app fetches your personal key and hands the calendar to iOS. Otherwise the way leads through the publishing page in Stud.IP: copy the key there and paste it in the app.
 
-The subscription also keeps running when you sign out of the app – signing out only deletes the key in the app. You end it in the Calendar app. So that the old key stops working, reset it in the app (**"Reset key"** in the same sheet).
+The subscription also keeps running when you sign out of the app – signing out only deletes the key in the app. You end it in the Calendar app. So that the old key stops working, reset it in the app (**"Reset the key"** in the same sheet).
 
 ### Privacy
 

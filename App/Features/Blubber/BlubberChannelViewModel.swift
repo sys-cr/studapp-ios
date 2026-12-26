@@ -48,7 +48,7 @@ final class BlubberChannelViewModel {
     /// composer.
     var lastSendFailed = false
     /// Recipient of reports (institution, else app support); `nil` until loaded.
-    private(set) var reportAddress: String?
+    private(set) var reportRecipient: ContentReport.Recipient?
 
     private let orgId: String
     private let currentUserId: String
@@ -182,7 +182,7 @@ final class BlubberChannelViewModel {
         self.isOpen = true
         let stored = try? await self.threadRepository.find(id: self.thread.id, orgId: self.orgId)
         self.dividerMarker = stored?.localVisitedAt
-        self.reportAddress = await ContentReport.supportAddress(from: self.sessionRepository)
+        self.reportRecipient = await ContentReport.recipient(from: self.sessionRepository)
         await self.refreshRows()
         await self.sync(.open)
         self.hasLoadedOnce = true
@@ -296,17 +296,17 @@ final class BlubberChannelViewModel {
 
     /// The report draft for `comment`; `nil` until the recipient is loaded.
     func reportRequest(for comment: BlubberComment) -> ContentReportRequest? {
-        guard let reportAddress else { return nil }
+        guard let reportRecipient else { return nil }
         return ContentReportRequest(
-            address: reportAddress,
+            recipient: reportRecipient,
             subject: .blubberComment(threadId: self.thread.id, commentId: comment.id)
         )
     }
 
     /// The report draft for the whole chat; `nil` until the recipient is loaded.
     var threadReportRequest: ContentReportRequest? {
-        guard let reportAddress else { return nil }
-        return ContentReportRequest(address: reportAddress, subject: .blubberThread(threadId: self.thread.id))
+        guard let reportRecipient else { return nil }
+        return ContentReportRequest(recipient: reportRecipient, subject: .blubberThread(threadId: self.thread.id))
     }
 
     /// Whether `comment` offers report and hide: someone else wrote it.

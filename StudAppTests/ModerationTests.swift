@@ -94,7 +94,7 @@ final class ModerationTests: XCTestCase {
 
     func test_reportDraft_namesTheContentByIdOnly() throws {
         let url = try XCTUnwrap(ContentReport.mailtoURL(
-            to: "support@uni.example",
+            to: .init(address: "support@uni.example"),
             about: .blubberComment(threadId: "t-1", commentId: "c-9")
         ))
         let components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
@@ -102,22 +102,32 @@ final class ModerationTests: XCTestCase {
         XCTAssertEqual(components.path, "support@uni.example")
         let body = try XCTUnwrap(components.queryItems?.first { $0.name == "body" }?.value)
         XCTAssertTrue(body.contains("blubber-threads/t-1, blubber-comments/c-9"))
+        XCTAssertFalse(body.contains("Stud.App"), "a report to the institution need not name it")
         XCTAssertNotNil(components.queryItems?.first { $0.name == "subject" }?.value)
     }
 
     /// Reporting stays available when the institution names no support
     /// address: the draft then goes to the app's own support.
     func test_reportRecipient_fallsBackToTheAppSupport() async {
-        XCTAssertEqual(ContentReport.recipient(institutionAddress: "support@uni.example"), "support@uni.example")
-        XCTAssertEqual(ContentReport.recipient(institutionAddress: nil), "support@studapp2.de")
-        XCTAssertEqual(ContentReport.recipient(institutionAddress: ""), ProjectAttribution.current.supportEmail)
-        let withoutSession = await ContentReport.supportAddress(from: NoSessionRepository())
-        XCTAssertEqual(withoutSession, "support@studapp2.de")
+        XCTAssertEqual(
+            ContentReport.recipient(organization: Self.organization(supportEmail: "support@uni.example")),
+            .init(address: "support@uni.example")
+        )
+        for unusable in [nil, "", "no address"] {
+            XCTAssertEqual(
+                ContentReport.recipient(organization: Self.organization(supportEmail: unusable)),
+                .init(address: "support@studapp2.de", siteWithoutAddress: "Uni Musterstadt (studip.uni.example)")
+            )
+        }
+        let withoutSession = await ContentReport.recipient(from: NoSessionRepository())
+        XCTAssertEqual(withoutSession, .init(address: ProjectAttribution.current.supportEmail))
     }
 
-    func test_reportDraft_toTheFallback_namesTheContentByIdOnly() throws {
+    /// The ids say nothing about where they come from, so the draft to the
+    /// app's support names the institution.
+    func test_reportDraft_toTheFallback_namesContentAndInstitution() throws {
         let url = try XCTUnwrap(ContentReport.mailtoURL(
-            to: ContentReport.recipient(institutionAddress: nil),
+            to: ContentReport.recipient(organization: Self.organization(supportEmail: nil)),
             about: .message(id: "m-1")
         ))
         let components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
@@ -125,6 +135,17 @@ final class ModerationTests: XCTestCase {
         XCTAssertEqual(Set(components.queryItems?.map(\.name) ?? []), ["subject", "body"])
         let body = try XCTUnwrap(components.queryItems?.first { $0.name == "body" }?.value)
         XCTAssertTrue(body.contains("messages/m-1"))
+        XCTAssertTrue(body.contains("Uni Musterstadt (studip.uni.example)"))
+    }
+
+    private static func organization(supportEmail: String?) -> Organization {
+        let base = URL(string: "https://studip.uni.example/jsonapi.php/v1/")!
+        return Organization(
+            id: "uni.example", title: "Uni Musterstadt", shortTitle: "Uni",
+            jsonApiBaseUrl: base, oauth2AuthorizeUrl: base, oauth2TokenUrl: base,
+            oauth2ClientId: "probe", oauth2RedirectUri: "de.studapp2.open:/oauth2/callback",
+            oauth2Scopes: ["api"], studipVersion: "6.0", features: [], supportEmail: supportEmail
+        )
     }
 
     func test_messageReference() {

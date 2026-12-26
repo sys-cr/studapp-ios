@@ -125,7 +125,7 @@ final class ForumDiscussionViewModel {
     /// Where a content report is addressed: the institution's support
     /// address, or the app's own when the institution names none. Resolved
     /// on first load so reporting is offered only once it is known.
-    private(set) var reportAddress: String?
+    private(set) var reportRecipient: ContentReport.Recipient?
 
     private static let logger = Logger(
         subsystem: "de.studapp2.open",
@@ -174,8 +174,8 @@ final class ForumDiscussionViewModel {
         guard let orgId = await self.currentOrgId(sessionRepository) else { return }
         self.cachedOrgId = orgId
         await self.resolveCurrentUser(orgId: orgId)
-        if self.reportAddress == nil {
-            self.reportAddress = await ContentReport.supportAddress(from: sessionRepository)
+        if self.reportRecipient == nil {
+            self.reportRecipient = await ContentReport.recipient(from: sessionRepository)
         }
 
         if let cached = try? await repository.forDiscussion(self.discussion.id, orgId: orgId), cached.isNotEmpty {
@@ -339,10 +339,10 @@ final class ForumDiscussionViewModel {
     /// no sense); if the author is unknown it stays available. The draft
     /// names only the JSON:API ids, never the text (see ``ContentReport``).
     func reportRequest(for posting: ForumPosting) -> ContentReportRequest? {
-        guard let reportAddress else { return nil }
+        guard let reportRecipient else { return nil }
         if let authorId = posting.author?.id, authorId == self.currentUserId { return nil }
         return ContentReportRequest(
-            address: reportAddress,
+            recipient: reportRecipient,
             subject: .forumPosting(discussionId: self.discussion.id, postingId: posting.id)
         )
     }

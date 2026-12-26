@@ -152,6 +152,20 @@ struct MessagesRootView: View {
         .onChange(of: self.viewModel.visibleMessages.map(\.id)) { _, visible in
             self.selectedMessageIds.formIntersection(visible)
         }
+        // People are also hidden in the forum and shown again in Settings.
+        .onReceive(NotificationCenter.default.publisher(for: HiddenAuthorsStore.didChangeNotification)) { _ in
+            Task { await self.viewModel.reloadHiddenSenders() }
+        }
+        .alert(
+            Text("feat.messages.bulk.failed.title"),
+            isPresented: Binding(
+                get: { self.viewModel.bulkFailedCount != nil },
+                set: { if $0 == false { self.viewModel.bulkFailedCount = nil } }
+            ),
+            presenting: self.viewModel.bulkFailedCount,
+            actions: { _ in Button("common.ok", role: .cancel) {} },
+            message: { count in Text("feat.messages.bulk.failed.message \(count)") }
+        )
         // Header-menu trigger: "Neue Nachricht verfassen". The menu
         // feeds the `composerVM` slot that opens the composer.
         .onChange(of: self.composeTrigger) { _, _ in
@@ -203,7 +217,8 @@ struct MessagesRootView: View {
         guard let senderId = message.senderId, senderId.isEmpty == false else { return nil }
         return MessageReplyContext(
             originalSubject: message.subject,
-            senderId: senderId
+            senderId: senderId,
+            senderName: message.senderName
         )
     }
 

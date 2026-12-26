@@ -63,8 +63,8 @@ struct MessageDetailView: View {
     /// cached and only available after the live fetch here.
     var onForward: ((Message) -> Void)?
 
-    /// Mail draft to the institution's support; `nil` hides "Report"
-    /// (own message, or no support address on record).
+    /// Mail draft to the institution's support, else to the app's; `nil`
+    /// hides "Report" (own message, or the recipient is not loaded yet).
     var reportRequest: ContentReportRequest?
 
     /// Hides the sender's messages on this device; `nil` for own
@@ -147,8 +147,10 @@ struct MessageDetailView: View {
             message: { Text("feat.moderation.hide.message") }
         )
         .task {
-            await self.viewModel?.markAsRead(self.message)
+            // Side by side: the text does not wait for the read mark.
+            async let read: Void? = self.viewModel?.markAsRead(self.message)
             await self.loadBodyIfNeeded()
+            _ = await read
         }
     }
 

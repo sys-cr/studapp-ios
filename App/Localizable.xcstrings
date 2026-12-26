@@ -14159,6 +14159,42 @@
         }
       }
     },
+    "feat.messages.bulk.failed.message %lld" : {
+      "comment" : "Message; number of messages the server refused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht übernommen: %lld. Diese Nachrichten bleiben ungelesen. Bitte versuche es später noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not applied: %lld. These messages stay unread. Please try again later."
+          }
+        }
+      }
+    },
+    "feat.messages.bulk.failed.title" : {
+      "comment" : "Title when some messages could not be marked as read",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht alles als gelesen markiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not everything marked as read"
+          }
+        }
+      }
+    },
     "feat.messages.bulk.mark_all_unread" : {
       "comment" : "Edit mode bar messages – primary button \"Alle ungelesenen markieren\"",
       "extractionState" : "manual",
@@ -14587,6 +14623,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "At least 3 characters required for search."
+          }
+        }
+      }
+    },
+    "feat.messages.composer.recipient.sender" : {
+      "comment" : "Recipient chip of a reply while the name is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absender:in der Nachricht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sender of the message"
           }
         }
       }
@@ -15298,13 +15352,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Nachrichten suchen"
+            "value" : "In Betreff und Namen suchen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search messages"
+            "value" : "Search subjects and names"
           }
         }
       }

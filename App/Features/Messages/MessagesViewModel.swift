@@ -102,6 +102,14 @@ final class MessagesViewModel {
     /// Recipient of reports (institution, else app support); `nil` until loaded.
     private(set) var reportAddress: String?
 
+    /// Messages read here. A sync that asked before the server knew still
+    /// reports them as unread, so they stay read until the server refuses.
+    var readHereIds: Set<String> = []
+
+    /// Messages the server refused to mark as read in the last bulk run;
+    /// they are unread again. `nil` = nothing to tell.
+    var bulkFailedCount: Int?
+
     // MARK: - Dependencies (optional – preview init omits them)
 
     // `internal` rather than `private` so the bulk-mark-as-read extension
@@ -270,7 +278,8 @@ final class MessagesViewModel {
             return
         }
 
-        self.viewState = .loading
+        // A refresh keeps the list on screen.
+        if case .loaded = self.viewState {} else { self.viewState = .loading }
         guard let session = await self.currentSession(from: sessionRepository) else { return }
 
         // Capability check: don't open the inbox if the university
@@ -293,7 +302,7 @@ final class MessagesViewModel {
 
         // Cache-first: show the existing state immediately.
         if let cached = try? await repository.all(forOrgId: orgId), cached.isEmpty == false {
-            self.viewState = .loaded(cached)
+            self.viewState = .loaded(self.withLocalReads(cached))
         }
 
         // API sync (best-effort). Delegated to the shared service so
@@ -312,11 +321,18 @@ final class MessagesViewModel {
             let messages = try await repository.all(forOrgId: orgId)
             self.viewState = messages.isEmpty && result.failed
                 ? .error("feat.messages.error.network")
-                : .loaded(messages)
+                : .loaded(self.withLocalReads(messages))
+            for message in messages where message.isRead == false && self.readHereIds.contains(message.id) {
+                try? await repository.setRead(true, forId: message.id, orgId: orgId)
+            }
         } catch {
             Self.logger.error("Cache read after sync failed: \(error.localizedDescription, privacy: .public)")
             self.showErrorUnlessLoaded()
         }
+    }
+
+    private func withLocalReads(_ messages: [Message]) -> [Message] {
+        messages.map { self.readHereIds.contains($0.id) ? $0.withIsRead(true) : $0 }
     }
 
     private func readStoredUserId(orgId: String) async {
@@ -367,12 +383,18 @@ final class MessagesViewModel {
         return ContentReportRequest(address: reportAddress, subject: .message(id: message.id))
     }
 
-    /// Stops showing the sender's messages on this device. The app never
-    /// shows a sender's name, so none is stored either.
+    /// Stops showing the sender's messages on this device. The name is kept
+    /// for the list of hidden people in the settings.
     func hideSender(of message: Message) {
         guard let sender = message.senderId, self.isForeign(message) else { return }
-        HiddenAuthorsStore.hide(id: sender, name: nil, orgId: message.orgId)
+        HiddenAuthorsStore.hide(id: sender, name: message.senderName, orgId: message.orgId)
         self.hiddenSenderIds = HiddenAuthorsStore.hiddenIds(forOrgId: message.orgId)
+    }
+
+    /// Takes over people hidden or shown again elsewhere in the app.
+    func reloadHiddenSenders() async {
+        guard let session = try? await self.sessionRepository?.loadCurrentSession() else { return }
+        self.hiddenSenderIds = HiddenAuthorsStore.hiddenIds(forOrgId: session.orgId)
     }
 
     private func isHidden(_ message: Message) -> Bool {
@@ -396,8 +418,8 @@ final class MessagesViewModel {
     }
 
     /// Optimistic mark-as-read: local first, then `PATCH /messages/{id}`.
-    /// Server errors are logged, but the local state remains – the user
-    /// has read the message. The next `load()` re-syncs everything.
+    /// Server errors are logged, but the local state remains until the next
+    /// `load()` – the user has read the message.
     func markAsRead(_ message: Message) async {
         guard
             let repository,
@@ -413,6 +435,7 @@ final class MessagesViewModel {
         if let me = currentUserId, message.senderId == me { return }
 
         let orgId = message.orgId
+        self.readHereIds.insert(message.id)
 
         // 1) Flip locally immediately.
         do {
@@ -453,6 +476,7 @@ final class MessagesViewModel {
                 at: "messages/\(message.id)"
             )
         } catch {
+            self.readHereIds.remove(message.id)
             Self.logger
                 .error(
                     "PATCH messages/\(message.id, privacy: .private(mask: .hash)) failed: \(error.localizedDescription, privacy: .public)"

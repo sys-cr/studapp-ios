@@ -11,6 +11,7 @@
 
 @testable import StudApp
 import StudIpCore
+import StudIpPlatform
 import XCTest
 
 @MainActor
@@ -54,6 +55,60 @@ final class MessagesActionsTests: XCTestCase {
         XCTAssertEqual(viewModel.visibleMessages, [])
         XCTAssertFalse(viewModel.canMarkAsRead(ids: []))
         XCTAssertFalse(viewModel.canMarkAsRead(ids: ["unread"]))
+    }
+
+    // MARK: - Read state
+
+    /// Refused messages turn unread again and the user hears about it.
+    func test_bulk_refusedMessages_areUnreadAgainAndCounted() async throws {
+        let (viewModel, repository) = try await self.storedViewModel(["a", "b"])
+        CannedServer.respond { request in
+            CannedServer.text(request).hasSuffix("messages/a") ? .init(status: 500) : .init(json: Self.answer("b"))
+        }
+
+        await viewModel.bulkMarkAsRead()
+
+        XCTAssertEqual(viewModel.bulkFailedCount, 1)
+        XCTAssertEqual(viewModel.visibleMessages.filter { $0.isRead == false }.map(\.id), ["a"])
+        let stored = try await repository.all(forOrgId: "org")
+        XCTAssertEqual(stored.filter { $0.isRead == false }.map(\.id), ["a"])
+    }
+
+    /// The sync asked before the server had the read mark.
+    func test_openedMessage_staysReadWhileTheServerStillSaysUnread() async throws {
+        let (viewModel, repository) = try await self.storedViewModel(["a"])
+        CannedServer.respond { _ in .init(json: Self.answer("a")) }
+        await viewModel.markAsRead(viewModel.visibleMessages[0])
+        // What such a sync leaves behind.
+        try await repository.setRead(false, forId: "a", orgId: "org")
+
+        await viewModel.load()
+
+        XCTAssertEqual(viewModel.visibleMessages.map(\.isRead), [true])
+        let stored = try await repository.all(forOrgId: "org")
+        XCTAssertEqual(stored.map(\.isRead), [true])
+    }
+
+    private nonisolated static func answer(_ id: String) -> String {
+        #"{"data":{"type":"messages","id":"\#(id)","attributes":{"subject":"S","message":"","is-read":true,"mkdate":"2026-10-22T14:37:24+02:00"}}}"#
+    }
+
+    private func storedViewModel(_ ids: [String]) async throws -> (MessagesViewModel, CoreDataMessageRepository) {
+        CannedServer.reset()
+        let repository = CoreDataMessageRepository(controller: PersistenceController(inMemory: true))
+        try await repository.upsertAll(ids.map { self.message($0, sender: "u-2", isRead: false) })
+        let viewModel = MessagesViewModel(
+            repository: repository,
+            jsonApiClientFactory: CannedClientFactory.make(orgId: "org"),
+            sessionStateRepository: StubSession(orgId: "org"),
+            messageSyncService: MessageSyncService(
+                clientProvider: { _ in throw URLError(.timedOut) },
+                repository: repository
+            )
+        )
+        await viewModel.load()
+        viewModel.selectedFilter = .inbox
+        return (viewModel, repository)
     }
 
     func test_reply_isNotOfferedForOwnOrSystemMessages() {

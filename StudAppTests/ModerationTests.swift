@@ -146,7 +146,8 @@ final class ModerationTests: XCTestCase {
         )
         XCTAssertEqual(viewModel.unreadInboxCount, 2)
 
-        viewModel.hideSender(of: Self.message(id: "m1", sender: "u-hidden", isRead: false))
+        viewModel.hideSender(of: Self.message(id: "m1", sender: "u-hidden", isRead: false, senderName: "Kim Beispiel"))
+        XCTAssertEqual(HiddenAuthorsStore.all(forOrgId: "moderation-org").first?.name, "Kim Beispiel")
 
         guard case let .loaded(inbox) = viewModel.filteredViewState else { return XCTFail("not loaded") }
         XCTAssertEqual(inbox.map(\.id), ["m2"])
@@ -174,7 +175,9 @@ final class ModerationTests: XCTestCase {
         XCTAssertEqual(viewModel.unreadInboxCount, 0)
     }
 
-    private static func message(id: String, sender: String?, isRead: Bool) -> Message {
+    private static func message(
+        id: String, sender: String?, isRead: Bool, senderName: String? = nil
+    ) -> Message {
         Message(
             id: id,
             orgId: "moderation-org",
@@ -182,6 +185,7 @@ final class ModerationTests: XCTestCase {
             bodyHtml: "",
             bodyPlain: "",
             senderId: sender,
+            senderName: senderName,
             isRead: isRead,
             mkdate: Date(),
             chdate: Date()

@@ -209,4 +209,24 @@ final class ScheduleWeekProjectionTests: StudIpTestCase {
             end: TimeOfDay(hour: end, minute: endMinute)!
         )
     }
+
+    // MARK: - Displayed length
+
+    /// A short block grows to stay readable, but never into the next one.
+    func test_displayedMinutes_growAShortBlockUpToTheNextOne() {
+        func block(_ id: String, _ start: Int, _ end: Int) -> ScheduleWeekRenderModel.Block {
+            .init(
+                id: id, title: id, location: nil, startMinutes: start, endMinutes: end,
+                colorGroup: nil, voiceOverLabel: id
+            )
+        }
+        let short = block("short", 0, 15), next = block("next", 25, 45), last = block("last", 60, 180)
+        let day = ScheduleWeekRenderModel.DayColumn(
+            weekday: 1, dayShort: "Mo", isToday: false, blocks: [short, next, last]
+        )
+
+        XCTAssertEqual(day.displayedMinutes(of: short, atLeast: 36), 25)
+        XCTAssertEqual(day.displayedMinutes(of: next, atLeast: 30), 30)
+        XCTAssertEqual(day.displayedMinutes(of: last, atLeast: 36), 120)
+    }
 }

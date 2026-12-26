@@ -193,6 +193,27 @@ final class ScheduleWeekViewModelTests: XCTestCase {
 
     // MARK: - Save and print
 
+    /// The profile did not load, so nobody knows the user yet: that is no
+    /// empty timetable, and trying again asks for the account.
+    func test_unknownAccount_showsAnError_untilARetryFindsIt() async throws {
+        _ = try await self.makeViewModel()
+        var account: (orgId: String, userId: String)?
+        let controller = PersistenceController(inMemory: true)
+        let viewModel = ScheduleWeekViewModel(
+            scheduleSlotRepository: self.slotRepo,
+            courseRepository: CoreDataCourseRepository(controller: controller),
+            semesterRepository: CoreDataSemesterRepository(controller: controller),
+            scheduleSync: self.sync,
+            resolveAccount: { account }
+        )
+        await viewModel.refresh()
+        XCTAssertEqual(viewModel.weekRenderModel.state, .error(messageKey: "feat.schedule.week.error.body"))
+
+        account = (Self.orgId, "u-1")
+        await viewModel.refresh()
+        XCTAssertEqual(self.blockIds(viewModel), ["cached"])
+    }
+
     func test_prepareForOutput_loadsTheTimetable() async throws {
         let viewModel = try await self.makeViewModel()
         XCTAssertFalse(viewModel.hasSlots)

@@ -35,6 +35,7 @@ struct CalendarSubscribeSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var showSubscribeError = false
+    @State private var isConfirmingReset = false
 
     var body: some View {
         NavigationStack {
@@ -206,12 +207,30 @@ struct CalendarSubscribeSheet: View {
     private var resetSection: some View {
         Section {
             Button(role: .destructive) {
-                Task { await self.viewModel.resetKey() }
+                self.isConfirmingReset = true
             } label: {
                 Text("feat.schedule.subscribe.reset.title")
             }
             .disabled(self.viewModel.isWorking)
             .accessibilityHint(Text("feat.schedule.subscribe.reset.a11y_hint"))
+            .confirmationDialog(
+                "feat.schedule.subscribe.reset.confirm.title",
+                isPresented: self.$isConfirmingReset,
+                titleVisibility: .visible
+            ) {
+                Button("feat.schedule.subscribe.reset.title", role: .destructive) {
+                    Task { await self.viewModel.resetKey() }
+                }
+                Button("common.cancel", role: .cancel) {}
+            } message: {
+                Text("feat.schedule.subscribe.reset.confirm.message")
+            }
+
+            if self.viewModel.isKeyReset {
+                Label("feat.schedule.subscribe.reset.done", systemImage: "checkmark.circle")
+                    .font(StudAppFont.caption)
+                    .foregroundStyle(StudAppColor.textSecondary)
+            }
         } footer: {
             Text("feat.schedule.subscribe.reset.footer")
                 .foregroundStyle(StudAppColor.textSecondary)

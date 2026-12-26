@@ -35,6 +35,8 @@ final class ScheduleWeekViewModel {
     private let scheduleSync: any ScheduleSyncing
     private let calendar: Calendar
     private let dateProvider: () -> Date
+    /// Finds the signed-in account when nobody has bound it yet.
+    private let resolveAccount: @MainActor () async -> (orgId: String, userId: String)?
 
     // MARK: - Output / State
 
@@ -79,7 +81,8 @@ final class ScheduleWeekViewModel {
         semesterRepository: any SemesterRepository,
         scheduleSync: any ScheduleSyncing,
         calendar: Calendar = ScheduleWeekFormatting.defaultCalendar,
-        dateProvider: @escaping () -> Date = { Date() }
+        dateProvider: @escaping () -> Date = { Date() },
+        resolveAccount: @MainActor @escaping () async -> (orgId: String, userId: String)? = { nil }
     ) {
         self.scheduleSlotRepository = scheduleSlotRepository
         self.courseRepository = courseRepository
@@ -87,6 +90,7 @@ final class ScheduleWeekViewModel {
         self.scheduleSync = scheduleSync
         self.calendar = calendar
         self.dateProvider = dateProvider
+        self.resolveAccount = resolveAccount
     }
 
     // MARK: - Derived
@@ -146,12 +150,9 @@ final class ScheduleWeekViewModel {
     // MARK: - Load path
 
     /// Reads the semester list and the slots of the selected semester and
-    /// re-projects. Unbound → empty loaded state ("please log in").
+    /// re-projects. Does nothing while the account is unknown.
     func loadFromCache() async {
-        guard let orgId else {
-            self.render(slots: [], colorMap: [:])
-            return
-        }
+        guard let orgId else { return }
         await self.loadSemesters(orgId: orgId)
         do {
             let colorMap = try await self.courseColorMap(orgId: orgId)
@@ -175,9 +176,13 @@ final class ScheduleWeekViewModel {
         // A new attempt shows the loading state instead of the last failure.
         if self.currentSemesterSync == .failed { self.currentSemesterSync = .pending }
         self.otherSemesterFailed = false
+        if self.userId == nil, let account = await self.resolveAccount() {
+            self.bind(orgId: account.orgId, userId: account.userId)
+        }
         await self.loadFromCache()
         guard let orgId, let userId else {
-            Self.logger.error("Schedule refresh skipped – bind never completed (userId or orgId nil)")
+            Self.logger.error("Schedule refresh skipped – the account is unknown")
+            self.weekRenderModel = ScheduleWeekRenderModel(state: Self.errorState, days: [])
             return
         }
         if self.showsCurrentSemester {

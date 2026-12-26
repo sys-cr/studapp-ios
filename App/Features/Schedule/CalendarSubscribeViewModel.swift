@@ -84,6 +84,9 @@ final class CalendarSubscribeViewModel {
     /// while nothing failed.
     private(set) var errorMessageKey: String?
 
+    /// `true` once the key was reset, until the next attempt to subscribe.
+    private(set) var isKeyReset = false
+
     /// Localization key of a hint above the manual steps, set when the
     /// route turned out to be gone and the sheet switched to them.
     private(set) var noticeMessageKey: String?
@@ -108,6 +111,10 @@ final class CalendarSubscribeViewModel {
     /// the Stud.IP profile URL from the `SessionState` snapshot.
     func bind(orgId: String) async {
         self.orgId = orgId
+        // The hints belong to an earlier visit to the sheet.
+        self.errorMessageKey = nil
+        self.noticeMessageKey = nil
+        self.isKeyReset = false
 
         // Prefill the key (if already stored).
         if let stored = icalKeyStore.load(forOrgId: orgId) {
@@ -138,6 +145,7 @@ final class CalendarSubscribeViewModel {
     func subscriptionFromStudIp() async -> URL? {
         guard let orgId, self.isWorking == false else { return nil }
         self.isWorking = true
+        self.isKeyReset = false
         defer { self.isWorking = false }
 
         let epoch = SessionEpoch.shared.current
@@ -173,7 +181,9 @@ final class CalendarSubscribeViewModel {
         // The plugin builds the address from the site it is served at; we
         // keep the app's own rule as the fallback for a site it could not
         // build one for.
-        return subscription.subscribeUrl ?? self.makeWebcalURL()
+        let url = subscription.subscribeUrl ?? self.makeWebcalURL()
+        if url == nil { self.errorMessageKey = "feat.schedule.subscribe.error.not_subscribable" }
+        return url
     }
 
     /// Drops the key in Stud.IP and here, which stops every subscription
@@ -191,6 +201,7 @@ final class CalendarSubscribeViewModel {
             return
         }
         self.errorMessageKey = nil
+        self.isKeyReset = true
         self.key = ""
         self.validationMessageKey = nil
         try? self.icalKeyStore.delete(forOrgId: orgId)

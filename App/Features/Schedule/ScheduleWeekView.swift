@@ -57,7 +57,7 @@ enum ScheduleWeekLayout {
         count > 5 ? self.compactDayMinWidth : self.dayMinWidth
     }
 
-    /// Height of **one** hour row – drives the pixels-per-minute map.
+    /// Height of **one** hour row – drives the pixels per minute.
     static let hourRowHeight: CGFloat = 44
 
     /// Default grid range 08:00–20:00; the render model widens it when a
@@ -66,11 +66,6 @@ enum ScheduleWeekLayout {
 
     /// Default grid end (= 12 visible hours).
     static let lastHour = 20
-
-    /// 44 / 60 ≈ 0.733 pt/min.
-    static var pixelsPerMinute: CGFloat {
-        hourRowHeight / 60
-    }
 
     /// Height of the week header row (Mon–Fri + date).
     static let weekdayHeaderHeight: CGFloat = 56
@@ -86,17 +81,6 @@ enum ScheduleWeekLayout {
     /// Inner inset of the block content from the block edge
     /// (title/location).
     static let blockContentPadding: CGFloat = 6
-
-    /// Minute position → Y pixel (relative to the top of the time
-    /// grid).
-    static func y(forMinutes m: Int) -> CGFloat {
-        CGFloat(m) * self.pixelsPerMinute
-    }
-
-    /// Height of a slot block in pixels.
-    static func height(forDurationMinutes m: Int) -> CGFloat {
-        max(self.blockMinHeight, CGFloat(m) * self.pixelsPerMinute)
-    }
 }
 
 // MARK: - Week view
@@ -157,8 +141,26 @@ struct ScheduleWeekView: View {
     }
 
     /// Block height in pixels.
-    private func effectiveHeight(forDurationMinutes m: Int) -> CGFloat {
-        max(ScheduleWeekLayout.blockMinHeight, CGFloat(m) * self.effectivePixelsPerMinute)
+    private func effectiveHeight(
+        of block: ScheduleWeekRenderModel.Block, in day: ScheduleWeekRenderModel.DayColumn
+    ) -> CGFloat {
+        let minimum = ScheduleWeekLayout.blockMinHeight / self.effectivePixelsPerMinute
+        return CGFloat(day.displayedMinutes(of: block, atLeast: Int(minimum))) * self.effectivePixelsPerMinute
+    }
+
+    /// Height a block needs to show `lines` below its title. The page is
+    /// lower than the screen, so it sets them smaller and closer.
+    private func height(forDetailLines lines: Int) -> CGFloat {
+        self.pdfMode ? 19 + 11 * CGFloat(lines) : 28 + 16 * CGFloat(lines)
+    }
+
+    private var detailFont: Font {
+        self.pdfMode ? StudAppFont.lato(size: 9, weight: .regular) : StudAppFont.footnote
+    }
+
+    /// The page keeps its look on every day, so it marks none.
+    private func isHighlighted(_ day: ScheduleWeekRenderModel.DayColumn) -> Bool {
+        day.isToday && self.pdfMode == false
     }
 
     var body: some View {
@@ -188,12 +190,12 @@ struct ScheduleWeekView: View {
                     // text sizes; shrink instead.
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .foregroundStyle(day.isToday ? .white : .primary)
+                    .foregroundStyle(self.isHighlighted(day) ? .white : .primary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(
                         Capsule()
-                            .fill(day.isToday ? StudAppColor.brand : .clear)
+                            .fill(self.isHighlighted(day) ? StudAppColor.brand : .clear)
                     )
                     .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
                     .accessibilityAddTraits(day.isToday ? [.isHeader, .isSelected] : .isHeader)
@@ -318,11 +320,13 @@ struct ScheduleWeekView: View {
                 ZStack(alignment: .topLeading) {
                     ForEach(day.blocks) { block in
                         let laneWidth = dayWidth / CGFloat(block.laneCount)
-                        self.blockView(block, width: laneWidth)
-                            .offset(
-                                x: laneWidth * CGFloat(block.lane),
-                                y: self.effectiveY(forMinutes: block.startMinutes)
-                            )
+                        self.blockView(
+                            block, width: laneWidth, height: self.effectiveHeight(of: block, in: day)
+                        )
+                        .offset(
+                            x: laneWidth * CGFloat(block.lane),
+                            y: self.effectiveY(forMinutes: block.startMinutes)
+                        )
                     }
                 }
                 .frame(width: dayWidth, height: self.gridHeight, alignment: .topLeading)
@@ -342,13 +346,13 @@ struct ScheduleWeekView: View {
     /// of it next to overlapping slots.
     private func blockView(
         _ block: ScheduleWeekRenderModel.Block,
-        width: CGFloat
+        width: CGFloat,
+        height: CGFloat
     ) -> some View {
         let courseColor = StudAppColor.courseGroupColor(block.colorGroup)
         let textColor = StudAppColor.courseTextColor(block.colorGroup)
-        let height = self.effectiveHeight(forDurationMinutes: block.durationMinutes)
         let usableWidth = width - 2 * ScheduleWeekLayout.blockHorizontalInset
-        let contentPadding = Self.contentPadding(of: block)
+        let isTight = block.laneCount > 1 || self.pdfMode || height < 30
         // Narrower, room and rhythm would be nothing but an ellipsis.
         let showsDetails = usableWidth >= 40
         let intervalHint = Self.intervalHint(weeks: block.weekInterval)
@@ -362,28 +366,30 @@ struct ScheduleWeekView: View {
                 .foregroundStyle(textColor)
                 .lineLimit(block.laneCount > 1 ? nil : 2)
                 .truncationMode(.tail)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(height < 20 ? 0.5 : 0.8)
                 .layoutPriority(1)
-            if let location = block.location, height >= 44, showsDetails {
+            if let location = block.location, height >= self.height(forDetailLines: 1), showsDetails {
                 Text(verbatim: location)
-                    .font(StudAppFont.footnote)
+                    .font(self.detailFont)
                     .foregroundStyle(textColor)
                     .lineLimit(1)
             }
-            if let intervalHint, height >= 60, showsDetails {
+            if let intervalHint, height >= self.height(forDetailLines: 2), showsDetails {
                 Text(verbatim: intervalHint)
-                    .font(StudAppFont.footnote.italic())
+                    .font(self.detailFont.italic())
                     .foregroundStyle(textColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)
         }
-        .padding(contentPadding)
+        .padding(.horizontal, Self.horizontalPadding(of: block))
+        .padding(.vertical, isTight ? 2 : ScheduleWeekLayout.blockContentPadding)
         // The grid cannot grow sideways, so block text scales up to ~1.3x only;
         // the full title stays in the accessibility label and the course detail.
         .dynamicTypeSize(...Self.blockMaxDynamicTypeSize)
         .frame(width: usableWidth, height: height, alignment: .topLeading)
+        .clipped()
         .background(
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .fill(courseColor)
@@ -404,7 +410,7 @@ struct ScheduleWeekView: View {
     }
 
     /// Slots side by side need the room for their text.
-    private static func contentPadding(of block: ScheduleWeekRenderModel.Block) -> CGFloat {
+    private static func horizontalPadding(of block: ScheduleWeekRenderModel.Block) -> CGFloat {
         block.laneCount > 1 ? 2 : ScheduleWeekLayout.blockContentPadding
     }
 
@@ -427,7 +433,7 @@ struct ScheduleWeekView: View {
             textStyle: .caption1,
             dynamicTypeSize: min(self.dynamicTypeSize, Self.blockMaxDynamicTypeSize)
         )
-        let textWidth = blockWidth - 2 * Self.contentPadding(of: block)
+        let textWidth = blockWidth - 2 * Self.horizontalPadding(of: block)
         return Hyphenation.lines(
             of: EventTitleCleaner.clean(block.title),
             maxWidth: textWidth,

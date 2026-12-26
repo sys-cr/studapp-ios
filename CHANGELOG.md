@@ -290,6 +290,15 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Umlaute erscheinen in Tabellenprogrammen richtig. Exportierte Termine nennen
   Thema und Art der Sitzung. Lässt sich eine Datei nicht erstellen, sagt die App
   das.
+- Stundenplan als PDF und im Druck: Raum und Rhythmus stehen auch bei kurzen
+  Veranstaltungen dabei, kurze Termine verdecken den nächsten nicht mehr, und
+  der heutige Tag ist nicht hervorgehoben. Fehlt der App noch dein Profil, sagt
+  der Stundenplan das, statt leer zu erscheinen.
+- Kalender abonnieren: Die App fragt nach, bevor sie den Schlüssel zurücksetzt,
+  und bestätigt es danach. Kann der iOS-Kalender ein Stud.IP nicht abonnieren,
+  sagt sie das. Erinnerungen vor Terminen kommen auch nach einem Wechsel der
+  Zeitzone zur richtigen Zeit, und das Widget zeigt Titel ohne
+  Veranstaltungsnummer.
 
 ## [1.0.2] – 2026-11-08
 
@@ -718,6 +727,14 @@ project follows [Semantic Versioning](https://semver.org/).
 - Export: the list of participants has headings and roles in your language, and
   umlauts appear correctly in spreadsheets. Exported events name the topic and
   kind of the session. If a file cannot be created, the app says so.
+- Timetable as PDF and in print: room and rhythm also appear for short courses,
+  short slots no longer cover the next one, and today is not highlighted. If the
+  app does not have your profile yet, the timetable says so instead of appearing
+  empty.
+- Subscribing to the calendar: the app asks before it resets the key and
+  confirms it afterwards. If the iOS Calendar cannot subscribe to a Stud.IP, the
+  app says so. Reminders before events also arrive on time after a change of
+  time zone, and the widget shows titles without the course number.
 
 ### [1.0.2] – 2026-11-08
 

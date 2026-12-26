@@ -69,7 +69,7 @@ enum WidgetAppGroupWriter {
             .prefix(Self.maxEvents)
             .map { event in
                 Snapshot(
-                    courseTitle: event.title,
+                    courseTitle: EventTitleCleaner.clean(event.title),
                     startDate: event.start,
                     endDate: event.end,
                     location: event.location,

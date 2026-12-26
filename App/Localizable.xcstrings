@@ -1580,13 +1580,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die auf diesem Gerät gespeicherten Daten sind beschädigt. Lösche die lokalen Daten und melde dich neu an – deine Daten werden danach wieder von der Hochschule geladen."
+            "value" : "Die auf diesem Gerät gespeicherten Daten sind beschädigt. Lösche die lokalen Daten und melde dich neu an. Deine Daten werden danach wieder von der Hochschule geladen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The data stored on this device is damaged. Delete the local data and sign in again – your data will then be loaded from your institution again."
+            "value" : "The data stored on this device is damaged. Delete the local data and sign in again. Your data will then be loaded from your institution again."
           }
         }
       }
@@ -2198,13 +2198,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prüfe, ob die Adresse stimmt. Die App meldet sich dann mit dem Code aus deinem Stud.IP-Profil an – ohne Passwort."
+            "value" : "Prüfe, ob die Adresse stimmt. Die App meldet sich dann mit dem Code aus deinem Stud.IP-Profil an, ohne Passwort."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check that the address is right. The app then signs in with the code from your Stud.IP profile – no password needed."
+            "value" : "Check that the address is right. The app then signs in with the code from your Stud.IP profile, no password needed."
           }
         }
       }
@@ -5136,13 +5136,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Externes Bild – zum Öffnen tippen"
+            "value" : "Externes Bild, zum Öffnen tippen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "External image – tap to open"
+            "value" : "External image, tap to open"
           }
         }
       }
@@ -5604,7 +5604,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Andere Personen kannst du nicht entfernen – das lässt Stud.IP nicht zu."
+            "value" : "Andere Personen kannst du nicht entfernen, das lässt Stud.IP nicht zu."
           }
         },
         "en" : {
@@ -6046,13 +6046,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine aktive Sitzung – bitte erneut anmelden."
+            "value" : "Keine aktive Sitzung. Bitte erneut anmelden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No active session – please log in again."
+            "value" : "No active session. Please log in again."
           }
         }
       }
@@ -6150,7 +6150,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnet die Veranstaltungsseite in Stud.IP – dort kannst du dich eintragen oder dich für ein Anmeldeverfahren bewerben."
+            "value" : "Öffnet die Veranstaltungsseite in Stud.IP, dort kannst du dich eintragen oder dich für ein Anmeldeverfahren bewerben."
           }
         },
         "en" : {
@@ -6954,13 +6954,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Netzwerk- oder Cache-Fehler. Versuche es gleich noch einmal."
+            "value" : "Die Veranstaltung konnte nicht geladen werden. Versuche es gleich noch einmal."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Network or cache error. Please try again."
+            "value" : "The course could not be loaded. Please try again."
           }
         }
       }
@@ -8198,6 +8198,24 @@
         }
       }
     },
+    "feat.courses.lecturer_composer.edit.success" : {
+      "comment" : "Confirmation after an announcement was changed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ankündigung gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Announcement saved."
+          }
+        }
+      }
+    },
     "feat.courses.lecturer_composer.edit.title" : {
       "comment" : "Title of the composer when editing an existing announcement",
       "extractionState" : "manual",
@@ -8373,7 +8391,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Round-mail to all participants of"
+            "value" : "Group mail to all participants of"
           }
         }
       }
@@ -8427,7 +8445,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Round-mail subject"
+            "value" : "Subject of the group mail"
           }
         }
       }
@@ -8445,7 +8463,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Round-mail"
+            "value" : "Group mail"
           }
         }
       }
@@ -8766,7 +8784,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Message everyone"
+            "value" : "Group mail to everyone"
           }
         }
       }
@@ -8794,13 +8812,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autor:in"
+            "value" : "Studierende:r"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Author"
+            "value" : "Student"
           }
         }
       }
@@ -9219,7 +9237,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veranstaltung oder Dozentin suchen"
+            "value" : "Veranstaltung oder Dozent:in suchen"
           }
         },
         "en" : {
@@ -10259,13 +10277,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht aktuell – Stud.IP ist gerade nicht erreichbar."
+            "value" : "Nicht aktuell: Stud.IP ist gerade nicht erreichbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not up to date – Stud.IP cannot be reached right now."
+            "value" : "Not up to date: Stud.IP cannot be reached right now."
           }
         }
       }
@@ -10331,13 +10349,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gekürzt – vollständig im Browser"
+            "value" : "Gekürzt, vollständig im Browser"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shortened – complete in the browser"
+            "value" : "Shortened, complete in the browser"
           }
         }
       }
@@ -11165,13 +11183,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobald du einen Kursordner geöffnet hast, erscheinen die Dateien hier – geclustert nach Veranstaltung."
+            "value" : "Sobald du einen Kursordner geöffnet hast, erscheinen die Dateien hier, geordnet nach Veranstaltung."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once you’ve opened a course folder, files appear here – grouped by course."
+            "value" : "Once you’ve opened a course folder, files appear here, grouped by course."
           }
         }
       }
@@ -11867,7 +11885,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neuste Dateien"
+            "value" : "Neueste Dateien"
           }
         },
         "en" : {
@@ -12991,7 +13009,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Write mass mail"
+            "value" : "Write group mail"
           }
         }
       }
@@ -13111,13 +13129,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Veranstaltungen gefunden – logge dich ein und lade die Kursliste, dann kannst du hier pinnen."
+            "value" : "Keine Veranstaltungen gefunden. Melde dich an und lade die Kursliste, dann kannst du hier Veranstaltungen anpinnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No courses found – sign in and load the course list to start pinning."
+            "value" : "No courses found. Sign in and load the course list, then you can pin courses here."
           }
         }
       }
@@ -13201,7 +13219,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neuste Dateien"
+            "value" : "Neueste Dateien"
           }
         },
         "en" : {
@@ -13255,7 +13273,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neuste Nachrichten"
+            "value" : "Neueste Nachrichten"
           }
         },
         "en" : {
@@ -14022,7 +14040,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle ungelesenen markieren"
+            "value" : "Alle ungelesenen als gelesen markieren"
           }
         },
         "en" : {
@@ -15928,13 +15946,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf „In iOS-Kalender öffnen“ – der System-Kalender legt das Abonnement an."
+            "value" : "Tippe auf „In iOS-Kalender öffnen“, der System-Kalender legt das Abonnement an."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap \"Open in iOS Calendar\" – the system calendar will create the subscription."
+            "value" : "Tap \"Open in iOS Calendar\", and the system calendar will create the subscription."
           }
         }
       }
@@ -17349,13 +17367,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstellt eine JSON-Datei mit deinen personenbezogenen Daten zur ausgewählten Hochschule und öffnet das Teilen-Menü."
+            "value" : "Erstellt eine JSON-Datei mit deinen personenbezogenen Daten und öffnet das Teilen-Menü."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creates a JSON file with your personal data for the selected institution and opens the share sheet."
+            "value" : "Creates a JSON file with your personal data and opens the share sheet."
           }
         }
       }
@@ -17367,13 +17385,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maschinenlesbares Format – passend zu Art. 20 DSGVO (Datenübertragbarkeit)."
+            "value" : "Maschinenlesbares Format, passend zu Art. 20 DSGVO (Datenübertragbarkeit)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Machine-readable format – covers GDPR Art. 20 (data portability)."
+            "value" : "Machine-readable format, covers GDPR Art. 20 (data portability)."
           }
         }
       }
@@ -17403,13 +17421,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstellt eine PDF-Datei mit deinen personenbezogenen Daten zur ausgewählten Hochschule und öffnet das Teilen-Menü."
+            "value" : "Erstellt eine PDF-Datei mit deinen personenbezogenen Daten und öffnet das Teilen-Menü."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creates a PDF document with your personal data for the selected institution and opens the share sheet."
+            "value" : "Creates a PDF document with your personal data and opens the share sheet."
           }
         }
       }
@@ -17421,13 +17439,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lesefreundliches Dokument im Layout der App – passend zu Art. 15 DSGVO (Auskunftsrecht)."
+            "value" : "Lesefreundliches Dokument im Layout der App, passend zu Art. 15 DSGVO (Auskunftsrecht)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Human-readable document in the app's layout – covers GDPR Art. 15 (right of access)."
+            "value" : "Human-readable document in the app's layout, covers GDPR Art. 15 (right of access)."
           }
         }
       }
@@ -17583,13 +17601,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hochschul-Slug"
+            "value" : "Adresse der Hochschule"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "University slug"
+            "value" : "Address of the university"
           }
         }
       }
@@ -17709,7 +17727,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aushänge und News der Hochschule werden allen Veranstaltungs-Mitgliedern angezeigt – keine personen­bezogenen Daten."
+            "value" : "Aushänge und News der Hochschule werden allen Veranstaltungs-Mitgliedern angezeigt, also keine personen­bezogenen Daten."
           }
         },
         "en" : {
@@ -17859,7 +17877,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Course colours, the card arrangement, which announcements were read and the canteen favourite are display values with no content of their own; signing out deletes them."
+            "value" : "Course colours, the card arrangement, which announcements were read and the cafeteria favourite are display values with no content of their own; signing out deletes them."
           }
         }
       }
@@ -17889,7 +17907,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datei-Listen aus den Veranstaltungen sind Lehrmaterial der Hochschule. Nur *geöffnete* Dateien werden hier aufgeführt – diese Nutzungs­spur ist personen­bezogen."
+            "value" : "Datei-Listen aus den Veranstaltungen sind Lehrmaterial der Hochschule. Nur *geöffnete* Dateien werden hier aufgeführt; diese Nutzungs­spur ist personen­bezogen."
           }
         },
         "en" : {
@@ -17925,13 +17943,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heruntergeladene Datei-Inhalte liegen im Datei-Cache des Systems (iOS-Files-App / FileProvider) und werden hier nicht dupliziert."
+            "value" : "Heruntergeladene Dateien liegen im Speicher der App. Du findest sie im Dateibereich; hier werden sie nicht wiederholt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Downloaded file contents live in the system's file cache (the iOS Files app / file provider) and are not duplicated here."
+            "value" : "Downloaded files are kept in the app's storage. You find them in the files area; they are not repeated here."
           }
         }
       }
@@ -17961,7 +17979,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semester-Zeiträume sind hochschulweit gleich für alle Studierenden – keine personen­bezogenen Daten."
+            "value" : "Semester-Zeiträume sind hochschulweit gleich für alle Studierenden, also keine personen­bezogenen Daten."
           }
         },
         "en" : {
@@ -18008,20 +18026,20 @@
         }
       }
     },
-    "feat.settings.gdpr.footer.note" : {
+    "feat.settings.gdpr.footer.note %@ %@" : {
       "comment" : "Footer of the GDPR export PDF",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Bodo Steffen · keine externen Tracker"
+            "value" : "© %1$@ %2$@ · keine externen Tracker"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Bodo Steffen · no external trackers"
+            "value" : "© %1$@ %2$@ · no external trackers"
           }
         }
       }
@@ -18807,13 +18825,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitgliedschaften – nur die Tatsache, keine Veranstaltungs-Inhalte."
+            "value" : "Mitgliedschaften: nur die Tatsache, keine Veranstaltungs-Inhalte."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memberships – the fact of them only, no course content."
+            "value" : "Memberships: the fact of them only, no course content."
           }
         }
       }
@@ -18951,13 +18969,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Persönliche Korrespondenz – Posteingang und Gesendet."
+            "value" : "Persönliche Korrespondenz: Posteingang und Gesendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personal correspondence – inbox and sent."
+            "value" : "Personal correspondence: inbox and sent."
           }
         }
       }
@@ -19743,13 +19761,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Änderungen werden beim nächsten App-Start aktiv. Die App ist auf Deutsch und Englisch verfügbar – andere Sprachen fallen automatisch auf Englisch zurück."
+            "value" : "Änderungen werden beim nächsten App-Start aktiv. Die App ist auf Deutsch und Englisch verfügbar. Bei anderen Sprachen erscheint sie auf Englisch."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changes take effect the next time the app starts. The app is available in German and English – other languages fall back to English."
+            "value" : "Changes take effect the next time the app starts. The app is available in German and English; other languages fall back to English."
           }
         }
       }
@@ -19899,13 +19917,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die App ist verpflichtet, ihre digitalen Angebote so zu gestalten, dass möglichst alle Menschen sie nutzen können – unabhängig von Behinderung, Alter oder technischer Ausstattung. Diese Erklärung beschreibt unseren aktuellen Stand und wie du Barrieren melden kannst."
+            "value" : "Möglichst alle Menschen sollen die App nutzen können, unabhängig von Behinderung, Alter oder technischer Ausstattung. Diese Erklärung beschreibt unseren aktuellen Stand und wie du Barrieren melden kannst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app is committed to making its digital offerings usable for everyone – regardless of disability, age, or technology. This statement describes our current state and how you can report barriers."
+            "value" : "We want everyone to be able to use the app, regardless of disability, age, or technology. This statement describes our current state and how you can report barriers."
           }
         }
       }
@@ -19953,13 +19971,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beschreibe kurz, was nicht funktioniert oder nicht zugänglich ist – gerne mit Screenshot. Wir antworten innerhalb von zwei Wochen und versuchen, die Barriere zu beheben oder eine zugängliche Alternative anzubieten."
+            "value" : "Beschreibe kurz, was nicht funktioniert oder nicht zugänglich ist, gerne mit Screenshot. Wir antworten innerhalb von zwei Wochen und versuchen, die Barriere zu beheben oder eine zugängliche Alternative anzubieten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Briefly describe what isn't working or isn't accessible – feel free to attach a screenshot. We respond within two weeks and try to fix the barrier or offer an accessible alternative."
+            "value" : "Briefly describe what isn't working or isn't accessible. Feel free to attach a screenshot. We respond within two weeks and try to fix the barrier or offer an accessible alternative."
           }
         }
       }
@@ -20025,7 +20043,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir orientieren uns an WCAG 2.2 Level AA und Apples HIG-Accessibility-Richtlinien. VoiceOver, Dynamic Type bis Accessibility-XXXL, Reduce Motion, Reduce Transparency, Switch Control und Voice Control sind unterstützt. Alle Statusanzeigen kombinieren Farbe mit Text oder Icon. Wenn dir trotzdem etwas auffällt: melde es uns – siehe unten."
+            "value" : "Wir orientieren uns an WCAG 2.2 Level AA und Apples HIG-Accessibility-Richtlinien. VoiceOver, Dynamic Type bis Accessibility-XXXL, Reduce Motion, Reduce Transparency, Switch Control und Voice Control sind unterstützt. Alle Statusanzeigen kombinieren Farbe mit Text oder Icon. Wenn dir trotzdem etwas auffällt: Melde es uns, siehe unten."
           }
         },
         "en" : {
@@ -20205,13 +20223,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du wirst zur Hochschul-Auswahl zurückkehren und musst dich erneut anmelden, um die App zu nutzen."
+            "value" : "Du musst dich danach wieder mit deiner Hochschule verbinden und anmelden, um die App zu nutzen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You'll return to the institution picker and need to sign in again to use the app."
+            "value" : "Afterwards you need to connect to your university and sign in again to use the app."
           }
         }
       }
@@ -20443,13 +20461,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für „Dokument scannen“ beim Hochladen"
+            "value" : "Für den QR-Code beim Verbinden und „Dokument scannen“ beim Hochladen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For “Scan document” when uploading"
+            "value" : "For the QR code when connecting and “Scan document” when uploading"
           }
         }
       }
@@ -20651,7 +20669,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Courses, events, announcements, messages, Blubber, forum posts with names and reactions, file metadata and canteen menus are cached locally, opened files in the app's storage. People you hide are remembered on this device only. Signing out deletes this data from the device. The sign-in in Safari stays; sign out there separately if needed. The next sign-in in the app asks for your credentials again."
+            "value" : "Courses, events, announcements, messages, Blubber, forum posts with names and reactions, file metadata and cafeteria menus are cached locally, opened files in the app's storage. People you hide are remembered on this device only. Signing out deletes this data from the device. The sign-in in Safari stays; sign out there separately if needed. The next sign-in in the app asks for your credentials again."
           }
         }
       }
@@ -20687,7 +20705,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No tracking, no ad networks, no external analytics services. Personal data only goes to your university's Stud.IP instance, your IP address to OpenMensa for the canteen menu and, when you send an email to support@studapp2.de yourself (support, accessibility, connection request or report), that email to the publisher."
+            "value" : "No tracking, no ad networks, no external analytics services. Personal data only goes to your university's Stud.IP instance, your IP address to OpenMensa for the cafeteria menu and, when you send an email to support@studapp2.de yourself (support, accessibility, connection request or report), that email to the publisher."
           }
         }
       }
@@ -20735,13 +20753,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verantwortlich für die Verarbeitung deiner Daten ist deine Hochschule als Betreiberin ihrer Stud.IP-Instanz; ihre Datenschutzerklärung gilt auch für die Nutzung über die App. Die App verarbeitet deine Daten auf deinem Gerät und kommuniziert direkt mit dieser Instanz, der Herausgeber der App erhält keine Daten, außer E-Mails, die du selbst an support@studapp2.de schickst (Support, Barrieren, Anbindungswünsche, Meldungen). Hat deine Hochschule keine Support-Adresse hinterlegt, gehen Meldungen per E-Mail an support@studapp2.de. Sie enthalten nur Art und Kennungen des Inhalts und die Uhrzeit; du schickst die Mail selbst ab. Bietet deine Hochschule den Speiseplan an, lädt die App ihn von OpenMensa (openmensa.org); dabei werden deine IP-Adresse und die Kennung der Mensa übertragen. Öffnest du Inhalte, kann iOS deren Titel per Handoff an deine anderen Geräte mit derselben Apple-ID weitergeben."
+            "value" : "Verantwortlich für die Verarbeitung deiner Daten ist deine Hochschule als Betreiberin ihrer Stud.IP-Instanz; ihre Datenschutzerklärung gilt auch für die Nutzung über die App. Die App verarbeitet deine Daten auf deinem Gerät und kommuniziert direkt mit dieser Instanz, der Herausgeber der App erhält keine Daten, außer E-Mails, die du selbst an support@studapp2.de schickst (Support, Barrieren, Anbindungswünsche, Meldungen). Hat deine Hochschule keine Support-Adresse hinterlegt, gehen Meldungen per E-Mail an support@studapp2.de. Sie enthalten nur Art und Kennungen des Inhalts und was du dazuschreibst; du schickst die Mail selbst ab. Bietet deine Hochschule den Speiseplan an, lädt die App ihn von OpenMensa (openmensa.org); dabei werden deine IP-Adresse und die Kennung der Mensa übertragen. Öffnest du Inhalte, kann iOS deren Titel per Handoff an deine anderen Geräte mit derselben Apple-ID weitergeben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your university, as the operator of its Stud.IP instance, is responsible for processing your data; its privacy policy also covers use through the app. The app processes your data on your device and communicates directly with that instance; the publisher of the app receives no data, except emails you send to support@studapp2.de yourself (support, accessibility, connection requests, reports). If your university has not set up a support address, reports go by email to support@studapp2.de. They contain only the type and identifiers of the content and the time; you send the email yourself. If your university offers the canteen menu, the app loads it from OpenMensa (openmensa.org), which receives your IP address and the canteen's identifier. When you open content, iOS may pass its title via Handoff to your other devices signed in with the same Apple ID."
+            "value" : "Your university, as the operator of its Stud.IP instance, is responsible for processing your data; its privacy policy also covers use through the app. The app processes your data on your device and communicates directly with that instance; the publisher of the app receives no data, except emails you send to support@studapp2.de yourself (support, accessibility, connection requests, reports). If your university has not set up a support address, reports go by email to support@studapp2.de. They contain only the type and identifiers of the content and what you add; you send the email yourself. If your university offers the cafeteria menu, the app loads it from OpenMensa (openmensa.org), which receives your IP address and the cafeteria's identifier. When you open content, iOS may pass its title via Handoff to your other devices signed in with the same Apple ID."
           }
         }
       }
@@ -21455,13 +21473,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sucht regelmäßig nach Neuigkeiten und neuen Dateien deiner Veranstaltungen – auch wenn die App geschlossen ist."
+            "value" : "Sucht regelmäßig nach Neuigkeiten und neuen Dateien deiner Veranstaltungen, auch wenn die App geschlossen ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Periodically checks your courses for updates and new files – even when the app is closed."
+            "value" : "Periodically checks your courses for updates and new files, even when the app is closed."
           }
         }
       }
@@ -21491,13 +21509,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS entscheidet, wann genau die Aktualisierung läuft – typisch alle paar Stunden, abhängig von Akku, Netz und deinem Nutzungsmuster."
+            "value" : "iOS entscheidet, wann genau die Aktualisierung läuft, typisch alle paar Stunden, abhängig von Akku, Netz und deinem Nutzungsmuster."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS decides when refresh actually runs – typically every few hours, depending on battery, network, and your usage pattern."
+            "value" : "iOS decides when refresh actually runs, typically every few hours, depending on battery, network, and your usage pattern."
           }
         }
       }
@@ -21545,13 +21563,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitteilung, wenn es in deinen Veranstaltungen Neues gibt – nur mit Veranstaltungsnamen, ohne Inhalte auf dem Sperrbildschirm."
+            "value" : "Mitteilung, wenn es in deinen Veranstaltungen Neues gibt, nur mit Veranstaltungsnamen, ohne Inhalte auf dem Sperrbildschirm."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notification when there is something new in your courses – course names only, no contents on the lock screen."
+            "value" : "Notification when there is something new in your courses: course names only, no contents on the lock screen."
           }
         }
       }
@@ -21670,13 +21688,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Karten unter dem Hero spiegeln die Veranstaltung: Beschreibung, der nächste Sitzungs-Termin (Tap öffnet den vollen Ablaufplan), die letzten Ankündigungen, Lehrende mit Direkt-Nachricht und die Top-Level-Ordner. Die Werkzeug-Karte zeigt ausschließlich die in dieser Veranstaltung aktivierten Tools (Wiki, Forum, Blubber, Fragebögen, Courseware). Über „Karten verwalten …“ im Menü ordnest du die Karten neu an oder blendest sie aus – für diese Veranstaltung oder für alle. „In Stud.IP öffnen\" führt zur Web-Detailseite der Veranstaltung."
+            "value" : "Die Karten unter dem Titelbild zeigen die Veranstaltung: Beschreibung, nächste Sitzung (Antippen öffnet den vollen Ablaufplan), letzte Ankündigungen, Lehrende mit Direktnachricht und die obersten Ordner. Die Karte „Weitere Werkzeuge“ bietet Forum, Wiki und Courseware an; was die App nicht selbst zeigt, öffnet sie in Stud.IP. Über „Karten verwalten …“ im Menü ordnest du die Karten neu an oder blendest sie aus, für diese Veranstaltung oder für alle. „Stud.IP öffnen“ führt in den Browser."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The cards under the hero mirror the course: description, the next session (tap to open the full schedule plan), the latest announcements, lecturers with one-tap messaging and the top-level folders. The tools card shows only the tools this course has activated (Wiki, Forum, Blubber, Questionnaires, Courseware). \"Manage cards …\" in the menu rearranges or hides them, for this course or for all of them. \"Open in Stud.IP\" takes you to the course's web detail page."
+            "value" : "The cards under the header show the course: description, next session (tap to open the full schedule plan), latest announcements, lecturers with one-tap messaging and the top-level folders. The card \"More tools\" offers forum, wiki and Courseware; what the app does not show itself opens in Stud.IP. \"Arrange cards …\" in the menu rearranges or hides the cards, for this course or for all of them. \"Open Stud.IP\" takes you to the browser."
           }
         }
       }
@@ -21705,13 +21723,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Meine\" zeigt deine Veranstaltungen im gewählten Semester. „Verzeichnis\" enthält das volle Vorlesungs­verzeichnis deiner Hochschule mit Suche und Studienbereich-Baum. In der Detail-Ansicht kannst du eine Veranstaltung anpinnen. Nach einer Anmeldung in Stud.IP sieht die App täglich nach, ob dein Platz da ist, und sagt Bescheid."
+            "value" : "„Meine“ zeigt deine Veranstaltungen im gewählten Semester. „Verzeichnis“ enthält das volle Vorlesungs­verzeichnis deiner Hochschule mit Suche und Studienbereich-Baum. In der Detail-Ansicht kannst du eine Veranstaltung anpinnen. Nach einer Anmeldung in Stud.IP sieht die App täglich nach, ob dein Platz da ist, und sagt Bescheid."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"My courses\" lists your courses in the selected semester. \"Catalogue\" carries the full course catalogue with search and study-area tree. In the detail view you can pin a course. After you sign up in Stud.IP, the app looks once a day whether your place has arrived and tells you."
+            "value" : "\"Mine\" lists your courses in the selected semester. \"Catalogue\" carries the full course catalogue with search and study-area tree. In the detail view you can pin a course. After you sign up in Stud.IP, the app looks once a day whether your place has arrived and tells you."
           }
         }
       }
@@ -21775,13 +21793,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktuelles zeigt oben deinen nächsten Termin und darunter die Bereiche, die du gewählt hast: Termine, Ankündigungen, Nachrichten, Dateien, Mensa und angepinnte Veranstaltungen. Über das Menü blendest du Bereiche ein oder aus und ordnest sie neu. Langes Drücken auf eine angepinnte Veranstaltung zeigt weitere Aktionen."
+            "value" : "Aktuelles zeigt oben deinen nächsten Termin und darunter die Bereiche, die du gewählt hast: etwa Termine, Ankündigungen, Nachrichten, Blubber-Chats, das Forum, Dateien, die Mensa und angepinnte Veranstaltungen. Über das Menü blendest du Bereiche ein oder aus und ordnest sie neu. Langes Drücken auf eine angepinnte Veranstaltung zeigt weitere Aktionen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Latest shows your next session at the top and below it the areas you chose: events, announcements, messages, files, mensa and pinned courses. Use the menu to show, hide and reorder them. A long press on a pinned course offers more actions."
+            "value" : "Latest shows your next session at the top and below it the areas you chose: events, announcements, messages, Blubber chats, the forum, files, the cafeteria and pinned courses, for example. Use the menu to show, hide and reorder them. A long press on a pinned course offers more actions."
           }
         }
       }
@@ -21863,13 +21881,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Profil-Karte oben zeigt Name, Hochschule und Rolle aus Stud.IP. Über „Daten & Datenschutz\" kannst du jederzeit deine Daten exportieren oder alle lokalen App-Daten löschen."
+            "value" : "Deine Profil-Karte oben zeigt Name, Hochschule und Rolle aus Stud.IP. Über „Rechtliches & Daten“ kannst du jederzeit deine Daten exportieren oder alle lokalen App-Daten löschen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your profile card at the top shows the name, university and role from Stud.IP. \"Data & privacy\" lets you export your data or wipe all local app data at any time."
+            "value" : "Your profile card at the top shows the name, university and role from Stud.IP. \"Legal & data\" lets you export your data or wipe all local app data at any time."
           }
         }
       }

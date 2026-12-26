@@ -398,7 +398,7 @@ extension AppDependencies {
         // Standalone semester sync. The home cover hits this on cold
         // start when the semester cache is still empty – without it
         // the file-refs sync cannot run (it needs a semester ID) and
-        // the "Neuste Dateien" widget stays empty until the courses
+        // the "Neueste Dateien" widget stays empty until the courses
         // tab has been opened once.
         let semesterSyncService = SemesterSyncService(
             clientProvider: { orgId in try await clientFactory.make(forOrgId: orgId) },

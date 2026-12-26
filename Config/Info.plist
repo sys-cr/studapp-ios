@@ -52,7 +52,7 @@
 	</dict>
 	<!-- Development-language fallback; translations live in App/InfoPlist.xcstrings. -->
 	<key>NSCameraUsageDescription</key>
-	<string>Die App nutzt die Kamera, um den QR-Code aus deinem Stud.IP-Profil zu lesen und um Dokumente zu scannen und ihren Text auf deinem Gerät zu erkennen.</string>
+	<string>The app uses the camera to read the QR code from your Stud.IP profile and to scan documents and recognise their text on your device. A scan is only uploaded when you upload it to a course folder yourself.</string>
 	<!-- App group shared by the app, the widgets and the File Provider. -->
 	<key>StudAppAppGroup</key>
 	<string>$(STUDAPP_APP_GROUP)</string>

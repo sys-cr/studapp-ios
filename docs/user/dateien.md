@@ -1,4 +1,4 @@
-# Neuste Dateien · Kurs-Widgets · Persönliche Dateien
+# Neueste Dateien · Kurs-Widgets · Persönliche Dateien
 
 **Deutsch** · [English](#english)
 
@@ -6,9 +6,9 @@
 
 ---
 
-## Neuste Dateien (Aktuelles)
+## Neueste Dateien (Aktuelles)
 
-In **Aktuelles** findest du das Widget **„Neuste Dateien"**. Tippst du es an, öffnet sich eine Übersicht mit vier Sektionen:
+In **Aktuelles** findest du das Widget **„Neueste Dateien"**. Tippst du es an, öffnet sich eine Übersicht mit vier Sektionen:
 
 1. **Zuletzt geöffnet** – Dateien, die du in der App zuletzt heruntergeladen oder geöffnet hast. Lokal mitgeführt; nichts davon verlässt dein Gerät.
 2. **Zuletzt bereitgestellt** – Dateien, die deine Lehrenden in deinen Veranstaltungen neu hochgeladen haben. Sortiert nach Server-Erstelldatum.

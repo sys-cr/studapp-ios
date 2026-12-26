@@ -90,7 +90,7 @@ final class FilePreviewResolver {
         } else {
             do {
                 guard let loaded = try await self.loadBaseUrl() else {
-                    self.errorKey = "feat.files.download.error.no_url"
+                    self.errorKey = "feat.files.download.error.auth"
                     return
                 }
                 baseUrl = loaded

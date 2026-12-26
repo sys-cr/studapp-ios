@@ -98,13 +98,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt deinen nächsten Termin mit Uhrzeit und Raum – und was danach ansteht."
+            "value": "Zeigt deinen nächsten Termin mit Uhrzeit und Raum und was danach ansteht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shows your next event with time and room – and what comes after it."
+            "value": "Shows your next event with time and room, and what comes after it."
           }
         }
       }

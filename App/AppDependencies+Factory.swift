@@ -488,6 +488,15 @@ extension AppDependencies {
             semesterRepository: semesterRepo,
             activityPoller: activityPoller,
             enrolmentPoller: enrolmentPoller,
+            refreshUpcomingEvents: { orgId, epoch in
+                await UpcomingEvents.refresh(
+                    orgId: orgId,
+                    eventSyncService: eventSyncService,
+                    eventRepository: eventRepo,
+                    courseRepository: courseRepo,
+                    epoch: epoch
+                )
+            },
             settings: bgSyncSettings
         )
 

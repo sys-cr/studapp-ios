@@ -812,15 +812,13 @@ struct MainTabView: View {
             // the previous account's events out of the widget.
             let epoch = SessionEpoch.shared.current
             Task.detached {
-                await eventSyncService.syncAggregated(orgId: orgId)
-                await WidgetAppGroupWriter.publishUpcomingEvents(
+                await UpcomingEvents.refresh(
                     orgId: orgId,
-                    repository: eventRepository,
+                    eventSyncService: eventSyncService,
+                    eventRepository: eventRepository,
                     courseRepository: courseRepository,
-                    syncedAt: eventSyncService.lastSuccessfulSync(orgId: orgId),
                     epoch: epoch
                 )
-                await SessionReminders.refresh(orgId: orgId, repository: eventRepository, epoch: epoch)
             }
         }
         // A Spotlight result (`course:<id>` / `announcement:<id>` /

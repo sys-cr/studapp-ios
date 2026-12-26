@@ -133,6 +133,25 @@
             XCTAssertEqual(count, 1)
         }
 
+        /// Reminders and the widget must not wait for the app to be opened.
+        func test_cycle_renewsTheUpcomingEvents_onlyWithBackgroundSyncOn() async {
+            let renewals = PollCounter()
+            let service = self.makeService(
+                scheduler: SpyScheduler(),
+                sessions: StubSessionRepository(mode: .signedIn),
+                refreshUpcomingEvents: { orgId, _ in
+                    XCTAssertEqual(orgId, StubSessionRepository.orgId)
+                    await renewals.increment()
+                }
+            )
+            _ = await service.runOneCycle()
+            BackgroundSyncSettings(defaults: self.defaults).isBackgroundSyncEnabled = false
+            _ = await service.runOneCycle()
+
+            let count = await renewals.count
+            XCTAssertEqual(count, 1)
+        }
+
         func test_cycle_backgroundSyncOff_pollsNothing() async {
             let polls = PollCounter()
             let service = self.makeService(
@@ -162,6 +181,7 @@
             scheduler: SpyScheduler,
             sessions: StubSessionRepository = StubSessionRepository(mode: .signedOut),
             watchdogTimeout: TimeInterval = 600,
+            refreshUpcomingEvents: BackgroundSyncService.RefreshUpcomingEvents? = nil,
             fetch: @escaping ActivityNotificationPoller.Fetch = { _, _, _ in nil }
         ) -> BackgroundSyncService {
             let controller = PersistenceController(inMemory: true)
@@ -188,6 +208,7 @@
                     settings: settings,
                     sessionEpoch: epoch
                 ),
+                refreshUpcomingEvents: refreshUpcomingEvents,
                 settings: settings,
                 scheduler: scheduler,
                 watchdogTimeout: watchdogTimeout,

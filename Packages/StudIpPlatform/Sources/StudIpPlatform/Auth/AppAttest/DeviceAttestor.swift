@@ -73,6 +73,15 @@ public protocol DeviceAttesting: Sendable {
     func forget(orgId: String)
 }
 
+public extension DeviceAttesting {
+    /// A new sign-in was accepted with `fields`: its key counts from here on,
+    /// and without one the key of the session it replaces does not.
+    func signedIn(with fields: AttestationFields, orgId: String) {
+        if fields.attestedKeyId == nil { self.forget(orgId: orgId) }
+        self.accepted(fields, orgId: orgId)
+    }
+}
+
 /// ``DeviceAttesting`` with App Attest.
 public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable {
     /// Fetches a one-time challenge from the site's challenge endpoint.

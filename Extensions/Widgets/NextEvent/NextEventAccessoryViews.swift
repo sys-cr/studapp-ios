@@ -15,7 +15,7 @@
 // Privacy: same constraints as Small / Medium – only course title,
 // time, location. No lecturer names, no descriptions. The Lock Screen
 // is readable without unlocking, so course and room are marked
-// `.privacySensitive()`: iOS redacts them while the device is locked.
+// `.privacySensitive()`; whether and when iOS hides them is up to the system.
 //
 
 import StudIpUI

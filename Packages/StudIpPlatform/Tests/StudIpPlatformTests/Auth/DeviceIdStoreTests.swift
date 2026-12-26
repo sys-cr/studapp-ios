@@ -28,4 +28,23 @@ final class DeviceIdStoreTests: XCTestCase {
         try store.deleteDeviceId(for: "a.example.org")
         XCTAssertNotEqual(try store.deviceId(for: "a.example.org"), first)
     }
+
+    /// Something else under the site's name must not block its id for good.
+    func test_keychain_replacesAValueThatIsNoId() throws {
+        let orgId = "studapp-test-org-device-id"
+        let item = KeychainOrgValue(service: "de.studapp2.open.device-id", accessGroup: nil)
+        try? item.delete(orgId)
+        do {
+            try item.add("no id", for: orgId)
+        } catch DeviceIdStoreError.unhandledStatus(errSecMissingEntitlement) {
+            throw XCTSkip("Unhosted test bundle has no keychain entitlement; run hosted or on macOS")
+        }
+        defer { try? item.delete(orgId) }
+        let store = KeychainDeviceIdStore()
+
+        let created = try store.deviceId(for: orgId)
+
+        XCTAssertNotNil(UUID(uuidString: created))
+        XCTAssertEqual(try store.deviceId(for: orgId), created)
+    }
 }

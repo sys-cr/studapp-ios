@@ -11,7 +11,7 @@
 //
 // Privacy:
 // - Only course name + time + room; course and room are marked
-//   `.privacySensitive()`, so iOS redacts them while the device is locked
+//   `.privacySensitive()`; hiding them is up to the system
 // - No instructor names, no file contents
 // - Empty-state + stale-state communicate friendlily
 //

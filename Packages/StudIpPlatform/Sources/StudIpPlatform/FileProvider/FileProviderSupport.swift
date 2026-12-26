@@ -171,13 +171,6 @@ final class SameOriginRedirectPolicy: NSObject, URLSessionTaskDelegate, Sendable
     }
 
     static func follows(_ target: URL, from origin: URL) -> Bool {
-        self.isSameOrigin(origin, target) && SiteURLs.isSameSite(target, as: origin)
-    }
-
-    /// Scheme, host (case-insensitive) and port all match.
-    static func isSameOrigin(_ lhs: URL, _ rhs: URL) -> Bool {
-        lhs.scheme?.lowercased() == rhs.scheme?.lowercased()
-            && lhs.host?.lowercased() == rhs.host?.lowercased()
-            && lhs.port == rhs.port
+        SiteURLs.isSameSite(target, as: origin)
     }
 }

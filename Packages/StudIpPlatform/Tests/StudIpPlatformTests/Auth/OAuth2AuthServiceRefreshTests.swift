@@ -247,6 +247,7 @@ final class OAuth2AuthServiceRefreshTests: XCTestCase {
         XCTAssertTrue(dead(401, #"{"error":"invalid_client"}"#))
         XCTAssertTrue(dead(500, "<li>Client authentication failed</li>"))
         XCTAssertTrue(dead(500, "Houston … OAuthServerException::invalidRefreshToken"))
+        XCTAssertFalse(dead(500, "Houston … OAuthServerException::serverError: unexpected condition"))
         XCTAssertFalse(dead(400, #"{"error":"invalid_request"}"#))
         XCTAssertFalse(dead(502, "<html>Bad Gateway</html>"))
         XCTAssertFalse(dead(503, "The refresh token is invalid."))

@@ -153,6 +153,8 @@ final class FileProviderCatalogTests: XCTestCase {
         let content = try XCTUnwrap(URL(string: "https://uni.example/studip/jsonapi.php/v1/file-refs/r1/content"))
         for (target, follows) in [
             ("https://uni.example/studip/jsonapi.php/v1/other", true),
+            ("https://uni.example:443/studip/jsonapi.php/v1/other", true),
+            ("https://uni.example:8443/studip/jsonapi.php/v1/other", false),
             ("https://uni.example/other/jsonapi.php/v1/x", false),
             ("https://cdn.example/studip/jsonapi.php/v1/x", false)
         ] {

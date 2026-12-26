@@ -77,8 +77,8 @@ Ein Tippen auf ein Widget öffnet die App.
 - Keine Kennungen verlassen die Sandbox der App.
 - Der Sperrbildschirm ist öffentlich sichtbar, deshalb zeigt er so wenig wie
   möglich. In allen Widget-Größen, auch auf dem Home-Bildschirm, sind
-  Veranstaltung und Raum mit `.privacySensitive()` markiert: iOS schwärzt
-  sie, solange das Gerät gesperrt ist.
+  Veranstaltung und Raum mit `.privacySensitive()` als vertraulich markiert.
+  Ob und wann iOS solche Angaben verdeckt, entscheidet das System.
 
 ## English
 
@@ -155,4 +155,5 @@ Tapping a widget opens the app.
 - No identifiers leave the app sandbox.
 - The Lock Screen is publicly visible, so it shows as little as possible. In
   every widget family, the Home Screen ones included, course and room are
-  marked `.privacySensitive()`: iOS redacts them while the device is locked.
+  marked `.privacySensitive()`. Whether and when iOS hides such content is up
+  to the system.

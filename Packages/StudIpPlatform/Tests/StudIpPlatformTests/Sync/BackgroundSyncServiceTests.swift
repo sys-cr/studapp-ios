@@ -55,13 +55,16 @@
             )
         }
 
-        func test_refresh_submitsTheNextRequest() throws {
+        func test_refresh_submitsTheNextRequest() async throws {
             let scheduler = SpyScheduler()
-            self.makeService(scheduler: scheduler, sessions: StubSessionRepository(mode: .signedOut)).register()
+            // Stuck, so the answer cannot depend on how far the cycle got.
+            let sessions = StubSessionRepository(mode: .stuck)
+            self.makeService(scheduler: scheduler, sessions: sessions).register()
 
             try scheduler.fire(BackgroundSyncIdentifiers.appRefresh, task: FakeTask())
 
             XCTAssertEqual(scheduler.submittedIdentifiers, [BackgroundSyncIdentifiers.appRefresh])
+            await sessions.release()
         }
 
         // MARK: - Completion
@@ -76,6 +79,7 @@
             task.expirationHandler?()
 
             XCTAssertEqual(task.completions, [true], "a late expiration must not complete a second time")
+            XCTAssertEqual(scheduler.submittedIdentifiers, [], "signed out: iOS need not wake the app again")
         }
 
         /// The session read never returns and ignores cancellation – the
@@ -247,6 +251,10 @@
 
         func submit(_ taskRequest: BGTaskRequest) throws {
             self.lock.withLock { self.submitted.append(taskRequest.identifier) }
+        }
+
+        func cancel(taskRequestWithIdentifier identifier: String) {
+            self.lock.withLock { self.submitted.removeAll { $0 == identifier } }
         }
 
         func fire(_ identifier: String, task: FakeTask) throws {

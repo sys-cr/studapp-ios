@@ -220,11 +220,11 @@ public actor FileProviderCatalog {
         }
     }
 
-    /// Accepts only a successful response from the organisation's own origin
+    /// Accepts only a successful response from the organisation's own site
     /// that is not a login page standing in for the file.
     static func validateContentResponse(_ response: URLResponse, origin: URL, expectedMimeType: String) throws {
         guard let http = response as? HTTPURLResponse else { throw NSFileProviderError(.serverUnreachable) }
-        guard let final = http.url, SameOriginRedirectPolicy.isSameOrigin(final, origin) else {
+        guard let final = http.url, SiteURLs.isSameSite(final, as: origin) else {
             throw NSFileProviderError(.cannotSynchronize)
         }
         guard (200 ..< 300).contains(http.statusCode) else {

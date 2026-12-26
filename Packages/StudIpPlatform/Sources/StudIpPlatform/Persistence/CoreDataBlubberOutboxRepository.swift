@@ -101,10 +101,13 @@ public actor CoreDataBlubberOutboxRepository: BlubberOutboxRepository {
         entity.setValue(stateJson, forKey: "stateJson")
     }
 
-    private static func toDomain(_ entity: NSManagedObject) throws -> BlubberOutboxItem {
+    private static func toDomain(_ entity: NSManagedObject) -> BlubberOutboxItem {
         let stateJson = entity.value(forKey: "stateJson") as? String ?? ""
         let stateData = Data(base64Encoded: stateJson) ?? Data()
-        let stored = try StoredState.decode(stateData)
+        // The text is the person's: with an unreadable state it is shown as
+        // not sent, and one such row does not hide the others.
+        let stored = (try? StoredState.decode(stateData))
+            ?? StoredState(state: .failed(status: 0), foreignCommentIds: [])
         return BlubberOutboxItem(
             id: entity.value(forKey: "id") as? String ?? "",
             orgId: entity.value(forKey: "orgId") as? String ?? "",

@@ -151,7 +151,7 @@ final class AnnouncementEditingTests: XCTestCase {
 
         XCTAssertEqual(
             composer.sendState,
-            .failed(messageKey: "feat.courses.lecturer_composer.edit.error.forbidden", partialDelivered: nil)
+            .failed(messageKey: "feat.courses.lecturer_composer.edit.error.forbidden")
         )
         XCTAssertFalse(composer.failureIsRetryable)
         XCTAssertEqual(composer.subject, "Geändert")
@@ -169,7 +169,7 @@ final class AnnouncementEditingTests: XCTestCase {
 
         XCTAssertEqual(
             composer.sendState,
-            .failed(messageKey: "feat.courses.lecturer_composer.edit.error.network", partialDelivered: nil)
+            .failed(messageKey: "feat.courses.lecturer_composer.edit.error.network")
         )
         XCTAssertTrue(composer.failureIsRetryable)
         XCTAssertEqual(composer.subject, "Geändert")
@@ -191,7 +191,7 @@ final class AnnouncementEditingTests: XCTestCase {
 
         XCTAssertEqual(
             composer.sendState,
-            .failed(messageKey: "feat.courses.lecturer_composer.edit.error.removed", partialDelivered: nil)
+            .failed(messageKey: "feat.courses.lecturer_composer.edit.error.removed")
         )
         XCTAssertEqual(composer.editing?.isRemoved, true)
         XCTAssertEqual(composer.subject, "Geändert", "the text stays to be copied")

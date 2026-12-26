@@ -7,7 +7,8 @@
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
 //  Recipients of a message: the name lookup of a reply leaves other
-//  recipients alone, and a failed search is not "no matches".
+//  recipients alone, and a failed search is not "no matches". A message whose
+//  answer got lost is looked up before it could go out twice.
 //
 
 @testable import StudApp
@@ -73,6 +74,42 @@ final class MessageComposerViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.searchFailed)
         XCTAssertTrue(viewModel.searchResults.isEmpty)
     }
+
+    func test_lostAnswer_isNoFailureAndNeverSendsTwice() async {
+        defer { CannedServer.reset() }
+        CannedServer.respond { request in
+            let text = CannedServer.text(request)
+            if text.hasPrefix("POST") { return CannedServer.Reply(status: 504) }
+            if text.hasSuffix("users/me") { return CannedServer.Reply(json: Self.user) }
+            return CannedServer.Reply()
+        }
+        let viewModel = self.reply(StubUserSearch())
+        viewModel.body = "Hallo"
+
+        await viewModel.send()
+
+        XCTAssertEqual(viewModel.sendState, .failed("feat.composer.error.unconfirmed"))
+        XCTAssertEqual(viewModel.errorTitleKey.key, "feat.composer.error.unconfirmed.title")
+        viewModel.dismissError()
+
+        // It turns up in the outbox after all.
+        CannedServer.respond { request in
+            CannedServer.Reply(json: CannedServer.text(request).hasSuffix("users/me") ? Self.user : Self.outbox)
+        }
+        await viewModel.send()
+
+        XCTAssertEqual(viewModel.sendState, .sent)
+        XCTAssertEqual(CannedServer.requestCount(containing: "POST"), 1)
+    }
+
+    private nonisolated static let user = """
+    {"data":{"type":"users","id":"me","attributes":{"username":"u","formatted-name":"U",
+    "family-name":"U","given-name":"U","permission":"autor","email":"u@example.org"}}}
+    """
+    private nonisolated static let outbox = """
+    {"data":[{"type":"messages","id":"late","attributes":{"subject":"Re: Klausur","message":"Hallo",
+    "is-read":true,"mkdate":"2026-10-22T14:37:24+02:00"}}]}
+    """
 
     private func waitUntilIdle(_ viewModel: MessageComposerViewModel) async {
         for _ in 0 ..< 500 where viewModel.searchInProgress {

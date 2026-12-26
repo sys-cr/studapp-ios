@@ -847,7 +847,7 @@ public actor JsonApiClient {
             // into `detail`, but not into the log (PII protection for any URLs).
             throw JsonApiError(
                 status: -1,
-                code: Self.neverSent(error) ? JsonApiError.notSentCode : "transport",
+                code: Self.neverSent(error) ? JsonApiError.notSentCode : JsonApiError.transportCode,
                 title: "Network unavailable",
                 detail: error.localizedDescription
             )

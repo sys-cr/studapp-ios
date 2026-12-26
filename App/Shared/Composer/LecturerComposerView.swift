@@ -340,7 +340,7 @@ struct LecturerComposerView: View {
     }
 
     private var errorMessageKey: LocalizedStringKey? {
-        if case let .failed(messageKey, _) = self.viewModel.sendState {
+        if case let .failed(messageKey) = self.viewModel.sendState {
             return LocalizedStringKey(messageKey)
         }
         return nil
@@ -401,7 +401,7 @@ extension LecturerComposerViewModel {
                 courseTitle: "Beispielseminar II",
                 initialSubject: "Ausfall",
                 initialBody: "Vorlesung entfällt.",
-                initialState: .failed(messageKey: "feat.courses.lecturer_composer.error.network", partialDelivered: nil)
+                initialState: .failed(messageKey: "feat.courses.lecturer_composer.error.network")
             ),
             onClose: {}
         )

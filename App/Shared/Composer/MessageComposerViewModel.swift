@@ -121,6 +121,18 @@ final class MessageComposerViewModel: Identifiable {
     /// Current send state.
     private(set) var sendState: SendState = .editing
 
+    /// A send without an answer. It may have arrived, so the next one looks
+    /// it up first.
+    @ObservationIgnored private var unansweredSend: UnansweredSend?
+
+    /// Title of the error alert.
+    var errorTitleKey: LocalizedStringResource {
+        guard case let .failed(key) = self.sendState, let notice = ComposerNotice(messageKey: key) else {
+            return "feat.messages.composer.error.title"
+        }
+        return notice.titleKey
+    }
+
     /// Subject and body as the composer opened; anything beyond them is
     /// the user's own writing, which cancel must not drop unasked.
     @ObservationIgnored private var openedWith: (subject: String, body: String) = ("", "")
@@ -430,6 +442,8 @@ final class MessageComposerViewModel: Identifiable {
         let trimmedSubject = self.subject.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedBody = self.body.trimmingCharacters(in: .whitespacesAndNewlines)
 
+        let recipientIds = self.recipients.map(\.id)
+
         // JSON:API body: Stud.IP `MessageCreate.php` validates
         // `subject` + `message` as attributes and `recipients` as a
         // relationship from users. `tags` is optional (left empty).
@@ -441,19 +455,28 @@ final class MessageComposerViewModel: Identifiable {
             ],
             relationships: [
                 "recipients": .toMany(
-                    recipients.map { (type: "users", id: $0.id) }
+                    recipientIds.map { (type: "users", id: $0) }
                 )
             ]
         )
 
         do {
             let client = try await factory.make(forOrgId: orgId)
-            _ = try await client.post(
+            _ = try await client.postOnce(
                 MessageResource.self,
                 body: writeBody,
-                at: "messages"
+                at: "messages",
+                text: OutgoingText(title: trimmedSubject, body: trimmedBody, recipientIds: Set(recipientIds)),
+                earlier: self.unansweredSend,
+                newest: { try await client.newestSentMessages() }
             )
             self.sendState = .sent
+        } catch let SendOnceError.unconfirmed(attempt) {
+            self.unansweredSend = attempt
+            self.sendState = .failed(ComposerNotice.unconfirmed.messageKey)
+        } catch SendOnceError.earlierArrived {
+            self.unansweredSend = nil
+            self.sendState = .failed(ComposerNotice.earlierArrived.messageKey)
         } catch let error as JsonApiError {
             sendState = .failed(Self.mapJsonApiError(error))
         } catch is CancellationError {

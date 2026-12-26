@@ -76,18 +76,22 @@ public struct LecturerMassMailInput: Sendable, Equatable {
     public let subject: String
     /// Mail body.
     public let body: String
+    /// An attempt reported as ``LecturerCommunicationError/unconfirmed(_:)``.
+    public let earlier: UnansweredSend?
 
     /// Creates a mass-mail input.
     public init(
         courseId: String,
         orgId: String,
         subject: String,
-        body: String
+        body: String,
+        earlier: UnansweredSend? = nil
     ) {
         self.courseId = courseId
         self.orgId = orgId
         self.subject = subject
         self.body = body
+        self.earlier = earlier
     }
 }
 
@@ -104,6 +108,8 @@ public struct LecturerAnnouncementInput: Sendable, Equatable {
     /// Optional expiry – `nil` means the announcement stays visible
     /// until the lecturer manually retracts it.
     public let expiresAt: Date?
+    /// An attempt reported as ``LecturerCommunicationError/unconfirmed(_:)``.
+    public let earlier: UnansweredSend?
 
     /// Creates an announcement input.
     public init(
@@ -111,13 +117,15 @@ public struct LecturerAnnouncementInput: Sendable, Equatable {
         orgId: String,
         title: String,
         body: String,
-        expiresAt: Date?
+        expiresAt: Date?,
+        earlier: UnansweredSend? = nil
     ) {
         self.courseId = courseId
         self.orgId = orgId
         self.title = title
         self.body = body
         self.expiresAt = expiresAt
+        self.earlier = earlier
     }
 }
 
@@ -151,13 +159,19 @@ public enum LecturerCommunicationError: Error, Equatable, Sendable {
     /// the role check). Treated as a hard block in the UI; no retry.
     case notALecturer
 
-    /// Server rejected one or more attempts mid-flight. `delivered`
-    /// counts how many recipients actually got the message before the
-    /// failure – used for the "X of Y delivered" hint.
-    case partialFailure(delivered: Int, total: Int)
+    /// The course has nobody to write to; nothing was sent.
+    case noRecipients
 
-    /// Generic network / 5xx failure. Composer surfaces a retry-able
-    /// error sheet.
+    /// No answer to the send, and Stud.IP does not list it (yet). It may
+    /// have arrived; the next attempt has to carry this one along.
+    case unconfirmed(UnansweredSend)
+
+    /// The earlier attempt arrived after all. The text was changed since and
+    /// the new one was not sent.
+    case earlierArrived
+
+    /// Generic network / 5xx failure before anything was sent. Composer
+    /// surfaces a retry-able error sheet.
     case network(underlyingDescription: String)
 
     /// Server rate-limited the bulk send (429). Composer surfaces a

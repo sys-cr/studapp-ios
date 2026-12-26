@@ -33,6 +33,8 @@ public struct BlubberThreadResource: JsonApiResource, Equatable {
     public let contextType: String
     /// Course or institute ID from the `context` relationship.
     public let contextId: String?
+    /// Opening post as typed; only present when asked for.
+    public let content: String?
     /// Rendered opening post; `nil` or empty for a plain channel.
     public let contentHtml: String?
     /// May the current user comment.
@@ -59,6 +61,7 @@ public struct BlubberThreadResource: JsonApiResource, Equatable {
         case name
         case contextType = "context-type"
         case contextId = "context-id"
+        case content
         case contentHtml = "content-html"
         case isCommentable = "is-commentable"
         case isWritable = "is-writable"
@@ -78,6 +81,7 @@ public struct BlubberThreadResource: JsonApiResource, Equatable {
         self.name = try container.decodeIfPresent(String.self, forKey: .name) ?? ""
         self.contextType = try container.decodeIfPresent(String.self, forKey: .contextType) ?? "public"
         self.contextId = try container.decodeIfPresent(String.self, forKey: .contextId)
+        self.content = try container.decodeIfPresent(String.self, forKey: .content)
         self.contentHtml = try container.decodeIfPresent(String.self, forKey: .contentHtml)
         self.isCommentable = try container.decodeIfPresent(Bool.self, forKey: .isCommentable) ?? false
         self.isWritable = try container.decodeIfPresent(Bool.self, forKey: .isWritable) ?? false

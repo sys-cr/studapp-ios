@@ -39,7 +39,7 @@ public actor BlubberSyncService {
     /// write them back.
     private var retentions: [String: Task<Void, Never>] = [:]
 
-    private static let listPageSize = 100
+    static let listPageSize = 100
     private static let windowLimit = BlubberChannelSyncEngine.windowLimit
     private static let iso8601: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()

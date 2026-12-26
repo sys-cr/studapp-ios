@@ -141,8 +141,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Termine anstehen. Es nennt den Tag, wenn der Termin nicht heute ist. Auf dem
   Sperrbildschirm läuft in der letzten Stunde vor Beginn ein Countdown.
 - Ging nur die Antwort des Servers verloren, sendet die App eine
-  Blubber-Nachricht nicht noch einmal, auch nicht nach einem Neustart. Zwei
-  Nachrichten mit demselben Text kommen beide an.
+  Blubber-Nachricht nicht noch einmal, auch nicht nach einem Neustart oder
+  bei falsch gehender Uhr. Auch ein neuer Chat und seine erste Nachricht
+  entstehen nicht doppelt. Zwei Nachrichten mit demselben Text kommen beide
+  an.
 - Nach dem Abmelden schreibt eine noch laufende Anfrage keine Daten des
   vorigen Kontos mehr auf das Gerät, auch nicht Profil, Ordner oder den
   Kalenderschlüssel. Jeder Weg aus der App meldet das Gerät
@@ -467,8 +469,9 @@ project follows [Semantic Versioning](https://semver.org/).
   ahead. It names the day when the event is not today. On the lock screen a
   countdown runs in the last hour before the start.
 - When only the server’s answer was lost, the app does not send a Blubber
-  message a second time, not even after a restart. Two messages with the same
-  text both arrive.
+  message a second time, not even after a restart or when the clock is wrong.
+  A new chat and its first message are not created twice either. Two messages
+  with the same text both arrive.
 - After signing out, a request that is still running no longer writes data of
   the previous account to the device, nor the profile, folders or the calendar
   key. Every way out of the app also signs the

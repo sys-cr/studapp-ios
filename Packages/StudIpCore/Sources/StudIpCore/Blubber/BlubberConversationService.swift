@@ -21,6 +21,13 @@ public struct BlubberPrivateChatDraft: Sendable, Equatable {
     public var threadId: String?
     /// Set once the invitations went through.
     public var invited: Bool
+    /// Chats known before the first attempt to create this one; `nil` until
+    /// then. A later attempt first looks for a chat the server created
+    /// although its answer was lost.
+    public var knownThreadIds: Set<String>?
+    /// Set before the first message is sent for the first time; a later
+    /// attempt first looks for it in the chat.
+    public var messageAttempted = false
     /// Set once the first message went out: the comment the server created.
     public var postedMessage: BlubberComment?
     /// Who takes part besides the author.
@@ -83,24 +90,16 @@ public actor BlubberConversationService {
         var draft = draft
         guard let client = try? await self.clientProvider(orgId) else { return .incomplete(draft: draft, status: nil) }
         do {
-            if draft.threadId == nil {
-                let created = try await self.createThread(client: client, message: draft.message)
-                draft.threadId = created
-            }
-            guard let threadId = draft.threadId else { return .incomplete(draft: draft, status: nil) }
+            let threadId = try await self.createOrFindThread(for: &draft, orgId: orgId, client: client)
+            draft.threadId = threadId
             if draft.invited == false {
                 try await self.invite(draft.participantIds, to: threadId, client: client)
                 draft.invited = true
             }
-            let comment: BlubberComment
-            if let posted = draft.postedMessage {
-                comment = posted
-            } else {
-                comment = try await self.postFirstMessage(
-                    draft.message, threadId: threadId, orgId: orgId, client: client
-                )
-                draft.postedMessage = comment
-            }
+            let comment = try await self.postOrFindFirstMessage(
+                of: &draft, threadId: threadId, orgId: orgId, client: client
+            )
+            draft.postedMessage = comment
             let thread = try await self.storeThread(threadId, orgId: orgId, client: client, epoch: epoch)
             try self.sessionEpoch.check(epoch)
             try await self.commentRepository.upsertAll([comment])
@@ -108,6 +107,64 @@ public actor BlubberConversationService {
         } catch {
             return .incomplete(draft: draft, status: (error as? JsonApiError)?.status)
         }
+    }
+
+    private func createOrFindThread(
+        for draft: inout BlubberPrivateChatDraft,
+        orgId: String,
+        client: JsonApiClient
+    ) async throws -> String {
+        if let threadId = draft.threadId { return threadId }
+        if let known = draft.knownThreadIds {
+            let created = try await self.createdThread(
+                message: draft.message,
+                notIn: known,
+                orgId: orgId,
+                client: client
+            )
+            if let created { return created }
+        } else {
+            let stored = await (try? self.threadRepository.all(forOrgId: orgId)) ?? []
+            draft.knownThreadIds = Set(stored.map(\.id))
+        }
+        return try await self.createThread(client: client, message: draft.message)
+    }
+
+    /// The chat an earlier attempt created although its answer was lost. Only
+    /// one that nobody can have used qualifies: written by the user, with this
+    /// very message, without comments and without anybody else in it. The
+    /// comments are asked for, because Stud.IP reports the current time as the
+    /// latest activity of a chat that has none.
+    private func createdThread(
+        message: String,
+        notIn known: Set<String>,
+        orgId: String,
+        client: JsonApiClient
+    ) async throws -> String? {
+        let userId = try await client.currentUserId()
+        let page = try await client.fetchAllPages(
+            BlubberThreadResource.self,
+            at: "blubber-threads",
+            pageSize: BlubberSyncService.listPageSize,
+            fields: ["blubber-threads": BlubberThreadResource.sparseFields + ["content"]]
+        )
+        let candidates = page.resources.filter { resource in
+            known.contains(resource.id) == false
+                && resource.authorId == userId
+                && resource.contextType == BlubberContextType.private.rawValue
+                && BlubberOutboxPolicy.isSameText(
+                    message,
+                    raw: resource.content ?? "",
+                    plain: HtmlBodySanitizer.plainText(BlubberMarkup.body(fromContentHtml: resource.contentHtml) ?? "")
+                )
+        }
+        for candidate in candidates {
+            let people = try await self.participants(threadId: candidate.id, orgId: orgId)
+            guard people.map(\.id) == [userId] else { continue }
+            let comments = try await client.blubberComments(threadId: candidate.id, orgId: orgId)
+            if comments.isEmpty { return candidate.id }
+        }
+        return nil
     }
 
     private func createThread(client: JsonApiClient, message: String) async throws -> String {
@@ -130,6 +187,26 @@ public actor BlubberConversationService {
             ids: userIds,
             at: "blubber-threads/\(threadId)/relationships/mentions"
         )
+    }
+
+    private func postOrFindFirstMessage(
+        of draft: inout BlubberPrivateChatDraft,
+        threadId: String,
+        orgId: String,
+        client: JsonApiClient
+    ) async throws -> BlubberComment {
+        if let posted = draft.postedMessage { return posted }
+        if draft.messageAttempted {
+            let message = draft.message
+            let userId = try await client.currentUserId()
+            let sent = try await client.blubberComments(threadId: threadId, orgId: orgId).first {
+                $0.authorId == userId
+                    && BlubberOutboxPolicy.isSameText(message, raw: $0.contentRaw, plain: $0.bodyPlain)
+            }
+            if let sent { return sent }
+        }
+        draft.messageAttempted = true
+        return try await self.postFirstMessage(draft.message, threadId: threadId, orgId: orgId, client: client)
     }
 
     private func postFirstMessage(

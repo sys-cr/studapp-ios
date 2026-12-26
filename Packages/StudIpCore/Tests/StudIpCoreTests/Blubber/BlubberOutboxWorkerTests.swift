@@ -60,7 +60,8 @@ final class BlubberOutboxWorkerTests: StudIpTestCase {
         super.tearDown()
     }
 
-    private func serveCreated(found: Bool = false) {
+    private func serveCreated(found: Bool = false, date: String? = nil) {
+        let headers = date.map { ["Date": $0] } ?? [:]
         let json = #"""
         {"data":{"type":"blubber-comments","id":"srv-1","attributes":{"content":"Hallo","content-html":"<div class=\"formatted-content\">Hallo</div>",
          "is-writable":true,"mkdate":"2026-09-19T12:00:00+02:00","chdate":"2026-09-19T12:00:00+02:00"},
@@ -69,9 +70,54 @@ final class BlubberOutboxWorkerTests: StudIpTestCase {
         let known = found ? #"{"data":[\#(json.dropFirst(8).dropLast())]}"# : #"{"data":[]}"#
         MockURLProtocol.handler = { req in
             req.httpMethod == "GET"
-                ? (MockURLProtocol.jsonApiResponse(url: req.url!, status: 200), Data(known.utf8))
+                ? (MockURLProtocol.jsonApiResponse(url: req.url!, status: 200, headers: headers), Data(known.utf8))
                 : (MockURLProtocol.jsonApiResponse(url: req.url!, status: 201), Data(json.utf8))
         }
+    }
+
+    /// A worker on a device whose clock is ahead of the server clock.
+    private func workerWithFastClock(by seconds: TimeInterval) -> BlubberOutboxWorker {
+        let base = self.baseURL
+        let deviceNow: @Sendable () -> Date = { F.now.addingTimeInterval(seconds) }
+        return BlubberOutboxWorker(
+            clientProvider: { _ in JsonApiClient(
+                baseURL: base,
+                tokenProvider: { "tok" },
+                session: MockURLProtocol.makeSession(),
+                now: deviceNow
+            ) },
+            outboxRepository: self.outbox,
+            commentRepository: self.comments,
+            now: deviceNow,
+            jitter: { 0.5 }
+        )
+    }
+
+    /// The server stamps the message with its own clock, ten minutes before
+    /// the time the device believes it was sent.
+    func test_retry_withAFastDeviceClock_findsTheMessageOnTheServer() async throws {
+        self.serveCreated(found: true, date: "Sat, 19 Sep 2026 10:00:00 GMT")
+        self.worker = self.workerWithFastClock(by: 600)
+        try await self.enqueueUnanswered()
+        await self.worker.drain(orgId: F.orgId)
+
+        XCTAssertEqual(MockURLProtocol.recordedRequests.map(\.httpMethod), ["GET"])
+        let since = MockURLProtocol.recordedRequests.first?.url?.query?.removingPercentEncoding ?? ""
+        XCTAssertTrue(since.contains("filter[since]=2026-09-18"), "the filter must include the message: \(since)")
+        let remaining = try await self.outbox.all(forOrgId: F.orgId)
+        XCTAssertTrue(remaining.isEmpty)
+    }
+
+    /// With a fast device clock an earlier message of the same text lies
+    /// outside the device's own time window; it is still not the copy.
+    func test_retry_withAFastDeviceClock_sendsASecondIdenticalMessage() async throws {
+        self.serveCreated(found: true, date: "Sat, 19 Sep 2026 10:00:00 GMT")
+        self.worker = self.workerWithFastClock(by: 600)
+        try await self.comments.upsertAll([F.comment("srv-1", mkdate: F.now, author: F.me, body: "Hallo")])
+        try await self.enqueueUnanswered()
+        await self.worker.drain(orgId: F.orgId)
+
+        XCTAssertEqual(MockURLProtocol.recordedRequests.map(\.httpMethod), ["GET", "POST"])
     }
 
     /// Queues "Hallo" as a message whose first attempt got no answer.

@@ -447,12 +447,17 @@ extension JsonApiClient {
     static func parseRetryAfter(_ value: String?, now: Date = Date()) -> TimeInterval? {
         guard let trimmed = value?.trimmingCharacters(in: .whitespaces), trimmed.isNotEmpty else { return nil }
         if let seconds = Int(trimmed) { return min(TimeInterval(max(0, seconds)), self.maxRetryAfterSeconds) }
+        guard let date = self.parseHttpDate(trimmed) else { return nil }
+        return min(max(0, date.timeIntervalSince(now)), self.maxRetryAfterSeconds)
+    }
+
+    /// A date in an HTTP header, e.g. `Sat, 19 Sep 2026 10:00:00 GMT`.
+    static func parseHttpDate(_ value: String) -> Date? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "GMT")
         formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-        guard let date = formatter.date(from: trimmed) else { return nil }
-        return min(max(0, date.timeIntervalSince(now)), self.maxRetryAfterSeconds)
+        return formatter.date(from: value)
     }
 
     /// One day – far beyond any wait the sync layer honours, small enough

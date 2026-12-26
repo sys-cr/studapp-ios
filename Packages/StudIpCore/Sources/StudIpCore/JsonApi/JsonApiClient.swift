@@ -104,6 +104,10 @@ public actor JsonApiClient {
     /// Number of the latest membership request; an older one that finishes
     /// later must not replace its result.
     private var membershipsRequest = 0
+
+    /// How far the server clock is ahead of the device clock, from the `Date`
+    /// header of the last answer; `nil` before the first one.
+    private(set) var serverClockOffset: TimeInterval?
     private let now: @Sendable () -> Date
 
     /// How long the membership collection stays usable. Long enough to cover
@@ -763,6 +767,9 @@ public actor JsonApiClient {
         )
 
         let (data, http) = try await self.transport(request, limit: limit)
+        if let serverTime = http.value(forHTTPHeaderField: "Date").flatMap(Self.parseHttpDate) {
+            self.serverClockOffset = serverTime.timeIntervalSince(self.now())
+        }
         let status = http.statusCode
         self.logger.debug("← \(status) \(url.path, privacy: .private(mask: .hash))")
         if status >= 400 { await self.notifyApp(of: Self.parseError(status: status, data: data), epoch: epoch) }

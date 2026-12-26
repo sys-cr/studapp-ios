@@ -98,6 +98,9 @@ final class FilesTabLoadingTests: XCTestCase {
         let folders = CoreDataFolderRepository(controller: self.controller)
         try await folders.upsert(self.folder("f1", rangeType: "courses", rangeId: "c-1", isWritable: true))
         let files = CoreDataFileRefRepository(controller: self.controller)
+        let uploads = FolderUploads(service: FileUploadService(
+            clientProvider: { _ in UploadServer.client() }, fileRefRepository: files
+        ))
         let viewModel = FolderTreeViewModel(
             source: .subfolder(folderId: "f1"),
             folderRepository: folders,
@@ -106,9 +109,7 @@ final class FilesTabLoadingTests: XCTestCase {
                 orgDirectory: OneOrgDirectory(), authService: SignedInAuthService(), session: UploadServer.session()
             ),
             sessionStateRepository: CoreDataSessionStateRepository(controller: self.controller),
-            uploadService: FileUploadService(
-                clientProvider: { _ in UploadServer.client() }, fileRefRepository: files
-            )
+            uploads: uploads
         )
         let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("files-tab-upload.pdf")
         try Data("%PDF-1.4".utf8).write(to: fileURL)
@@ -121,7 +122,11 @@ final class FilesTabLoadingTests: XCTestCase {
         }
         XCTAssertTrue(UploadServer.isHoldingListing)
 
-        let uploaded = await viewModel.upload(fileURL: fileURL, mimeType: "application/pdf")
+        let folder = try XCTUnwrap(viewModel.currentFolder)
+        XCTAssertTrue(viewModel.canUpload)
+        let uploaded = await uploads.upload(fileURL: fileURL, mimeType: "application/pdf", to: folder)
+        XCTAssertEqual(uploads.storedCount, 1)
+        await viewModel.loadAfterRunningLoad()
         await running.value
 
         XCTAssertTrue(uploaded)

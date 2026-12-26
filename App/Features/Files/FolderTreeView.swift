@@ -19,7 +19,6 @@
 import StudIpCore
 import StudIpUI
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct FolderTreeView: View {
     @Environment(\.dismiss) private var dismiss
@@ -44,18 +43,6 @@ struct FolderTreeView: View {
 
     @State private var showingDocumentPicker = false
     @State private var showingScanner = false
-    /// A scan whose upload failed. Its file is the user's only copy, so it
-    /// stays until they retry, share or discard it.
-    @State private var unsentScan: UnsentScan?
-    @State private var sharingScan: UnsentScan?
-
-    struct UnsentScan: Identifiable, Equatable {
-        let url: URL
-        let mimeType: String
-        var id: URL {
-            self.url
-        }
-    }
 
     var body: some View {
         StudAppContent(
@@ -70,13 +57,12 @@ struct FolderTreeView: View {
             },
             trailing: {
                 // Scan + Upload live in the header action menu.
-                // The upload entry is shown only on writable folders. Scan stays available
+                // The upload entry is shown only where `canUpload` says so. Scan stays available
                 // everywhere – on-device VisionKit, no server
                 // write involved.
                 if self.viewModel.currentFolder != nil {
                     StudAppHeaderActionMenu {
-                        if let folder = self.viewModel.currentFolder,
-                           folder.isWritable {
+                        if self.viewModel.canUpload {
                             Button {
                                 self.showingDocumentPicker = true
                             } label: {
@@ -85,7 +71,7 @@ struct FolderTreeView: View {
                                     systemImage: "plus.circle"
                                 )
                             }
-                            .disabled(self.viewModel.uploadInProgress)
+                            .disabled(self.viewModel.uploads?.isRunning == true)
                         }
                         Button {
                             self.showingScanner = true
@@ -132,7 +118,7 @@ struct FolderTreeView: View {
         .sheet(isPresented: self.$showingDocumentPicker) {
             UploadDocumentPicker { fileURL, mimeType in
                 self.showingDocumentPicker = false
-                Task { await self.viewModel.upload(fileURL: fileURL, mimeType: mimeType) }
+                self.upload(fileURL: fileURL, mimeType: mimeType)
             }
             .ignoresSafeArea()
         }
@@ -145,53 +131,25 @@ struct FolderTreeView: View {
                 onUpload: self.scanUploadHandler
             )
         }
-        .alert(
-            Text("feat.files.upload.error.title"),
-            isPresented: Binding(
-                get: { self.viewModel.uploadErrorKey != nil },
-                set: { if $0 == false { self.viewModel.uploadErrorKey = nil } }
-            ),
-            actions: {
-                if let scan = self.unsentScan {
-                    Button("feat.files.scan.upload_failed.retry") { self.uploadScan(scan) }
-                    Button("feat.files.scan.upload_failed.share") { self.sharingScan = scan }
-                    Button("feat.files.scan.upload_failed.discard", role: .destructive) { self.discard(scan) }
-                } else {
-                    Button("feat.files.upload.error.dismiss", role: .cancel) {}
-                }
-            },
-            message: {
-                Text(LocalizedStringKey(self.viewModel.uploadErrorKey ?? "feat.files.upload.error.network"))
-            }
-        )
-        .sheet(
-            item: self.$sharingScan,
-            onDismiss: { self.unsentScan.map(self.discard) },
-            content: { scan in FileShareSheet(url: scan.url, utType: UTType(mimeType: scan.mimeType) ?? .data) }
-        )
-    }
-
-    private func uploadScan(_ scan: UnsentScan) {
-        // Set before the upload so the error alert already offers the
-        // scan's actions when it appears.
-        self.unsentScan = scan
-        Task {
-            if await self.viewModel.uploadScan(fileURL: scan.url, mimeType: scan.mimeType) {
-                self.unsentScan = nil
-            }
+        .onChange(of: self.viewModel.uploads?.storedCount) {
+            Task { await self.viewModel.loadAfterRunningLoad() }
         }
     }
 
-    private func discard(_ scan: UnsentScan) {
-        try? FileManager.default.removeItem(at: scan.url)
-        self.unsentScan = nil
+    private func upload(fileURL: URL, mimeType: String) {
+        guard let uploads = self.viewModel.uploads, let folder = self.viewModel.currentFolder else { return }
+        Task { await uploads.upload(fileURL: fileURL, mimeType: mimeType, to: folder) }
     }
 
-    /// Upload hook for the scanner; `nil` when the folder is not writable.
+    /// Upload hook for the scanner; `nil` where uploading is not offered or
+    /// another upload is still running.
     private var scanUploadHandler: ((URL, String) -> Void)? {
-        guard self.viewModel.currentFolder?.isWritable == true else { return nil }
+        guard self.viewModel.canUpload,
+              let uploads = self.viewModel.uploads, uploads.isRunning == false,
+              let folder = self.viewModel.currentFolder
+        else { return nil }
         return { fileURL, mimeType in
-            self.uploadScan(UnsentScan(url: fileURL, mimeType: mimeType))
+            Task { await uploads.upload(.init(url: fileURL, mimeType: mimeType, folder: folder)) }
         }
     }
 

@@ -290,7 +290,7 @@ private struct CoursesNavDestination: View {
         FolderTreeScreen(
             source: source,
             dependencies: self.dependencies,
-            allowsUpload: false,
+            uploads: nil,
             navigationTitle: title,
             onSelectFolder: { folder in
                 self.onAppendPath(.subfolder(folderId: folder.id, folderName: folder.displayName))

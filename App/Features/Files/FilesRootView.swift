@@ -35,6 +35,8 @@ struct FilesRootView: View {
     /// immediately and runs the download itself (`FilePreviewSheet`).
     @State private var filePreview: FilePreviewResolver
 
+    @State private var uploads: FolderUploads
+
     init(
         dependencies: AppDependencies,
         viewModel: AllFilesByCourseViewModel,
@@ -43,6 +45,7 @@ struct FilesRootView: View {
         self.dependencies = dependencies
         self.viewModel = viewModel
         self._path = path
+        self._uploads = State(initialValue: FolderUploads(service: dependencies.fileUploadService))
         self._filePreview = State(initialValue: FilePreviewResolver(
             sessionStateRepository: dependencies.sessionStateRepository
         ))
@@ -65,7 +68,7 @@ struct FilesRootView: View {
                 FolderTreeScreen(
                     source: source,
                     dependencies: self.dependencies,
-                    allowsUpload: true,
+                    uploads: self.uploads,
                     navigationTitle: title,
                     onSelectFolder: { folder in
                         self.path.append(.subfolder(folderId: folder.id, folderName: folder.displayName))
@@ -75,6 +78,7 @@ struct FilesRootView: View {
             }
             .studAppMainNavBar(title: "tab.files.title")
         }
+        .folderUploadPresentation(self.uploads)
         .task {
             await self.dependencies.matomoClient.track(.filesListViewed)
         }

@@ -21,12 +21,12 @@ struct FolderTreeScreen: View {
 
     @State private var viewModel: FolderTreeViewModel
 
-    /// `allowsUpload` wires the upload service; without it the folder is
+    /// `uploads` are those of the tab; without them the folder is
     /// browse-only.
     init(
         source: FolderSource,
         dependencies: AppDependencies,
-        allowsUpload: Bool,
+        uploads: FolderUploads?,
         navigationTitle: String,
         onSelectFolder: @escaping (Folder) -> Void,
         onSelectFile: @escaping (FileRef) -> Void
@@ -40,7 +40,7 @@ struct FolderTreeScreen: View {
             fileRefRepository: dependencies.fileRefRepository,
             jsonApiClientFactory: dependencies.jsonApiClientFactory,
             sessionStateRepository: dependencies.sessionStateRepository,
-            uploadService: allowsUpload ? dependencies.fileUploadService : nil
+            uploads: uploads
         ))
     }
 

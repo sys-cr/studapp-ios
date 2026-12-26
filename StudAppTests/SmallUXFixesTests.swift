@@ -87,18 +87,54 @@ final class SmallUXFixesTests: XCTestCase {
             id: "f1", orgId: "scan-org", folderType: "StandardFolder", name: "Uploads",
             isWritable: true, mkdate: Date(), chdate: Date()
         )
+        let uploads = FolderUploads(
+            service: FileUploadService(clientProvider: { _ in throw URLError(.notConnectedToInternet) })
+        )
+
+        let uploaded = await uploads.upload(.init(url: fileURL, mimeType: "application/pdf", folder: folder))
+
+        XCTAssertFalse(uploaded)
+        XCTAssertFalse(uploads.isRunning)
+        XCTAssertNotNil(uploads.errorKey)
+        XCTAssertNotNil(uploads.unsentScan)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: fileURL.path))
+
+        // Share sheet closed without sharing: the scan is offered again.
+        uploads.dismissError()
+        uploads.offerScanAgain()
+        XCTAssertNotNil(uploads.errorKey)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: fileURL.path))
+
+        // Shared or discarded: it is gone and nothing asks again.
+        uploads.discardScan()
+        uploads.offerScanAgain()
+        XCTAssertNil(uploads.errorKey)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
+    }
+
+    func test_refusedUpload_saysWhy() async {
+        let uploads = FolderUploads(
+            service: FileUploadService(clientProvider: { _ in throw URLError(.notConnectedToInternet) })
+        )
+        let folder = Folder(
+            id: "f1", orgId: "scan-org", folderType: "StandardFolder", name: "Uploads",
+            isWritable: false, mkdate: Date(), chdate: Date()
+        )
+        await uploads.upload(fileURL: URL(fileURLWithPath: "/dev/null"), mimeType: "application/pdf", to: folder)
+        XCTAssertEqual(uploads.errorKey, "feat.files.upload.error.forbidden")
+    }
+
+    func test_browseOnlyFolder_offersNoUpload() {
+        let folder = Folder(
+            id: "f1", orgId: "scan-org", folderType: "StandardFolder", name: "Uploads",
+            isWritable: true, mkdate: Date(), chdate: Date()
+        )
         let viewModel = FolderTreeViewModel(
             source: .subfolder(folderId: "f1"),
             initialState: .loaded(folders: [], fileRefs: []),
-            currentFolder: folder,
-            uploadService: FileUploadService(clientProvider: { _ in throw URLError(.notConnectedToInternet) })
+            currentFolder: folder
         )
-
-        let uploaded = await viewModel.uploadScan(fileURL: fileURL, mimeType: "application/pdf")
-
-        XCTAssertFalse(uploaded)
-        XCTAssertNotNil(viewModel.uploadErrorKey)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: fileURL.path))
+        XCTAssertFalse(viewModel.canUpload)
     }
 
     // MARK: - OCR

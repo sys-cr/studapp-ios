@@ -54,11 +54,15 @@ struct FileShareSheet: UIViewControllerRepresentable {
     let url: URL
     let subject: String?
     let utType: UTType
+    /// Runs when the file was handed over, not when the sheet was closed
+    /// without choosing anything.
+    let onShared: (() -> Void)?
 
-    init(url: URL, subject: String? = nil, utType: UTType = .pdf) {
+    init(url: URL, subject: String? = nil, utType: UTType = .pdf, onShared: (() -> Void)? = nil) {
         self.url = url
         self.subject = subject
         self.utType = utType
+        self.onShared = onShared
     }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
@@ -67,10 +71,14 @@ struct FileShareSheet: UIViewControllerRepresentable {
             subject: subject,
             utType: utType
         )
-        return UIActivityViewController(
+        let controller = UIActivityViewController(
             activityItems: [source],
             applicationActivities: nil
         )
+        controller.completionWithItemsHandler = { [onShared] _, completed, _, _ in
+            if completed { onShared?() }
+        }
+        return controller
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {

@@ -18,6 +18,19 @@ final class SiteURLsTests: StudIpTestCase {
     private static let rootSite = URL.assert("https://uni.example/")
     private static let pathSite = URL.assert("https://uni.example/studip/")
 
+    // MARK: - Course pages
+
+    func test_coursePage_carriesTheWholeIdAsOneValue() {
+        XCTAssertEqual(
+            SiteURLs.coursePage("wiki", courseId: "a1b2", below: Self.pathSite)?.absoluteString,
+            "https://uni.example/studip/dispatch.php/course/wiki?cid=a1b2"
+        )
+        XCTAssertEqual(
+            SiteURLs.coursePage("wiki", courseId: "a&b=1#c", below: Self.rootSite)?.absoluteString,
+            "https://uni.example/dispatch.php/course/wiki?cid=a%26b%3D1%23c"
+        )
+    }
+
     // MARK: - Root
 
     func test_root_isEverythingBeforeTheJsonApi() {

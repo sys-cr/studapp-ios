@@ -74,6 +74,12 @@ public enum SiteURLs {
         return url
     }
 
+    /// The page `path` (relative to `dispatch.php/course/`) of one course.
+    public static func coursePage(_ path: String, courseId: String, below root: URL) -> URL? {
+        guard let id = courseId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return nil }
+        return self.page("dispatch.php/course/\(path)?cid=\(id)", below: root)
+    }
+
     /// Whether `url` is a web page of the installation at `root`: an
     /// allowed scheme (``OrganizationURLPolicy/isAllowedURL(_:)``), no user
     /// info, the origin of `root`, and a path inside the root's path.

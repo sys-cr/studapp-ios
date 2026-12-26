@@ -102,12 +102,11 @@ public struct Folder: Hashable, Sendable, Codable, Identifiable {
     /// out, mirroring what every other UI surface already does for
     /// course titles (`Course.displayTitle`).
     ///
-    /// Sub-folders ("01_Organisatorisches", "Aufgaben"…) don't match
-    /// the cleaner's pattern and pass through unchanged, so this
-    /// stays safe to call on every `Folder`. Persistence + JSON:API
+    /// Sub-folders keep the name their author gave them: "WS24.1 Skript"
+    /// and "WS24.2 Skript" are two folders. Persistence + JSON:API
     /// roundtrips keep using `name`.
     public var displayName: String {
-        EventTitleCleaner.clean(self.name)
+        self.isRoot ? EventTitleCleaner.clean(self.name) : self.name
     }
 
     // MARK: - Convenience

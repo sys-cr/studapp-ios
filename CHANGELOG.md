@@ -243,6 +243,12 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Fällt ein Termin aus, erinnert dich die App nicht mehr daran, auch wenn du
   sie zwischendurch nicht geöffnet hast (sofern die Hintergrund-Aktualisierung
   an ist).
+- Unterordner behalten den Namen, den ihr Ersteller ihnen gegeben hat.
+  Bisher verschwand ein Anfang wie „WS24.1“ als vermeintliche Kursnummer,
+  und zwei Ordner hießen gleich. Dateinamen lassen sich nicht mehr so
+  tarnen, dass ihre Endung falsch erscheint.
+- Verlinkt die Hochschule ihre Mensa, ohne den Speiseplan für die App
+  freizugeben, erscheint der Link in den Einstellungen.
 
 ## [1.0.2] – 2026-11-08
 
@@ -626,6 +632,12 @@ project follows [Semantic Versioning](https://semver.org/).
 - Session reminders and the widget are also renewed in the background. When a
   session is cancelled, the app no longer reminds you of it, even if you have
   not opened it in between (as long as background refresh is on).
+- Subfolders keep the name their author gave them. Until now a beginning
+  like “WS24.1” was dropped as a supposed course number, and two folders
+  looked the same. File names can no longer be disguised to show a wrong
+  extension.
+- When the university links its canteen without enabling the menu for the
+  app, the link appears in the settings.
 
 ### [1.0.2] – 2026-11-08
 

@@ -33,17 +33,23 @@ final class FolderDisplayNameTests: StudIpTestCase {
         XCTAssertNotEqual(folder.name, folder.displayName)
     }
 
+    func test_displayName_keepsSubfoldersApart() {
+        for name in ["WS24.1 Skript", "WS24.2 Skript", "V1.0 Entwurf"] {
+            XCTAssertEqual(Self.folder(name: name, parentId: "root").displayName, name)
+        }
+    }
+
     // MARK: - Helper
 
-    private static func folder(name: String) -> Folder {
+    private static func folder(name: String, parentId: String? = nil) -> Folder {
         let stamp = Date(timeIntervalSince1970: 1_716_400_000)
         return Folder(
             id: "f-1",
             orgId: "dev",
-            parentId: nil,
+            parentId: parentId,
             rangeId: "course-1",
             rangeType: "courses",
-            folderType: "RootFolder",
+            folderType: parentId == nil ? "RootFolder" : "StandardFolder",
             name: name,
             mkdate: stamp,
             chdate: stamp

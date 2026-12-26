@@ -39,7 +39,7 @@ final class MensaRegistryGateTests: XCTestCase {
 
     private func gated(features: Set<String>, mensa: MensaProvider?) -> MensaProvider? {
         let org = Self.organization(features: features, mensa: mensa)
-        return MainTabShellModel.mensaProvider(of: org, presentation: OrgSnapshotPresentation.resolve(from: org))
+        return OrgSnapshotPresentation.resolve(from: org).mensaProvider
     }
 
     // MARK: - Source

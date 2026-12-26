@@ -39,12 +39,6 @@ final class MainTabShellModel {
     /// `nil` when the institution does not list the `mensa` feature.
     private(set) var mensaProvider: MensaProvider?
 
-    /// The org's mensa source, or `nil` without the registry feature: no
-    /// tile and no OpenMensa request then, even when `links.mensa` is set.
-    static func mensaProvider(of snapshot: Organization, presentation: OrgSnapshotPresentation) -> MensaProvider? {
-        MensaCapability.isEnabled(for: snapshot) ? presentation.mensaProvider : nil
-    }
-
     /// Whether the mensa tile can show anything: registry feature `mensa`
     /// and a presentable `links.mensa`. Gates the home tile catalogue.
     var isMensaAvailable: Bool {
@@ -96,7 +90,7 @@ final class MainTabShellModel {
         if let snapshot = session.decodeOrgSnapshot() {
             let presentation = OrgSnapshotPresentation.resolve(from: snapshot)
             self.hochschulLinks = presentation.hochschulLinks
-            self.mensaProvider = Self.mensaProvider(of: snapshot, presentation: presentation)
+            self.mensaProvider = presentation.mensaProvider
             self.supportEmail = presentation.supportEmail
             self.privacyPolicyURL = presentation.privacyPolicyURL
             self.isBlubberAvailable = BlubberCapability.isEnabled(for: snapshot)

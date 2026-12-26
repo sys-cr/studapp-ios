@@ -82,6 +82,13 @@ final class EventTitleCleanerTests: StudIpTestCase {
         )
     }
 
+    func test_clean_keepsNumberingsAndNames() {
+        for title in ["E.ON Energiewirtschaft", "A.1 Grundlagen", "Thema: V2.0 Release"] {
+            XCTAssertEqual(EventTitleCleaner.clean(title), title)
+            XCTAssertNil(EventTitleCleaner.courseCode(title))
+        }
+    }
+
     // MARK: - Idempotency
 
     func test_clean_isIdempotent() {

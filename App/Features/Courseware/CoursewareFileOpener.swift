@@ -143,6 +143,15 @@ private struct CoursewareFilePresentation: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .overlay {
+                if self.opener.isResolving {
+                    ProgressView()
+                        .controlSize(.large)
+                        .padding(Spacing.l)
+                        .studAppMaterialBackground(.regular, in: RoundedRectangle(cornerRadius: Radius.card))
+                        .accessibilityLabel(Text("feat.files.loading.a11y_label"))
+                }
+            }
             .sheet(item: self.$opener.presented) { presented in
                 switch presented {
                 case let .document(file):

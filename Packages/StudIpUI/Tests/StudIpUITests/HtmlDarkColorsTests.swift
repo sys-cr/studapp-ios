@@ -50,6 +50,15 @@ final class HtmlDarkColorsTests: XCTestCase {
         XCTAssertNil(CSSColor("red"))
     }
 
+    /// The colour picker of the Stud.IP editor writes `hsl()`.
+    func test_hslValues_areRead() {
+        XCTAssertEqual(CSSColor("hsl(0, 100%, 50%)")?.css, "#ff0000")
+        XCTAssertEqual(CSSColor("hsl(-120deg 100% 50%)")?.css, "#0000ff")
+        XCTAssertEqual(CSSColor("hsla(0, 0%, 0%, 0.5)")?.css, "rgba(0,0,0,0.5)")
+        XCTAssertNil(CSSColor("hsl(0, 1, 0.5)"))
+        XCTAssertEqual(HtmlDarkColors.adaptedDeclarations("color:hsl(0, 0%, 0%)"), "color:#ffffff")
+    }
+
     func test_onlyStyleAttributes_change() {
         let html = "<p class=\"color:#000000\" style=\"color:#000000\">color:#000000</p>"
         XCTAssertEqual(

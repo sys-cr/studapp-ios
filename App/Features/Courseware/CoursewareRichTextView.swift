@@ -119,7 +119,7 @@ struct CoursewareRichTextView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.coursewareActions) private var actions
     @Environment(\.coursewareTextSettling) private var settling
-    @State private var sources: [String: String] = [:]
+    @State private var pictures: [String: CoursewareImageData.Picture] = [:]
     /// The HTML with its formulas typeset; the text shows once it is there,
     /// so it does not jump.
     @State private var typeset: CoursewareFormulaTypesetter.Typeset?
@@ -148,7 +148,7 @@ struct CoursewareRichTextView: View {
     private func web(_ html: String, styleSheet: String = "") -> some View {
         SafeHtmlBodyView(
             html: CoursewareFileLinkIcons.filled(
-                CoursewareImageData.filled(html, images: self.text.images, sources: self.sources),
+                CoursewareImageData.filled(html, images: self.text.images, pictures: self.pictures),
                 colorScheme: self.colorScheme,
                 scale: self.displayScale
             ),
@@ -175,21 +175,21 @@ struct CoursewareRichTextView: View {
         guard let loader, self.text.images.isEmpty == false else { return }
         // Screen width of the largest phone, in pixels.
         let maxPixel = Int(440 * self.displayScale)
-        let loaded = await withTaskGroup(of: (String, String?).self) { group in
+        let loaded = await withTaskGroup(of: (String, CoursewareImageData.Picture?).self) { group in
             for image in self.text.images {
                 group.addTask {
                     let picture = try? await loader.image(fileId: image.fileId, maxPixel: maxPixel)
-                    return (image.fileId, picture.flatMap { CoursewareImageData.dataAddress(of: $0.cgImage) })
+                    return (image.fileId, picture.flatMap(CoursewareImageData.Picture.init))
                 }
             }
-            var result: [String: String] = [:]
-            for await (fileId, address) in group {
-                if let address { result[fileId] = address }
+            var result: [String: CoursewareImageData.Picture] = [:]
+            for await (fileId, picture) in group {
+                result[fileId] = picture
             }
             return result
         }
         guard Task.isCancelled == false, loaded.isEmpty == false else { return }
-        self.sources = loaded
+        self.pictures = loaded
     }
 }
 
@@ -198,15 +198,43 @@ nonisolated enum CoursewareImageData {
     /// JPEG quality of pictures without transparency.
     static let jpegQuality = 0.82
 
-    /// `html` with each loaded picture's placeholder replaced by its data address.
-    static func filled(_ html: String, images: [CoursewareImage], sources: [String: String]) -> String {
-        guard sources.isEmpty == false else { return html }
+    /// A loaded picture as the HTML needs it.
+    struct Picture: Equatable {
+        let address: String
+        let fileName: String
+
+        init(address: String, fileName: String) {
+            self.address = address
+            self.fileName = fileName
+        }
+
+        init?(_ image: CoursewareLoadedImage) {
+            guard let address = CoursewareImageData.dataAddress(of: image.cgImage) else { return nil }
+            self.init(address: address, fileName: image.fileName)
+        }
+    }
+
+    /// `html` with each loaded picture's placeholder replaced by its data
+    /// address. A picture without a description is read out by its file name.
+    static func filled(_ html: String, images: [CoursewareImage], pictures: [String: Picture]) -> String {
         var html = html
         for image in images {
-            guard let address = sources[image.fileId] else { continue }
-            html = html.replacingOccurrences(of: "src=\"\(image.placeholderSource)\"", with: "src=\"\(address)\"")
+            guard let picture = pictures[image.fileId] else { continue }
+            html = html
+                .components(separatedBy: "<img")
+                .map { Self.filled($0, source: image.placeholderSource, with: picture) }
+                .joined(separator: "<img")
         }
         return html
+    }
+
+    /// The text from one `<img` to the next, which starts with that tag.
+    private static func filled(_ part: String, source: String, with picture: Picture) -> String {
+        guard let close = part.firstIndex(of: ">"), part[..<close].contains(source) else { return part }
+        let name = CoursewareImage.attributeValue(picture.fileName)
+        var tag = part[..<close].replacingOccurrences(of: "alt=\"\"", with: "alt=\"\(name)\"")
+        if tag.contains("alt=\"") == false { tag = " alt=\"\(name)\"" + tag }
+        return tag.replacingOccurrences(of: "src=\"\(source)\"", with: "src=\"\(picture.address)\"") + part[close...]
     }
 
     /// A `data:` address of the picture: PNG when it has transparency, JPEG otherwise.

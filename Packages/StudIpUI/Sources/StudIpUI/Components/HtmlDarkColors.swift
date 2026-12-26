@@ -88,10 +88,11 @@ enum HtmlDarkColors {
     }
 }
 
-/// A CSS colour value of the forms `#rgb`, `#rrggbb`, `rgb()` and `rgba()`.
+/// A CSS colour value of the forms `#rgb`, `#rrggbb`, `rgb()`, `rgba()`,
+/// `hsl()` and `hsla()`.
 struct CSSColor: Equatable {
     let rgb: RGB
-    /// Alpha of an `rgba()` value, kept as written.
+    /// Alpha of an `rgba()` or `hsla()` value, kept as written.
     let alpha: String?
 
     init(rgb: RGB, alpha: String?) {
@@ -111,18 +112,34 @@ struct CSSColor: Equatable {
             self.init(rgb: rgb, alpha: nil)
             return
         }
-        guard lowered.hasPrefix("rgb"), let open = lowered.firstIndex(of: "("), lowered.hasSuffix(")") else {
+        let isHSL = lowered.hasPrefix("hsl")
+        guard isHSL || lowered.hasPrefix("rgb"), let open = lowered.firstIndex(of: "("), lowered.hasSuffix(")") else {
             return nil
         }
         let parts = lowered[lowered.index(after: open) ..< lowered.index(before: lowered.endIndex)]
             .split(whereSeparator: { $0 == "," || $0 == " " || $0 == "/" })
             .map(String.init)
         guard parts.count == 3 || parts.count == 4 else { return nil }
+        guard let rgb = isHSL ? Self.hsl(parts) : Self.rgb(parts) else { return nil }
+        self.init(rgb: rgb, alpha: parts.count == 4 ? parts[3] : nil)
+    }
+
+    private static func rgb(_ parts: [String]) -> RGB? {
         let channels = parts.prefix(3).compactMap { Double($0) }
         guard channels.count == 3, channels.allSatisfy({ (0 ... 255).contains($0) }) else { return nil }
-        self.init(
-            rgb: RGB(r: channels[0] / 255, g: channels[1] / 255, b: channels[2] / 255),
-            alpha: parts.count == 4 ? parts[3] : nil
+        return RGB(r: channels[0] / 255, g: channels[1] / 255, b: channels[2] / 255)
+    }
+
+    /// Hue in degrees, saturation and lightness in percent.
+    private static func hsl(_ parts: [String]) -> RGB? {
+        guard parts[1].hasSuffix("%"), parts[2].hasSuffix("%"),
+              let hue = Double(parts[0].replacingOccurrences(of: "deg", with: "")),
+              let saturation = Double(parts[1].dropLast()), (0 ... 100).contains(saturation),
+              let lightness = Double(parts[2].dropLast()), (0 ... 100).contains(lightness)
+        else { return nil }
+        let turned = hue.truncatingRemainder(dividingBy: 360)
+        return RGB.fromHSL(
+            hue: turned < 0 ? turned + 360 : turned, saturation: saturation / 100, lightness: lightness / 100
         )
     }
 

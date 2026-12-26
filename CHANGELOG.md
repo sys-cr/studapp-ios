@@ -304,6 +304,12 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Ein Speiseplan, der nicht geladen werden konnte, wird beim nächsten Anzeigen
   erneut geholt. Beim Sortieren der Kacheln behalten gerade leere Kacheln ihren
   Platz.
+- Dateien: Ein fertiger Scan schließt sich nicht mehr durch Wischen, die
+  Semester der Listen stehen nach Datum statt nach Namen, ältere Semester
+  bleiben auch bei vielen Dateien gefüllt, und gelöschte persönliche Ordner
+  verschwinden aus dem Speicher. Courseware: VoiceOver nennt Bilder ohne
+  Beschreibung beim Dateinamen, das Öffnen einer Datei zeigt eine Ladeanzeige,
+  und selbst gewählte Schriftfarben sind auch im dunklen Modus lesbar.
 
 ## [1.0.2] – 2026-11-08
 
@@ -744,6 +750,12 @@ project follows [Semantic Versioning](https://semver.org/).
   screen, and the list stays visible while it refreshes. A canteen menu that
   could not be loaded is fetched again the next time it is shown. When you
   rearrange the tiles, tiles that are empty at the moment keep their place.
+- Files: a finished scan can no longer be swiped away, the semesters in the
+  lists are ordered by date instead of name, older semesters stay filled even
+  with many files, and deleted personal folders disappear from the storage.
+  Courseware: VoiceOver reads pictures without a description by their file name,
+  opening a file shows a loading indicator, and custom text colours are readable
+  in dark mode as well.
 
 ### [1.0.2] – 2026-11-08
 

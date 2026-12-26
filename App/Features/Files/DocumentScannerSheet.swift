@@ -64,18 +64,28 @@ struct DocumentScannerSheet: View {
             switch self.phase {
             case .camera:
                 self.cameraView
-            case .ocr:
-                self.ocrLoading
+            case let .ocr(scan):
+                // Bound to the view, so closing the sheet ends the work.
+                self.ocrLoading.task { await self.runOCR(for: scan) }
             case let .result(scanResult):
                 self.resultView(scanResult)
             case let .error(messageKey):
                 self.errorView(messageKey: messageKey)
             }
         }
+        // Only the buttons close a scan; a swipe would lose it.
+        .interactiveDismissDisabled(self.holdsScan)
         .onDisappear {
             if let url = self.sharedPDFURL {
                 try? FileManager.default.removeItem(at: url)
             }
+        }
+    }
+
+    private var holdsScan: Bool {
+        switch self.phase {
+        case .ocr, .result: true
+        case .camera, .error: false
         }
     }
 
@@ -85,7 +95,6 @@ struct DocumentScannerSheet: View {
         DocumentScannerView(
             onCompleted: { scan in
                 self.phase = .ocr(scan)
-                Task { await self.runOCR(for: scan) }
             },
             onCancelled: { error in
                 if let error {
@@ -231,9 +240,11 @@ struct DocumentScannerSheet: View {
     private func runOCR(for scan: VNDocumentCameraScan) async {
         do {
             let result = try await Self.ocrService.recognize(scan)
+            guard Task.isCancelled == false else { return }
             self.sharedPDFURL = self.exportFile(result, format: .pdf)
             self.phase = .result(result)
         } catch {
+            guard Task.isCancelled == false else { return }
             // Errors are logged in the service; the user-facing
             // message stays generic to avoid leaking model details.
             self.phase = .error("feat.files.scan.error.ocr")

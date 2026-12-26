@@ -20,10 +20,10 @@ import OSLog
 import StudIpCore
 import StudIpPlatform
 
-/// Hard limit per load pass. With a real cache of more than 500
-/// FileRefs the value cannot fit into a single ScrollView render
-/// anyway – a "load more" pattern should be introduced then.
-private let allFilesLimit: Int = 500
+/// Guard against a runaway cache, far above what a course of study
+/// collects: the semester filter runs on the loaded files, so a cut would
+/// empty the older semesters. The view shows each course cropped.
+private let allFilesLimit: Int = 20_000
 
 /// Synthetic bucket-ID sentinel for FileRefs without a course range
 /// (personal area). Displayed in the view as the "personal" block.

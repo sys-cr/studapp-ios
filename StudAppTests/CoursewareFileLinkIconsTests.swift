@@ -52,6 +52,28 @@ final class CoursewareFileLinkIconsTests: XCTestCase {
         XCTAssertNil(try CoursewareFileLinkIcons.request(for: XCTUnwrap(URL(string: "https://www.example.org/"))))
     }
 
+    /// Without a description a picture is read out by its file name.
+    func test_loadedPicture_isNamedWhenItHasNoDescription() {
+        let html = "<p>1 > 0<img src=\"sendfile.php?type=0&amp;file_id=\(self.fileId)\"></p>"
+        let rich = CoursewareRichText.parse(html, instanceHost: "studip.example.org")
+        let picture = CoursewareImageData.Picture(address: "data:image/png;base64,AA", fileName: "Plan \"A\".png")
+
+        let filled = CoursewareImageData.filled(rich.html, images: rich.images, pictures: [self.fileId: picture])
+
+        XCTAssertTrue(filled.contains("alt=\"Plan &quot;A&quot;.png\""), filled)
+        XCTAssertTrue(filled.contains("src=\"data:image/png;base64,AA\""), filled)
+    }
+
+    func test_loadedPicture_keepsItsDescription() {
+        let image = CoursewareImage(fileId: self.fileId, alt: "Lageplan")
+        let html = "<img alt=\"Lageplan\" src=\"\(image.placeholderSource)\"><img alt=\"\" src=\"x\">"
+        let picture = CoursewareImageData.Picture(address: "data:,", fileName: "a.png")
+        XCTAssertEqual(
+            CoursewareImageData.filled(html, images: [image], pictures: [self.fileId: picture]),
+            "<img alt=\"Lageplan\" src=\"data:,\"><img alt=\"\" src=\"x\">"
+        )
+    }
+
     func test_extension_mapsToTheFilesAreaType() {
         XCTAssertEqual(CoursewareFileLinkIcons.mimeType(forExtension: "pdf"), "application/pdf")
         XCTAssertEqual(CoursewareFileLinkIcons.mimeType(forExtension: ""), "application/octet-stream")

@@ -347,6 +347,15 @@ final class FolderTreeViewModel {
             let folders = folderResources.map { Folder.from(resource: $0, orgId: orgId) }
             try SessionEpoch.shared.check(epoch)
             try await folderRepository.upsertAll(folders)
+            // The list holds every level, so a personal folder missing from
+            // it is gone. The semester sync does the same for courses.
+            try SessionEpoch.shared.check(epoch)
+            let removed = try await folderRepository.pruneRange(
+                userId, orgId: orgId, keepingIds: Set(folders.map(\.id))
+            )
+            for folderId in removed {
+                try await fileRefRepository.pruneFolder(folderId, orgId: orgId, keepingIds: [])
+            }
             return LoadedPair(folders: folders, fileRefs: [])
 
         case let .subfolder(folderId):

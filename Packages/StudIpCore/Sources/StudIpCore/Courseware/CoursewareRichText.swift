@@ -71,6 +71,11 @@ public struct CoursewareImage: Hashable, Sendable {
     public var placeholderSource: String {
         "\(Self.placeholderScheme):\(self.fileId)"
     }
+
+    /// `text` as it may stand between the quotes of an attribute.
+    public static func attributeValue(_ text: String) -> String {
+        CoursewareHtmlImages.escape(text)
+    }
 }
 
 /// Class names the rewriter gives the markup it writes, for the stylesheet.

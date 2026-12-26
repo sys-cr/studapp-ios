@@ -147,6 +147,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   lässt sich fortsetzen oder verwerfen, auch wenn du es geschlossen oder die
   App beendet hast. Zwei Nachrichten mit demselben Text kommen beide
   an.
+- Überschneiden sich zwei Verbindungsversuche, gehört der gespeicherte
+  Echtheitsnachweis immer zur gespeicherten Anmeldung.
 - Nach dem Abmelden schreibt eine noch laufende Anfrage keine Daten des
   vorigen Kontos mehr auf das Gerät, auch nicht Profil, Ordner oder den
   Kalenderschlüssel. Jeder Weg aus der App meldet das Gerät
@@ -479,6 +481,8 @@ project follows [Semantic Versioning](https://semver.org/).
   chat is back in the form, where you can continue or discard it, even after
   you closed the form or quit the app. Two messages
   with the same text both arrive.
+- When two attempts to connect overlap, the stored authenticity check always
+  belongs to the stored sign-in.
 - After signing out, a request that is still running no longer writes data of
   the previous account to the device. This includes the profile, folders and
   the calendar key. Every way out of the app also signs the

@@ -387,6 +387,51 @@ final class AppAttestTests: XCTestCase {
         XCTAssertNil(self.keys.keyId(for: Self.orgId), "a refused key is not kept")
     }
 
+    private func pair(with service: OAuth2AuthService, attestation: OrganizationAttestation?) async throws {
+        _ = try await service.redeemPairingCode(
+            XCTUnwrap(PairingCode("7K2M9QX4T8WZ3RBN6FJ5HCDV0A")),
+            for: Self.organization(attestation: attestation),
+            device: DeviceIdentity(deviceId: "6f1c2b4a-8d3e-4f5a-9b7c-0d1e2f3a4b5c", name: "Phone")
+        )
+    }
+
+    /// Two sign-ins at once: whichever tokens are stored, their key is.
+    func test_twoPairingsAtOnce_storeEachKeyWithItsTokens() async throws {
+        let storage = KeyWatchingTokenStorage(keys: self.keys)
+        let service = OAuth2AuthService(
+            storage: storage,
+            urlSession: AttestStubURLProtocol.makeSession(),
+            attestor: self.attestor(),
+            configurationProvider: { _ in throw AuthError.notAuthenticated }
+        )
+        AttestStubURLProtocol.answer(status: 200, body: #"{"access_token":"a","refresh_token":"r","expires_in":3600}"#)
+
+        async let first: Void = self.pair(with: service, attestation: Self.enforce)
+        async let second: Void = self.pair(with: service, attestation: Self.enforce)
+        _ = try await (first, second)
+
+        let keyAtWrite = await storage.keyAtWrite
+        XCTAssertEqual(keyAtWrite.count, 2)
+        XCTAssertNil(keyAtWrite.first ?? "none")
+        XCTAssertNotNil(keyAtWrite.last ?? nil, "the first write was complete before the second began")
+        XCTAssertNotEqual(keyAtWrite.last, self.keys.keyId(for: Self.orgId))
+    }
+
+    func test_pairingWithoutAProof_dropsTheKeyOfTheSessionItReplaces() async throws {
+        try self.keys.save("key-old", for: Self.orgId)
+        let service = OAuth2AuthService(
+            storage: InMemoryTokenStorage(),
+            urlSession: AttestStubURLProtocol.makeSession(),
+            attestor: self.attestor(),
+            configurationProvider: { _ in throw AuthError.notAuthenticated }
+        )
+        AttestStubURLProtocol.answer(status: 200, body: #"{"access_token":"a","refresh_token":"r","expires_in":3600}"#)
+
+        try await self.pair(with: service, attestation: nil)
+
+        XCTAssertNil(self.keys.keyId(for: Self.orgId))
+    }
+
     // MARK: - Fixtures
 
     private static let tokens = OAuth2Tokens(
@@ -458,6 +503,30 @@ final class MockAppAttestProvider: AppAttestProvider, @unchecked Sendable {
             self.assertedHashes.append(clientDataHash)
             return Data("assertion-\(keyId)".utf8)
         }
+    }
+}
+
+/// Notes which key was stored when each token write began.
+private actor KeyWatchingTokenStorage: TokenStorage {
+    private let keys: InMemoryAppAttestKeyStore
+    private var tokens: [String: OAuth2Tokens] = [:]
+    private(set) var keyAtWrite: [String?] = []
+
+    init(keys: InMemoryAppAttestKeyStore) {
+        self.keys = keys
+    }
+
+    func saveTokens(_ tokens: OAuth2Tokens, for orgId: String) async throws {
+        self.keyAtWrite.append(self.keys.keyId(for: orgId))
+        self.tokens[orgId] = tokens
+    }
+
+    func loadTokens(for orgId: String) async throws -> OAuth2Tokens? {
+        self.tokens[orgId]
+    }
+
+    func deleteTokens(for orgId: String) async throws {
+        self.tokens[orgId] = nil
     }
 }
 

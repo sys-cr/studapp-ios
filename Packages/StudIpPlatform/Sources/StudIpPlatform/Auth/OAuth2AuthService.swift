@@ -142,8 +142,7 @@ public actor OAuth2AuthService: AuthService {
         } else {
             tokens = try await browserSession.authorize(configuration: config, scopes: organization.oauth2Scopes)
         }
-        try await self.keepSignIn(tokens, for: organization)
-        self.attestor.accepted(sent.value, orgId: organization.id)
+        try await self.keepSignIn(tokens, proof: sent.value, for: organization)
         return tokens
     }
 
@@ -184,20 +183,23 @@ public actor OAuth2AuthService: AuthService {
         } catch {
             throw PairingError.unreachable
         }
-        try await self.keepSignIn(tokens, for: organization)
-        self.attestor.accepted(attestation, orgId: organization.id)
+        try await self.keepSignIn(tokens, proof: attestation, for: organization)
         return PairingResult(tokens: tokens, confirmedNoticeVersion: PairingGrant.confirmedNoticeVersion(in: data))
     }
 
     /// Stores the tokens of a new sign-in and revokes those it does not keep:
     /// its own when the user cancelled while the request was still running or
     /// they cannot be stored, otherwise the ones they replace.
-    private func keepSignIn(_ tokens: OAuth2Tokens, for organization: Organization) async throws {
+    private func keepSignIn(
+        _ tokens: OAuth2Tokens,
+        proof: AttestationFields,
+        for organization: Organization
+    ) async throws {
         let config = try? OAuth2Configuration(organization: organization)
         do {
             guard Task.isCancelled == false else { throw AuthError.userCancelled }
             UnfinishedSignIn.begin(organization)
-            let replaced = try await self.storeSignIn(tokens, for: organization.id)
+            let replaced = try await self.storeSignIn(tokens, proof: proof, for: organization.id)
             if replaced != tokens.refreshToken { self.revokeInBackground(replaced, config: config) }
         } catch {
             self.revokeInBackground(tokens.refreshToken, config: config)
@@ -207,13 +209,21 @@ public actor OAuth2AuthService: AuthService {
 
     /// Persists the tokens of a new sign-in – the refresh path uses them
     /// from here on. A refresh of the previous session still in flight is
-    /// outdated now. Returns the refresh token that was stored before.
-    private func storeSignIn(_ tokens: OAuth2Tokens, for orgId: String) async throws -> String? {
+    /// outdated now. The key of `proof` is stored in the same write: with two
+    /// sign-ins at once, the tokens of one never end up with the key of the
+    /// other. Returns the refresh token that was stored before.
+    private func storeSignIn(
+        _ tokens: OAuth2Tokens,
+        proof: AttestationFields,
+        for orgId: String
+    ) async throws -> String? {
         self.generations[orgId, default: 0] += 1
         let storage = self.storage
+        let attestor = self.attestor
         let replaced = try await self.serializedWrite {
             let previous = try? await storage.loadTokens(for: orgId)?.refreshToken
             try await storage.saveTokens(tokens, for: orgId)
+            attestor.signedIn(with: proof, orgId: orgId)
             return previous
         }
         FreshSignIn.clear()

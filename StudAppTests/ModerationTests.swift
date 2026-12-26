@@ -165,6 +165,15 @@ final class ModerationTests: XCTestCase {
         XCTAssertNil(viewModel.reportRequest(for: Self.message(id: "m3", sender: "u-other", isRead: true)))
     }
 
+    /// Without the own id nothing tells own messages from others.
+    func test_unknownOwnUser_offersNothingAndCountsNothing() {
+        let foreign = Self.message(id: "m1", sender: "u-other", isRead: false)
+        let viewModel = MessagesViewModel(initialState: .loaded([foreign]))
+        XCTAssertFalse(viewModel.isForeign(foreign))
+        XCTAssertFalse(viewModel.canReply(to: foreign))
+        XCTAssertEqual(viewModel.unreadInboxCount, 0)
+    }
+
     private static func message(id: String, sender: String?, isRead: Bool) -> Message {
         Message(
             id: id,

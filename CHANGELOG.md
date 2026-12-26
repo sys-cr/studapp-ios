@@ -223,6 +223,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - „Als gelesen markieren“ in den Nachrichten betrifft nur noch, was die Liste
   gerade zeigt. Bei einer laufenden Suche wurde bisher der ganze Bereich als
   gelesen markiert.
+- Ohne Verbindung erkennen die Nachrichten deine eigenen: Sie stehen unter
+  „Gesendet“, zählen nicht als ungelesen und bieten kein Antworten, Melden
+  oder Ausblenden an.
 
 ## [1.0.2] – 2026-11-08
 
@@ -589,6 +592,8 @@ project follows [Semantic Versioning](https://semver.org/).
   offers an upload that is not possible there.
 - "Mark as read" in messages only affects what the list currently shows.
   During a search it used to mark the whole section as read.
+- Without a connection, messages recognise your own: they are listed under
+  "Sent", do not count as unread and offer no reply, report or hide.
 
 ### [1.0.2] – 2026-11-08
 

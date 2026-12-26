@@ -52,6 +52,39 @@ final class EmptyListFailureTests: XCTestCase {
         XCTAssertEqual(viewModel.viewState, .loaded([]))
     }
 
+    /// Offline, the own id comes from the stored profile, so own messages
+    /// stay in "sent" and are not taken for somebody else's.
+    func test_messages_offline_knowOwnMessagesFromTheStoredProfile() async throws {
+        let repository = CoreDataMessageRepository(controller: self.controller)
+        let profiles = CoreDataUserProfileRepository(controller: self.controller)
+        let date = Date(timeIntervalSince1970: 1_790_000_000)
+        try await repository.upsertAll(["me", "u-other"].map { (sender: String) in
+            Message(
+                id: "from-\(sender)", orgId: Self.orgId, subject: "S", bodyHtml: "", bodyPlain: "",
+                senderId: sender, isRead: false, mkdate: date, chdate: date
+            )
+        })
+        try await profiles.upsert(UserProfile(
+            id: "me", orgId: Self.orgId, username: "u", formattedName: "Test Autor",
+            givenName: "Test", familyName: "Autor", role: .autor
+        ))
+        let viewModel = try await MessagesViewModel(
+            repository: repository,
+            jsonApiClientFactory: AppDependencies.makeDefault().jsonApiClientFactory,
+            sessionStateRepository: self.signedInSessions(),
+            messageSyncService: MessageSyncService(
+                clientProvider: { _ in MailboxServer.client() }, repository: repository
+            ),
+            userProfileRepository: profiles
+        )
+        MailboxServer.isOffline = true
+        await viewModel.load()
+
+        XCTAssertEqual(viewModel.unreadInboxCount, 1)
+        viewModel.selectedFilter = .sent
+        XCTAssertEqual(viewModel.visibleMessages.map(\.id), ["from-me"])
+    }
+
     func test_events_failedSync_showsErrorUntilARetrySucceeds() async throws {
         let viewModel = try await self.makeEventsViewModel()
 

@@ -88,11 +88,11 @@ final class MessagesViewModel {
     /// only override the initial guess and never the user's choice.
     private(set) var userPickedFilter: Bool = false
 
-    /// Logged-in user ID – pulled from
-    /// `JsonApiClient/currentUserId()` on the first successful API
-    /// sync and used in the filter comparison
-    /// (Sent = `senderId == currentUserId`). `nil` until a sync has
-    /// run.
+    /// Logged-in user ID, used in the filter comparison
+    /// (Sent = `senderId == currentUserId`). Comes from the stored
+    /// profile, or from the sync when none is stored. While it is `nil`
+    /// nobody can tell own messages from others, so none counts as unread
+    /// and none offers reply, report or hide.
     private(set) var currentUserId: String?
 
     /// Senders the user hid in this org; their messages stay out of every
@@ -118,6 +118,7 @@ final class MessagesViewModel {
     /// the exact same path / delta tracking / log channel. `nil` in
     /// preview inits.
     let messageSyncService: MessageSyncService?
+    private let userProfileRepository: (any UserProfileRepository)?
 
     private static let logger = Logger(
         subsystem: "de.studapp2.open",
@@ -131,12 +132,14 @@ final class MessagesViewModel {
         repository: any MessageRepository,
         jsonApiClientFactory: JsonApiClientFactory,
         sessionStateRepository: any SessionStateRepository,
-        messageSyncService: MessageSyncService? = nil
+        messageSyncService: MessageSyncService? = nil,
+        userProfileRepository: (any UserProfileRepository)? = nil
     ) {
         self.repository = repository
         self.factory = jsonApiClientFactory
         self.sessionRepository = sessionStateRepository
         self.messageSyncService = messageSyncService
+        self.userProfileRepository = userProfileRepository
     }
 
     /// Preview init for previews / snapshot tests. `load()` and
@@ -154,6 +157,7 @@ final class MessagesViewModel {
         self.factory = nil
         self.sessionRepository = nil
         self.messageSyncService = nil
+        self.userProfileRepository = nil
     }
 
     // MARK: - Filter
@@ -179,9 +183,9 @@ final class MessagesViewModel {
     /// Count of unread inbox messages – used by tab badges and the
     /// home cover widget. Sent messages never count as unread.
     var unreadInboxCount: Int {
-        guard case let .loaded(all) = viewState else { return 0 }
+        guard case let .loaded(all) = viewState, let me = self.currentUserId else { return 0 }
         return all.lazy
-            .filter { $0.isRead == false && $0.senderId != self.currentUserId && self.isHidden($0) == false }
+            .filter { $0.isRead == false && $0.senderId != me && self.isHidden($0) == false }
             .count
     }
 
@@ -285,6 +289,10 @@ final class MessagesViewModel {
         self.hiddenSenderIds = HiddenAuthorsStore.hiddenIds(forOrgId: orgId)
         self.reportAddress = await ContentReport.supportAddress(from: sessionRepository)
 
+        if let profile = try? await self.userProfileRepository?.find(forOrgId: orgId) {
+            self.currentUserId = profile.id
+        }
+
         // Cache-first: show the existing state immediately.
         if let cached = try? await repository.all(forOrgId: orgId), cached.isEmpty == false {
             self.viewState = .loaded(cached)
@@ -339,8 +347,9 @@ final class MessagesViewModel {
 
     /// Whether `message` offers report and hide: someone else sent it.
     func isForeign(_ message: Message) -> Bool {
-        guard let sender = message.senderId, sender.isEmpty == false else { return false }
-        return sender != self.currentUserId
+        guard let me = self.currentUserId, let sender = message.senderId, sender.isEmpty == false
+        else { return false }
+        return sender != me
     }
 
     /// Whether `message` can be answered: it has a sender, and that is not

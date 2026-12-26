@@ -55,6 +55,22 @@ final class ScheduleWeekProjectionPropertyTests: StudIpTestCase {
         }
     }
 
+    func test_property_noSlotCoversAnother() {
+        self.forAll(cases: 100) { rng, label in
+            let model = self.project(self.randomSlots(using: &rng), today: self.randomDay(using: &rng))
+            for blocks in model.days.map(\.blocks) {
+                for (index, first) in blocks.enumerated() {
+                    XCTAssertTrue((0 ..< first.laneCount).contains(first.lane), "\(label) \(first.id)")
+                    for second in blocks.dropFirst(index + 1)
+                        where second.startMinutes < max(first.endMinutes, first.startMinutes + 1) {
+                        XCTAssertEqual(first.laneCount, second.laneCount, "\(label) \(first.id)/\(second.id)")
+                        XCTAssertNotEqual(first.lane, second.lane, "\(label) \(first.id)/\(second.id)")
+                    }
+                }
+            }
+        }
+    }
+
     func test_property_columnsAreWeekdaysPlusUsedWeekendDays_inOrder() {
         self.forAll(cases: 100) { rng, label in
             let slots = self.randomSlots(using: &rng)
@@ -100,6 +116,21 @@ final class ScheduleWeekProjectionPropertyTests: StudIpTestCase {
         XCTAssertEqual(model.lastHour, 22)
         XCTAssertEqual(model.days[0].blocks.first?.startMinutes, 15)
         XCTAssertEqual(model.days[1].blocks.first?.endMinutes, (21 - 7) * 60 + 30)
+    }
+
+    /// Two courses in alternating weeks share a slot; the next one starts
+    /// when they end and keeps the full width.
+    func test_overlappingSlots_standSideBySide() {
+        let model = self.project([
+            self.slot(id: "a", weekday: 1, from: (10, 0), to: (12, 0)),
+            self.slot(id: "b", weekday: 1, from: (10, 0), to: (12, 0)),
+            self.slot(id: "c", weekday: 1, from: (12, 0), to: (14, 0))
+        ])
+
+        let blocks = model.days[0].blocks
+        XCTAssertEqual(blocks.map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(blocks.map(\.lane), [0, 1, 0])
+        XCTAssertEqual(blocks.map(\.laneCount), [2, 2, 1])
     }
 
     func test_defaultGridStaysEightToTwenty() {

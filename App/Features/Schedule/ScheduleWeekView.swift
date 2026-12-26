@@ -28,6 +28,8 @@
 //      precomputed in the render model as ``Block/voiceOverLabel``.
 //    - Status never by color alone – the course color exists +
 //      title; today's weekday is marked by a filled pill, not just tint.
+//    - Overlapping slots stand side by side; the render model carries
+//      the lanes. PDF and print use this view, so they show them too.
 //    - Per-frame budget – the render path is O(blocks) without
 //      nested layouts, hot-path friendly.
 //
@@ -315,9 +317,10 @@ struct ScheduleWeekView: View {
             ForEach(Array(self.model.days.enumerated()), id: \.element.id) { index, day in
                 ZStack(alignment: .topLeading) {
                     ForEach(day.blocks) { block in
-                        self.blockView(block, dayWidth: dayWidth)
+                        let laneWidth = dayWidth / CGFloat(block.laneCount)
+                        self.blockView(block, width: laneWidth)
                             .offset(
-                                x: 0,
+                                x: laneWidth * CGFloat(block.lane),
                                 y: self.effectiveY(forMinutes: block.startMinutes)
                             )
                     }
@@ -335,15 +338,19 @@ struct ScheduleWeekView: View {
         }
     }
 
-    /// A single slot block.
+    /// A single slot block. `width` is that of its day column, or its share
+    /// of it next to overlapping slots.
     private func blockView(
         _ block: ScheduleWeekRenderModel.Block,
-        dayWidth: CGFloat
+        width: CGFloat
     ) -> some View {
         let courseColor = StudAppColor.courseGroupColor(block.colorGroup)
         let textColor = StudAppColor.courseTextColor(block.colorGroup)
         let height = self.effectiveHeight(forDurationMinutes: block.durationMinutes)
-        let usableWidth = dayWidth - 2 * ScheduleWeekLayout.blockHorizontalInset
+        let usableWidth = width - 2 * ScheduleWeekLayout.blockHorizontalInset
+        let contentPadding = Self.contentPadding(of: block)
+        // Narrower, room and rhythm would be nothing but an ellipsis.
+        let showsDetails = usableWidth >= 40
         let intervalHint = Self.intervalHint(weeks: block.weekInterval)
         let a11yLabel = [block.voiceOverLabel, intervalHint].compactMap(\.self).joined(separator: ", ")
 
@@ -353,17 +360,17 @@ struct ScheduleWeekView: View {
             Text(verbatim: self.blockTitle(block, width: usableWidth))
                 .font(Self.blockTitleFont)
                 .foregroundStyle(textColor)
-                .lineLimit(2)
+                .lineLimit(block.laneCount > 1 ? nil : 2)
                 .truncationMode(.tail)
                 .minimumScaleFactor(0.8)
                 .layoutPriority(1)
-            if let location = block.location, height >= 44 {
+            if let location = block.location, height >= 44, showsDetails {
                 Text(verbatim: location)
                     .font(StudAppFont.footnote)
                     .foregroundStyle(textColor)
                     .lineLimit(1)
             }
-            if let intervalHint, height >= 60 {
+            if let intervalHint, height >= 60, showsDetails {
                 Text(verbatim: intervalHint)
                     .font(StudAppFont.footnote.italic())
                     .foregroundStyle(textColor)
@@ -372,7 +379,7 @@ struct ScheduleWeekView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(ScheduleWeekLayout.blockContentPadding)
+        .padding(contentPadding)
         // The grid cannot grow sideways, so block text scales up to ~1.3x only;
         // the full title stays in the accessibility label and the course detail.
         .dynamicTypeSize(...Self.blockMaxDynamicTypeSize)
@@ -396,6 +403,11 @@ struct ScheduleWeekView: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    /// Slots side by side need the room for their text.
+    private static func contentPadding(of block: ScheduleWeekRenderModel.Block) -> CGFloat {
+        block.laneCount > 1 ? 2 : ScheduleWeekLayout.blockContentPadding
+    }
+
     /// Point size of the block title at the default content size.
     private static let blockTitleSize: CGFloat = 12
 
@@ -415,7 +427,7 @@ struct ScheduleWeekView: View {
             textStyle: .caption1,
             dynamicTypeSize: min(self.dynamicTypeSize, Self.blockMaxDynamicTypeSize)
         )
-        let textWidth = blockWidth - 2 * ScheduleWeekLayout.blockContentPadding
+        let textWidth = blockWidth - 2 * Self.contentPadding(of: block)
         return Hyphenation.lines(
             of: EventTitleCleaner.clean(block.title),
             maxWidth: textWidth,

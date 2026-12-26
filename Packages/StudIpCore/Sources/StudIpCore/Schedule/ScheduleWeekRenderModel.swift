@@ -122,6 +122,12 @@ public struct ScheduleWeekRenderModel: Equatable, Sendable {
         /// Pre-generated VoiceOver label.
         public let voiceOverLabel: String
 
+        /// Position among blocks that overlap in time, 0 = leftmost.
+        public internal(set) var lane: Int
+
+        /// Number of blocks side by side at this place; 1 without overlap.
+        public internal(set) var laneCount: Int
+
         /// Creates a block.
         public init(
             id: String,
@@ -132,7 +138,9 @@ public struct ScheduleWeekRenderModel: Equatable, Sendable {
             endMinutes: Int,
             colorGroup: Int?,
             weekInterval: Int = 1,
-            voiceOverLabel: String
+            voiceOverLabel: String,
+            lane: Int = 0,
+            laneCount: Int = 1
         ) {
             self.id = id
             self.courseId = courseId
@@ -143,6 +151,8 @@ public struct ScheduleWeekRenderModel: Equatable, Sendable {
             self.colorGroup = colorGroup
             self.weekInterval = weekInterval
             self.voiceOverLabel = voiceOverLabel
+            self.lane = lane
+            self.laneCount = laneCount
         }
 
         /// Block length in minutes; never negative.

@@ -48,6 +48,7 @@ func buildPages(from bundle: ExportBundle) -> [DSGVOPDFPage] {
     let totals: [DSGVOPDFSectionTotal] = [
         .init(label: String(localized: "feat.settings.gdpr.section.profile"), count: bundle.userProfile == nil ? 0 : 1),
         .init(label: String(localized: "feat.settings.gdpr.section.courses"), count: bundle.courseMemberships.count),
+        .init(label: String(localized: "feat.settings.gdpr.section.own_dates"), count: ownDateCards(bundle).count),
         .init(label: String(localized: "feat.settings.gdpr.section.messages"), count: bundle.messages.count),
         .init(label: String(localized: "feat.settings.gdpr.section.files"), count: bundle.openedFiles.count),
         .init(label: String(localized: "feat.settings.gdpr.section.blubber"), count: blubberCards(bundle).count),
@@ -120,6 +121,13 @@ func buildPages(from bundle: ExportBundle) -> [DSGVOPDFPage] {
         title: String(localized: "feat.settings.gdpr.section.courses"),
         subtitle: String(localized: "feat.settings.gdpr.section.courses.subtitle"),
         cards: bundle.courseMemberships.map(membershipCard),
+        into: &blocks
+    )
+
+    appendSection(
+        title: String(localized: "feat.settings.gdpr.section.own_dates"),
+        subtitle: String(localized: "feat.settings.gdpr.section.own_dates.subtitle"),
+        cards: ownDateCards(bundle),
         into: &blocks
     )
 
@@ -293,6 +301,29 @@ func membershipCard(_ m: CourseMembership) -> DSGVOPDFCard {
     DSGVOPDFCard(id: m.id, title: m.title, rows: [
         .init(label: String(localized: "feat.settings.gdpr.row.course_id"), value: m.id)
     ])
+}
+
+func ownDateCards(_ bundle: ExportBundle) -> [DSGVOPDFCard] {
+    bundle.timetableEntries.map(timetableEntryCard) + bundle.personalEvents.map(personalEventCard)
+}
+
+func timetableEntryCard(_ entry: ScheduleSlot) -> DSGVOPDFCard {
+    let weekdays = Calendar.current.standaloneWeekdaySymbols
+    let day = weekdays.indices.contains(entry.weekday) ? weekdays[entry.weekday] : String(entry.weekday)
+    let details = entry.description ?? ""
+    return DSGVOPDFCard(id: "slot-\(entry.id)", title: entry.title, rows: [
+        .init(label: String(localized: "feat.settings.gdpr.row.weekday"), value: day),
+        .init(label: String(localized: "feat.settings.gdpr.row.start"), value: entry.start.description),
+        .init(label: String(localized: "feat.settings.gdpr.row.end"), value: entry.end.description)
+    ] + (details.isEmpty ? [] : [.init(label: String(localized: "feat.settings.gdpr.row.content"), value: details)]))
+}
+
+func personalEventCard(_ event: Event) -> DSGVOPDFCard {
+    let details = [event.location ?? "", event.descriptionPlain].filter { $0.isEmpty == false }
+    return DSGVOPDFCard(id: "event-\(event.id)", title: event.title, rows: [
+        .init(label: String(localized: "feat.settings.gdpr.row.start"), value: dateTimeString(event.start)),
+        .init(label: String(localized: "feat.settings.gdpr.row.end"), value: dateTimeString(event.end))
+    ] + details.map { .init(label: String(localized: "feat.settings.gdpr.row.content"), value: $0) })
 }
 
 func messageCard(_ m: Message) -> DSGVOPDFCard {

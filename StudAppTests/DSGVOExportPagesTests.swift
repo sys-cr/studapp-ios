@@ -37,10 +37,10 @@ final class DSGVOExportPagesTests: XCTestCase {
     }
 
     private func cover(_ pages: [DSGVOPDFPage]) throws -> DSGVOPDFCover {
-        for page in pages {
+        try XCTUnwrap(pages.lazy.compactMap { page in
             if case let .cover(cover) = page { return cover }
-        }
-        throw XCTSkip("no cover page")
+            return nil
+        }.first)
     }
 
     private func cards(_ pages: [DSGVOPDFPage]) -> [DSGVOPDFCard] {
@@ -74,6 +74,28 @@ final class DSGVOExportPagesTests: XCTestCase {
         XCTAssertTrue(texts.contains("Hallo"))
     }
 
+    func test_pages_showTheDatesThePersonMade() throws {
+        let slot = try ScheduleSlot(
+            id: "s1", orgId: "demo", origin: .personal, title: "Lerngruppe", description: "Bibliothek",
+            weekday: 2, start: XCTUnwrap(TimeOfDay(hour: 9, minute: 0)), end: XCTUnwrap(TimeOfDay(hour: 10, minute: 30))
+        )
+        let event = Event(
+            id: "e1", orgId: "demo", title: "Umzug", location: "Musterstadt", start: self.moment,
+            end: self.moment.addingTimeInterval(3_600), mkdate: self.moment, chdate: self.moment
+        )
+        let bundle = ExportBundle(
+            version: DSGVODataExporter.formatVersion, exportedAt: self.moment, orgId: "demo",
+            userProfile: nil, courseMemberships: [], timetableEntries: [slot], personalEvents: [event],
+            messages: [], openedFiles: [], appSettings: ExportedAppSettings(matomoOptIn: false)
+        )
+
+        let cards = self.cards(buildPages(from: bundle))
+
+        XCTAssertEqual(cards.map(\.title).prefix(2), ["Lerngruppe", "Umzug"])
+        XCTAssertEqual(cards.first?.rows.map(\.value).suffix(3), ["09:00", "10:30", "Bibliothek"])
+        XCTAssertEqual(cards.dropFirst().first?.rows.last?.value, "Musterstadt")
+    }
+
     func test_pages_showWhomThePersonHid() throws {
         let bundle = ExportBundle(
             version: DSGVODataExporter.formatVersion, exportedAt: self.moment, orgId: "demo",
@@ -101,8 +123,8 @@ final class DSGVOExportPagesTests: XCTestCase {
         let cover = try cover(self.pages(enrolments: [waiting]))
 
         XCTAssertEqual(
-            cover.totals.count, 9,
-            "profile, courses, messages, files, Blubber, forum, hidden people, enrolments, settings"
+            cover.totals.count, 10,
+            "profile, courses, own dates, messages, files, Blubber, forum, hidden people, enrolments, settings"
         )
         XCTAssertEqual(cover.totals.dropLast().last?.count, 1, "the enrolments sit before the settings")
     }

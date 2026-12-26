@@ -14,7 +14,8 @@ final class ICalendarDocumentTests: StudIpTestCase {
     private func event(
         id: String = "e1",
         title: String = "Diskrete Mathematik",
-        location: String? = nil
+        location: String? = nil,
+        end: TimeInterval = 1_789_005_400
     ) -> Event {
         Event(
             id: id,
@@ -22,7 +23,7 @@ final class ICalendarDocumentTests: StudIpTestCase {
             title: title,
             location: location,
             start: Date(timeIntervalSince1970: 1_789_000_000),
-            end: Date(timeIntervalSince1970: 1_789_005_400),
+            end: Date(timeIntervalSince1970: end),
             mkdate: Date(timeIntervalSince1970: 1_780_000_000),
             chdate: Date(timeIntervalSince1970: 1_780_000_000)
         )
@@ -43,6 +44,16 @@ final class ICalendarDocumentTests: StudIpTestCase {
         // 1789000000 = 2026-09-10T00:26:40Z
         XCTAssertTrue(ics.contains("DTSTART:20260910T002640Z"))
         XCTAssertTrue(ics.contains("DTEND:20260910T015640Z"))
+    }
+
+    /// Calendars refuse a file with an end that is not after its start.
+    func test_endBeforeStart_isLeftOut() {
+        let ics = ICalendarDocument.build(events: [
+            self.event(id: "a", end: 1_788_999_000), self.event(id: "b", end: 1_789_000_000)
+        ])
+
+        XCTAssertEqual(ics.components(separatedBy: "DTSTART:").count - 1, 2)
+        XCTAssertFalse(ics.contains("DTEND"))
     }
 
     /// RFC 5545 requires DTSTAMP on every VEVENT; strict importers reject

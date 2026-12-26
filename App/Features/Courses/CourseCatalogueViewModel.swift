@@ -66,11 +66,19 @@ final class CourseCatalogueViewModel {
     /// Catalogue search state, driven by `runSearchDebounced`.
     private(set) var searchState: SearchState = .idle
 
+    /// Whether the catalogue holds more matches than ``searchState`` shows.
+    private(set) var hasMoreResults = false
+
     /// Browse-tree state – the "browse study areas" path.
     /// Visible whenever `searchText` is empty / below the
     /// 3-character threshold; the search results take over the
     /// content slot as soon as the user starts typing.
     private(set) var browseState: BrowseState = .idle
+
+    /// Courses assigned to the current node itself while it has further
+    /// nodes below it. Only a site that allows assigning courses to branches
+    /// has any; they arrive after the nodes.
+    private(set) var branchCourses: [CourseCatalogueResult] = []
 
     /// Stack of study-area nodes the user has descended into. Drives
     /// the breadcrumb / back affordance. Empty = root level.
@@ -130,10 +138,12 @@ final class CourseCatalogueViewModel {
     /// Stud.IP-server-enforced minimum query length.
     private static let minimumQueryLength: Int = 3
 
-    /// Per-request page cap. Stud.IPs catalogue can be huge; we
-    /// only ever show the top page in the UI and let the user
-    /// refine via more search input.
-    private static let resultsPerPage: Int = 30
+    /// Most search results on screen. Stud.IPs catalogue can be huge; the
+    /// view says when there are more and lets the user refine the search.
+    private static let maxSearchResults = 30
+
+    /// Page size of a node's course list, which is always loaded completely.
+    private static let coursesPerPage = 100
 
     /// `nonisolated` so closures captured by detached / TaskGroup
     /// workers (e.g. the parallel courseinfo lookup in `prune`) can
@@ -255,13 +265,13 @@ final class CourseCatalogueViewModel {
     /// can drive the search path without going through the
     /// debounce timer.
     func runSearchImmediate(query: String) async {
-        guard
-            self.canSearch(text: query),
-            let clientProvider,
-            let orgIdProvider,
-            let orgId = await orgIdProvider()
-        else {
+        guard self.canSearch(text: query), let clientProvider, let orgIdProvider else {
             self.searchState = .idle
+            return
+        }
+        let semesterId = self.selectedSemesterId
+        guard let orgId = await orgIdProvider() else {
+            self.publishSearch(.idle, query: query, semesterId: semesterId)
             return
         }
 
@@ -273,7 +283,10 @@ final class CourseCatalogueViewModel {
                 .error(
                     "catalogue: client provider failed: \(String(describing: error), privacy: .private(mask: .hash))"
                 )
-            self.searchState = .error(messageKey: "feat.courses.catalogue.search.error.network")
+            self.publishSearch(
+                .error(messageKey: "feat.courses.catalogue.search.error.network"),
+                query: query, semesterId: semesterId
+            )
             return
         }
 
@@ -281,7 +294,6 @@ final class CourseCatalogueViewModel {
             "q": query,
             "fields": "title_lecturer_number"
         ]
-        let semesterId = self.selectedSemesterId
         if let semesterId {
             filters["semester"] = semesterId
         }
@@ -293,23 +305,33 @@ final class CourseCatalogueViewModel {
                 CourseResource.self,
                 at: "courses",
                 filters: filters,
-                limit: Self.resultsPerPage
+                // One more than shown tells whether there are more.
+                pageSize: Self.maxSearchResults + 1,
+                limit: Self.maxSearchResults + 1
             )
         } catch {
             Self.logger.error("catalogue: search failed: \(String(describing: error), privacy: .private(mask: .hash))")
-            guard self.isCurrentSearch(query: query, semesterId: semesterId) else { return }
-            self.searchState = .error(messageKey: "feat.courses.catalogue.search.error.network")
+            self.publishSearch(
+                .error(messageKey: "feat.courses.catalogue.search.error.network"),
+                query: query, semesterId: semesterId
+            )
             return
         }
 
-        guard self.isCurrentSearch(query: query, semesterId: semesterId) else { return }
+        let collected = resources.prefix(Self.maxSearchResults)
+            .map { CourseCatalogueResult(resource: $0, webHomeUrl: webHome) }
+        self.publishSearch(
+            collected.isEmpty ? .empty(query: query) : .results(collected),
+            query: query, semesterId: semesterId,
+            hasMore: resources.count > collected.count
+        )
+    }
 
-        let collected = resources.map { CourseCatalogueResult(resource: $0, webHomeUrl: webHome) }
-        if collected.isEmpty {
-            self.searchState = .empty(query: query)
-        } else {
-            self.searchState = .results(collected)
-        }
+    /// Shows the outcome of a search unless the screen asks for another by now.
+    private func publishSearch(_ state: SearchState, query: String, semesterId: String?, hasMore: Bool = false) {
+        guard self.isCurrentSearch(query: query, semesterId: semesterId) else { return }
+        self.searchState = state
+        self.hasMoreResults = hasMore
     }
 
     /// Whether the screen still asks for this search. A newer text or semester
@@ -355,6 +377,7 @@ final class CourseCatalogueViewModel {
         }
         self.pendingAutoLoad = false
         self.browseState = .loading
+        self.branchCourses = []
         let client: JsonApiClient
         do {
             client = try await clientProvider(orgId)
@@ -490,6 +513,7 @@ final class CourseCatalogueViewModel {
         // that lead nowhere"), not a correctness gate, so it can run
         // in the background.
         guard self.publishBrowse(.nodes(candidates), generation: generation) else { return }
+        await self.loadBranchCourses(client: client, generation: generation)
 
         // Background prune.
         let pruneStart = ContinuousClock().now
@@ -589,32 +613,45 @@ final class CourseCatalogueViewModel {
         }
     }
 
+    /// All courses assigned to `treeNodeId` itself in the active semester.
+    private func courses(of treeNodeId: String, client: JsonApiClient) async throws -> [CourseCatalogueResult] {
+        let webHome = await self.webHomeUrlProvider?()
+        var filters: [String: String] = [:]
+        if let semesterId = self.selectedSemesterId {
+            filters["semester"] = semesterId
+        }
+        return try await client.collectPages(
+            CourseResource.self,
+            at: "tree-node/\(treeNodeId)/courses",
+            filters: filters,
+            pageSize: Self.coursesPerPage,
+            allowsPartial: true
+        )
+        .map { CourseCatalogueResult(resource: $0, webHomeUrl: webHome) }
+    }
+
+    /// Best effort: the nodes stay usable without the courses beside them.
+    private func loadBranchCourses(client: JsonApiClient, generation: Int) async {
+        guard let node = self.currentBrowseNode,
+              let courses = try? await self.courses(of: node.treeNodeId, client: client),
+              generation == self.browseGeneration
+        else { return }
+        self.branchCourses = courses
+    }
+
     private func loadCoursesForCurrentLeaf(
         client: JsonApiClient,
         treeNodeId: String,
         generation: Int
     ) async {
-        let webHome = await self.webHomeUrlProvider?()
-        let path = "tree-node/\(treeNodeId)/courses"
-        var filters: [String: String] = [:]
-        if let semesterId = self.selectedSemesterId {
-            filters["semester"] = semesterId
-        }
-        let resources: [CourseResource]
         do {
-            // Course count per study-area can be high; cap the same
-            // way the search path does (max 30 visible).
-            resources = try await client.collectPages(
-                CourseResource.self,
-                at: path,
-                filters: filters,
-                limit: Self.resultsPerPage
-            )
+            let results = try await self.courses(of: treeNodeId, client: client)
+            self.publishBrowse(.courses(results), generation: generation)
         } catch {
             Self.logger
                 .error(
                     """
-                    browse: load courses failed: path=\(path, privacy: .private(mask: .hash)) \
+                    browse: load courses failed: node=\(treeNodeId, privacy: .private(mask: .hash)) \
                     error=\(String(describing: error), privacy: .private(mask: .hash))
                     """
                 )
@@ -622,12 +659,7 @@ final class CourseCatalogueViewModel {
                 .error(messageKey: "feat.courses.catalogue.browse.error.network"),
                 generation: generation
             )
-            return
         }
-        let results = resources.map {
-            CourseCatalogueResult(resource: $0, webHomeUrl: webHome)
-        }
-        self.publishBrowse(.courses(results), generation: generation)
     }
 
     // MARK: - Default-semester resolution

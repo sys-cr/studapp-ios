@@ -136,7 +136,7 @@ struct CourseCatalogueView: View {
         case .searching:
             self.searchingState
         case let .results(rows):
-            self.resultsList(rows: rows)
+            self.resultsList(rows: rows, hasMore: self.viewModel.hasMoreResults)
         case let .empty(query):
             self.emptyState(query: query)
         case let .error(messageKey):
@@ -159,10 +159,10 @@ struct CourseCatalogueView: View {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case let .nodes(nodes):
-                if nodes.isEmpty {
+                if nodes.isEmpty, self.viewModel.branchCourses.isEmpty {
                     self.browseEmptyState
                 } else {
-                    self.nodesList(nodes: nodes)
+                    self.nodesList(nodes: nodes, courses: self.viewModel.branchCourses)
                 }
             case let .courses(rows):
                 if rows.isEmpty {
@@ -212,7 +212,7 @@ struct CourseCatalogueView: View {
         .padding(.vertical, Spacing.xs)
     }
 
-    private func nodesList(nodes: [StudyAreaNode]) -> some View {
+    private func nodesList(nodes: [StudyAreaNode], courses: [CourseCatalogueResult]) -> some View {
         ScrollView {
             LazyVStack(spacing: Spacing.s) {
                 ForEach(nodes) { node in
@@ -223,9 +223,18 @@ struct CourseCatalogueView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                self.courseRows(courses)
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.m)
+        }
+    }
+
+    private func courseRows(_ rows: [CourseCatalogueResult]) -> some View {
+        ForEach(rows) { row in
+            CatalogueResultRow(result: row) {
+                self.onSelectCourse?(row.id)
+            }
         }
     }
 
@@ -249,13 +258,16 @@ struct CourseCatalogueView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func resultsList(rows: [CourseCatalogueResult]) -> some View {
+    private func resultsList(rows: [CourseCatalogueResult], hasMore: Bool = false) -> some View {
         ScrollView {
             LazyVStack(spacing: Spacing.s) {
-                ForEach(rows) { row in
-                    CatalogueResultRow(result: row) {
-                        self.onSelectCourse?(row.id)
-                    }
+                self.courseRows(rows)
+                if hasMore {
+                    Text("feat.courses.catalogue.search.more_results \(rows.count)")
+                        .font(StudAppFont.footnote)
+                        .foregroundStyle(StudAppColor.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, Spacing.s)
                 }
             }
             .padding(.horizontal, Spacing.l)

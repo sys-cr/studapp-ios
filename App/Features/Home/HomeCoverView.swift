@@ -426,17 +426,16 @@ struct HomeCoverView: View {
             .accessibilityValue(Text("feat.home.reorder.draggable.a11y_value"))
     }
 
-    /// `.onMove` handler. Reorders the **visible** slots, recomposes
-    /// the full order (prepending the moved subset, appending the
-    /// hidden slots that aren't part of the visible set), and writes
-    /// through `HomeLayoutRepository.setSlotOrder`. Read the persisted result back so
-    /// the local state stays in sync with the canonical truth.
+    /// `.onMove` handler. Reorders the shown slots, leaves the others at
+    /// their places, and writes through `HomeLayoutRepository.setSlotOrder`.
+    /// Read the persisted result back so the local state stays in sync with
+    /// the canonical truth.
     private func move(from source: IndexSet, to destination: Int) {
         var newRendered = self.renderedSlots
         newRendered.move(fromOffsets: source, toOffset: destination)
-        let hidden = self.slotOrder.filter { !newRendered.contains($0) }
-        let composed = newRendered + hidden
-        HomeLayoutRepository.shared.setSlotOrder(composed)
+        HomeLayoutRepository.shared.setSlotOrder(
+            HomeLayoutRepository.order(self.slotOrder, withShownSlots: newRendered)
+        )
         self.slotOrder = HomeLayoutRepository.shared.slotOrder()
     }
 

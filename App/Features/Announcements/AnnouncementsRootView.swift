@@ -71,7 +71,7 @@ struct AnnouncementsRootView: View {
             // Bottom edit-mode bar – same component the inbox uses.
             // Visible only while `editMode == true`. Primary action
             // marks the **selection** as read; when the selection is
-            // empty we fall back to "all unread visible" so a single
+            // empty we fall back to "all unread" so a single
             // tap in edit mode still lets the user clear the list.
             .safeAreaInset(edge: .bottom) {
                 if self.editMode {
@@ -86,10 +86,10 @@ struct AnnouncementsRootView: View {
                         primaryTitle: self.selectedIds.isEmpty
                             ? "feat.announcements.bulk.mark_all_read"
                             : "feat.announcements.bulk.mark_selected_read",
-                        primaryEnabled: self.viewModel.unreadVisibleCount > 0,
+                        primaryEnabled: self.viewModel.unreadCount > 0,
                         primaryAction: {
                             if self.selectedIds.isEmpty {
-                                self.viewModel.bulkMarkAllUnreadInFilter()
+                                self.viewModel.bulkMarkAllUnread()
                             } else {
                                 self.viewModel.bulkMarkAsRead(ids: self.selectedIds)
                             }
@@ -123,14 +123,14 @@ struct AnnouncementsRootView: View {
                 )
             }
             Button {
-                self.viewModel.bulkMarkAllUnreadInFilter()
+                self.viewModel.bulkMarkAllUnread()
             } label: {
                 Label(
                     "feat.announcements.menu.mark_all_read",
                     systemImage: "envelope.open"
                 )
             }
-            .disabled(self.viewModel.unreadVisibleCount == 0)
+            .disabled(self.viewModel.unreadCount == 0)
             Divider()
             Button {
                 self.showsHelp = true

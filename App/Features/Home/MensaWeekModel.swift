@@ -120,7 +120,8 @@ final class MensaWeekModel {
         self.contents[DayKey(canteenId: self.selectedCanteenId, day: day)] ?? .loading
     }
 
-    /// Loads canteen names + the selected canteen's week.
+    /// Loads canteen names + the selected canteen's week, unless it is
+    /// already there.
     func load() async {
         await self.loadNames()
         await self.loadWeekIfNeeded()
@@ -186,6 +187,12 @@ final class MensaWeekModel {
         let key = WeekKey(canteenId: self.selectedCanteenId, weekIndex: self.weekIndex)
         guard self.loadedWeeks.insert(key).inserted else { return }
         await self.loadDays(self.days, for: key.canteenId)
+        // A failed week is asked for again the next time it is shown.
+        if self.days(of: key).contains(where: { self.contents[$0] == .error }) { self.loadedWeeks.remove(key) }
+    }
+
+    private func days(of week: WeekKey) -> [DayKey] {
+        self.weeks[week.weekIndex].map { DayKey(canteenId: week.canteenId, day: $0) }
     }
 
     private func loadDays(_ days: [Date], for canteenId: Int) async {

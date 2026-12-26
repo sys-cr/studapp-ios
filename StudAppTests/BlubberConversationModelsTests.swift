@@ -129,6 +129,36 @@ final class BlubberConversationModelsTests: XCTestCase {
         XCTAssertFalse(next.isRetry)
     }
 
+    /// What is typed while the attempt of a closed form still runs would be
+    /// lost or start a second chat.
+    func test_formOpenedDuringAnAttempt_isLockedUntilItEnded() async {
+        Self.serve(failing: "/relationships/mentions", bodies: Bodies())
+        CannedServer.hold("POST")
+        let service = self.service()
+        let closed = self.newChat(service)
+        closed.toggle(.stub("u1"))
+        closed.message = "Hallo"
+        let attempt = Task { await closed.send() }
+        await CannedServer.waitForRequest(containing: "POST")
+
+        let reopened = self.newChat(service)
+        let restoring = Task { await reopened.restore() }
+        while reopened.isRestoring == false {
+            await Task.yield()
+        }
+        reopened.toggle(.stub("u2"))
+        XCTAssertTrue(reopened.selected.isEmpty)
+        XCTAssertFalse(reopened.canEditMessage)
+        XCTAssertFalse(reopened.canSend)
+
+        CannedServer.release("POST")
+        _ = await attempt.value
+        await restoring.value
+        XCTAssertFalse(reopened.isRestoring)
+        XCTAssertEqual(reopened.message, "Hallo")
+        XCTAssertTrue(reopened.canSend)
+    }
+
     func test_restore_leavesAChatBeingWrittenAlone() async {
         self.drafts.save(BlubberPrivateChatDraft(participants: [.stub("u1")], message: "alt"), forOrgId: "org")
         let model = self.newChat()
@@ -217,9 +247,9 @@ final class BlubberConversationModelsTests: XCTestCase {
         )
     }
 
-    private func newChat() -> BlubberNewChatModel {
+    private func newChat(_ service: BlubberConversationService? = nil) -> BlubberNewChatModel {
         BlubberNewChatModel(
-            conversationService: self.service(), userSearchRepository: StubUserSearch(), orgId: "org"
+            conversationService: service ?? self.service(), userSearchRepository: StubUserSearch(), orgId: "org"
         )
     }
 

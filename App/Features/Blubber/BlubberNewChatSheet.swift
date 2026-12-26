@@ -25,6 +25,7 @@ struct BlubberNewChatSheet: View {
     let onClose: () -> Void
 
     @State private var model: BlubberNewChatModel
+    @State private var confirmingDiscard = false
 
     init(
         dependencies: AppDependencies,
@@ -54,6 +55,10 @@ struct BlubberNewChatSheet: View {
             )
         ) {
             Form {
+                if self.model.isRestoring {
+                    ProgressView("feat.blubber.new_chat.restoring").frame(maxWidth: .infinity)
+                }
+
                 Section {
                     Group {
                         if self.model.selected.isEmpty == false { self.chips }
@@ -98,12 +103,28 @@ struct BlubberNewChatSheet: View {
 
                 if self.model.isRetry {
                     Button("feat.blubber.new_chat.discard", role: .destructive) {
-                        Task { await self.model.discard() }
+                        if self.model.isMessageFixed {
+                            self.confirmingDiscard = true
+                        } else {
+                            Task { await self.model.discard() }
+                        }
                     }
                     .disabled(self.model.isSending)
                 }
             }
         }
+        .confirmationDialog(
+            "feat.blubber.new_chat.discard.title",
+            isPresented: self.$confirmingDiscard,
+            titleVisibility: .visible,
+            actions: {
+                Button("feat.blubber.new_chat.discard", role: .destructive) {
+                    Task { await self.model.discard() }
+                }
+                Button("common.cancel", role: .cancel) {}
+            },
+            message: { Text("feat.blubber.new_chat.discard.message") }
+        )
         .task { await self.model.restore() }
         .task(id: self.model.query) { await self.model.search() }
     }
@@ -142,6 +163,9 @@ final class BlubberNewChatModel {
     private(set) var results: [UserSummary] = []
     private(set) var selected: [UserSummary] = []
     private(set) var isSending = false
+    /// An attempt from a closed form may still be running; until it ended,
+    /// nobody knows whether this form continues it.
+    private(set) var isRestoring = false
     private(set) var draft: BlubberPrivateChatDraft?
 
     private let conversationService: BlubberConversationService
@@ -174,14 +198,18 @@ final class BlubberNewChatModel {
     /// People can change until the invitations went through; the API cannot
     /// take one back.
     var canEditRecipients: Bool {
-        self.isSending == false && self.draft?.invited != true
+        self.isBusy == false && self.draft?.invited != true
     }
 
     /// The text can change until Stud.IP may have the chat: it stores the
     /// first message with it, and an attempt whose answer was lost finds the
     /// chat again by that text.
     var canEditMessage: Bool {
-        self.isSending == false && self.isMessageFixed == false
+        self.isBusy == false && self.isMessageFixed == false
+    }
+
+    private var isBusy: Bool {
+        self.isSending || self.isRestoring
     }
 
     /// Whether Stud.IP may already have the first message.
@@ -192,12 +220,14 @@ final class BlubberNewChatModel {
     var canSend: Bool {
         self.selected.isEmpty == false
             && self.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
-            && self.isSending == false
+            && self.isBusy == false
     }
 
     /// Shows the chat an earlier attempt left unfinished, unless a new one is
     /// already being written.
     func restore() async {
+        self.isRestoring = true
+        defer { self.isRestoring = false }
         guard let unfinished = await self.conversationService.unfinishedChat(orgId: self.orgId) else { return }
         guard self.draft == nil, self.isSending == false, self.selected.isEmpty, self.message.isEmpty else { return }
         self.draft = unfinished

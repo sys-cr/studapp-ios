@@ -5060,6 +5060,42 @@
         }
       }
     },
+    "feat.blubber.new_chat.discard.message" : {
+      "comment" : "Message of the question before a chat draft is discarded",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat Stud.IP den Chat schon angelegt, bleibt er dort bestehen. Du findest ihn dann in der Übersicht und kannst ihn verlassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Stud.IP has already created the chat, it stays there. You will then find it in the overview and can leave it."
+          }
+        }
+      }
+    },
+    "feat.blubber.new_chat.discard.title" : {
+      "comment" : "Question before a chat draft is discarded",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf verwerfen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard draft?"
+          }
+        }
+      }
+    },
     "feat.blubber.new_chat.footer" : {
       "comment" : "Notice below the new chat form",
       "extractionState" : "manual",
@@ -5146,6 +5182,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Double-tap to remove the person"
+          }
+        }
+      }
+    },
+    "feat.blubber.new_chat.restoring" : {
+      "comment" : "Shown while an earlier attempt to start a chat is still running",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Versuch läuft noch …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last attempt is still running…"
           }
         }
       }

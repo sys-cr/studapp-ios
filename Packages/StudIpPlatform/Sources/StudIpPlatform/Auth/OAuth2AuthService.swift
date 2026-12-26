@@ -40,6 +40,8 @@ public actor OAuth2AuthService: AuthService {
     private let appVersion: String?
     /// The app's proof for sites that ask for one (discovery `attestation`).
     private let attestor: any DeviceAttesting
+    /// The device id of each site, forgotten with its sign-in.
+    private let deviceIds: (any DeviceIdStore)?
     private var sessionExpirationHandler: SessionExpirationHandler?
     private var accessRefusedHandler: AccessRefusedHandler?
     /// Session generation per org. Logout and a new sign-in bump it; a
@@ -69,6 +71,7 @@ public actor OAuth2AuthService: AuthService {
     ///       the token endpoint; `nil` leaves it out.
     ///   - attestor: The app's proof (App Attest) for sites that ask for
     ///       one; by default none.
+    ///   - deviceIds: The device id of each site; a sign-out forgets it.
     public init(
         storage: any TokenStorage,
         coordinator: TokenRefreshCoordinator = TokenRefreshCoordinator(),
@@ -76,6 +79,7 @@ public actor OAuth2AuthService: AuthService {
         browserSession: (any BrowserAuthSession)? = nil,
         appVersion: String? = nil,
         attestor: any DeviceAttesting = NoDeviceAttestor(),
+        deviceIds: (any DeviceIdStore)? = nil,
         configurationProvider: @Sendable @escaping (String) async throws -> OAuth2Configuration
     ) {
         self.storage = storage
@@ -84,6 +88,7 @@ public actor OAuth2AuthService: AuthService {
         self.browserSession = browserSession
         self.appVersion = appVersion
         self.attestor = attestor
+        self.deviceIds = deviceIds
         self.configurationProvider = configurationProvider
     }
 
@@ -364,7 +369,7 @@ public actor OAuth2AuthService: AuthService {
         try await self.storage.loadTokens(for: orgId)
     }
 
-    /// Clears the stored tokens and, where the organisation supports it,
+    /// Clears the stored tokens, the App Attest key and the device id, and, where the organisation supports it,
     /// revokes the refresh token server-side afterwards.
     ///
     /// The clear comes first and depends on nothing else. The revoke needs
@@ -394,8 +399,12 @@ public actor OAuth2AuthService: AuthService {
         self.generations[orgId, default: 0] += 1
         FreshSignIn.require()
         let storage = self.storage
+        let attestor = self.attestor
+        let deviceIds = self.deviceIds
         let refreshToken = try await self.serializedWrite {
             let stored = try? await storage.loadTokens(for: orgId)?.refreshToken
+            attestor.forget(orgId: orgId)
+            try? deviceIds?.deleteDeviceId(for: orgId)
             try await storage.deleteTokens(for: orgId)
             return stored
         }

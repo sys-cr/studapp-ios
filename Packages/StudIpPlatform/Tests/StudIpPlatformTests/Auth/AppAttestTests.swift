@@ -292,6 +292,31 @@ final class AppAttestTests: XCTestCase {
         try await self.assertWaits(after: 24)
     }
 
+    /// App Attest answers late: the sign-out has already removed everything.
+    func test_refresh_failingAfterTheSignOut_writesNothing() async throws {
+        for failure in [AppAttestFailure.serverUnavailable, .keyUnusable] {
+            try self.keys.save("key-9", for: Self.orgId)
+            self.provider.assertionFailures = Array(repeating: failure, count: 3)
+            let keys = self.keys
+            let attestor = self.attestor()
+            self.provider.onAssertion = {
+                attestor.forget(orgId: Self.orgId)
+                try? keys.save("key-of-the-next-sign-in", for: Self.orgId)
+            }
+
+            do {
+                _ = try await attestor.refreshFields(
+                    orgId: Self.orgId, clientId: "7", refreshToken: "rt", attestation: Self.enforce
+                )
+                XCTFail("the session is over")
+            } catch AuthError.notAuthenticated {}
+
+            XCTAssertEqual(self.keys.keyId(for: Self.orgId), "key-of-the-next-sign-in")
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: self.suiteName))
+            XCTAssertNil(defaults.object(forKey: AppAttestOutageLog.keyPrefix + Self.orgId))
+        }
+    }
+
     #if canImport(DeviceCheck)
         func test_onlyErrorsAboutTheKey_makeItUnusable() {
             XCTAssertEqual(DCAppAttestProvider.failure(DCError(.invalidKey)), .keyUnusable)
@@ -543,6 +568,8 @@ final class MockAppAttestProvider: AppAttestProvider, @unchecked Sendable {
     var supported = true
     var attestFailures: [AppAttestFailure] = []
     var assertionFailures: [AppAttestFailure] = []
+    /// Runs while App Attest is working on an assertion.
+    var onAssertion: (() -> Void)?
     private(set) var generatedKeys = 0
     private(set) var attestedHashes: [Data] = []
     private(set) var assertedHashes: [Data] = []
@@ -569,7 +596,8 @@ final class MockAppAttestProvider: AppAttestProvider, @unchecked Sendable {
     }
 
     func generateAssertion(_ keyId: String, clientDataHash: Data) async throws -> Data {
-        try self.lock.withLock {
+        self.onAssertion?()
+        return try self.lock.withLock {
             if self.assertionFailures.isEmpty == false { throw self.assertionFailures.removeFirst() }
             self.assertedHashes.append(clientDataHash)
             return Data("assertion-\(keyId)".utf8)

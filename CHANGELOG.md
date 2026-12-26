@@ -155,7 +155,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   die App die Hochschule ohne ihn. Verlangt sie den Nachweis, sagt die App, dass
   du dich neu verbinden musst, statt dauerhaft offline zu wirken.
 - Überschneiden sich zwei Verbindungsversuche, gehört der gespeicherte
-  Echtheitsnachweis immer zur gespeicherten Anmeldung.
+  Echtheitsnachweis immer zur gespeicherten Anmeldung. Auch eine abgebrochene
+  Anmeldung hinterlässt weder die Geräte-ID noch den Schlüssel des Nachweises.
 - Nach dem Abmelden schreibt eine noch laufende Anfrage keine Daten des
   vorigen Kontos mehr auf das Gerät, auch nicht Profil, Ordner oder den
   Kalenderschlüssel. Jeder Weg aus der App meldet das Gerät
@@ -496,7 +497,8 @@ project follows [Semantic Versioning](https://semver.org/).
   the university without it. If the university requires the check, the app says
   that you need to connect again instead of looking offline for good.
 - When two attempts to connect overlap, the stored authenticity check always
-  belongs to the stored sign-in.
+  belongs to the stored sign-in. An aborted sign-in leaves neither the device
+  ID nor the key of the check behind either.
 - After signing out, a request that is still running no longer writes data of
   the previous account to the device. This includes the profile, folders and
   the calendar key. Every way out of the app also signs the

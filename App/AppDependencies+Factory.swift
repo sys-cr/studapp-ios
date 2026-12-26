@@ -28,13 +28,15 @@ extension AppDependencies {
     static func makeAuthService(
         orgClient: any OrgDirectoryClient,
         storage: any TokenStorage = KeychainTokenStorage(accessGroup: KeychainTokenStorage.sharedAccessGroup()),
-        attestKeys: any AppAttestKeyStore
+        attestKeys: any AppAttestKeyStore,
+        deviceIds: any DeviceIdStore
     ) -> OAuth2AuthService {
         OAuth2AuthService(
             storage: storage,
             browserSession: AppAuthBrowserSession(appVersion: AppVersion.current),
             appVersion: AppVersion.current,
             attestor: self.makeAttestor(keys: attestKeys),
+            deviceIds: deviceIds,
             configurationProvider: { orgId in
                 let orgs = try await orgClient.fetchOrganizations()
                 guard let org = orgs.first(where: { $0.id == orgId }) else {
@@ -203,12 +205,15 @@ extension AppDependencies {
 
         BootTimeline.shared.event(BootPhase.appDepsAuthService, info: "begin")
         let uiTestStorage = Self.uiTestTokenStorage()
+        let deviceIds: any DeviceIdStore = a11yAudit
+            ? InMemoryDeviceIdStore()
+            : KeychainDeviceIdStore(accessGroup: ICalKeyStore.privateAccessGroup())
         let attestKeys: any AppAttestKeyStore = a11yAudit
             ? InMemoryAppAttestKeyStore()
             : KeychainAppAttestKeyStore(accessGroup: ICalKeyStore.privateAccessGroup())
         let authService = uiTestStorage.map {
-            Self.makeAuthService(orgClient: orgClient, storage: $0, attestKeys: attestKeys)
-        } ?? Self.makeAuthService(orgClient: orgClient, attestKeys: attestKeys)
+            Self.makeAuthService(orgClient: orgClient, storage: $0, attestKeys: attestKeys, deviceIds: deviceIds)
+        } ?? Self.makeAuthService(orgClient: orgClient, attestKeys: attestKeys, deviceIds: deviceIds)
         BootTimeline.shared.event(BootPhase.appDepsAuthService, info: "end")
 
         BootTimeline.shared.event(BootPhase.appDepsRepositories, info: "begin")
@@ -541,9 +546,7 @@ extension AppDependencies {
             spotlightIndexer: spotlightIndexer,
             colorSchemeProvider: colorSchemeProvider,
             discoveryClient: DiscoveryClient(appVersion: AppVersion.current),
-            deviceIdStore: a11yAudit
-                ? InMemoryDeviceIdStore()
-                : KeychainDeviceIdStore(accessGroup: ICalKeyStore.privateAccessGroup()),
+            deviceIdStore: deviceIds,
             appAttestKeyStore: attestKeys
         )
     }

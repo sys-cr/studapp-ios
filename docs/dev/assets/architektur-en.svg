@@ -68,7 +68,7 @@
 </g>
 <g>
 <rect x="660" y="210" width="240" height="90" rx="9" fill="#E4F4EF" stroke="#14866B"/>
-<text x="676" y="234" font-size="13.5" font-weight="700" fill="#0F766E">Stud.IP 6.2</text>
+<text x="676" y="234" font-size="13.5" font-weight="700" fill="#0F766E">Stud.IP 6.0 or later</text>
 <text x="676" y="254" font-size="11.5" fill="#33564E">per university · operated by the university</text>
 <text x="676" y="273" font-size="11.5" fill="#33564E">JSON:API · OAuth 2.0 + PKCE</text>
 <text x="676" y="291" font-size="11.5" fill="#33564E">data source (no proxy)</text>
@@ -82,8 +82,8 @@
 </g>
 <g>
 <rect x="660" y="432" width="240" height="70" rx="9" fill="#E4F4EF" stroke="#14866B"/>
-<text x="676" y="456" font-size="13.5" font-weight="700" fill="#0F766E">OpenMensa · Matomo</text>
-<text x="676" y="476" font-size="11.5" fill="#33564E">canteen menu; site statistics</text>
+<text x="676" y="456" font-size="13.5" font-weight="700" fill="#0F766E">OpenMensa</text>
+<text x="676" y="476" font-size="11.5" fill="#33564E">canteen menu</text>
 <text x="676" y="494" font-size="11.5" fill="#33564E">only if offered by the site</text>
 </g>
 </svg>

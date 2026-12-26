@@ -111,10 +111,8 @@ Die logische Schichtung ist **zyklenfrei**; Pfeile bedeuten „hängt ab von“:
   Raum als Freitext.
 - **OpenMensa** (optional) – Speisepläne, nur für Standorte, die eine Mensa
   hinterlegen.
-- **Matomo des Standorts** (optional) – anonyme Nutzungsstatistik, nur wenn der
-  Standort sie anbietet und die Person einwilligt. Solange die Discovery eines
-  Standorts kein Matomo-Ziel liefert, nutzt die App einen Client, der nichts
-  sendet, und blendet die Einwilligung aus.
+- **Matomo**: nicht angebunden. Die App nutzt einen Client, der nichts sendet,
+  und blendet die Einwilligung aus; ein Ziel in der Discovery wertet sie nicht aus.
 
 Einen Server des Herausgebers gibt es nicht.
 
@@ -259,9 +257,8 @@ The logical layering has **no cycles**; arrows mean "depends on":
   (up to 50 date ids) for the rooms of a session with coordinates and a room
   finder link; without it, or when the route fails, the free-text room stays.
 - **OpenMensa** (optional) – canteen menus, only for sites that configure one.
-- **Matomo of the site** (optional) – anonymous usage statistics, only if the
-  site offers them and the user opts in. Until a site's Discovery provides a
-  Matomo target, the app uses a client that sends nothing and hides the opt-in.
+- **Matomo**: not connected. The app uses a client that sends nothing and hides
+  the opt-in; it does not evaluate a target in the Discovery.
 
 There is no server operated by the publisher.
 

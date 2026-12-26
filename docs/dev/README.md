@@ -24,7 +24,7 @@ Stud.App.
   `App/Config/ProjectAttribution.swift`.
 - Es gibt keinen zentralen Server: Die App spricht nur mit der Stud.IP-Instanz
   der Hochschule (JSON:API, **OAuth 2.0 Authorization Code + PKCE, S256**),
-  optional mit OpenMensa und – nach Einwilligung – mit dem Matomo der Hochschule.
+  optional mit OpenMensa. Nutzungsstatistik sendet sie nicht.
 - Alles Standortspezifische – OAuth2-Client, Branding, Links, verfügbare
   Funktionen – liefert das Stud.IP-Plugin **`app-connect`** über seine
   Discovery-Route ohne Anmeldung `GET /jsonapi.php/v1/app-connect/discovery`.
@@ -36,9 +36,10 @@ Stud.App.
 
 ## Voraussetzungen
 
-- macOS mit aktuellem **Xcode** (Swift 5.9 oder neuer); die CI nutzt die
-  neueste stabile Xcode-Version. Die App läuft ab iOS 17.
-- Ein iOS-17+-Simulator.
+- macOS mit **Xcode 26 oder neuer** (geprüft mit Xcode 27). Der Code baut im
+  Sprachmodus Swift 5. Die App läuft ab iOS 17.
+- Ein Simulator ab iOS 17; für die Snapshot-Tests einer mit iOS 27.2 oder einer
+  neueren 27er-Version, denn nur dafür gelten die Referenzbilder.
 - **Git LFS** für die Referenzbilder der Snapshot-Tests.
 - **SwiftLint** und **SwiftFormat** für `scripts/check.sh`, in den Versionen
   aus `.github/workflows/ci.yml`. Zum Bauen der App sind sie nicht nötig.
@@ -95,7 +96,7 @@ URL-Schema `de.studapp2.open`, OAuth2-Redirect-URI
 ### Lokales Stud.IP
 
 Zum Entwickeln eignet sich jede eigene Stud.IP-Testinstanz ab 6.0. Mit
-installiertem `app-connect` verbindet sich die App über deren Discovery. Ohne
+installiertem `app-connect` (ab 1.3.1 mit Forum) verbindet sich die App über deren Discovery. Ohne
 Plugin wird auf der Instanz als `root` ein öffentlicher OAuth2-Client angelegt
 (ohne Secret, PKCE S256,
 Redirect-URI `de.studapp2.open:/oauth2/callback`, Scope `api`). Server und
@@ -117,7 +118,7 @@ Drei SPM-Pakete plus App-Target:
 
 | Modul | Verantwortung | Plattform |
 |---|---|---|
-| **App-Target** (`de.studapp.ios2`) | App-Einstieg, Tab-Navigation, `App/Features/*` (Login, Courses, Files, Announcements, Schedule, Events, Messages, Blubber, Home, Profile, Settings), Composition Root | iOS |
+| **App-Target** (`de.studapp.ios2`) | App-Einstieg, Tab-Navigation, `App/Features/*` (Login, Courses, Files, Announcements, Schedule, Events, Messages, Blubber, Forum, Courseware, Home, Profile, Settings), Composition Root | iOS |
 | **Extensions** | Widgets (`Extensions/Widgets`), File Provider (`Extensions/FileProvider`) | iOS |
 | **StudIpUI** | Design-Tokens, Theme, Barrierearm-Modus, alle `StudApp*`-Komponenten, Leer-/Fehler-/Lade-Zustände | iOS; importiert nur `StudIpCore` |
 | **StudIpCore** | Domain-Entitäten, JSON:API-Client und Decoder, Org-Verzeichnis, Feature-Flags, Rollenauflösung, Repository-Protokolle, plattformneutrale Sync-Logik, Telemetrie-Ereignisse | plattformneutral (baut auch unter Linux) |
@@ -162,8 +163,8 @@ Ausführlich, mit externen Systemen und Datenfluss:
 
 Der Matomo-Client (`MatomoClient`, `MatomoEvent`) ist mit `MatomoMockClient`
 verdrahtet, der Ereignisse nur lokal hält und nichts sendet. Die Einwilligung in
-den Einstellungen bleibt ausgeblendet (`SettingsView.showsUsageStatistics`),
-bis die Discovery eines Standorts ein Matomo-Ziel liefert.
+den Einstellungen ist fest ausgeblendet (`SettingsView.showsUsageStatistics`).
+Ein Matomo-Ziel in der Discovery eines Standorts liest die App nicht aus.
 
 ---
 
@@ -263,7 +264,7 @@ Stud.App.
   `App/Config/ProjectAttribution.swift`.
 - There is no central server: the app talks only to the Stud.IP instance of the
   user's university (JSON:API, **OAuth 2.0 Authorization Code + PKCE, S256**),
-  optionally to OpenMensa and, after opt-in, to the university's own Matomo.
+  optionally to OpenMensa. It sends no usage statistics.
 - Everything site-specific – OAuth2 client, branding, links, available features
   – comes from the Stud.IP plugin **`app-connect`** via its unauthenticated
   Discovery route `GET /jsonapi.php/v1/app-connect/discovery`.
@@ -274,9 +275,10 @@ Stud.App.
 
 ### Prerequisites
 
-- macOS with a current **Xcode** (Swift 5.9 or newer); CI uses the newest
-  stable Xcode. The app runs on iOS 17 and later.
-- An iOS 17+ simulator.
+- macOS with **Xcode 26 or later** (tested with Xcode 27). The code builds in
+  Swift 5 language mode. The app runs on iOS 17 and later.
+- A simulator with iOS 17 or later; for the snapshot tests one with iOS 27.2 or
+  a later 27 release, the only ones the reference images fit.
 - **Git LFS** for the reference images of the snapshot tests.
 - **SwiftLint** and **SwiftFormat** for `scripts/check.sh`, in the versions
   named in `.github/workflows/ci.yml`. Building the app does not need them.
@@ -332,7 +334,7 @@ URI `de.studapp2.open:/oauth2/callback`.
 #### Local Stud.IP
 
 Any Stud.IP test instance of your own (6.0 or later) works for development.
-With `app-connect` installed the app connects through its discovery. Without
+With `app-connect` installed (forum from 1.3.1 on) the app connects through its discovery. Without
 the plugin, register a public OAuth2 client on the instance as `root` (no
 secret, PKCE S256, redirect URI
 `de.studapp2.open:/oauth2/callback`, scope `api`). Server and client ID come
@@ -395,8 +397,8 @@ In depth, including external systems and data flow:
 
 The Matomo client (`MatomoClient`, `MatomoEvent`) is wired to
 `MatomoMockClient`, which keeps events locally and sends nothing. The opt-in in
-Settings stays hidden (`SettingsView.showsUsageStatistics`) until a site's
-Discovery provides a Matomo target.
+Settings is hidden for good (`SettingsView.showsUsageStatistics`). The app does
+not read a Matomo target from a site's Discovery.
 
 ---
 

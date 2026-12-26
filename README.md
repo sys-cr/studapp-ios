@@ -16,14 +16,17 @@ keinen zentralen Server, kein Konto, kein Tracking und keine Käufe.
 
 Veranstaltungen, Stundenplan und Termine, Dateien mit Einbindung in die
 Dateien-App und Dokumentenscanner, Ankündigungen, Nachrichten, Blubber-Chat,
-Mensa-Speiseplan, Widgets und Systemsuche. Welche Funktionen erscheinen,
-entscheidet die jeweilige Hochschule.
+Forum, Courseware, Mensa-Speiseplan, Widgets und Systemsuche. Welche Funktionen
+erscheinen, entscheidet die jeweilige Hochschule.
 
 ## Voraussetzungen
 
 - Xcode 26 oder neuer (geprüft mit Xcode 27)
 - Simulator oder Gerät mit iOS 17 oder neuer
-- Eine Stud.IP-Instanz (6.0 oder neuer) mit aktiviertem `app-connect`
+- Für die Snapshot-Tests ein Simulator mit iOS 27.2 oder einer neueren
+  27er-Version; auf anderen scheitern sie mit einem Hinweis darauf
+- Eine Stud.IP-Instanz (6.0 oder neuer) mit aktiviertem `app-connect`, am besten
+  1.3.1 oder neuer: Erst damit lässt sich das Forum für die App einschalten
 
 ## Bauen und testen
 
@@ -117,14 +120,18 @@ account, no tracking and no in-app purchase.
 ### Features
 
 Courses, timetable and events, files with Files app integration and document
-scanner, announcements, messages, Blubber chat, canteen menu, widgets and
-system search. The set of features depends on what your university enables.
+scanner, announcements, messages, Blubber chat, forum, Courseware, canteen menu,
+widgets and system search. The set of features depends on what your university
+enables.
 
 ### Requirements
 
 - Xcode 26 or later (tested with Xcode 27)
 - Simulator or device with iOS 17 or later
-- A Stud.IP instance (6.0 or later) with `app-connect` enabled
+- For the snapshot tests a simulator with iOS 27.2 or a later 27 release; on
+  others they fail and say so
+- A Stud.IP instance (6.0 or later) with `app-connect` enabled, ideally 1.3.1 or
+  later: only then can the forum be switched on for the app
 
 ### Build and test
 

@@ -74,6 +74,18 @@ final class StudAppColorSchemeTests: XCTestCase {
         XCTAssertNil(StudAppColorScheme.location(accentHex: "#12345"))
     }
 
+    /// Without a hue to vary, the derived tones would look alike.
+    func test_aGreyAccentTakesTheTonesOfGraphite() {
+        for accent in ["#000000", "#FFFFFF", "#808080", "#787C80"] {
+            XCTAssertEqual(
+                StudAppColorScheme.location(accentHex: accent)?.palette, StudAppColorScheme.graphite.palette, accent
+            )
+        }
+        XCTAssertNotEqual(
+            StudAppColorScheme.location(accentHex: "#00509B")?.palette, StudAppColorScheme.graphite.palette
+        )
+    }
+
     func test_everySchemeHasNineCourseTonesAndABand() {
         for scheme in self.allSchemes {
             XCTAssertEqual(scheme.palette.count, 9, scheme.id)

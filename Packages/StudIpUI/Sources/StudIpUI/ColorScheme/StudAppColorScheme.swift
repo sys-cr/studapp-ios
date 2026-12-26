@@ -189,9 +189,15 @@ public extension StudAppColorScheme {
         )
     }
 
+    /// Below this saturation a colour reads as grey.
+    private static let neutralSaturation = 0.1
+
     /// Nine tones in the family of `base`: neighbouring hues at varied depth.
+    /// Black, white and grey have no hue to vary; they take the tones of
+    /// ``graphite``.
     internal static func tones(around base: RGB) -> [UInt32] {
         let (hue, saturation, brightness) = base.hsb
+        guard saturation >= self.neutralSaturation else { return self.graphite.palette }
         let steps: [(Double, Double, Double)] = [
             (0, 1, 1), (-14, 0.9, 1.1), (14, 0.9, 0.85), (-26, 0.75, 0.95), (26, 0.8, 1.05),
             (0, 0.6, 0.7), (-8, 1, 0.75), (8, 0.55, 1.15), (0, 0.4, 1.2)

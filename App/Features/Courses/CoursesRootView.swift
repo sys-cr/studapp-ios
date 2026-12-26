@@ -247,17 +247,13 @@ private struct CoursesNavDestination: View {
         case let .eventDetail(event):
             EventDetailView(event: event)
         case let .courseSchedulePlan(courseId, courseTitle):
-            CourseSchedulePlanView(
-                viewModel: CourseSchedulePlanViewModel(
-                    courseId: courseId,
-                    eventRepository: self.dependencies.eventRepository,
-                    eventSyncService: self.dependencies.eventSyncService,
-                    sessionStateRepository: self.dependencies.sessionStateRepository
-                ),
+            CourseSchedulePlanDestination(
+                courseId: courseId,
+                courseTitle: courseTitle,
+                dependencies: self.dependencies,
                 onSelectEvent: { event in
                     self.onAppendPath(.eventDetail(event))
-                },
-                courseTitle: courseTitle
+                }
             )
         case let .catalogueDetail(courseId):
             CatalogueCourseDetailView(
@@ -305,6 +301,39 @@ private struct CoursesNavDestination: View {
 }
 
 // MARK: - Destination wrappers (VM in @State, stable across body re-renders)
+
+/// Holds the ``CourseSchedulePlanViewModel`` in `@State`: the view loads it
+/// once, so a new one would show the loading state for good.
+private struct CourseSchedulePlanDestination: View {
+    let courseTitle: String
+    let onSelectEvent: (Event) -> Void
+
+    @State private var viewModel: CourseSchedulePlanViewModel
+
+    init(
+        courseId: String,
+        courseTitle: String,
+        dependencies: AppDependencies,
+        onSelectEvent: @escaping (Event) -> Void
+    ) {
+        self.courseTitle = courseTitle
+        self.onSelectEvent = onSelectEvent
+        self._viewModel = State(initialValue: CourseSchedulePlanViewModel(
+            courseId: courseId,
+            eventRepository: dependencies.eventRepository,
+            eventSyncService: dependencies.eventSyncService,
+            sessionStateRepository: dependencies.sessionStateRepository
+        ))
+    }
+
+    var body: some View {
+        CourseSchedulePlanView(
+            viewModel: self.viewModel,
+            onSelectEvent: self.onSelectEvent,
+            courseTitle: self.courseTitle
+        )
+    }
+}
 
 /// Holds the ``ForumDiscussionsViewModel`` in `@State` so the forum list is
 /// loaded once per push, not on every body re-render.

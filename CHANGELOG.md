@@ -209,8 +209,12 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Während eine Chat-Nachricht noch unterwegs ist, lässt sich die nächste schon
   senden.
 - Beim Verbinden steht die Adresse der Hochschule immer vollständig und in
-  lesbarer Größe da. Eine lange bricht um, statt schrumpfend ihr Ende zu
+  lesbarer Größe da. Eine lange bricht um, statt zu schrumpfen und ihr Ende zu
   verlieren: Daran erkennst du, wem die Seite gehört.
+- Der Ablaufplan einer Veranstaltung bleibt nicht mehr beim Laden stehen, ein
+  im Vorlesungsverzeichnis gewähltes Semester bleibt beim Wechsel des Bereichs
+  erhalten, und VoiceOver liest die Beschreibung einer Veranstaltung vor statt
+  nur ihrer Überschrift.
 
 ## [1.0.2] – 2026-11-08
 
@@ -568,6 +572,9 @@ project follows [Semantic Versioning](https://semver.org/).
 - When connecting, the address of the university is always shown in full and
   in a readable size. A long one wraps instead of shrinking and losing its
   end, which tells you whose site it is.
+- The schedule of a course no longer gets stuck while loading, a semester
+  chosen in the course catalogue stays when you switch sections, and VoiceOver
+  reads the description of a course instead of only its heading.
 
 ### [1.0.2] – 2026-11-08
 

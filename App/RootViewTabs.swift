@@ -339,7 +339,8 @@ struct MessagesTab: View {
                     sessionStateRepository: self.dependencies.sessionStateRepository,
                     // Shared aggregation path – same one the home
                     // cover widget uses.
-                    messageSyncService: self.dependencies.messageSyncService
+                    messageSyncService: self.dependencies.messageSyncService,
+                    userProfileRepository: self.dependencies.userProfileRepository
                 )
             }
         }

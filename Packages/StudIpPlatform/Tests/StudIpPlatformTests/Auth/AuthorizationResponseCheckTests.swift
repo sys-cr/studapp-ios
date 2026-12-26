@@ -59,8 +59,7 @@
                 authorizeUrl: Self.authorizeUrl,
                 tokenUrl: Self.tokenUrl,
                 clientId: "test-client",
-                redirectUri: XCTUnwrap(URL(string: "de.studapp2.open:/oauth2/callback")),
-                scopes: ["api"]
+                redirectUri: XCTUnwrap(URL(string: "de.studapp2.open:/oauth2/callback"))
             )
             let ended = self.expectation(description: "authorize returned")
             let flow = Task {

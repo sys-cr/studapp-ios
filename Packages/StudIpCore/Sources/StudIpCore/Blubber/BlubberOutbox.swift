@@ -25,8 +25,6 @@ public struct BlubberOutboxItem: Hashable, Sendable, Codable, Identifiable {
         case sending
         /// The server rejected it for good; the user decides.
         case failed(status: Int)
-        /// Delivered; the local row was re-keyed to `serverId`.
-        case sent(serverId: String)
     }
 
     /// Local UUID; replaced by the server ID after delivery.

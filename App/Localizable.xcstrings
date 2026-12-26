@@ -1537,9 +1537,6 @@
         }
       }
     },
-    "%@" : {
-
-    },
     "app.store_recovery.action" : {
       "comment" : "Primary action on the store recovery screen",
       "extractionState" : "manual",
@@ -11323,24 +11320,6 @@
         }
       }
     },
-    "feat.files.download.error.no_url" : {
-      "comment" : "Download error when the download URL is missing in the server record",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für diese Datei liefert der Server keinen Download-Link."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The server didn’t provide a download link for this file."
-          }
-        }
-      }
-    },
     "feat.files.download.error.server" : {
       "comment" : "Download error 5xx – Stud.IP server returned an error that a retry does not fix",
       "extractionState" : "manual",
@@ -14664,24 +14643,6 @@
         }
       }
     },
-    "feat.messages.detail.forward" : {
-      "comment" : "Forward button label in the message detail view",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiterleiten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forward"
-          }
-        }
-      }
-    },
     "feat.messages.detail.forward.a11y_label" : {
       "comment" : "VoiceOver label for the forward button in the detail view",
       "extractionState" : "manual",
@@ -14714,24 +14675,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide person"
-          }
-        }
-      }
-    },
-    "feat.messages.detail.reply" : {
-      "comment" : "Reply button label in the message detail toolbar",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antworten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reply"
           }
         }
       }
@@ -22213,24 +22156,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select …"
-          }
-        }
-      }
-    },
-    "navbar.action_menu.settings" : {
-      "comment" : "Actions menu – global item \"Einstellungen\" (always the last item)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
           }
         }
       }

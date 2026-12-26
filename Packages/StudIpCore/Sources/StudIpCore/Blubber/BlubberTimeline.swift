@@ -66,7 +66,7 @@ public enum BlubberTimeline {
             rows.append(.comment(comment))
         }
         rows.append(contentsOf: gaps.map { .gap($0) })
-        let pending = outbox.filter(Self.isPending).sorted { $0.createdAt < $1.createdAt }
+        let pending = outbox.sorted { $0.createdAt < $1.createdAt }
         rows.append(contentsOf: pending.map { .outbox($0) })
         return rows
     }
@@ -75,10 +75,5 @@ public enum BlubberTimeline {
         guard comment.authorId != currentUserId else { return false }
         guard let visitedAt else { return true }
         return comment.mkdate > visitedAt
-    }
-
-    private static func isPending(_ item: BlubberOutboxItem) -> Bool {
-        if case .sent = item.state { return false }
-        return true
     }
 }

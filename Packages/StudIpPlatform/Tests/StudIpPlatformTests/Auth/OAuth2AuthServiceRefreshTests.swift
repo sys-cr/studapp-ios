@@ -371,8 +371,7 @@ final class OAuth2AuthServiceRefreshTests: XCTestCase {
             authorizeUrl: URL(string: "https://example.org/oauth2/authorize")!,
             tokenUrl: self.tokenUrl,
             clientId: "test-client",
-            redirectUri: URL(string: "de.studapp2.open:/oauth2/callback")!,
-            scopes: ["openid"]
+            redirectUri: URL(string: "de.studapp2.open:/oauth2/callback")!
         )
     }
 

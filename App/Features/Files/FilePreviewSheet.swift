@@ -237,7 +237,6 @@ struct FilePreviewSheet: View {
     private func mapDownloadError(_ error: FileDownloadError) -> String {
         switch error {
         case .notDownloadable: "feat.files.download.error.forbidden"
-        case .noDownloadUrl: "feat.files.download.error.no_url"
         case let .httpError(status): Self.localizationKeyForHTTPError(status: status)
         case .transport: "feat.files.download.error.network"
         case .localStorage: "feat.files.download.error.storage"

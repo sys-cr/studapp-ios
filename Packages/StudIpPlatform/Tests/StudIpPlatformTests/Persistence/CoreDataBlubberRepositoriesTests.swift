@@ -296,8 +296,7 @@
             let items = [
                 Fixture.outboxItem("a", state: .pending(nextAttemptAt: Fixture.now)),
                 Fixture.outboxItem("b", state: .sending),
-                Fixture.outboxItem("c", state: .failed(status: 422)),
-                Fixture.outboxItem("d", state: .sent(serverId: "srv"))
+                Fixture.outboxItem("c", state: .failed(status: 422))
             ]
             for item in items {
                 try await repo.save(item)

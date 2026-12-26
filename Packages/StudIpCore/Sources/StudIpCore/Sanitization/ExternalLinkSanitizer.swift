@@ -61,11 +61,6 @@ public enum ExternalLinkSanitizer {
         return self.registrableDomain(of: host) == orgDomain
     }
 
-    /// Returns `url` if it passes ``isAllowed(_:forOrgHost:)``, else `nil`.
-    public static func sanitize(_ url: URL, forOrgHost orgHost: String) -> URL? {
-        self.isAllowed(url, forOrgHost: orgHost) ? url : nil
-    }
-
     /// Filters the org record's links: drops any whose URL fails validation
     /// against `orgHost`. Preserves order. Suppresses the `mensa` type when
     /// `suppressMensa` is set (a structured ``MensaProvider`` takes precedence).

@@ -47,11 +47,6 @@ final class LinkPolicyPropertyTests: StudIpTestCase {
             if candidate.sameInstitution, clean {
                 XCTAssertTrue(allowed, "\(label): \(candidate.url) rejected for \(institution.host)")
             }
-            XCTAssertEqual(
-                ExternalLinkSanitizer.sanitize(url, forOrgHost: institution.host) != nil,
-                allowed,
-                label
-            )
         }
     }
 

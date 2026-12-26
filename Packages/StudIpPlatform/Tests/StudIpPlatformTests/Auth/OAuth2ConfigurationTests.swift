@@ -29,7 +29,6 @@ final class OAuth2ConfigurationTests: XCTestCase {
         XCTAssertEqual(config.authorizeUrl, org.oauth2AuthorizeUrl)
         XCTAssertEqual(config.tokenUrl, org.oauth2TokenUrl)
         XCTAssertEqual(config.clientId, org.oauth2ClientId)
-        XCTAssertEqual(config.scopes, org.oauth2Scopes)
         XCTAssertEqual(config.organizationId, org.id)
     }
 
@@ -82,8 +81,7 @@ final class OAuth2ConfigurationTests: XCTestCase {
             tokenUrl: XCTUnwrap(URL(string: "https://studip.uni-nord.example/token")),
             revocationUrl: XCTUnwrap(URL(string: "https://studip.uni-nord.example/revoke")),
             clientId: "c",
-            redirectUri: XCTUnwrap(URL(string: "de.studapp2.open:/oauth2/callback")),
-            scopes: ["openid"]
+            redirectUri: XCTUnwrap(URL(string: "de.studapp2.open:/oauth2/callback"))
         )
         XCTAssertEqual(config.authorizeUrl.scheme, "https")
     }
@@ -96,8 +94,7 @@ final class OAuth2ConfigurationTests: XCTestCase {
             authorizeUrl: XCTUnwrap(URL(string: "http://localhost:8062/authorize")),
             tokenUrl: XCTUnwrap(URL(string: "http://localhost:8062/token")),
             clientId: "c",
-            redirectUri: XCTUnwrap(URL(string: "de.studapp2.open:/oauth2/callback")),
-            scopes: ["openid"]
+            redirectUri: XCTUnwrap(URL(string: "de.studapp2.open:/oauth2/callback"))
         )
         XCTAssertEqual(config.tokenUrl.host, "localhost")
     }

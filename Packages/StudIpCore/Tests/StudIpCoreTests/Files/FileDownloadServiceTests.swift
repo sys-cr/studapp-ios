@@ -78,12 +78,6 @@ final class FileDownloadServiceTests: StudIpTestCase {
         }
     }
 
-    // (No test for a missing `downloadUrl` –
-    //  the service ignores `fileRef.downloadUrl` entirely and builds
-    //  the route from `<jsonApiBaseUrl>/file-refs/<id>/content`. The
-    //  `noDownloadUrl` case is kept in the enum for compiler-switch
-    //  completeness but is unreachable on the current path.)
-
     // MARK: - Cache + idempotency
 
     func test_localUrl_returnsNilWhenNotDownloaded() async {

@@ -51,9 +51,6 @@ public struct OAuth2Configuration: Sendable, Equatable {
     /// `de.studapp2.open:/oauth2/callback` (identical for every organization).
     public let redirectUri: URL
 
-    /// Requested scopes (typically `["openid", "profile", "email"]`).
-    public let scopes: [String]
-
     /// The app check of the site (discovery `attestation`); `nil` when it
     /// asks for none.
     public let attestation: OrganizationAttestation?
@@ -69,7 +66,6 @@ public struct OAuth2Configuration: Sendable, Equatable {
         revocationUrl: URL? = nil,
         clientId: String,
         redirectUri: URL,
-        scopes: [String],
         attestation: OrganizationAttestation? = nil
     ) throws {
         // Defense-in-depth (alongside the discovery's origin rule): every
@@ -88,7 +84,6 @@ public struct OAuth2Configuration: Sendable, Equatable {
         self.revocationUrl = revocationUrl
         self.clientId = clientId
         self.redirectUri = redirectUri
-        self.scopes = scopes
         self.attestation = attestation
     }
 
@@ -130,7 +125,6 @@ public struct OAuth2Configuration: Sendable, Equatable {
             revocationUrl: organization.oauth2RevocationUrl,
             clientId: organization.oauth2ClientId,
             redirectUri: redirectURL,
-            scopes: organization.oauth2Scopes,
             attestation: organization.attestation
         )
     }

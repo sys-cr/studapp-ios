@@ -76,7 +76,7 @@ public enum CoursewareFailure: Error, Equatable, Sendable {
     /// The content of a file a block shows (pictures, media).
     static func classify(_ error: FileDownloadError) -> CoursewareFailure {
         switch error {
-        case .notDownloadable, .noDownloadUrl: .unavailable
+        case .notDownloadable: .unavailable
         case let .httpError(status): self.classify(JsonApiError(status: status))
         case .transport: .transient
         case .notAuthenticated: .unauthorized

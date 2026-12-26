@@ -527,15 +527,13 @@ public actor FileDownloadService {
     }
 
     /// Current size of the org cache in bytes (summed recursively).
-    /// Public for tests + the settings display.
-    public func cacheSize(forOrgId orgId: String) throws -> Int64 {
+    func cacheSize(forOrgId orgId: String) throws -> Int64 {
         let orgDir = self.orgDirectory(for: orgId)
         guard self.fileManager.fileExists(atPath: orgDir.path) else { return 0 }
         return try Self.calculateDirectorySize(at: orgDir, fileManager: self.fileManager)
     }
 
-    /// LRU trim for the org cache. After each download (or on explicit
-    /// call) evicts the oldest files – sorted by `contentAccessDate`
+    /// LRU trim for the org cache. After each download it evicts the oldest files – sorted by `contentAccessDate`
     /// (iOS marks it on read; QuickLook open triggers it). Stops as soon
     /// as the org cache is below `maxCacheSize`.
     ///
@@ -543,13 +541,10 @@ public actor FileDownloadService {
     /// limit, the function runs in O(N) (iteration without deletes).
     /// Errors deleting individual files are logged but not propagated –
     /// other files can still be cleaned up.
-    public func trimCache(forOrgId orgId: String) throws {
-        try self.trimCache(forOrgId: orgId, keeping: nil)
-    }
-
-    /// The trim after a download: the file just fetched stays even when it
-    /// exceeds the limit on its own, because the caller is about to open it.
-    private func trimCache(forOrgId orgId: String, keeping fileRefId: String?) throws {
+    ///
+    /// The file just fetched (`keeping`) stays even when it exceeds the
+    /// limit on its own, because the caller is about to open it.
+    func trimCache(forOrgId orgId: String, keeping fileRefId: String? = nil) throws {
         let orgDir = self.orgDirectory(for: orgId)
         guard self.fileManager.fileExists(atPath: orgDir.path) else { return }
 

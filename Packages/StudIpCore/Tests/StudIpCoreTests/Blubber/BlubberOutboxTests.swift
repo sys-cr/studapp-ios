@@ -77,10 +77,9 @@ final class BlubberOutboxTests: StudIpTestCase {
         XCTAssertNil(Policy.nextToSend([sending, due], now: F.now))
     }
 
-    func test_nextToSend_ignoresFailedAndSent() {
+    func test_nextToSend_ignoresFailed() {
         let failed = F.outboxItem("a", state: .failed(status: 422))
-        let sent = F.outboxItem("b", state: .sent(serverId: "srv"))
-        XCTAssertNil(Policy.nextToSend([failed, sent], now: F.now))
+        XCTAssertNil(Policy.nextToSend([failed], now: F.now))
     }
 
     // MARK: - Duplicate check before retry

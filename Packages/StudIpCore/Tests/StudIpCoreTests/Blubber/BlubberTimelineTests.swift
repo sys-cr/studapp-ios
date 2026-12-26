@@ -60,14 +60,13 @@ final class BlubberTimelineTests: StudIpTestCase {
         }
     }
 
-    func test_rows_appendPendingOutboxOldestFirst_andDropSent() {
+    func test_rows_appendPendingOutboxOldestFirst() {
         let later = F.outboxItem("b", createdAt: F.at(10), state: .failed(status: 422))
         let earlier = F.outboxItem("a", createdAt: F.at(20), state: .sending)
-        let sent = F.outboxItem("s", createdAt: F.at(5), state: .sent(serverId: "x"))
         let rows = BlubberTimeline.rows(
             comments: F.series(1),
             ranges: BlubberRangeSet(),
-            outbox: [later, sent, earlier],
+            outbox: [later, earlier],
             visitedAt: F.now,
             currentUserId: F.me
         )

@@ -17,11 +17,6 @@ public enum FileDownloadError: Error, Equatable, Sendable {
     /// forbids the download – the UI must hide the button.
     case notDownloadable
 
-    /// `FileRef.downloadUrl` is `nil` or fails to parse into a valid
-    /// `URL`. Happens on schema drift or with server-side non-downloadable
-    /// files.
-    case noDownloadUrl
-
     /// Transport error (offline, DNS, ATS block).
     case transport(String)
 

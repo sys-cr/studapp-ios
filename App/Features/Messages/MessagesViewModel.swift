@@ -233,6 +233,22 @@ final class MessagesViewModel {
         }
     }
 
+    /// The messages the list shows: filter tab plus search.
+    var visibleMessages: [Message] {
+        guard case let .loaded(all) = self.viewState else { return [] }
+        return Self.matches(in: self.applyFilter(to: all), for: self.searchText)
+    }
+
+    static func matches(in messages: [Message], for query: String) -> [Message] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).localizedLowercase
+        guard needle.isEmpty == false else { return messages }
+        return messages.filter { message in
+            message.subject.localizedLowercase.contains(needle)
+                || (message.senderName?.localizedLowercase.contains(needle) ?? false)
+                || message.bodyPlain.localizedLowercase.contains(needle)
+        }
+    }
+
     // MARK: - Load path
 
     /// Triggers the load cycle: capability check, cache-first, then

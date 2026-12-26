@@ -82,41 +82,23 @@ extension MessagesViewModel {
         await self.bulkServerPatch(targets: targets, factory: factory, orgId: orgId)
     }
 
-    /// Bulk variant constrained to the currently visible inbox. Convenience
-    /// wrapper for the edit-mode "Mark all unread" footer button.
-    func bulkMarkAllUnreadInFilter() async {
-        guard case let .loaded(all) = self.viewState else { return }
-        let visible = self.applyFilter(to: all)
-        let unread = visible.filter { msg in
-            msg.isRead == false &&
-                (self.currentUserId == nil || msg.senderId != self.currentUserId)
-        }
-        await self.bulkMarkAsRead(unread)
+    /// Marks what the list shows, or of that only `ids` when some are
+    /// selected. Messages outside the filter tab or the search stay as they
+    /// are.
+    func bulkMarkAsRead(ids: Set<String> = []) async {
+        await self.bulkMarkAsRead(self.visibleMessages(ids: ids))
     }
 
-    /// Whether marking `ids` as read, or everything in the current filter
-    /// when `ids` is empty, would change a message.
+    /// Whether ``bulkMarkAsRead(ids:)`` would change a message.
     func canMarkAsRead(ids: Set<String>) -> Bool {
-        guard case let .loaded(all) = self.viewState else { return false }
-        let messages = ids.isEmpty ? self.applyFilter(to: all) : all.filter { ids.contains($0.id) }
-        return self.bulkTargets(messages).isEmpty == false
-    }
-
-    /// Id-based bulk-mark variant for the edit-mode "Auswahl als
-    /// gelesen"-button. Resolves each id against the current
-    /// `viewState.loaded` list, drops anything stale (e.g. messages
-    /// the user marked + the cache then refreshed away), and feeds
-    /// the rest through the existing message-based pipeline so the
-    /// optimistic-flip + PATCH retry semantics stay identical.
-    func bulkMarkAsRead(ids: Set<String>) async {
-        guard case let .loaded(all) = self.viewState else { return }
-        let lookup = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
-        let resolved = ids.compactMap { lookup[$0] }
-        guard resolved.isEmpty == false else { return }
-        await self.bulkMarkAsRead(resolved)
+        self.bulkTargets(self.visibleMessages(ids: ids)).isEmpty == false
     }
 
     // MARK: - Sub-steps
+
+    private func visibleMessages(ids: Set<String>) -> [Message] {
+        self.visibleMessages.filter { ids.isEmpty || ids.contains($0.id) }
+    }
 
     /// Selects the subset that actually needs a PATCH: skip already-read
     /// items + skip own sent messages (server would 403). Delegates to the

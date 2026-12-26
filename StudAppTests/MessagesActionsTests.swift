@@ -42,6 +42,20 @@ final class MessagesActionsTests: XCTestCase {
         XCTAssertFalse(self.makeViewModel(.sent).canMarkAsRead(ids: ["sent"]))
     }
 
+    /// The search narrows what "mark as read" touches, also for messages
+    /// selected before it.
+    func test_markAsRead_leavesMessagesOutsideTheSearchAlone() {
+        let viewModel = self.makeViewModel(.inbox)
+        viewModel.searchText = "read"
+        XCTAssertEqual(viewModel.visibleMessages.map(\.id), ["unread", "read"])
+        XCTAssertTrue(viewModel.canMarkAsRead(ids: []))
+
+        viewModel.searchText = "nothing like it"
+        XCTAssertEqual(viewModel.visibleMessages, [])
+        XCTAssertFalse(viewModel.canMarkAsRead(ids: []))
+        XCTAssertFalse(viewModel.canMarkAsRead(ids: ["unread"]))
+    }
+
     func test_reply_isNotOfferedForOwnOrSystemMessages() {
         let viewModel = self.makeViewModel(.inbox)
         XCTAssertTrue(viewModel.canReply(to: self.message("a", sender: "u-2", isRead: true)))

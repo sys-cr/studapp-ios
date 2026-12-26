@@ -220,6 +220,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   hochgeladener Scan bleibt erhalten, bis du ihn geteilt oder verworfen hast.
   Unter Veranstaltungen bietet ein Ordner kein Hochladen mehr an, das dort
   nicht möglich ist.
+- „Als gelesen markieren“ in den Nachrichten betrifft nur noch, was die Liste
+  gerade zeigt. Bei einer laufenden Suche wurde bisher der ganze Bereich als
+  gelesen markiert.
 
 ## [1.0.2] – 2026-11-08
 
@@ -584,6 +587,8 @@ project follows [Semantic Versioning](https://semver.org/).
   about it even after leaving the folder. A scan that was not uploaded stays
   until you have shared or discarded it. Under Courses, a folder no longer
   offers an upload that is not possible there.
+- "Mark as read" in messages only affects what the list currently shows.
+  During a search it used to mark the whole section as read.
 
 ### [1.0.2] – 2026-11-08
 

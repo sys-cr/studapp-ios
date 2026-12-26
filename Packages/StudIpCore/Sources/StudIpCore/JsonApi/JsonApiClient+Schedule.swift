@@ -31,18 +31,25 @@ public struct UserScheduleResponse: Sendable, Equatable {
     /// does not carry a `courseId` – that's relationship info).
     public let courseCycles: [(cycle: SeminarCycleDateResource, courseId: String?)]
 
+    /// Ids of entries and cycles the answer holds in a form the app cannot
+    /// read. They exist on the server, so nobody may take them for deleted.
+    public let unreadableIds: Set<String>
+
     /// Creates a response from already split entries.
     public init(
         personalEntries: [ScheduleEntryResource],
-        courseCycles: [(cycle: SeminarCycleDateResource, courseId: String?)]
+        courseCycles: [(cycle: SeminarCycleDateResource, courseId: String?)],
+        unreadableIds: Set<String> = []
     ) {
         self.personalEntries = personalEntries
         self.courseCycles = courseCycles
+        self.unreadableIds = unreadableIds
     }
 
     /// Compares entries and cycles element-wise, since tuples are not `Equatable`.
     public static func == (lhs: UserScheduleResponse, rhs: UserScheduleResponse) -> Bool {
         guard lhs.personalEntries == rhs.personalEntries,
+              lhs.unreadableIds == rhs.unreadableIds,
               lhs.courseCycles.count == rhs.courseCycles.count else { return false }
         for (lhsItem, rhsItem) in zip(lhs.courseCycles, rhs.courseCycles) {
             if lhsItem.cycle != rhsItem.cycle || lhsItem.courseId != rhsItem.courseId {
@@ -146,14 +153,20 @@ public extension JsonApiClient {
             dataArray.filter { $0["type"] as? String == type }
         }
         let decoder = self.makeScheduleDecoder()
+        let entryItems = items(ofType: ScheduleEntryResource.type)
+        let cycleItems = items(ofType: SeminarCycleDateResource.type)
+        let entries = entryItems.compactMap {
+            self.decodeFlat(ScheduleEntryResource.self, item: $0, decoder: decoder)
+        }
+        let cycles = cycleItems.compactMap { item in
+            self.decodeFlat(SeminarCycleDateResource.self, item: item, decoder: decoder)
+                .map { (cycle: $0, courseId: self.ownerCourseId(from: item)) }
+        }
+        let listed = (entryItems + cycleItems).compactMap { $0["id"] as? String }
         return UserScheduleResponse(
-            personalEntries: items(ofType: ScheduleEntryResource.type).compactMap {
-                self.decodeFlat(ScheduleEntryResource.self, item: $0, decoder: decoder)
-            },
-            courseCycles: items(ofType: SeminarCycleDateResource.type).compactMap { item in
-                self.decodeFlat(SeminarCycleDateResource.self, item: item, decoder: decoder)
-                    .map { (cycle: $0, courseId: self.ownerCourseId(from: item)) }
-            }
+            personalEntries: entries,
+            courseCycles: cycles,
+            unreadableIds: Set(listed).subtracting(entries.map(\.id)).subtracting(cycles.map(\.cycle.id))
         )
     }
 

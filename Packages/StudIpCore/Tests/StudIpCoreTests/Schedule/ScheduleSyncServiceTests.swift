@@ -124,6 +124,45 @@ final class ScheduleSyncServiceTests: StudIpTestCase {
         XCTAssertNil(stale)
     }
 
+    /// A slot the app cannot read still exists on the server.
+    func test_syncSchedule_keepsTheCachedRowOfAnUnreadableSlot() async throws {
+        let slotRepo = InMemoryScheduleSlotRepository()
+        let service = self.makeService(slotRepo: slotRepo)
+        self.serve(Self.heterogeneousScheduleJson)
+        _ = try await service.syncSchedule(forOrgId: Self.orgId, userId: Self.userId)
+
+        self.serve(Self.heterogeneousScheduleJson.replacingOccurrences(of: #""weekday": 2"#, with: #""weekday": "Di""#))
+        let returned = try await service.syncSchedule(forOrgId: Self.orgId, userId: Self.userId)
+
+        XCTAssertEqual(Set(returned.map(\.id)), ["se-1", "scd-7"])
+        let stored = try await slotRepo.all(forOrgId: Self.orgId)
+        XCTAssertEqual(Set(stored.map(\.id)), ["se-1", "scd-7"])
+    }
+
+    func test_syncSchedule_nothingReadable_isAnErrorAndKeepsTheCache() async throws {
+        let slotRepo = InMemoryScheduleSlotRepository()
+        let service = self.makeService(slotRepo: slotRepo)
+        self.serve(Self.heterogeneousScheduleJson)
+        _ = try await service.syncSchedule(forOrgId: Self.orgId, userId: Self.userId)
+
+        self.serve(Self.heterogeneousScheduleJson.replacingOccurrences(of: #""weekday""#, with: #""day""#))
+        do {
+            _ = try await service.syncSchedule(forOrgId: Self.orgId, userId: Self.userId)
+            XCTFail("an answer without a readable slot is no empty timetable")
+        } catch let error as JsonApiError {
+            XCTAssertEqual(error.code, "decode")
+        }
+
+        let stored = try await slotRepo.all(forOrgId: Self.orgId)
+        XCTAssertEqual(stored.count, 2)
+    }
+
+    private func serve(_ json: String) {
+        MockURLProtocol.handler = { req in
+            (MockURLProtocol.jsonApiResponse(url: req.url!, status: 200), Data(json.utf8))
+        }
+    }
+
     // MARK: - Session
 
     /// The answer of a request still in the air at sign-out belongs to the

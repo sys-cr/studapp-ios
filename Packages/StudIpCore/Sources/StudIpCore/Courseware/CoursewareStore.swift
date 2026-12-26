@@ -272,8 +272,10 @@ public actor CoursewareStore {
            self.now().timeIntervalSince(cached.fetchedAt) < Self.fileRefLifetime {
             return cached.fileRef
         }
+        let token = self.epoch.current
         do {
             let fileRef = try await client.coursewareFileRef(id: id, orgId: orgId)
+            guard self.epoch.isCurrent(token) else { throw CancellationError() }
             self.fileRefs[orgId, default: [:]][id] = FileRefEntry(fileRef: fileRef, fetchedAt: self.now())
             return fileRef
         } catch {

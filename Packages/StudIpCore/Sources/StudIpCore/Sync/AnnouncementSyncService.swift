@@ -119,8 +119,9 @@ public actor AnnouncementSyncService {
     /// branch succeeded, removes announcements deleted on the server.
     public func syncAggregated(orgId: String, force: Bool = false) async {
         if !force,
-           let lastSuccess = self.lastSuccessfulSyncAt[orgId],
-           self.now().timeIntervalSince(lastSuccess) < Self.cooldownSeconds {
+           FullSyncPolicy.isCoolingDown(
+               since: self.lastSuccessfulSyncAt[orgId], now: self.now(), seconds: Self.cooldownSeconds
+           ) {
             BootTimeline.shared.event(
                 BootPhase.syncAnnouncement, info: "cooldown-skip"
             )
@@ -165,8 +166,9 @@ public actor AnnouncementSyncService {
         // (first run already finished by the time the second starts).
         // Pull-to-refresh passes `force: true` and bypasses the gate.
         if !force,
-           let lastSuccess = self.lastUserFeedSuccessAt[orgId],
-           Date().timeIntervalSince(lastSuccess) < Self.userFeedCooldownSeconds {
+           FullSyncPolicy.isCoolingDown(
+               since: self.lastUserFeedSuccessAt[orgId], now: self.now(), seconds: Self.userFeedCooldownSeconds
+           ) {
             BootTimeline.shared.event(
                 BootPhase.syncAnnouncement, info: "userOnly cooldown-skip"
             )
@@ -253,7 +255,7 @@ public actor AnnouncementSyncService {
             try await self.repository.upsertAll(collected)
             // Stamp the cooldown gate only after the upsert succeeded
             // – a failed userOnly run should not block the next retry.
-            self.lastUserFeedSuccessAt[orgId] = Date()
+            self.lastUserFeedSuccessAt[orgId] = self.now()
         } catch {
             Self.logger.error(
                 """

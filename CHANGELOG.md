@@ -251,6 +251,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   freizugeben, erscheint der Link in den Einstellungen.
 - In den Protokollen des Geräts steht nicht mehr im Klartext, an welcher
   Hochschule du angemeldet bist.
+- Lässt eine Veranstaltung die App ihre Termine nicht lesen, hält das die
+  übrigen nicht mehr auf: Gelöschte Termine verschwinden wieder. Einen
+  Eintrag im Stundenplan, den die App nicht lesen kann, hält sie nicht mehr
+  für gelöscht.
 
 ## [1.0.2] – 2026-11-08
 
@@ -642,6 +646,9 @@ project follows [Semantic Versioning](https://semver.org/).
   app, the link appears in the settings.
 - The device logs no longer show in clear text which university you are
   signed in to.
+- When one course does not let the app read its dates, the others no longer
+  suffer: deleted dates disappear again. A timetable entry the app cannot
+  read is no longer taken for deleted.
 
 ### [1.0.2] – 2026-11-08
 

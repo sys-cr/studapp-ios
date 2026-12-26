@@ -172,8 +172,9 @@ public actor EventSyncService {
         // ambient triggers (bootstrap, tab `.onAppear`, scenePhase)
         // pass `force: false`.
         if !force,
-           let lastSuccess = self.lastSuccessfulSyncAt[orgId],
-           self.now().timeIntervalSince(lastSuccess) < Self.cooldownSeconds {
+           FullSyncPolicy.isCoolingDown(
+               since: self.lastSuccessfulSyncAt[orgId], now: self.now(), seconds: Self.cooldownSeconds
+           ) {
             BootTimeline.shared.event(
                 BootPhase.syncEvent, info: "cooldown-skip"
             )
@@ -225,8 +226,9 @@ public actor EventSyncService {
         // (first run already finished by the time the second starts).
         // Pull-to-refresh passes `force: true` and bypasses the gate.
         if !force,
-           let lastSuccess = self.lastUserFeedSuccessAt[orgId],
-           Date().timeIntervalSince(lastSuccess) < Self.userFeedCooldownSeconds {
+           FullSyncPolicy.isCoolingDown(
+               since: self.lastUserFeedSuccessAt[orgId], now: self.now(), seconds: Self.userFeedCooldownSeconds
+           ) {
             BootTimeline.shared.event(
                 BootPhase.syncEvent, info: "userOnly cooldown-skip"
             )
@@ -499,8 +501,13 @@ public actor EventSyncService {
             )
             // failed=true → the caller must NOT advance the delta watermark, or
             // changes from this failed window would be silently dropped forever.
+            // A course that refuses its dates would refuse them on every run,
+            // so that answer counts as "no dates" and holds nothing up.
             let status = (error as? JsonApiError)?.status
-            return BranchResult(events: [], failed: true, unanswered: status != 403 && status != 404)
+            let isRefusal = status == 403 || status == 404
+            return BranchResult(
+                events: [], failed: isRefusal == false || courseId == nil, unanswered: isRefusal == false
+            )
         }
     }
 
@@ -634,7 +641,7 @@ extension EventSyncService {
             try await self.repository.upsertAll(collected)
             // Stamp the cooldown gate only after the upsert succeeded
             // – a failed userOnly run should not block the next retry.
-            self.lastUserFeedSuccessAt[orgId] = Date()
+            self.lastUserFeedSuccessAt[orgId] = self.now()
         } catch {
             Self.logger.error(
                 """

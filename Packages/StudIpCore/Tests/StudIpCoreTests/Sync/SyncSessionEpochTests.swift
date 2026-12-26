@@ -157,7 +157,7 @@ final class SyncSessionEpochTests: StudIpTestCase {
         let afterRefusal = await service.lastRunFailed(orgId: Self.orgId)
         XCTAssertFalse(afterRefusal)
         let syncedAt = await service.lastSuccessfulSync(orgId: Self.orgId)
-        XCTAssertNil(syncedAt, "a refused course still keeps the run from counting as complete")
+        XCTAssertNotNil(syncedAt, "a refused course has no dates and does not hold the run up")
     }
 
     func test_messages_result_saysWhetherTheMailboxWasRead() async {

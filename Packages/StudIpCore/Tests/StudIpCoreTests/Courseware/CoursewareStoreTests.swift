@@ -254,6 +254,18 @@ final class CoursewareStoreTests: StudIpTestCase {
         await self.assertThrows(.transient) { try await store.page(id: "2", orgId: "o", client: self.client()) }
     }
 
+    func test_fileRef_answeredAfterSignOut_isNotKept() async throws {
+        let epoch = SessionEpoch()
+        let store = CoursewareStore(epoch: epoch)
+        let id = "99690e62ae1330ff96cf7b220b07939f"
+        try self.serve { _ in epoch.advance(); return nil }
+
+        do {
+            _ = try await store.fileRef(id: id, orgId: "o", client: self.client())
+            XCTFail("the answer belongs to the previous account")
+        } catch is CancellationError {}
+    }
+
     func test_failureClassification() {
         XCTAssertEqual(CoursewareFailure.classify(JsonApiError(status: 429)), .transient)
         XCTAssertEqual(CoursewareFailure.classify(JsonApiError(status: 502)), .transient)

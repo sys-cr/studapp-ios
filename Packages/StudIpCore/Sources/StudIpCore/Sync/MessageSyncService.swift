@@ -161,8 +161,9 @@ public actor MessageSyncService {
     @discardableResult
     public func syncAggregated(orgId: String, force: Bool = false) async -> Result {
         if !force,
-           let lastSuccess = self.lastSuccessfulSyncAt[orgId],
-           self.now().timeIntervalSince(lastSuccess) < Self.cooldownSeconds,
+           FullSyncPolicy.isCoolingDown(
+               since: self.lastSuccessfulSyncAt[orgId], now: self.now(), seconds: Self.cooldownSeconds
+           ),
            let cached = self.lastResults[orgId] {
             BootTimeline.shared.event(
                 BootPhase.syncMessage, info: "cooldown-skip"

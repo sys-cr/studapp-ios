@@ -278,6 +278,14 @@ public struct JsonApiError: Error, Sendable, Equatable, LocalizedError, CustomSt
     /// ``code`` of a request that never reached a server.
     static let notSentCode = "not_sent"
 
+    /// ``code`` of a request that got no answer.
+    static let transportCode = "transport"
+
+    /// Whether the server could not be reached or did not answer.
+    var isConnectionFailure: Bool {
+        self.code == Self.notSentCode || self.code == Self.transportCode
+    }
+
     /// Whether the server certainly did not carry the request out: it was
     /// never sent, or refused. After a timeout, a dropped connection or a
     /// server error nobody knows.

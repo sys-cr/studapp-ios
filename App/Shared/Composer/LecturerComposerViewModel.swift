@@ -64,7 +64,7 @@ final class LecturerComposerViewModel: Identifiable {
         case sending
         case sentSuccess(recipientCount: Int)
         /// Translation-key snapshot of the user-visible error message.
-        case failed(messageKey: String, partialDelivered: Int?)
+        case failed(messageKey: String)
     }
 
     // MARK: - Inputs (UI-bound)
@@ -97,6 +97,10 @@ final class LecturerComposerViewModel: Identifiable {
     /// Whether the last failure can be retried (offline, server error);
     /// the error alert then offers "Try again".
     var failureIsRetryable = false
+
+    /// A send without an answer. It may have arrived, so the next one looks
+    /// it up first.
+    @ObservationIgnored private var unansweredSend: UnansweredSend?
 
     // MARK: - Context
 
@@ -250,10 +254,17 @@ final class LecturerComposerViewModel: Identifiable {
         }
     }
 
+    /// Set while the alert is about a send without an answer.
+    private var notice: ComposerNotice? {
+        guard case let .failed(messageKey) = self.sendState else { return nil }
+        return ComposerNotice(messageKey: messageKey)
+    }
+
     /// Title of the error alert.
     var errorTitleKey: LocalizedStringResource {
         switch self.mode {
-        case .massMail, .announcement: "feat.courses.lecturer_composer.error.title"
+        case .massMail, .announcement:
+            self.notice?.titleKey ?? "feat.courses.lecturer_composer.error.title"
         case .editAnnouncement:
             self.editing?.original == nil
                 ? "feat.courses.lecturer_composer.edit.error.load_title"
@@ -282,7 +293,8 @@ final class LecturerComposerViewModel: Identifiable {
                         courseId: self.courseId,
                         orgId: self.orgId,
                         subject: trimmedSubject,
-                        body: trimmedBody
+                        body: trimmedBody,
+                        earlier: self.unansweredSend
                     )
                 )
             case .announcement, .editAnnouncement:
@@ -292,12 +304,14 @@ final class LecturerComposerViewModel: Identifiable {
                         orgId: self.orgId,
                         title: trimmedSubject,
                         body: trimmedBody,
-                        expiresAt: self.hasExpiry ? self.expiresAt : nil
+                        expiresAt: self.hasExpiry ? self.expiresAt : nil,
+                        earlier: self.unansweredSend
                     )
                 )
             }
             self.sendState = .sentSuccess(recipientCount: result.recipientCount)
         } catch let error as LecturerCommunicationError {
+            self.remember(error)
             self.sendState = Self.mapError(error)
         } catch is CancellationError {
             self.sendState = .editing
@@ -305,10 +319,17 @@ final class LecturerComposerViewModel: Identifiable {
             Self.logger.error(
                 "Lecturer send failed: \(error.localizedDescription, privacy: .public)"
             )
-            self.sendState = .failed(
-                messageKey: "feat.courses.lecturer_composer.error.network",
-                partialDelivered: nil
-            )
+            self.sendState = .failed(messageKey: "feat.courses.lecturer_composer.error.network")
+        }
+    }
+
+    /// Keeps or drops the send without an answer. Any other error leaves an
+    /// earlier one as unclear as it was.
+    private func remember(_ error: LecturerCommunicationError) {
+        switch error {
+        case let .unconfirmed(attempt): self.unansweredSend = attempt
+        case .earlierArrived: self.unansweredSend = nil
+        default: break
         }
     }
 
@@ -337,13 +358,17 @@ final class LecturerComposerViewModel: Identifiable {
     private static func mapError(_ error: LecturerCommunicationError) -> SendState {
         switch error {
         case .notALecturer:
-            .failed(messageKey: "feat.courses.lecturer_composer.error.not_a_lecturer", partialDelivered: nil)
+            .failed(messageKey: "feat.courses.lecturer_composer.error.not_a_lecturer")
         case .rateLimited:
-            .failed(messageKey: "feat.courses.lecturer_composer.error.rate_limited", partialDelivered: nil)
-        case let .partialFailure(delivered, _):
-            .failed(messageKey: "feat.courses.lecturer_composer.error.partial", partialDelivered: delivered)
+            .failed(messageKey: "feat.courses.lecturer_composer.error.rate_limited")
+        case .noRecipients:
+            .failed(messageKey: "feat.courses.lecturer_composer.error.no_recipients")
+        case .unconfirmed:
+            .failed(messageKey: ComposerNotice.unconfirmed.messageKey)
+        case .earlierArrived:
+            .failed(messageKey: ComposerNotice.earlierArrived.messageKey)
         case .network, .notFound, .invalidInput:
-            .failed(messageKey: "feat.courses.lecturer_composer.error.network", partialDelivered: nil)
+            .failed(messageKey: "feat.courses.lecturer_composer.error.network")
         }
     }
 }

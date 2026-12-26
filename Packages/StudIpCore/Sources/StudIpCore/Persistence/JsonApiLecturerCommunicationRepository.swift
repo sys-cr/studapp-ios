@@ -165,12 +165,15 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
         let path = "courses/\(input.courseId)/news"
 
         do {
-            let doc = try await client.post(
+            let createdId = try await client.postOnce(
                 AnnouncementResource.self,
                 body: body,
-                at: path
+                at: path,
+                text: OutgoingText(title: trimmedTitle, body: trimmedBody),
+                earlier: input.earlier,
+                // Sorted by priority, so the newest one can be on any page.
+                newest: { try await client.fetchAllPages(AnnouncementResource.self, at: path).resources }
             )
-            let createdId = Self.firstResourceId(in: doc)
             Self.logger.info(
                 "announcement created in course \(input.courseId, privacy: .private(mask: .hash))"
             )
@@ -192,7 +195,9 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
                 detail=\(error.detail ?? "–", privacy: .private)
                 """
             )
-            throw Self.mapError(error, totalRecipients: nil)
+            throw Self.mapError(error)
+        } catch let error as SendOnceError {
+            throw Self.mapError(error)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
@@ -231,10 +236,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
         )
 
         guard recipients.isEmpty == false else {
-            // Course has no members – surface as `partialFailure(0, 0)`
-            // so the composer can render "noone reached" instead of a
-            // generic network error.
-            throw LecturerCommunicationError.partialFailure(delivered: 0, total: 0)
+            throw LecturerCommunicationError.noRecipients
         }
 
         // Step 2: one POST that addresses every collected user-id in
@@ -256,12 +258,14 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
         )
 
         do {
-            let doc = try await client.post(
+            let createdId = try await client.postOnce(
                 MessageResource.self,
                 body: body,
-                at: "messages"
+                at: "messages",
+                text: OutgoingText(title: trimmedSubject, body: trimmedBody),
+                earlier: input.earlier,
+                newest: { try await client.newestSentMessages() }
             )
-            let createdId = Self.firstResourceId(in: doc)
             Self.logger.info(
                 "mass-mail sent: course=\(input.courseId, privacy: .private(mask: .hash)) recipients=\(recipients.count, privacy: .public)"
             )
@@ -270,7 +274,9 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
                 createdResourceId: createdId
             )
         } catch let error as JsonApiError {
-            throw Self.mapError(error, totalRecipients: recipients.count)
+            throw Self.mapError(error)
+        } catch let error as SendOnceError {
+            throw Self.mapError(error)
         }
     }
 
@@ -320,7 +326,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as JsonApiError {
-            throw Self.mapError(error, totalRecipients: members.count)
+            throw Self.mapError(error)
         }
         return members.sorted {
             $0.roleRank != $1.roleRank
@@ -350,7 +356,7 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as JsonApiError {
-            throw Self.mapError(error, totalRecipients: ids.count)
+            throw Self.mapError(error)
         }
         return ids
     }
@@ -414,38 +420,24 @@ public actor JsonApiLecturerCommunicationRepository: LecturerCommunicationReposi
         return formatter.string(from: date)
     }
 
-    private static func firstResourceId(
-        in doc: JsonApiDocument<some JsonApiResource>
-    ) -> String? {
-        switch doc.data {
-        case let .single(resource):
-            resource.id
-        case let .collection(resources):
-            resources.first?.id
-        }
-    }
-
     /// Maps JSON:API errors to the protocol-level
     /// `LecturerCommunicationError` cases the composer view-model
     /// already knows how to translate.
-    private static func mapError(
-        _ error: JsonApiError,
-        totalRecipients: Int?
-    ) -> LecturerCommunicationError {
+    private static func mapError(_ error: JsonApiError) -> LecturerCommunicationError {
         switch error.status {
         case 401, 403:
-            return .notALecturer
+            .notALecturer
         case 429:
-            return .rateLimited
-        case let status where (500 ... 599).contains(status):
-            if let total = totalRecipients {
-                return .partialFailure(delivered: 0, total: total)
-            }
-            return .network(underlyingDescription: "HTTP \(status)")
+            .rateLimited
         default:
-            return .network(
-                underlyingDescription: error.title ?? "HTTP \(error.status)"
-            )
+            .network(underlyingDescription: error.title ?? "HTTP \(error.status)")
+        }
+    }
+
+    private static func mapError(_ error: SendOnceError) -> LecturerCommunicationError {
+        switch error {
+        case let .unconfirmed(attempt): .unconfirmed(attempt)
+        case .earlierArrived: .earlierArrived
         }
     }
 }

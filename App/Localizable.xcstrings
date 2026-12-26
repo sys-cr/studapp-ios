@@ -73,6 +73,96 @@
         }
       }
     },
+    "feat.composer.error.unconfirmed" : {
+      "comment" : "Alert text: a message or announcement may have arrived although no answer came",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud.IP hat nicht geantwortet. Vielleicht ist alles angekommen. Dein Text bleibt stehen. Wenn du es noch einmal versuchst, sieht die App zuerst in Stud.IP nach und sendet nur, was dort fehlt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud.IP did not answer. Everything may have arrived. Your text stays in place. When you try again, the app first looks in Stud.IP and only sends what is missing there."
+          }
+        }
+      }
+    },
+    "feat.composer.error.unconfirmed.title" : {
+      "comment" : "Alert title: no answer to a sent message or announcement",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden nicht bestätigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending not confirmed"
+          }
+        }
+      }
+    },
+    "feat.composer.notice.earlier_arrived" : {
+      "comment" : "Alert text: the earlier version arrived, the changed one was not sent",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud.IP hat sie beim letzten Versuch doch erhalten. Dein geänderter Text wurde nicht gesendet und steht weiter im Feld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stud.IP did receive it on the last attempt. Your changed text was not sent and is still in the field."
+          }
+        }
+      }
+    },
+    "feat.composer.notice.earlier_arrived.title" : {
+      "comment" : "Alert title: the earlier message or announcement arrived after all",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die vorige Fassung ist angekommen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The previous version arrived"
+          }
+        }
+      }
+    },
+    "feat.courses.lecturer_composer.error.no_recipients" : {
+      "comment" : "Error text when a course has nobody to write to",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Veranstaltung hat keine Teilnehmenden. Es wurde nichts gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The course has no participants. Nothing was sent."
+          }
+        }
+      }
+    },
     "feat.forum.report" : {
       "comment" : "Menu entry on a forum post: report content",
       "extractionState" : "manual",
@@ -8125,24 +8215,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This action is only available to lecturers of the course."
-          }
-        }
-      }
-    },
-    "feat.courses.lecturer_composer.error.partial" : {
-      "comment" : "Error notice for a partially successful send.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einige Empfänger:innen konnten nicht erreicht werden. Bitte versuche es später erneut."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Some recipients could not be reached. Please try again later."
           }
         }
       }

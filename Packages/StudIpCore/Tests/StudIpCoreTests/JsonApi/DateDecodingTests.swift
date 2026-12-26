@@ -24,7 +24,7 @@ final class DateDecodingTests: StudIpTestCase {
     func test_implausibleDates_areRejected() {
         let implausible = [
             "1e300", "-1e300", "\"1e300\"", "\"inf\"", "\"nan\"", "\"-infinity\"", "253402300800",
-            "\"292277026596-12-04T15:30:07+00:00\"",
+            "\"292277026596-12-04T15:30:07+00:00\""
         ]
         for value in implausible {
             XCTAssertThrowsError(try self.semester(start: value), value)

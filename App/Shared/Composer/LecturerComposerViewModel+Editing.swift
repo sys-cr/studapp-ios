@@ -118,7 +118,7 @@ extension LecturerComposerViewModel {
         if failure.isRetryable == false {
             Self.logger.notice("announcement edit refused: \(String(describing: failure), privacy: .public)")
         }
-        self.sendState = .failed(messageKey: failure.messageKey, partialDelivered: nil)
+        self.sendState = .failed(messageKey: failure.messageKey)
     }
 
     /// Outcome classes of a failed load or save.
@@ -145,7 +145,7 @@ extension LecturerComposerViewModel {
         case .notALecturer: .forbidden
         case .notFound: .notFound
         case .invalidInput: .invalid
-        case .network, .rateLimited, .partialFailure, nil: .network
+        case .network, .rateLimited, .noRecipients, .unconfirmed, .earlierArrived, nil: .network
         }
     }
 }

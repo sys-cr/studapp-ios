@@ -336,7 +336,7 @@ extension JsonApiClient {
 
     /// Epoch seconds of the years 1 to 9999. A date outside, or one that is not
     /// finite, is a broken value: later conversions to `Int` would trap on it.
-    private static let plausibleEpoch: ClosedRange<Double> = -62_135_596_800...253_402_300_799
+    private static let plausibleEpoch: ClosedRange<Double> = -62_135_596_800 ... 253_402_300_799
 
     private static func decodeDualModeDate(from decoder: Decoder) throws -> Date {
         let container = try decoder.singleValueContainer()
@@ -363,7 +363,7 @@ extension JsonApiClient {
     }
 
     private static func epochDate(_ seconds: Double, in container: SingleValueDecodingContainer) throws -> Date {
-        guard Self.plausibleEpoch.contains(seconds) else {
+        guard self.plausibleEpoch.contains(seconds) else {
             throw DecodingError.dataCorruptedError(
                 in: container,
                 debugDescription: "Date is not a plausible point in time"

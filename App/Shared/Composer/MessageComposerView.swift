@@ -85,7 +85,7 @@ struct MessageComposerView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .overlay { self.sendingOverlay }
             .alert(
-                Text("feat.messages.composer.error.title"),
+                Text(self.viewModel.errorTitleKey),
                 isPresented: .init(
                     get: { self.isShowingErrorAlert },
                     set: { newValue in

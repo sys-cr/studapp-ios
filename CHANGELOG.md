@@ -6,11 +6,15 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), die Versionierung
 [Semantic Versioning](https://semver.org/).
 
+<a id="v1.1.0"></a>
+
 ## [1.1.0] – 2026-12-22
+
+Zum Ausprobieren: [Testfälle zu 1.1.0](TESTCASES.md#v1.1.0)
 
 ### Hinzugefügt
 
-- Courseware erscheint so, wie die Lehrenden sie gestaltet haben. Texte
+- <a id="zu-ios-006-1"></a>Courseware erscheint so, wie die Lehrenden sie gestaltet haben. Texte
   behalten Tabellen, Abbildungen und Bildgrößen, und Bilder stehen an ihrer
   Stelle, auch neben Text. Im dunklen Modus passen sich die Farben an, damit
   alles lesbar bleibt. Blickfang, Merksatz, Zeitstrahl und Schreibmaschine
@@ -19,19 +23,22 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Halbbreite Abschnitte stehen auf dem iPad nebeneinander. Formeln sind
   gesetzt, auch ohne Netz; LTI-Inhalte und Zeichnungen auf einer Zeichenfläche öffnen
   sich weiter im Browser.
-- Die App läuft auf dem iPad in voller Größe: Eine Seitenleiste mit den fünf
+  Test: [IOS-006](TESTCASES.md#ios-006).
+- <a id="zu-ios-013-1"></a>Die App läuft auf dem iPad in voller Größe: Eine Seitenleiste mit den fünf
   Bereichen ersetzt dort die Tableiste, lange Texte und Formulare bleiben auf
   eine lesbare Breite begrenzt, und die Einstellungen öffnen sich als Fenster in
   der Mitte. Die Seitenleiste lässt sich einklappen und über den Knopf oben links
   wieder öffnen. In einem schmalen Fenster erscheint die Tableiste. Was du gerade
   schreibst oder geöffnet hast, bleibt beim Wechsel erhalten.
-- Ein Stud.IP, das unter einem Pfad seines Hosts liegt (etwa
+  Test: [IOS-013](TESTCASES.md#ios-013).
+- <a id="zu-ios-002-1"></a>Ein Stud.IP, das unter einem Pfad seines Hosts liegt (etwa
   `https://example.org/studip/`), lässt sich verbinden: Die App liest den
   Basispfad aus QR-Code, Connect-Link (`path`) und eingegebener Adresse
   (`example.org/studip`, auch aus einer kopierten Browser-Adresse wie
   `https://example.org/studip/dispatch.php/start`), fragt die Discovery unter
   diesem Pfad ab und erkennt die Instanz an Host und Basispfad. Bestehende Verbindungen an der
   Wurzel eines Hosts behalten ihre Kennung (sys-cr/app-connect#6).
+  Test: [IOS-002](TESTCASES.md#ios-002).
 - Ist dein Konto für die App gesperrt oder lässt die Hochschule Konten mit
   Admin- oder Root-Rolle nicht zu, sagt die App das nach dem Abmelden und
   schon beim Verbinden und nennt Stud.IP im Browser als Weg, der offen bleibt.
@@ -42,7 +49,7 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   bestätigt, fragt die App nicht noch einmal. Er erscheint erst wieder, wenn
   die Hochschule den Text ändert oder du alle lokalen Daten löschst
   (sys-cr/app-connect#66).
-- Schlägt eine Anfrage wegen eines Fehlers im Stud.IP oder in der App
+- <a id="zu-ios-020-1"></a>Schlägt eine Anfrage wegen eines Fehlers im Stud.IP oder in der App
   endgültig fehl, zeigt die App HTTP-Status, Fehlercode und Referenz. Du kannst
   die Angaben kopieren oder, wenn deine Hochschule eine Support-Adresse
   hinterlegt hat, gleich eine Mail an den Support öffnen. Derselbe Fehler
@@ -51,32 +58,38 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Schnittstelle deines Stud.IP (Daten, Verbindung, Anmeldung und Downloads,
   auch aus der Dateien-App) ihre Versionsnummer mit, keine Angaben zu dir oder
   deinem Gerät (sys-cr/app-connect#65).
-- Das Forum einer Veranstaltung öffnet in der App, ab Stud.IP 6.1 und soweit
+  Test: [IOS-020](TESTCASES.md#ios-020).
+- <a id="zu-ios-005-1"></a>Das Forum einer Veranstaltung öffnet in der App, ab Stud.IP 6.1 und soweit
   das Stud.IP es für die App freigibt: Diskussionen durchsuchen, sortieren und
   auf ungelesene eingrenzen, Beiträge lesen, antworten, zitieren und mit Emojis
   reagieren. Geschlossene und angeheftete Diskussionen sind gekennzeichnet.
   Gibt das Stud.IP das Forum nicht frei oder ist es älter, führt die App zum
   Forum im Web.
-- Die Kachel „Forum“ über der Veranstaltungsliste zeigt die Diskussionen aller
+  Test: [IOS-005](TESTCASES.md#ios-005).
+- <a id="zu-ios-005-2"></a>Die Kachel „Forum“ über der Veranstaltungsliste zeigt die Diskussionen aller
   aktuellen Veranstaltungen in einer Liste, die neuesten zuerst. Sie lässt sich
   auf Diskussionen eingrenzen, in denen du geschrieben oder die du in Stud.IP
   abonniert hast.
-- Forum, Forum-Kacheln und Forum-Widget erscheinen nur, wenn die Hochschule das Forum in
+  Test: [IOS-005](TESTCASES.md#ios-005).
+- <a id="zu-ios-005-3"></a>Forum, Forum-Kacheln und Forum-Widget erscheinen nur, wenn die Hochschule das Forum in
   app-connect eingeschaltet hat (`APP_CONNECT_FEATURE_FORUM`, ab app-connect
   1.3.1, ab Werk aus).
-- Das Widget „Neues im Forum“ für „Aktuelles“ zeigt die drei Diskussionen mit
+  Tests: [IOS-005](TESTCASES.md#ios-005), [IOS-023](TESTCASES.md#ios-023).
+- <a id="zu-ios-005-4"></a>Das Widget „Neues im Forum“ für „Aktuelles“ zeigt die drei Diskussionen mit
   den neuesten Beiträgen und markiert ungelesene. Es führt direkt in die
   Diskussion oder zu den Foren aller Veranstaltungen. Du schaltest es über
   „Widget hinzufügen“ ein.
-- Wer anonym geschrieben hat, bleibt auch in Zitaten anonym. Personen lassen
+  Test: [IOS-005](TESTCASES.md#ios-005).
+- <a id="zu-ios-005-5"></a>Wer anonym geschrieben hat, bleibt auch in Zitaten anonym. Personen lassen
   sich im Forum ausblenden wie in Blubber und bei Nachrichten, Beiträge melden.
+  Test: [IOS-005](TESTCASES.md#ios-005).
 - Die Datenauskunft und der Datenschutztext der App nennen die Forumsbeiträge,
   die auf dem Gerät gespeichert sind. Die Datenauskunft enthält auch noch nicht
   gesendete Chat-Nachrichten und einen angefangenen Chat.
 - Die Veranstaltungsliste und das Widget „Aktuelle Veranstaltung“ auf der Startseite
   zeigen das Bild, das eine Veranstaltung in Stud.IP hat. Ohne eigenes Bild
   stehen dort wie bisher die Initialen auf der Kursfarbe.
-- Echtheitsnachweis der App: Verlangt eine Hochschule den App-Nachweis von
+- <a id="zu-ios-021-1"></a>Echtheitsnachweis der App: Verlangt eine Hochschule den App-Nachweis von
   app-connect, weist die App beim Verbinden per QR-Code und im Browser mit App
   Attest nach, dass sie die Stud.App aus dem App Store ist, und unterschreibt
   jede Erneuerung ihres Zugangs mit diesem Schlüssel. Bei der Anmeldung im
@@ -85,38 +98,44 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Lehnt eine Hochschule die App ab, sagt die App, ob sie aktualisiert werden
   muss oder sich nicht ausweisen kann. Hinweis „Schutz vor nachgebauten Apps“
   in der Anleitung und Absatz in der Datenschutzerklärung.
+  Test: [IOS-021](TESTCASES.md#ios-021).
 
 ### Geändert
 
-- Die Einstellungen beginnen mit den Seiten für Erscheinungsbild, Mitteilungen,
+- <a id="zu-ios-012-1"></a>Die Einstellungen beginnen mit den Seiten für Erscheinungsbild, Mitteilungen,
   Privatsphäre und Sprache; der Schnellzugriff folgt darunter. Er zeigt zuerst
   die Kacheln deiner Hochschule, etwa Campus-Management, Bibliothek und Support,
   dann Hilfe, Support und die neue Kachel zur Website von Stud.App.
+  Test: [IOS-012](TESTCASES.md#ios-012).
 - Die Profilkarte in den Einstellungen zeigt dein Profilbild aus Stud.IP statt
   deiner Initialen. Ohne eigenes Bild erscheint der Standard-Avatar von Stud.IP.
 - Der Abgleich der Ankündigungen prüft mit einer einzigen Anfrage, ob das
   Stud.IP nur Änderungen liefern kann, statt mit einer je Veranstaltung. Das
   spart dem Server viele abgelehnte Anfragen.
-- Der Link zur Website unter „Über“ teilt der Seite mit, dass der Aufruf aus
+- <a id="zu-ios-012-2"></a>Der Link zur Website unter „Über“ teilt der Seite mit, dass der Aufruf aus
   der App kommt, und bei englischer App-Sprache auch die Sprache. Die Website
   zeigt dann einen freiwilligen Spendenaufruf. Angaben zu dir oder deinem
   Gerät enthält der Link nicht.
+  Test: [IOS-012](TESTCASES.md#ios-012).
 - Der Name eines Blubber-Kanals steht im Kopf genau so, wie er geschrieben ist.
   Bisher konnten Zeichen darin als Formatierung oder Link gedeutet werden.
-- Nachrichten zeigen, von wem sie sind: Im Posteingang steht der Name unter dem
+- <a id="zu-ios-007-2"></a>Nachrichten zeigen, von wem sie sind: Im Posteingang steht der Name unter dem
   Betreff, in der Nachricht selbst über der Uhrzeit. Bei deinen eigenen
   Nachrichten entfällt er, und die Suche findet Nachrichten auch nach dem
   Absender.
-- Die Suche in den Veranstaltungen findet auch die Veranstaltungsnummer und die
+  Test: [IOS-007](TESTCASES.md#ios-007).
+- <a id="zu-ios-007-3"></a>Die Suche in den Veranstaltungen findet auch die Veranstaltungsnummer und die
   Lehrenden. Deren Namen fragt die App erst beim Suchen ab und speichert sie
   nicht auf dem Gerät.
+  Test: [IOS-007](TESTCASES.md#ios-007).
 
 ### Behoben
 
-- Einstellungen: Nimmst du Stud.App die Erlaubnis für Mitteilungen in den
+- <a id="zu-ios-015-1"></a>Einstellungen: Nimmst du Stud.App die Erlaubnis für Mitteilungen in den
   iOS-Einstellungen, stehen die Schalter in der App auf „aus“ und sagen, warum.
   Bisher zeigten sie weiter „an“, obwohl nichts mehr ankam. Erlaubst du
   Mitteilungen wieder, gilt deine frühere Wahl.
+  Test: [IOS-015](TESTCASES.md#ios-015).
 - Das Abmelden bleibt nicht mehr stehen, wenn die Mitteilungszentrale des
   iPhones nicht antwortet.
 - Das Abbrechen der Anmeldung im Browser kann die App nicht mehr abstürzen
@@ -124,21 +143,25 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Hast du in den iOS-Einstellungen Englisch für die App gewählt und nutzt auch
   Stud.IP auf Englisch, bleibt diese Wahl erhalten, wenn du „Sprache folgt
   Stud.IP“ ausschaltest.
-- Bei sehr großer Schrift bleiben Texte lesbar: Wörter brechen nicht mehr
+- <a id="zu-ios-014-1"></a>Bei sehr großer Schrift bleiben Texte lesbar: Wörter brechen nicht mehr
   mitten im Wort um, Titel, Hinweise und Semesterauswahl werden nicht mehr
   abgeschnitten, und in den Listen der Veranstaltungen und Dateien steht der
   Text in voller Breite unter dem Symbol.
-- In der Terminliste und im Ablaufplan brechen Uhrzeiten nicht mehr um, weder
+  Test: [IOS-014](TESTCASES.md#ios-014).
+- <a id="zu-ios-014-2"></a>In der Terminliste und im Ablaufplan brechen Uhrzeiten nicht mehr um, weder
   mit „AM“ und „PM“ noch bei sehr großer Schrift. Dort steht die Zeit über dem
   Titel.
+  Test: [IOS-014](TESTCASES.md#ios-014).
 - Die nächsten Sitzungen auf der Startseite, die Zurück-Knöpfe und das Menü im
   Blubber-Chat lassen sich leichter treffen. VoiceOver liest jede Sitzung als
   ein Element vor.
-- Nach dem Anmelden erscheint die App sofort in den Farben der Hochschule,
+- <a id="zu-ios-001-1"></a>Nach dem Anmelden erscheint die App sofort in den Farben der Hochschule,
   nicht erst nach dem nächsten Start.
-- Nach dem Anmelden füllt sich die Kachel „Neueste Dateien“ auf der Startseite
+  Test: [IOS-001](TESTCASES.md#ios-001).
+- <a id="zu-ios-001-2"></a>Nach dem Anmelden füllt sich die Kachel „Neueste Dateien“ auf der Startseite
   von selbst, nicht erst nach dem Öffnen des Dateibereichs. Bis dahin steht
   dort, dass die Dateien geladen werden.
+  Test: [IOS-001](TESTCASES.md#ios-001).
 - Nach dem Anmelden erscheint die Kachel „Aktuelle Veranstaltung“ auf der
   Startseite, sobald die Veranstaltungen geladen sind, nicht erst nach einem
   Wechsel des Bereichs.
@@ -146,7 +169,7 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Das Widget mit dem nächsten Termin stürzt nicht mehr ab, wenn mehrere
   Termine anstehen. Es nennt den Tag, wenn der Termin nicht heute ist. Auf dem
   Sperrbildschirm läuft in der letzten Stunde vor Beginn ein Countdown.
-- Ging nur die Antwort des Servers verloren, sendet die App eine
+- <a id="zu-ios-008-1"></a>Ging nur die Antwort des Servers verloren, sendet die App eine
   Blubber-Nachricht nicht noch einmal, auch nicht nach einem Neustart oder
   bei falsch gehender Uhr. Auch ein neuer Chat und seine erste Nachricht
   entstehen nicht doppelt: Ein angefangener Chat steht wieder im Formular und
@@ -156,41 +179,49 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Verwerfen sagt die App, dass ein schon angelegter Chat in Stud.IP bleibt.
   Entfernst du die Chat-Kachel, verschwindet auch er. Zwei Nachrichten mit demselben Text kommen beide
   an.
+  Test: [IOS-008](TESTCASES.md#ios-008).
 - Kann das Gerät den Echtheitsnachweis einen Tag lang nicht erstellen, fragt
   die App die Hochschule ohne ihn. Verlangt sie den Nachweis, sagt die App, dass
   du dich neu verbinden musst, statt dauerhaft offline zu wirken.
 - Überschneiden sich zwei Verbindungsversuche, gehört der gespeicherte
   Echtheitsnachweis immer zur gespeicherten Anmeldung. Auch eine abgebrochene
   Anmeldung hinterlässt weder die Geräte-ID noch den Schlüssel des Nachweises.
-- Nach dem Abmelden schreibt eine noch laufende Anfrage keine Daten des
+- <a id="zu-ios-003-1"></a>Nach dem Abmelden schreibt eine noch laufende Anfrage keine Daten des
   vorigen Kontos mehr auf das Gerät, auch nicht Profil, Ordner oder den
   Kalenderschlüssel. Jeder Weg aus der App meldet das Gerät
   auch beim Server ab, ebenso eine abgebrochene oder ersetzte Anmeldung,
   auch wenn du die App mittendrin beendet oder dich gleich danach bei einer
   anderen Hochschule angemeldet hast.
-- Ein abgebrochener oder unvollständiger Abgleich gilt nicht mehr als
+  Tests: [IOS-003](TESTCASES.md#ios-003), [IOS-022](TESTCASES.md#ios-022).
+- <a id="zu-ios-009-2"></a>Ein abgebrochener oder unvollständiger Abgleich gilt nicht mehr als
   vollständig und entfernt nichts aus dem Zwischenspeicher.
+  Test: [IOS-009](TESTCASES.md#ios-009).
 - Wechselst du das Semester, zeigen Veranstaltungen und Vorlesungsverzeichnis
   nicht mehr kurz die Einträge des vorigen Semesters. Die Ergebnisse einer
   früheren Suche ersetzen nicht mehr die der neuen.
 - Eine Teilnehmerliste, die nicht vollständig ankam, zeigt einen Fehler, statt
   als ganze Liste in den CSV-Export zu gehen.
-- Konnten Termine, Stundenplan, Nachrichten, Ankündigungen oder Teilnehmende
+- <a id="zu-ios-009-1"></a>Konnten Termine, Stundenplan, Nachrichten, Ankündigungen oder Teilnehmende
   nicht geladen werden, sagt die App das und bietet einen neuen Versuch an,
   statt eine leere Liste zu zeigen.
-- „Stundenplan als PDF“ und das Drucken wechseln zum Stundenplan und warten,
+  Test: [IOS-009](TESTCASES.md#ios-009).
+- <a id="zu-ios-010-1"></a>„Stundenplan als PDF“ und das Drucken wechseln zum Stundenplan und warten,
   bis er geladen ist. Der Druckdialog erscheint auch auf dem iPad. Der
   Kalenderexport enthält genau die Termine aus der Liste und kennzeichnet
   ausfallende Sitzungen.
-- Die Suche in den Nachrichten bleibt auch ohne Treffer sichtbar. Weiterleiten
+  Test: [IOS-010](TESTCASES.md#ios-010).
+- <a id="zu-ios-007-1"></a>Die Suche in den Nachrichten bleibt auch ohne Treffer sichtbar. Weiterleiten
   lässt sich eine Nachricht erst, wenn ihr Text geladen ist.
-- Unter „Dateien“ erscheinen auch persönliche Dateien und alle Semester, und
+  Test: [IOS-007](TESTCASES.md#ios-007).
+- <a id="zu-ios-011-1"></a>Unter „Dateien“ erscheinen auch persönliche Dateien und alle Semester, und
   eine hochgeladene Datei steht sofort in der Liste.
+  Test: [IOS-011](TESTCASES.md#ios-011).
 - Der Mensaplan wechselt um Mitternacht zum neuen Tag und lädt beim
   Herunterziehen neu.
-- Setzt du die Startseite auf den Standard zurück und verschwindet dabei die
+- <a id="zu-ios-004-1"></a>Setzt du die Startseite auf den Standard zurück und verschwindet dabei die
   Chat-Kachel, fragt die App vorher nach, weil sie die gespeicherten Chats
   löscht.
+  Test: [IOS-004](TESTCASES.md#ios-004).
 - Ein Treffer aus der Spotlight-Suche oder eine Übergabe per Handoff öffnet
   ihr Ziel auch dann, wenn die App dafür erst startet.
 - Exportierte Dateien sind geschützt, solange das Gerät gesperrt ist: die
@@ -202,30 +233,35 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   abzustürzen.
 - Die Datenauskunft nennt die Personen, die du ausgeblendet hast, und deine
   eigenen Termine und Stundenplaneinträge.
-- Bleibt beim Senden einer Nachricht, einer Rundmail oder einer Ankündigung
+- <a id="zu-ios-016-1"></a>Bleibt beim Senden einer Nachricht, einer Rundmail oder einer Ankündigung
   die Antwort von Stud.IP aus, sagt die App, dass sie trotzdem angekommen sein
   kann. Bevor sie noch einmal sendet, sieht sie in Stud.IP nach, damit nichts
   doppelt ankommt.
+  Test: [IOS-016](TESTCASES.md#ios-016).
 - Bleibt beim Einladen in einen neuen Chat die Antwort von Stud.IP aus, lassen
   sich die Eingeladenen nicht mehr aus der Liste nehmen: Sie können schon im
   Chat sein und die erste Nachricht lesen.
-- Eine Chat-Nachricht, die beim ersten Versuch nicht ankam, geht beim nächsten
+- <a id="zu-ios-008-2"></a>Eine Chat-Nachricht, die beim ersten Versuch nicht ankam, geht beim nächsten
   Start der App und beim Zurückkehren in die App hinaus, nicht erst, wenn du
   wieder einen Chat öffnest.
-- Während eine Chat-Nachricht noch unterwegs ist, lässt sich die nächste schon
+  Test: [IOS-008](TESTCASES.md#ios-008).
+- <a id="zu-ios-008-3"></a>Während eine Chat-Nachricht noch unterwegs ist, lässt sich die nächste schon
   senden.
-- Beim Verbinden steht die Adresse der Hochschule immer vollständig und in
+  Test: [IOS-008](TESTCASES.md#ios-008).
+- <a id="zu-ios-001-3"></a>Beim Verbinden steht die Adresse der Hochschule immer vollständig und in
   lesbarer Größe da. Eine lange bricht um, statt zu schrumpfen und ihr Ende zu
   verlieren: Daran erkennst du, wem die Seite gehört.
+  Test: [IOS-001](TESTCASES.md#ios-001).
 - Der Ablaufplan einer Veranstaltung bleibt nicht mehr beim Laden stehen, ein
   im Vorlesungsverzeichnis gewähltes Semester bleibt beim Wechsel des Bereichs
   erhalten, und VoiceOver liest die Beschreibung einer Veranstaltung vor statt
   nur ihrer Überschrift.
-- Dateien hochladen: Ein Balken zeigt den laufenden Vorgang. Schlägt er fehl,
+- <a id="zu-ios-011-2"></a>Dateien hochladen: Ein Balken zeigt den laufenden Vorgang. Schlägt er fehl,
   erfährst du das auch, wenn du den Ordner schon verlassen hast. Ein nicht
   hochgeladener Scan bleibt erhalten, bis du ihn geteilt oder verworfen hast.
   Unter Veranstaltungen bietet ein Ordner kein Hochladen mehr an, das dort
   nicht möglich ist.
+  Test: [IOS-011](TESTCASES.md#ios-011).
 - „Als gelesen markieren“ in den Nachrichten betrifft nur noch, was die Liste
   gerade zeigt. Bei einer laufenden Suche wurde bisher der ganze Bereich als
   gelesen markiert.
@@ -236,15 +272,18 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Allergene, die Karte auf der Startseite nennt die Zahl der weiteren.
   VoiceOver liest Kategorie und alle Hinweise vor.
 - Deine Initialen oben in der Leiste sind in jedem Farbschema gut lesbar.
-- Endet deine Anmeldung ohne dein Zutun, verschwinden auch angeheftete
+- <a id="zu-ios-019-1"></a>Endet deine Anmeldung ohne dein Zutun, verschwinden auch angeheftete
   Veranstaltungen und die Anordnung der Startseite vom Gerät.
+  Test: [IOS-019](TESTCASES.md#ios-019).
 - Brichst du eine Anmeldung im letzten Moment ab, meldet die App den dabei
   noch ausgestellten Zugang an der Hochschule wieder ab, wo diese das
   unterstützt.
-- Eine falsch gehende Uhr auf dem Gerät beendet die Anmeldung an Hochschulen
+- <a id="zu-ios-021-2"></a>Eine falsch gehende Uhr auf dem Gerät beendet die Anmeldung an Hochschulen
   mit App-Prüfung nicht mehr.
-- Stundenplan: Veranstaltungen zur selben Zeit stehen nebeneinander, in der
+  Test: [IOS-021](TESTCASES.md#ios-021).
+- <a id="zu-ios-010-2"></a>Stundenplan: Veranstaltungen zur selben Zeit stehen nebeneinander, in der
   App, im PDF und im Ausdruck. Bisher verdeckte eine die andere.
+  Test: [IOS-010](TESTCASES.md#ios-010).
 - Terminerinnerungen und das Widget werden auch im Hintergrund aufgefrischt.
   Fällt ein Termin aus, erinnert dich die App nicht mehr daran, auch wenn du
   sie zwischendurch nicht geöffnet hast (sofern die Hintergrund-Aktualisierung
@@ -294,15 +333,17 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Umlaute erscheinen in Tabellenprogrammen richtig. Exportierte Termine nennen
   Thema und Art der Sitzung. Lässt sich eine Datei nicht erstellen, sagt die App
   das.
-- Stundenplan als PDF und im Druck: Raum und Rhythmus stehen auch bei kurzen
+- <a id="zu-ios-010-3"></a>Stundenplan als PDF und im Druck: Raum und Rhythmus stehen auch bei kurzen
   Veranstaltungen dabei, kurze Termine verdecken den nächsten nicht mehr, und
   der heutige Tag ist nicht hervorgehoben. Fehlt der App noch dein Profil, sagt
   der Stundenplan das, statt leer zu erscheinen.
-- Kalender abonnieren: Die App fragt nach, bevor sie den Schlüssel zurücksetzt,
+  Test: [IOS-010](TESTCASES.md#ios-010).
+- <a id="zu-ios-018-1"></a>Kalender abonnieren: Die App fragt nach, bevor sie den Schlüssel zurücksetzt,
   und bestätigt es danach. Kann der iOS-Kalender ein Stud.IP nicht abonnieren,
   sagt sie das. Erinnerungen vor Terminen kommen auch nach einem Wechsel der
   Zeitzone zur richtigen Zeit, und das Widget zeigt Titel ohne
   Veranstaltungsnummer.
+  Test: [IOS-018](TESTCASES.md#ios-018).
 - Ankündigungen: Was du auf der Seite einer Veranstaltung öffnest, gilt auch auf
   der Startseite als gelesen, und beim Aktualisieren bleibt die Liste stehen.
   Ein Speiseplan, der nicht geladen werden konnte, wird beim nächsten Anzeigen
@@ -326,16 +367,18 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   Datenschutzhinweise in der App sagen das auch.
 - Hat eine Hochschule Schwarz, Weiß oder Grau als Farbe hinterlegt, bleiben die
   Kursfarben unterscheidbar.
-- Chats und Forum: Ein angefangener Text bleibt stehen, wenn du den Chat oder
+- <a id="zu-ios-017-1"></a>Chats und Forum: Ein angefangener Text bleibt stehen, wenn du den Chat oder
   die Diskussion verlässt oder eine Nachricht bearbeitest. Der neue Chat fragt
   vor dem Schließen nach, das Einladen einer Person ebenso. Kommt eine Nachricht
   nicht an, kannst du sie sofort erneut senden oder verwerfen. Eine Suche ohne
   Antwort zeigt einen Fehler statt „Nichts gefunden“, und jede Fehlermeldung
   nennt die Aktion, die nicht geklappt hat. Der Sprung zu den ungelesenen
   Nachrichten kommt sofort statt erst nach dem Laden.
-- Texte aus Stud.IP (Ankündigungen, Nachrichten, Forum, Termine, Courseware)
+  Test: [IOS-017](TESTCASES.md#ios-017).
+- <a id="zu-ios-014-3"></a>Texte aus Stud.IP (Ankündigungen, Nachrichten, Forum, Termine, Courseware)
   folgen jetzt der eingestellten Schriftgröße, und E-Mail-Adressen darin lassen
   sich antippen.
+  Test: [IOS-014](TESTCASES.md#ios-014).
 - Einstellungen: Die App sagt, wenn dir für Benachrichtigungen die Erlaubnis
   fehlt oder dein Stud.IP-Profil noch keine passende Sprache liefert. Ohne
   Mail-App zeigt auch „Barriere melden“ die Adresse. Beim Abmelden vergisst die
@@ -352,6 +395,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Blubber: Direkt nach dem Anmelden kennt der Chat dich auch dann, wenn dein
   Profil noch nicht gespeichert ist: Eigene Nachrichten lassen sich nicht mehr
   melden, und das Senden erkennt sie wieder.
+
+<a id="v1.0.2"></a>
 
 ## [1.0.2] – 2026-11-08
 
@@ -401,6 +446,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 - Das eigene Profilbild aus Stud.IP erscheint in der Übersicht. Bisher standen
   dort immer die Initialen.
 
+<a id="v1.0.1"></a>
+
 ## [1.0.1] – 2026-11-07
 
 ### Hinzugefügt
@@ -410,6 +457,8 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
   bietet „Anbindung wünschen“ an. Der Knopf öffnet eine vorbereitete Mail an
   support@studapp2.de mit der Adresse; gesendet wird erst, wenn du sie
   abschickst.
+
+<a id="v1.0.0"></a>
 
 ## [1.0.0] – 2026-11-02
 
@@ -522,11 +571,15 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project follows [Semantic Versioning](https://semver.org/).
 
+<a id="v1.1.0-en"></a>
+
 ### [1.1.0] – 2026-12-22
+
+To try it out: [test cases for 1.1.0](TESTCASES.md#v1.1.0-en)
 
 #### Added
 
-- Courseware appears as its authors designed it. Texts keep their tables,
+- <a id="zu-ios-006-1-en"></a>Courseware appears as its authors designed it. Texts keep their tables,
   figures and picture sizes, and pictures stay in place, also next to text.
   In dark mode the colours adapt so that everything stays readable. Eye
   catchers, key points, timelines and typewriter blocks show their colours,
@@ -534,18 +587,21 @@ project follows [Semantic Versioning](https://semver.org/).
   and image maps open right in the app. Half-width sections sit side by side
   on the iPad. Formulas are typeset, also offline; LTI content and drawings on a
   canvas still open in the browser.
-- The app runs on the iPad at full size: a sidebar with the five sections
+  Test: [IOS-006](TESTCASES.md#ios-006-en).
+- <a id="zu-ios-013-1-en"></a>The app runs on the iPad at full size: a sidebar with the five sections
   replaces the tab bar there, long texts and forms keep a readable width, and the
   settings open as a window in the centre. The sidebar can be collapsed and
   opened again with the button at the top left. In a narrow window the tab bar
   appears. What you are writing or have open stays when the layout changes.
-- A Stud.IP installed below a path of its host (such as
+  Test: [IOS-013](TESTCASES.md#ios-013-en).
+- <a id="zu-ios-002-1-en"></a>A Stud.IP installed below a path of its host (such as
   `https://example.org/studip/`) can be connected: the app reads the base path
   from the QR code, the connect link (`path`) and a typed address
   (`example.org/studip`, also from an address copied from the browser such as
   `https://example.org/studip/dispatch.php/start`), asks the discovery below
   that path and identifies the instance by host and base path. Existing connections at the root of a
   host keep their id (sys-cr/app-connect#6).
+  Test: [IOS-002](TESTCASES.md#ios-002-en).
 - If your account is blocked for the app, or the institution keeps admin and
   root accounts out, the app says so after signing you out and already while
   connecting, and names Stud.IP in the browser as the way that stays open.
@@ -555,7 +611,7 @@ project follows [Semantic Versioning](https://semver.org/).
   confirm it. If you already confirmed it in Stud.IP when creating the QR code,
   the app does not ask again. It returns only when the institution changes the
   text or you delete all local data (sys-cr/app-connect#66).
-- When a request fails for good because of an error in Stud.IP or in the app,
+- <a id="zu-ios-020-1-en"></a>When a request fails for good because of an error in Stud.IP or in the app,
   the app shows the HTTP status, the error code and a reference. You can copy
   the details or, if your institution names a support address, open a mail to
   support right away. The same error shows up at most every 15 minutes, and
@@ -563,29 +619,35 @@ project follows [Semantic Versioning](https://semver.org/).
   sends its version number with its requests to the interface of your Stud.IP
   (data, connection, sign-in and downloads, also from the Files app), nothing
   about you or your device (sys-cr/app-connect#65).
-- A course's forum opens in the app, from Stud.IP 6.1 on and as far as the
+  Test: [IOS-020](TESTCASES.md#ios-020-en).
+- <a id="zu-ios-005-1-en"></a>A course's forum opens in the app, from Stud.IP 6.1 on and as far as the
   Stud.IP offers it to the app: search and sort discussions, narrow them down
   to unread ones, read posts, reply, quote and react with emojis. Closed and
   pinned discussions are marked. Where the Stud.IP does not offer the forum or
   is older, the app leads to the forum on the web.
-- The "Forum" tile above the course list shows the discussions of all current
+  Test: [IOS-005](TESTCASES.md#ios-005-en).
+- <a id="zu-ios-005-2-en"></a>The "Forum" tile above the course list shows the discussions of all current
   courses in one list, newest first. It can be narrowed down to discussions you
   have posted in or subscribed to in Stud.IP.
-- The forum, its tiles and its widget appear only if the institution has switched the forum on in
+  Test: [IOS-005](TESTCASES.md#ios-005-en).
+- <a id="zu-ios-005-3-en"></a>The forum, its tiles and its widget appear only if the institution has switched the forum on in
   app-connect (`APP_CONNECT_FEATURE_FORUM`, from app-connect 1.3.1 on, off by
   default).
-- The "New in the forums" widget for the Latest tab shows the three discussions
+  Tests: [IOS-005](TESTCASES.md#ios-005-en), [IOS-023](TESTCASES.md#ios-023-en).
+- <a id="zu-ios-005-4-en"></a>The "New in the forums" widget for the Latest tab shows the three discussions
   with the newest posts and marks unread ones. It leads straight into the
   discussion or to the forums of all courses. Switch it on with "Add widget".
-- Whoever posted anonymously stays anonymous in quotes too. People can be
+  Test: [IOS-005](TESTCASES.md#ios-005-en).
+- <a id="zu-ios-005-5-en"></a>Whoever posted anonymously stays anonymous in quotes too. People can be
   hidden in the forum as in Blubber and in messages, and posts reported.
+  Test: [IOS-005](TESTCASES.md#ios-005-en).
 - The data export and the app's privacy text name the forum posts stored on
   the device. The export also has chat messages not sent yet and an unfinished
   chat.
 - The course list and the "Current course" widget on the home screen show the
   picture a course has in Stud.IP. Without one, its initials stand on the
   course colour as before.
-- App authenticity check: when a university requires the app check of
+- <a id="zu-ios-021-1-en"></a>App authenticity check: when a university requires the app check of
   app-connect, the app proves with App Attest, when connecting by QR code and
   in the browser, that it is Stud.App from the App Store, and signs every
   renewal of its access with that key. At the browser sign-in the app names its
@@ -594,37 +656,43 @@ project follows [Semantic Versioning](https://semver.org/).
   refuses the app, the app says whether it needs an update or cannot prove
   itself. Notice "Protection against copied apps" in the guide and a paragraph
   in the privacy policy.
+  Test: [IOS-021](TESTCASES.md#ios-021-en).
 
 #### Changed
 
-- The settings start with the pages for appearance, notifications, privacy and
+- <a id="zu-ios-012-1-en"></a>The settings start with the pages for appearance, notifications, privacy and
   language; the quick access follows below. It shows the tiles of your university
   first, such as campus management, library and support, then help, support and
   the new tile for the website of Stud.App.
+  Test: [IOS-012](TESTCASES.md#ios-012-en).
 - The profile card in the settings shows your Stud.IP profile picture instead
   of your initials. Without a picture of your own it is the Stud.IP default avatar.
 - The announcement sync checks with a single request whether the Stud.IP can
   deliver changes only, instead of one per course. This saves the server many
   refused requests.
-- The link to the website under About tells the site that the visit comes from
+- <a id="zu-ios-012-2-en"></a>The link to the website under About tells the site that the visit comes from
   the app and, when the app runs in English, the language. The site then shows
   a voluntary donation prompt. The link carries nothing about you or your
   device.
+  Test: [IOS-012](TESTCASES.md#ios-012-en).
 - The name of a Blubber channel appears in the header exactly as it was
   written. Until now characters in it could be read as formatting or a link.
-- Messages show who sent them: the inbox names the sender under the subject,
+- <a id="zu-ios-007-2-en"></a>Messages show who sent them: the inbox names the sender under the subject,
   the message itself above the time. Your own messages leave it out, and the
   search finds messages by sender too.
-- The course search finds the course number and the lecturers too. The app asks
+  Test: [IOS-007](TESTCASES.md#ios-007-en).
+- <a id="zu-ios-007-3-en"></a>The course search finds the course number and the lecturers too. The app asks
   for the lecturers' names only when you search and does not store them on the
   device.
+  Test: [IOS-007](TESTCASES.md#ios-007-en).
 
 #### Fixed
 
-- Settings: when you take the notification permission away in the iOS
+- <a id="zu-ios-015-1-en"></a>Settings: when you take the notification permission away in the iOS
   settings, the switches in the app read "off" and say why. They kept reading
   "on" although nothing arrived any more. Once you allow notifications again,
   your earlier choice counts.
+  Test: [IOS-015](TESTCASES.md#ios-015-en).
 - Signing out no longer hangs when the notification centre of the iPhone does
   not answer.
 - Cancelling the sign-in in the browser can no longer crash the app
@@ -632,26 +700,30 @@ project follows [Semantic Versioning](https://semver.org/).
 - If you chose English for the app in the iOS settings and use Stud.IP in
   English too, that choice stays when you turn off following the Stud.IP
   language.
-- At very large text sizes texts stay readable: words no longer break in the
+- <a id="zu-ios-014-1-en"></a>At very large text sizes texts stay readable: words no longer break in the
   middle, titles, notices and the semester picker are no longer cut off, and in
   the course and file lists the text takes the full width below the icon.
-- Times in the schedule list and in a course's schedule no longer wrap, neither
+  Test: [IOS-014](TESTCASES.md#ios-014-en).
+- <a id="zu-ios-014-2-en"></a>Times in the schedule list and in a course's schedule no longer wrap, neither
   with "AM" and "PM" nor at very large text sizes. There the time stands above
   the title.
+  Test: [IOS-014](TESTCASES.md#ios-014-en).
 - The next sessions on the home screen, the back buttons and the menu in a
   Blubber chat are easier to tap. VoiceOver reads each session as one element.
-- After signing in, the app shows the institution's colours right away, not
+- <a id="zu-ios-001-1-en"></a>After signing in, the app shows the institution's colours right away, not
   only after the next start.
-- After signing in, the "Recent files" tile on the home screen fills on its
+  Test: [IOS-001](TESTCASES.md#ios-001-en).
+- <a id="zu-ios-001-2-en"></a>After signing in, the "Recent files" tile on the home screen fills on its
   own, not only after the files section is opened. Until then it says that the
   files are being loaded.
+  Test: [IOS-001](TESTCASES.md#ios-001-en).
 - After signing in, the "Current course" tile on the home screen appears as
   soon as the courses are loaded, not only after switching sections.
 - The timetable loads right after signing in, not only when it is opened.
 - The widget with the next event no longer crashes when several events are
   ahead. It names the day when the event is not today. On the lock screen a
   countdown runs in the last hour before the start.
-- When only the server’s answer was lost, the app does not send a Blubber
+- <a id="zu-ios-008-1-en"></a>When only the server’s answer was lost, the app does not send a Blubber
   message a second time, not even after a restart or when the clock is wrong.
   A new chat and its first message are not created twice either: an unfinished
   chat is back in the form, where you can continue or discard it, even after
@@ -660,39 +732,47 @@ project follows [Semantic Versioning](https://semver.org/).
   discarding, the app says that a chat already created stays in Stud.IP.
   Removing the chat card removes the unfinished chat as well. Two messages
   with the same text both arrive.
+  Test: [IOS-008](TESTCASES.md#ios-008-en).
 - When the device cannot make the authenticity check for a day, the app asks
   the university without it. If the university requires the check, the app says
   that you need to connect again instead of looking offline for good.
 - When two attempts to connect overlap, the stored authenticity check always
   belongs to the stored sign-in. An aborted sign-in leaves neither the device
   ID nor the key of the check behind either.
-- After signing out, a request that is still running no longer writes data of
+- <a id="zu-ios-003-1-en"></a>After signing out, a request that is still running no longer writes data of
   the previous account to the device. This includes the profile, folders and
   the calendar key. Every way out of the app also signs the
   device out at the server, and so does a cancelled or replaced sign-in,
   even if you quit the app half-way or signed in to another university right
   after it.
-- A cancelled or incomplete sync no longer counts as complete and removes
+  Tests: [IOS-003](TESTCASES.md#ios-003-en), [IOS-022](TESTCASES.md#ios-022-en).
+- <a id="zu-ios-009-2-en"></a>A cancelled or incomplete sync no longer counts as complete and removes
   nothing from the cache.
+  Test: [IOS-009](TESTCASES.md#ios-009-en).
 - When you switch the semester, courses and the course catalogue no longer
   briefly show the entries of the previous one. The results of an earlier
   search no longer replace those of the new one.
 - A list of participants that did not arrive completely shows an error instead
   of going into the CSV export as the whole list.
-- When events, timetable, messages, announcements or participants could not be
+- <a id="zu-ios-009-1-en"></a>When events, timetable, messages, announcements or participants could not be
   loaded, the app says so and offers another try instead of showing an empty
   list.
-- Saving as PDF and printing switch to the timetable and wait until it is
+  Test: [IOS-009](TESTCASES.md#ios-009-en).
+- <a id="zu-ios-010-1-en"></a>Saving as PDF and printing switch to the timetable and wait until it is
   loaded. The print dialog also appears on the iPad. The calendar export
   contains exactly the events in the list and marks cancelled sessions.
-- The search in the messages stays visible without a match. A message can be
+  Test: [IOS-010](TESTCASES.md#ios-010-en).
+- <a id="zu-ios-007-1-en"></a>The search in the messages stays visible without a match. A message can be
   forwarded only once its text is loaded.
-- “Files” also shows personal files and all semesters, and an uploaded file is
+  Test: [IOS-007](TESTCASES.md#ios-007-en).
+- <a id="zu-ios-011-1-en"></a>“Files” also shows personal files and all semesters, and an uploaded file is
   in the list at once.
+  Test: [IOS-011](TESTCASES.md#ios-011-en).
 - The canteen menu moves to the new day at midnight and reloads when you pull
   down.
-- When resetting the home screen to the default removes the chat tile, the app
+- <a id="zu-ios-004-1-en"></a>When resetting the home screen to the default removes the chat tile, the app
   asks first, because this deletes the stored chats.
+  Test: [IOS-004](TESTCASES.md#ios-004-en).
 - A Spotlight result or a Handoff opens its target even when the app has to
   start for it.
 - Exported files are protected while the device is locked: the data export,
@@ -703,25 +783,30 @@ project follows [Semantic Versioning](https://semver.org/).
   crashing every time the dates, the timetable or the Files app is opened.
 - The data export names the people you have hidden and your own calendar and
   timetable entries.
-- When Stud.IP does not answer while a message, a mass mail or an announcement
+- <a id="zu-ios-016-1-en"></a>When Stud.IP does not answer while a message, a mass mail or an announcement
   is being sent, the app says that it may have arrived nevertheless. Before
   sending again it looks in Stud.IP, so nothing arrives twice.
+  Test: [IOS-016](TESTCASES.md#ios-016-en).
 - When Stud.IP does not answer the invitation to a new chat, the people
   invited can no longer be taken off the list: they may already be in the chat
   and read the first message.
-- A chat message that did not get through at first goes out when the app
+- <a id="zu-ios-008-2-en"></a>A chat message that did not get through at first goes out when the app
   starts or comes back to the foreground, not only once you open a chat again.
-- While a chat message is still on its way, the next one can already be sent.
-- When connecting, the address of the university is always shown in full and
+  Test: [IOS-008](TESTCASES.md#ios-008-en).
+- <a id="zu-ios-008-3-en"></a>While a chat message is still on its way, the next one can already be sent.
+  Test: [IOS-008](TESTCASES.md#ios-008-en).
+- <a id="zu-ios-001-3-en"></a>When connecting, the address of the university is always shown in full and
   in a readable size. A long one wraps instead of shrinking and losing its
   end, which tells you whose site it is.
+  Test: [IOS-001](TESTCASES.md#ios-001-en).
 - The schedule of a course no longer gets stuck while loading, a semester
   chosen in the course catalogue stays when you switch sections, and VoiceOver
   reads the description of a course instead of only its heading.
-- Uploading files: a bar shows that it is running. If it fails, you learn
+- <a id="zu-ios-011-2-en"></a>Uploading files: a bar shows that it is running. If it fails, you learn
   about it even after leaving the folder. A scan that was not uploaded stays
   until you have shared or discarded it. Under Courses, a folder no longer
   offers an upload that is not possible there.
+  Test: [IOS-011](TESTCASES.md#ios-011-en).
 - "Mark as read" in messages only affects what the list currently shows.
   During a search it used to mark the whole section as read.
 - Without a connection, messages recognise your own: they are listed under
@@ -730,14 +815,17 @@ project follows [Semantic Versioning](https://semver.org/).
   the card on the home page gives the number of further ones. VoiceOver reads
   the category and all notes.
 - Your initials in the top bar are easy to read in every colour scheme.
-- When your sign-in ends without you signing out, pinned courses and the
+- <a id="zu-ios-019-1-en"></a>When your sign-in ends without you signing out, pinned courses and the
   arrangement of the home page leave the device as well.
+  Test: [IOS-019](TESTCASES.md#ios-019-en).
 - If you cancel a sign-in at the last moment, the app also ends the access
   that was still issued, where the university supports it.
-- A wrong clock on the device no longer ends the sign-in at universities that
+- <a id="zu-ios-021-2-en"></a>A wrong clock on the device no longer ends the sign-in at universities that
   check the app.
-- Timetable: courses at the same time stand side by side in the app, in the
+  Test: [IOS-021](TESTCASES.md#ios-021-en).
+- <a id="zu-ios-010-2-en"></a>Timetable: courses at the same time stand side by side in the app, in the
   PDF and in print. One used to cover the other.
+  Test: [IOS-010](TESTCASES.md#ios-010-en).
 - Session reminders and the widget are also renewed in the background. When a
   session is cancelled, the app no longer reminds you of it, even if you have
   not opened it in between (as long as background refresh is on).
@@ -784,14 +872,16 @@ project follows [Semantic Versioning](https://semver.org/).
 - Export: the list of participants has headings and roles in your language, and
   umlauts appear correctly in spreadsheets. Exported events name the topic and
   kind of the session. If a file cannot be created, the app says so.
-- Timetable as PDF and in print: room and rhythm also appear for short courses,
+- <a id="zu-ios-010-3-en"></a>Timetable as PDF and in print: room and rhythm also appear for short courses,
   short slots no longer cover the next one, and today is not highlighted. If the
   app does not have your profile yet, the timetable says so instead of appearing
   empty.
-- Subscribing to the calendar: the app asks before it resets the key and
+  Test: [IOS-010](TESTCASES.md#ios-010-en).
+- <a id="zu-ios-018-1-en"></a>Subscribing to the calendar: the app asks before it resets the key and
   confirms it afterwards. If the iOS Calendar cannot subscribe to a Stud.IP, the
   app says so. Reminders before events also arrive on time after a change of
   time zone, and the widget shows titles without the course number.
+  Test: [IOS-018](TESTCASES.md#ios-018-en).
 - Announcements: what you open on a course page also counts as read on the home
   screen, and the list stays visible while it refreshes. A canteen menu that
   could not be loaded is fetched again the next time it is shown. When you
@@ -813,14 +903,16 @@ project follows [Semantic Versioning](https://semver.org/).
   says so, too.
 - Course colours stay distinguishable when a university has set black, white or
   grey as its colour.
-- Chats and forum: text you have started stays when you leave the chat or
+- <a id="zu-ios-017-1-en"></a>Chats and forum: text you have started stays when you leave the chat or
   discussion or edit a message. The new chat asks before it closes, and so does
   inviting a person. If a message does not get through, you can send it again at
   once or discard it. A search without an answer shows an error instead of
   "Nothing found", and every error names the action that did not work. The jump
   to unread messages happens at once instead of after loading.
-- Text from Stud.IP (announcements, messages, forum, events, courseware) now
+  Test: [IOS-017](TESTCASES.md#ios-017-en).
+- <a id="zu-ios-014-3-en"></a>Text from Stud.IP (announcements, messages, forum, events, courseware) now
   follows the text size you have set, and email addresses in it can be tapped.
+  Test: [IOS-014](TESTCASES.md#ios-014-en).
 - Settings: the app says so when notifications are not allowed or your Stud.IP
   profile has no matching language yet. Without a mail app, "Report a barrier"
   shows the address, too. Signing out makes the app forget the language of the
@@ -835,6 +927,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - Blubber: right after signing in, the chat knows you even when your profile has
   not been stored yet: you can no longer report your own messages, and sending
   recognises them again.
+
+<a id="v1.0.2-en"></a>
 
 ### [1.0.2] – 2026-11-08
 
@@ -882,6 +976,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - Your own Stud.IP profile picture shows in the overview. Until now it always
   showed the initials.
 
+<a id="v1.0.1-en"></a>
+
 ### [1.0.1] – 2026-11-07
 
 #### Added
@@ -890,6 +986,8 @@ project follows [Semantic Versioning](https://semver.org/).
   screen says that this university is not on board yet and offers "Request
   the connection". The button opens a prepared email to support@studapp2.de
   with the address; nothing is sent until you send it.
+
+<a id="v1.0.0-en"></a>
 
 ### [1.0.0] – 2026-11-02
 

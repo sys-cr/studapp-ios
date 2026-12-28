@@ -8,7 +8,7 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 
 <a id="v1.1.0"></a>
 
-## [1.1.0] – 2026-12-22
+## [1.1.0] – 2026-12-28
 
 Zum Ausprobieren: [Testfälle zu 1.1.0](TESTCASES.md#v1.1.0)
 
@@ -573,7 +573,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 <a id="v1.1.0-en"></a>
 
-### [1.1.0] – 2026-12-22
+### [1.1.0] – 2026-12-28
 
 To try it out: [test cases for 1.1.0](TESTCASES.md#v1.1.0-en)
 

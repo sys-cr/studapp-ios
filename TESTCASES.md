@@ -40,7 +40,7 @@ Springen: [Alle Fälle](#uebersicht) · [Version 1.1.0](#v1.1.0) · [Nachschlage
 
 <a id="v1.1.0"></a>
 
-## [1.1.0](CHANGELOG.md#v1.1.0) - 2026-12-22
+## [1.1.0](CHANGELOG.md#v1.1.0) - 2026-12-28
 
 ### Für Nutzende
 
@@ -395,7 +395,7 @@ Jump to: [All cases](#overview) · [Version 1.1.0](#v1.1.0-en) · [Reference](#r
 
 <a id="v1.1.0-en"></a>
 
-### [1.1.0](CHANGELOG.md#v1.1.0-en) - 2026-12-22
+### [1.1.0](CHANGELOG.md#v1.1.0-en) - 2026-12-28
 
 #### For users
 

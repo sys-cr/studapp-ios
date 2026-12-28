@@ -69,6 +69,9 @@ struct NotificationSettingsView: View {
     @AppStorage(SessionReminders.Key.leadMinutes) private var leadMinutes = SessionReminders.defaultLeadMinutes
     @State private var notificationsRefused = false
     @State private var remindersRefused = false
+    /// What iOS allows; `nil` until read and while a request is under way.
+    @State private var permission: PermissionState?
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// "30 minutes before" – also used for the summary on the settings page.
@@ -92,43 +95,71 @@ struct NotificationSettingsView: View {
                 SettingsToggle(
                     title: "feat.settings.sync.notifications.title",
                     subtitle: "feat.settings.sync.notifications.subtitle",
-                    isOn: self.$notificationsEnabled
+                    isOn: Binding(get: { self.notifications.isOn }, set: self.setNotifications)
                 )
                 .disabled(!self.backgroundSyncEnabled)
-                .onChange(of: self.notificationsEnabled) { _, newValue in
-                    if newValue { self.notificationsRefused = false }
-                    guard let onRequestNotificationPermission else { return }
-                    Task {
-                        let effective = await onRequestNotificationPermission(newValue)
-                        // A refused permission must not look like a success.
-                        if newValue, !effective {
-                            self.notificationsEnabled = false
-                            self.notificationsRefused = true
-                        }
-                    }
-                }
                 .accessibilityHint("feat.settings.sync.notifications.a11y_hint")
-                if self.notificationsRefused { self.refusedNote }
+                if self.notificationsRefused || self.notifications.isBlocked { self.refusedNote }
             }
 
             StudAppSettingsGroup("feat.settings.reminders.header", footer: "feat.settings.reminders.footer") {
                 SettingsToggle(
                     title: "feat.settings.reminders.toggle.title",
                     subtitle: "feat.settings.reminders.toggle.subtitle",
-                    isOn: self.$remindersEnabled
+                    isOn: Binding(get: { self.reminders.isOn }, set: self.setReminders)
                 )
-                .onChange(of: self.remindersEnabled) { _, newValue in
-                    if newValue { self.remindersRefused = false }
-                    self.applyReminders()
-                }
                 .accessibilityIdentifier("settings.toggle.reminders")
-                if self.remindersEnabled {
+                if self.reminders.isOn {
                     StudAppSettingsDivider()
                     self.leadTimeRow
                 }
-                if self.remindersRefused { self.refusedNote }
+                if self.remindersRefused || self.reminders.isBlocked { self.refusedNote }
             }
         }
+        .task(id: self.scenePhase) {
+            // Read again on the way back from the iOS Settings app.
+            guard self.scenePhase == .active else { return }
+            await self.readPermission()
+        }
+    }
+
+    private var notifications: NotificationSwitch {
+        NotificationSwitch(isChosen: self.notificationsEnabled, permission: self.permission)
+    }
+
+    private var reminders: NotificationSwitch {
+        NotificationSwitch(isChosen: self.remindersEnabled, permission: self.permission)
+    }
+
+    private func readPermission() async {
+        let current = await PermissionState.notifications()
+        self.permission = current
+        guard current == .allowed else { return }
+        self.notificationsRefused = false
+        self.remindersRefused = false
+    }
+
+    private func setNotifications(_ desired: Bool) {
+        self.notificationsEnabled = desired
+        self.notificationsRefused = false
+        guard let onRequestNotificationPermission else { return }
+        if desired { self.permission = nil }
+        Task {
+            let effective = await onRequestNotificationPermission(desired)
+            // A refused permission must not look like a success.
+            if desired, effective == false {
+                self.notificationsEnabled = false
+                self.notificationsRefused = true
+            }
+            await self.readPermission()
+        }
+    }
+
+    private func setReminders(_ desired: Bool) {
+        self.remindersEnabled = desired
+        self.remindersRefused = false
+        if desired { self.permission = nil }
+        self.applyReminders()
     }
 
     /// Why a switch went back to off: the system permission is missing.
@@ -179,6 +210,7 @@ struct NotificationSettingsView: View {
                 self.remindersEnabled = false
                 self.remindersRefused = true
             }
+            await self.readPermission()
         }
     }
 }
@@ -281,6 +313,24 @@ struct PrivacySettingsView: View {
         .frame(minHeight: HitTarget.minimum)
         .padding(.vertical, Spacing.xs)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A switch for something that posts notifications: the stored choice next
+/// to what iOS allows, which can be withdrawn at any time in the iOS Settings
+/// app. The choice stays stored and counts again once iOS allows it.
+struct NotificationSwitch: Equatable {
+    let isChosen: Bool
+    /// `nil` while unknown: the switch then shows the choice.
+    let permission: PermissionState?
+
+    var isOn: Bool {
+        self.isChosen && (self.permission ?? .allowed) == .allowed
+    }
+
+    /// Chosen, but iOS does not let the app notify.
+    var isBlocked: Bool {
+        self.isChosen && self.permission == .denied
     }
 }
 

@@ -147,11 +147,16 @@ extension SettingsView {
 
     /// "Notifications on · Reminder 30 min before".
     private var notificationsSummary: Text {
+        let news = NotificationSwitch(isChosen: self.notificationsEnabled, permission: self.notificationPermission)
+        let reminders = NotificationSwitch(
+            isChosen: self.sessionRemindersEnabled,
+            permission: self.notificationPermission
+        )
         // They are only looked for by the background refresh.
-        let files = Text(self.notificationsEnabled && self.backgroundSyncEnabled
+        let files = Text(news.isOn && self.backgroundSyncEnabled
             ? "feat.settings.notifications.summary.on"
             : "feat.settings.notifications.summary.off")
-        guard self.sessionRemindersEnabled else { return files }
+        guard reminders.isOn else { return files }
         let lead = SessionReminderLeadTime(storedMinutes: self.sessionReminderLeadMinutes)
         return files + Text(verbatim: " · ") + Text(NotificationSettingsView.leadKey(lead))
     }

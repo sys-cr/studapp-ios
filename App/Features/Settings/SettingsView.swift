@@ -142,6 +142,10 @@ struct SettingsView: View {
     @AppStorage(BackgroundSyncSettings.Key.notificationsEnabled)
     var notificationsEnabled: Bool = false
 
+    /// What iOS allows, for the summary; read whenever the page appears.
+    @State var notificationPermission: PermissionState?
+    @Environment(\.scenePhase) var scenePhase
+
     /// Driver closure for the notifications toggle. `desired == true`
     /// means the user just turned the toggle on – the host requests
     /// the OS permission for local notifications. Returns the
@@ -194,6 +198,10 @@ struct SettingsView: View {
             .readableContentWidth()
         }
         .background(StudAppColor.background)
+        .task(id: self.scenePhase) {
+            guard self.scenePhase == .active else { return }
+            self.notificationPermission = await PermissionState.notifications()
+        }
         .navigationDestination(isPresented: self.$showsHelpOverview) { HelpOverviewView() }
         // No mail app: name the support address instead.
         .noMailAppAlert(address: self.$unreachableSupportAddress)

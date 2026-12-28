@@ -53,6 +53,11 @@ guard_toolchain() {
     return $status
 }
 
+# Tests of StudIpCore inherit StudIpTestCase: a plain XCTestCase can hang on Linux.
+guard_core_test_base() {
+    ! grep -rnE 'class [A-Za-z0-9_]+:[[:space:]]*XCTestCase' Packages/StudIpCore/Tests --exclude=StudIpTestCase.swift
+}
+
 # ── Guard: signing team ──────────────────────────────────────────────────────
 # Choosing a team in Xcode writes its ID into the project file. The team
 # belongs into Config/Signing.local.xcconfig, which Git ignores.
@@ -212,6 +217,7 @@ run_guards() {
     if guard_toolchain; then ok "toolchain: CI uses the newest stable Xcode"; else fail "toolchain drift"; fi
     if guard_webview_navigation; then ok "web view navigation guard"; else fail "web view navigation guard"; fi
     if guard_signing_team; then ok "signing team guard"; else fail "signing team guard"; fi
+    if guard_core_test_base; then ok "StudIpCore test base class"; else fail "StudIpCore tests must inherit StudIpTestCase"; fi
     if ./scripts/check-nesting.py; then ok "nesting and reading effort per function"; else fail "nesting and reading effort per function"; fi
     if ./scripts/check-texts.py; then ok "string catalogues"; else fail "string catalogues (missing key, missing language or dash)"; fi
     if guard_log_privacy; then ok "log privacy guard"; else fail "log privacy guard (personal data .public in the unified log)"; fi

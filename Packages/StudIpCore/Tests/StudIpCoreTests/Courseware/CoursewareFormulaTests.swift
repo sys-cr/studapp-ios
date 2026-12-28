@@ -12,7 +12,7 @@
 @testable import StudIpCore
 import XCTest
 
-final class CoursewareFormulaTests: XCTestCase {
+final class CoursewareFormulaTests: StudIpTestCase {
     private func replace(_ html: String) -> String {
         CoursewareFormula.replacing(in: html) { "[\($0.latex)]" }
     }

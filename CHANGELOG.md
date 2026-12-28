@@ -113,6 +113,10 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt
 
 ### Behoben
 
+- Einstellungen: Nimmst du Stud.App die Erlaubnis für Mitteilungen in den
+  iOS-Einstellungen, stehen die Schalter in der App auf „aus“ und sagen, warum.
+  Bisher zeigten sie weiter „an“, obwohl nichts mehr ankam. Erlaubst du
+  Mitteilungen wieder, gilt deine frühere Wahl.
 - Das Abmelden bleibt nicht mehr stehen, wenn die Mitteilungszentrale des
   iPhones nicht antwortet.
 - Das Abbrechen der Anmeldung im Browser kann die App nicht mehr abstürzen
@@ -617,6 +621,10 @@ project follows [Semantic Versioning](https://semver.org/).
 
 #### Fixed
 
+- Settings: when you take the notification permission away in the iOS
+  settings, the switches in the app read "off" and say why. They kept reading
+  "on" although nothing arrived any more. Once you allow notifications again,
+  your earlier choice counts.
 - Signing out no longer hangs when the notification centre of the iPhone does
   not answer.
 - Cancelling the sign-in in the browser can no longer crash the app

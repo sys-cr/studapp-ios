@@ -262,12 +262,12 @@ final class BlubberConversationModelsTests: XCTestCase {
 
     // MARK: - Fixtures
 
-    private static let threadJson = """
+    private nonisolated static let threadJson = """
     {"data":{"type":"blubber-threads","id":"t1","attributes":{"name":"Chat","context-type":"private",
     "mkdate":"2026-09-20T09:00:00+02:00","chdate":"2026-09-20T09:00:00+02:00"}}}
     """
 
-    private static let commentJson = """
+    private nonisolated static let commentJson = """
     {"data":{"type":"blubber-comments","id":"c1","attributes":{"content":"x","content-html":"x",
     "is-writable":true,"mkdate":"2026-09-20T09:04:11+02:00","chdate":"2026-09-20T09:04:11+02:00"}}}
     """

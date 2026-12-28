@@ -270,7 +270,7 @@ private actor SignedInAuthService: AuthService {
 
 /// One folder that is empty until an upload adds a file. It can hold the
 /// first listing back and deliver it, still empty, after the upload.
-private final class UploadServer: URLProtocol, @unchecked Sendable {
+private final class UploadServer: URLProtocol {
     static let baseURL = URL(string: "https://files-tab.example/jsonapi.php/v1/")!
 
     private static let lock = NSLock()

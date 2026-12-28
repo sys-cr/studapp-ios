@@ -7,6 +7,7 @@
 //  Additional terms under GPL-3.0 section 7: see SUPPLEMENTAL-TERMS.txt
 //
 
+import os
 @testable import StudApp
 import StudIpCore
 import StudIpPlatform
@@ -197,19 +198,20 @@ final class ScheduleWeekViewModelTests: XCTestCase {
     /// empty timetable, and trying again asks for the account.
     func test_unknownAccount_showsAnError_untilARetryFindsIt() async throws {
         _ = try await self.makeViewModel()
-        var account: (orgId: String, userId: String)?
+        let account = OSAllocatedUnfairLock<(orgId: String, userId: String)?>(initialState: nil)
         let controller = PersistenceController(inMemory: true)
         let viewModel = ScheduleWeekViewModel(
             scheduleSlotRepository: self.slotRepo,
             courseRepository: CoreDataCourseRepository(controller: controller),
             semesterRepository: CoreDataSemesterRepository(controller: controller),
             scheduleSync: self.sync,
-            resolveAccount: { account }
+            resolveAccount: { account.withLock { $0 } }
         )
         await viewModel.refresh()
         XCTAssertEqual(viewModel.weekRenderModel.state, .error(messageKey: "feat.schedule.week.error.body"))
 
-        account = (Self.orgId, "u-1")
+        let known = (orgId: Self.orgId, userId: "u-1")
+        account.withLock { $0 = known }
         await viewModel.refresh()
         XCTAssertEqual(self.blockIds(viewModel), ["cached"])
     }

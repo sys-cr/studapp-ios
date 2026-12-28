@@ -32,7 +32,7 @@ public final class SiteClock: @unchecked Sendable {
     /// - Parameters:
     ///   - deviceTime: the device clock, used while the site gives no time.
     ///   - fetch: the request for the server's time.
-    public init(deviceTime: @escaping @Sendable () -> Date = Date.init, fetch: @escaping Fetch) {
+    public init(deviceTime: @escaping @Sendable () -> Date = { Date() }, fetch: @escaping Fetch) {
         self.deviceTime = deviceTime
         self.fetch = fetch
     }

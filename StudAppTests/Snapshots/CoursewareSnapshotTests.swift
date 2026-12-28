@@ -134,10 +134,10 @@ final class CoursewareSnapshotTests: XCTestCase {
         NSTimeZone.default = TimeZone(identifier: "UTC") ?? .gmt
         StudAppActiveColorScheme.apply(.aurora, increasedContrast: true)
         defer { StudAppActiveColorScheme.apply(.aurora, increasedContrast: false) }
-        let traits = UITraitCollection(traitsFrom: [
-            UITraitCollection(userInterfaceStyle: .light),
-            UITraitCollection(accessibilityContrast: .high)
-        ])
+        let traits = UITraitCollection {
+            $0.userInterfaceStyle = .light
+            $0.accessibilityContrast = .high
+        }
         let view = CoursewareReaderView(
             model: CoursewareScenes.reader(currentId: "2", page: .loaded(CoursewareScenes.blocksPage, isStale: true))
         )

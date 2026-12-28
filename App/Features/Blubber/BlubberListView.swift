@@ -24,7 +24,7 @@ struct BlubberListView: View {
 
     var body: some View {
         if let onRetrySearch {
-            BlubberSearchErrorState(retry: onRetrySearch)
+            BlubberSearchErrorState { await onRetrySearch() }
         } else if let searchResults {
             self.searchList(searchResults)
         } else {

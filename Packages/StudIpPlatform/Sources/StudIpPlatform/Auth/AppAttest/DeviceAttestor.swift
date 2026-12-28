@@ -115,7 +115,7 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
         outages: AppAttestOutageLog = AppAttestOutageLog(),
         fetchChallenge: @escaping ChallengeFetch,
         clock: SiteClock? = nil,
-        now: @escaping @Sendable () -> Date = Date.init,
+        now: @escaping @Sendable () -> Date = { Date() },
         sleep: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
         self.provider = provider

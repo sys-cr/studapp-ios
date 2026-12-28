@@ -11,6 +11,7 @@
 //
 
 import Observation
+import os
 @testable import StudApp
 import StudIpCore
 import StudIpPlatform
@@ -39,15 +40,15 @@ final class MensaFavoriteTests: XCTestCase {
         model.goToNextPage()
         XCTAssertFalse(model.isCurrentFavorite)
 
-        var redrawn = false
+        let redrawn = OSAllocatedUnfairLock(initialState: false)
         withObservationTracking {
             _ = model.isCurrentFavorite
         } onChange: {
-            redrawn = true
+            redrawn.withLock { $0 = true }
         }
         model.markCurrentAsFavorite()
 
-        XCTAssertTrue(redrawn)
+        XCTAssertTrue(redrawn.withLock { $0 })
         XCTAssertTrue(model.isCurrentFavorite)
     }
 

@@ -430,7 +430,7 @@ final class ForumViewModelTests: XCTestCase {
 
 /// Answers the forum routes from memory. `nonisolated(unsafe)` state behind
 /// a lock: requests arrive on URL-loading threads.
-private final class ForumServer: URLProtocol, @unchecked Sendable {
+private final class ForumServer: URLProtocol {
     struct Posting {
         var id: String
         var author: String

@@ -15,10 +15,11 @@
 import StudIpCore
 import XCTest
 
+@MainActor
 final class SessionEpochPublishTests: XCTestCase {
-    override func tearDown() {
+    override func tearDown() async throws {
         WidgetAppGroupWriter.clear()
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func test_widgetPublish_startedBeforeLogout_writesNothing() async {

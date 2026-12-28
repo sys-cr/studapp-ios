@@ -12,6 +12,7 @@ import StudIpCore
 import StudIpPlatform
 import XCTest
 
+@MainActor
 final class RecentFilesContextResolverTests: XCTestCase {
     private func resolve(folders: [Folder], fileIn folderId: String) async throws
         -> RecentFilesContextResolver.Resolution {

@@ -89,10 +89,10 @@ func assertSnapshotMatrix(
 
     for (style, styleName) in appearances {
         for (size, sizeName) in sizes {
-            let traits = UITraitCollection(traitsFrom: [
-                UITraitCollection(userInterfaceStyle: style),
-                UITraitCollection(preferredContentSizeCategory: size)
-            ])
+            let traits = UITraitCollection {
+                $0.userInterfaceStyle = style
+                $0.preferredContentSizeCategory = size
+            }
             assertSnapshot(
                 of: view,
                 as: .image(

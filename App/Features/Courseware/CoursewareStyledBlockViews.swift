@@ -349,11 +349,11 @@ struct CoursewareTimelineView: View {
         case .year:
             return day.map { String(Calendar(identifier: .gregorian).component(.year, from: $0)) } ?? ""
         case .date:
-            return day.map(Self.formatted) ?? item.date
+            return day.map { Self.formatted($0) } ?? item.date
         case .time:
             return item.time
         case .datetime:
-            let date = day.map(Self.formatted) ?? "--.--.----"
+            let date = day.map { Self.formatted($0) } ?? "--.--.----"
             return "\(date) \(item.time.isEmpty ? "--:--" : item.time)"
         }
     }

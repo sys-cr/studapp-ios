@@ -86,6 +86,8 @@ final class FilePreviewResolverTests: XCTestCase {
     }
 
     /// The export copies the cached file, which stays in the app's cache.
+    /// The mode has no successor to read, hence the deprecation mark.
+    @available(iOS, deprecated: 14.0)
     func test_exportPicker_copiesTheLocalFile() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("export-test.pdf")
         try Data("%PDF-1.4".utf8).write(to: url)

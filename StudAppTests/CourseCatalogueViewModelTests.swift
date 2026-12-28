@@ -88,7 +88,7 @@ final class CourseCatalogueViewModelTests: XCTestCase {
         CannedServer.hold("courses?filter[semester]=s1")
         let open = Task { await viewModel.openBrowseNode(leaf) }
         await CannedServer.waitForRequest(containing: "courses?filter[semester]=s1")
-        await await viewModel.selectSemester("s2")
+        await viewModel.selectSemester("s2")
         CannedServer.release("courses?filter[semester]=s1")
         await open.value
 
@@ -103,7 +103,7 @@ final class CourseCatalogueViewModelTests: XCTestCase {
         await viewModel.loadBrowseLevel()
         viewModel.searchText = "Algebra"
         CannedServer.hold("[q]=Algebra")
-        let change = Task { await await viewModel.selectSemester("s2") }
+        let change = Task { await viewModel.selectSemester("s2") }
         await CannedServer.waitForRequest(containing: "[q]=Algebra")
 
         viewModel.searchText = "Botanik"
@@ -120,7 +120,7 @@ final class CourseCatalogueViewModelTests: XCTestCase {
         await viewModel.loadBrowseLevel()
         viewModel.searchText = "Algebra"
         CannedServer.hold("[q]=Algebra")
-        let change = Task { await await viewModel.selectSemester("s2") }
+        let change = Task { await viewModel.selectSemester("s2") }
         await CannedServer.waitForRequest(containing: "[q]=Algebra")
 
         viewModel.searchText = ""

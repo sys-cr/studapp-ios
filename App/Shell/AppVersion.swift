@@ -18,7 +18,7 @@ import Foundation
 enum AppVersion {
     /// `CFBundleShortVersionString`, e.g. `"1.4.0"`; `"0.0"` when the bundle
     /// names none (the same fallback the Matomo dimension uses).
-    static var current: String {
+    nonisolated static var current: String {
         (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.0"
     }
 }

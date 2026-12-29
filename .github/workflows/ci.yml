@@ -13,7 +13,9 @@
 #   3. test-linux      `swift test` for the Linux-capable base package
 #   4. test-macos      `swift test` for all 3 SPM packages, the iOS-only
 #                      package tests and the app tests via `xcodebuild test`,
-#                      then the accessibility audit and the iPad shell
+#                      the Release build and the documentation
+#   5. test-ui         accessibility audit on the iPhone, sidebar shell on
+#                      the iPad
 #
 # The layout is three SPM packages under Packages/ – StudIpCore
 # (platform-neutral, Linux-capable), StudIpPlatform and StudIpUI (iOS,
@@ -196,8 +198,8 @@ jobs:
         run: swift test --parallel
 
   # ----------------------------------------------------------------------
-  # 4) macOS – all 3 SPM packages via `swift test`, then the app + UI
-  #    tests via `xcodebuild test`.
+  # 4) macOS – all 3 SPM packages via `swift test`, then the app tests via
+  #    `xcodebuild test`, the Release build and the documentation.
   #
   # Xcode is the newest stable one on the runner, selected by
   # scripts/select-latest-xcode.sh.
@@ -221,27 +223,9 @@ jobs:
       - name: Select Xcode
         run: ./scripts/select-latest-xcode.sh
 
-      # The snapshot references are recorded on an iPhone 16 Pro. An image
-      # may ship only newer models; the device type is still part of Xcode,
-      # so the simulator is created when it is missing.
-      - name: Ensure an iPhone 16 Pro and an iPad simulator
-        run: |
-          set -euo pipefail
-          ensure() {
-            local name="$1" type="com.apple.CoreSimulator.SimDeviceType.$2" runtime
-            if ! xcrun simctl list devices available | grep -qF "$name ("; then
-              # Newest runtime that supports the model; an image may also carry
-              # device-specific runtimes that refuse it.
-              runtime="$(xcrun simctl list runtimes -j | jq -r --arg type "$type" '
-                [.runtimes[] | select(.isAvailable and any(.supportedDeviceTypes[]?;
-                  .identifier == $type))]
-                | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')"
-              xcrun simctl create "$name" "$type" "$runtime"
-            fi
-            xcrun simctl list devices available | grep -F "$name ("
-          }
-          ensure "iPhone 16 Pro" iPhone-16-Pro
-          ensure "iPad Air 11-inch (M4)" iPad-Air-11-inch-M4
+      # The snapshot references are recorded on an iPhone 16 Pro.
+      - name: Ensure an iPhone 16 Pro simulator
+        run: ./scripts/ensure-simulator.sh "iPhone 16 Pro" iPhone-16-Pro
 
       - name: Show Xcode + Swift Version
         run: |
@@ -293,22 +277,57 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             OTHER_DOCC_FLAGS='--warnings-as-errors'
 
-      # Parallel UI tests run on copies of the simulator. After the app tests
-      # it holds File Provider placeholders that cannot be copied, so both UI
-      # steps use the simulator itself.
+  # ----------------------------------------------------------------------
+  # 5) UI tests – accessibility audit on the iPhone, sidebar shell on the
+  #    iPad. A job of its own, so a simulator that fails to start does not
+  #    repeat the package and app tests.
+  # ----------------------------------------------------------------------
+  test-ui:
+    name: UI tests (macOS)
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: ./scripts/select-latest-xcode.sh
+
+      - name: Build the app and the UI tests
+        run: |
+          xcodebuild build-for-testing \
+            -project Stud.App.xcodeproj \
+            -scheme StudApp-Dev \
+            -testPlan AccessibilityAudit \
+            -destination 'generic/platform=iOS Simulator' \
+            ARCHS=arm64
+
+      # The first start of a new simulator takes minutes on a runner. Xcode
+      # gives up on the tests if it has to wait for that itself, so each
+      # simulator is started completely first, one at a time. The tests use
+      # it directly instead of copies of it.
+      - name: Start the iPhone
+        run: ./scripts/ensure-simulator.sh --boot "iPhone 16 Pro" iPhone-16-Pro
+
       - name: xcodebuild test – accessibility audit
         run: |
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project Stud.App.xcodeproj \
             -scheme StudApp-Dev \
             -testPlan AccessibilityAudit \
             -parallel-testing-enabled NO \
+            -only-testing:StudAppAccessibilityUITests/StudAppAccessibilityTests \
             -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'
 
-      # The iPad shell tests skip themselves on the iPhone.
+      - name: Start the iPad
+        if: success() || failure()
+        run: ./scripts/ensure-simulator.sh --boot "iPad Air 11-inch (M4)" iPad-Air-11-inch-M4
+
       - name: xcodebuild test – iPad shell
+        if: success() || failure()
         run: |
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project Stud.App.xcodeproj \
             -scheme StudApp-Dev \
             -testPlan AccessibilityAudit \

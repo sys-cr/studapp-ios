@@ -293,12 +293,16 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             OTHER_DOCC_FLAGS='--warnings-as-errors'
 
+      # Parallel UI tests run on copies of the simulator. After the app tests
+      # it holds File Provider placeholders that cannot be copied, so both UI
+      # steps use the simulator itself.
       - name: xcodebuild test – accessibility audit
         run: |
           xcodebuild test \
             -project Stud.App.xcodeproj \
             -scheme StudApp-Dev \
             -testPlan AccessibilityAudit \
+            -parallel-testing-enabled NO \
             -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'
 
       # The iPad shell tests skip themselves on the iPhone.
@@ -308,5 +312,6 @@ jobs:
             -project Stud.App.xcodeproj \
             -scheme StudApp-Dev \
             -testPlan AccessibilityAudit \
+            -parallel-testing-enabled NO \
             -only-testing:StudAppAccessibilityUITests/StudAppIPadShellTests \
             -destination 'platform=iOS Simulator,name=iPad Air 11-inch (M4),OS=latest'

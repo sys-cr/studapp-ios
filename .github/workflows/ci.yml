@@ -208,7 +208,8 @@ jobs:
     # Xcode 26 command-line SwiftPM copies the Core Data model instead of
     # compiling it.
     runs-on: xcode-27
-    timeout-minutes: 30
+    # Tests and Release build alone take about 30 minutes.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

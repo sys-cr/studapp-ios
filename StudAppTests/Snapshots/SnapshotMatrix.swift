@@ -67,8 +67,10 @@ func assertSnapshotMatrix(
     @ViewBuilder _ content: () -> some View
 ) {
     guard snapshotReferencesFitSystem(file: file, line: line) else { return }
-    // Times render in UTC and relative stamps are bucketed against a fixed
-    // instant, so an image does not depend on the machine or the hour it ran.
+    // Two time zones, because not every formatter follows the default set
+    // here: those that do render UTC, the others the zone of the test plan
+    // (Europe/Berlin). Relative stamps are bucketed against a fixed instant,
+    // so an image does not depend on the machine or the hour it ran.
     NSTimeZone.default = TimeZone(identifier: "UTC") ?? .gmt
     // The test host is the app, which applies the scheme stored on the
     // simulator; pin the default so a leftover choice cannot recolour

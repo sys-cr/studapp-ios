@@ -19,7 +19,10 @@ import Foundation
 /// The forum of one Stud.IP installation, by its version.
 public enum ForumWebPage {
     /// Address of the course's forum below `root`.
-    /// - Parameter studipVersion: as announced by the site, e.g. `"6.0"`.
+    /// - Parameters:
+    ///   - courseId: the course whose forum opens.
+    ///   - root: web root of the Stud.IP installation.
+    ///   - studipVersion: as announced by the site, e.g. `"6.0"`.
     public static func url(courseId: String, below root: URL, studipVersion: String?) -> URL? {
         SiteURLs.coursePage(self.path(studipVersion: studipVersion), courseId: courseId, below: root)
     }

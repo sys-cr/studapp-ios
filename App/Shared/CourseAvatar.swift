@@ -22,7 +22,7 @@ struct CoursePictureSource {
     let allowedHost: String
 }
 
-/// Loads the picture and feeds the display-only ``StudAppCourseAvatar``.
+/// Loads the picture and feeds the display-only `StudAppCourseAvatar`.
 struct CourseAvatar: View {
     let backgroundColor: Color
     let monogram: String

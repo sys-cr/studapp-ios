@@ -60,7 +60,7 @@ struct ForumOverviewSource {
     var courses: @MainActor (_ orgId: String) async -> [ForumOverviewCourse]
     /// The person's own id, `nil` while it cannot be read.
     var ownUserId: @MainActor (_ orgId: String) async -> String?
-    /// Asks the server for one course; throws like ``ForumSyncService``.
+    /// Asks the server for one course; throws like `ForumSyncService`.
     var sync: @Sendable (_ courseId: String, _ orgId: String) async throws -> Void
     let discussions: any ForumDiscussionRepository
     let postings: any ForumPostingRepository

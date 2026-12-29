@@ -109,6 +109,8 @@ public final class AppAttestDeviceAttestor: DeviceAttesting, @unchecked Sendable
     ///   - outages: tells a lasting failure from a short one.
     ///   - fetchChallenge: the request to the challenge endpoint.
     ///   - clock: the site's time for the proof; the device clock without it.
+    ///   - now: the device clock.
+    ///   - sleep: the wait between two tries. Tests return at once.
     public init(
         provider: any AppAttestProvider,
         keys: any AppAttestKeyStore,

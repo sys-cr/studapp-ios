@@ -299,7 +299,7 @@ public extension View {
         self.studAppUnifiedNavBar(navTitle: .localized(title), kind: kind, leading: leading, trailing: trailing)
     }
 
-    /// ``studAppUnifiedNavBar(title:kind:leading:trailing:)`` with a title
+    /// `studAppUnifiedNavBar(title:kind:leading:trailing:)` with a title
     /// people wrote, shown as typed.
     func studAppUnifiedNavBar(
         verbatimTitle: String,

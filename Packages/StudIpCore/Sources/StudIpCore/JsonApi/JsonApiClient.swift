@@ -143,6 +143,10 @@ public actor JsonApiClient {
     ///       the request is retried with a fresh token. Typical:
     ///       `{ try await authService.refresh(for: orgId) }`. `nil` = no retry;
     ///       401 propagates directly (tests, special paths).
+    ///   - onAccessRefused: Called when the plugin refuses the app access.
+    ///   - onProblem: Called for a server failure the person can report.
+    ///   - appVersion: Sent along with every request; `nil` sends none.
+    ///   - sessionEpoch: Keeps both hooks silent for an ended session.
     ///   - session: URL session (default `.shared`). Tests inject a session
     ///       with `MockURLProtocol`.
     ///   - now: Source of the current time, for the rate-limit window. Tests
@@ -420,7 +424,7 @@ public actor JsonApiClient {
     /// related resources in `includes` (`?include=…`) and hands each page's
     /// `included` compound resources to `handle` along with the page.
     ///
-    /// Throws ``JsonApiError/incompletePaging`` after the last page it could
+    /// Throws `JsonApiError.incompletePaging` after the last page it could
     /// fetch when the server names a further one that must not be fetched.
     public func walkPages<R: JsonApiResource>(
         _ resource: R.Type,
@@ -470,7 +474,7 @@ public actor JsonApiClient {
     ///
     /// The result is the whole collection, so callers may replace or prune
     /// cached rows with it; a chain that ends too soon throws
-    /// ``JsonApiError/incompletePaging``. With `allowsPartial` it returns the
+    /// `JsonApiError.incompletePaging`. With `allowsPartial` it returns the
     /// pages before that instead; such a result is for display only.
     public func fetchAllPages<R: JsonApiResource>(
         _ resource: R.Type,

@@ -29,6 +29,8 @@ public actor LecturerAnnouncementEditor {
     /// - Parameters:
     ///   - remote: Talks to Stud.IP.
     ///   - cache: Local announcement store, updated after the server confirmed.
+    ///   - sessionEpoch: Session generation; an answer that arrives after a
+    ///       sign-out is not cached.
     public init(
         remote: any LecturerCommunicationRepository,
         cache: any AnnouncementRepository,

@@ -87,7 +87,7 @@ public extension JsonApiClient {
     ///
     /// Without a `limit` the result is always the whole collection: a
     /// cancelled task throws `CancellationError` and a chain of pages that
-    /// ends too soon ``JsonApiError/incompletePaging``, so callers may replace
+    /// ends too soon `JsonApiError.incompletePaging`, so callers may replace
     /// or prune cached rows with it. With a `limit` both return what arrived
     /// so far, which may be nothing; such a result is for display only and
     /// must never be used to prune. `allowsPartial` does the same for the

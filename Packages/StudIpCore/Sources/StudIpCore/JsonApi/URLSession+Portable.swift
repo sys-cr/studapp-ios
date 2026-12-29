@@ -20,7 +20,7 @@ extension URLSession {
     /// `data(for:)` on every platform.
     func loadData(for request: URLRequest) async throws -> (Data, URLResponse) {
         #if canImport(FoundationNetworking)
-            try await withCheckedThrowingContinuation { continuation in
+            let answer: (Data, URLResponse) = try await withCheckedThrowingContinuation { continuation in
                 let task = self.dataTask(with: request) { data, response, error in
                     if let data, let response {
                         continuation.resume(returning: (data, response))
@@ -30,8 +30,11 @@ extension URLSession {
                 }
                 task.resume()
             }
+            // The system API throws after a cancellation, so this does too.
+            try Task.checkCancellation()
+            return answer
         #else
-            try await self.data(for: request)
+            return try await self.data(for: request)
         #endif
     }
 
@@ -41,7 +44,7 @@ extension URLSession {
     func loadData(for request: URLRequest, limit: Int) async throws -> (Data, URLResponse) {
         #if canImport(FoundationNetworking)
             let (data, response) = try await self.loadData(for: request)
-            guard data.count <= limit else { throw ResponseTooLarge() }
+            guard response.expectedContentLength <= Int64(limit), data.count <= limit else { throw ResponseTooLarge() }
             return (data, response)
         #else
             let (bytes, response) = try await self.bytes(for: request)

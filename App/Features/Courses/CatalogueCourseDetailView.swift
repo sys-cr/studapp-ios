@@ -370,8 +370,11 @@ final class CatalogueCourseDetailViewModel {
     /// following; a failed read changes nothing and leaves the course to
     /// the background refresh.
     ///
-    /// - Parameter force: `true` asks the server even while the shared copy
-    ///   of the memberships is fresh; it cannot know a new enrolment.
+    /// - Parameters:
+    ///   - courseId: the course on the page.
+    ///   - force: `true` asks the server even while the shared copy of the
+    ///       memberships is fresh; it cannot know a new enrolment.
+    ///   - dependencies: the services of the session.
     func refreshMembership(courseId: String, force: Bool = false, dependencies: AppDependencies) async {
         // The scene can come back before the course finished loading, so
         // the org may not be known from `load` yet.

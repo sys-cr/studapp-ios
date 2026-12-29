@@ -206,8 +206,8 @@ kompiliert jeden `#if os(iOS)`-Test weg).
 `SPDX-License-Identifier: GPL-3.0-or-later`, jeder SPDX-Kopf verweist auf
 `SUPPLEMENTAL-TERMS.txt`), DCO-Prüfung (jeder Commit mit
 Sign-off), Lint mit den strukturellen Wächtern, Linux-Tests von `StudIpCore`
-sowie unter macOS `./scripts/check.sh --tests`, der Release-Build, der
-DocC-Build, der Barrierefreiheits-Audit und die iPad-Tests.
+sowie unter macOS `./scripts/check.sh --tests`, der Release-Build und der
+DocC-Build. Barrierefreiheits-Audit und iPad-Tests laufen in einem eigenen Job.
 
 ---
 
@@ -441,8 +441,8 @@ package tests on the simulator (`swift test` on macOS compiles every
 `SPDX-License-Identifier: GPL-3.0-or-later`, every SPDX header points to
 `SUPPLEMENTAL-TERMS.txt`), DCO check (every commit signed
 off), lint with the structural guards, Linux tests of `StudIpCore`, and on macOS
-`./scripts/check.sh --tests`, the Release build, the DocC build, the
-accessibility audit and the iPad tests.
+`./scripts/check.sh --tests`, the Release build and the DocC build.
+The accessibility audit and the iPad tests run in a job of their own.
 
 ---
 

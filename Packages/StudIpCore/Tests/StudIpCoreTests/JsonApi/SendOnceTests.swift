@@ -10,7 +10,11 @@
 //  request out whose answer never came.
 //
 
+import Foundation
 @testable import StudIpCore
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
 import XCTest
 
 final class SendOnceTests: StudIpTestCase {

@@ -349,7 +349,9 @@ enum PermissionState: Equatable {
     }
 
     static func notifications() async -> PermissionState {
-        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
+        // A new simulator has never been asked, which hides the lead-time row.
+        if UITestMode.isSeededSession { return .allowed }
+        return switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
         case .authorized, .provisional, .ephemeral: .allowed
         case .denied: .denied
         default: .notAsked

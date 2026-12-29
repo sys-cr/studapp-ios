@@ -9,7 +9,7 @@
 @testable import StudIpCore
 import XCTest
 
-final class ForumCapabilityTests: XCTestCase {
+final class ForumCapabilityTests: StudIpTestCase {
     func test_forum_isOnOnlyWhereTheSiteAnnouncesIt() {
         XCTAssertFalse(ForumCapability.isEnabled(for: self.organization(features: ["courses"])))
         XCTAssertTrue(ForumCapability.isEnabled(for: self.organization(features: ["courses", "forum"])))

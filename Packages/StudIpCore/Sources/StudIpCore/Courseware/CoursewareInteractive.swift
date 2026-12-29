@@ -14,7 +14,9 @@
 //  anything on another server stays a link and is never loaded.
 //
 
-import CoreGraphics
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 import Foundation
 
 // MARK: - Chart

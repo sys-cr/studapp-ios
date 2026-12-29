@@ -39,7 +39,12 @@
         "argument": "--test-plan=UnitAndSnapshot"
       }
     ],
-    "environmentVariableEntries": []
+    "environmentVariableEntries": [
+      {
+        "key": "TZ",
+        "value": "Europe/Berlin"
+      }
+    ]
   },
   "testTargets": [
     {

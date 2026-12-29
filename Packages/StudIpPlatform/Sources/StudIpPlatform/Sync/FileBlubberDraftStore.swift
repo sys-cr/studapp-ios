@@ -16,7 +16,7 @@ import Foundation
 import OSLog
 import StudIpCore
 
-/// ``BlubberDraftStore`` in protected files.
+/// `BlubberDraftStore` in protected files.
 ///
 /// `@unchecked Sendable`: immutable apart from the file system.
 public final class FileBlubberDraftStore: BlubberDraftStore, @unchecked Sendable {

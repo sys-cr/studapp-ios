@@ -183,6 +183,8 @@ public actor ForumSyncService {
     /// Throws only when the posting itself failed or its answer got lost. A
     /// failure to store the answer locally is logged: the posting exists.
     /// - Parameters:
+    ///   - discussionId: the discussion the reply goes to.
+    ///   - orgId: the organisation of the session.
     ///   - content: the reply body as HTML (see `ForumMarkup`); when quoting,
     ///       the caller has already prepended the blockquote.
     ///   - parentId: the quoted / replied-to posting, set as the parent

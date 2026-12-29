@@ -248,9 +248,10 @@ final class StudAppAccessibilityTests: XCTestCase {
         _ = try self.waitFor("settings.profile", in: app)
         self.settle(app)
 
-        // The clip heuristic flags this heading on every run at the same
-        // frame; at the two largest text sizes it shows whole and wraps.
-        try self.audit(app, clipHeuristicMisses: ["Schnellzugriff"])
+        // The clip heuristic flags one text per language on every run at the
+        // same frame: the heading in German, the summary in English. At the
+        // largest text size both show whole and wrap.
+        try self.audit(app, clipHeuristicMisses: ["Schnellzugriff", "Notifications off"])
     }
 
     /// Light/dark mode, colour schemes and the low-barrier mode.
